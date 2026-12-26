@@ -181,3 +181,10 @@ Checklist tracking the implementation of the personal bento portfolio featuring 
 - [x] Contain the full envelope artwork inside the contact card at mobile and desktop sizes.
 - [x] Verify coursework links, filters, focus restoration, reduced motion, animation timing, and accessibility in both themes.
 - [x] Publish and verify the final changes on the live site.
+
+## Movable homepage tiles and themes
+
+- [x] Drag, resize and hide tiles, with undo, redo and reset, saved in the visitor's browser.
+- [x] Add the Coder Cards theme engine with Track, Vermont, UVA, Wisconsin, Mono, Tokyo Night, VS Code Dark and VS Code Light.
+- [x] Turn the page yellow when Doug the Duck is pressed.
+- [x] Redraw the tile artwork so it takes each theme's colors.

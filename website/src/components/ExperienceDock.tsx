@@ -1,30 +1,24 @@
 import { Link } from "react-router-dom";
-const tools = [
-  ["react", "React"],
-  ["python", "Python"],
-  ["javascript", "JavaScript"],
-  ["java", "Java"],
-  ["html5", "HTML"],
-  ["css3", "CSS"],
-];
+import { tools } from "../data/tools";
 
 export default function ExperienceDock() {
   return (
     <ul className="tool-dock">
-      {tools.map(([icon, name]) => (
-        <li key={icon}>
+      {tools.map(({ id, name, color, box = 24, d }) => (
+        <li key={id}>
           <Link
             to={`/languages/${name.toLowerCase()}`}
             state={{ fromPortfolio: true }}
             aria-label={`Explore ${name} projects`}
           >
-            <img
+            <svg
               className="tool-icon"
-              src={`/images/technology/${icon}.svg`}
-              alt=""
-              width="43"
-              height="43"
-            />
+              viewBox={`0 0 ${box} ${box}`}
+              aria-hidden="true"
+              style={{ "--brand": color } as React.CSSProperties}
+            >
+              <path d={d} />
+            </svg>
             <span>{name}</span>
           </Link>
         </li>

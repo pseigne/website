@@ -1,15 +1,10 @@
-import { useEffect, useState } from "react";
-import {
-  Link,
-  NavLink,
-  Navigate,
-  useLocation,
-  useNavigate,
-} from "react-router-dom";
+import { useEffect } from "react";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import {
   CourseworkDetails,
   LanguageDetails,
 } from "./components/AcademicDetails";
+import MainNav from "./components/MainNav";
 import About from "./components/About";
 import Home from "./pages/Home";
 import ProjectDetail from "./pages/ProjectDetail";
@@ -21,21 +16,20 @@ import NavigationPages from "./pages/NavigationPages";
 import ProjectExplorer from "./pages/ProjectExplorer";
 import { posts } from "./data/posts";
 import { projects } from "./data/projects";
+import { useLook } from "./theme/useLook";
 import "./App.css";
 import "./TileArtwork.css";
 import "./BentoBoard.css";
+import "./board/board.css";
 
 export default function App() {
   const location = useLocation();
   const navigate = useNavigate();
-  const [theme, setTheme] = useState(
-    () => document.documentElement.dataset.theme || "light",
-  );
+  const look = useLook();
   const path = location.pathname;
   const isExplorer = path === "/links" || path.startsWith("/links/");
   const isBlog = path === "/blog" || path.startsWith("/blog/");
-  const isNavigationPage =
-    isBlog || isExplorer || path === "/archive";
+  const isNavigationPage = isBlog || isExplorer || path === "/archive";
   const postSlug = path.startsWith("/blog/")
     ? path.slice("/blog/".length)
     : undefined;
@@ -86,38 +80,8 @@ export default function App() {
                   : "Page not found");
   useEffect(() => {
     document.title =
-      path === "/"
-        ? "Pierce Seigne"
-        : `${title} — Pierce Seigne`;
+      path === "/" ? "Pierce Seigne" : `${title} — Pierce Seigne`;
   }, [path, title]);
-  useEffect(() => {
-    const media = window.matchMedia("(prefers-color-scheme: dark)");
-    const sync = () => {
-      let preference: string | null = null;
-      try {
-        preference = localStorage.getItem("portfolio-theme");
-      } catch {
-        /* System theme remains available. */
-      }
-      if (!preference) {
-        const next = media.matches ? "dark" : "light";
-        document.documentElement.dataset.theme = next;
-        setTheme(next);
-      }
-    };
-    media.addEventListener("change", sync);
-    return () => media.removeEventListener("change", sync);
-  }, []);
-  function toggleTheme() {
-    const next = theme === "light" ? "dark" : "light";
-    document.documentElement.dataset.theme = next;
-    setTheme(next);
-    try {
-      localStorage.setItem("portfolio-theme", next);
-    } catch {
-      /* Theme still works without storage. */
-    }
-  }
   function closeDetail() {
     if (location.state?.fromPortfolio) navigate(-1);
     else navigate("/", { replace: true });
@@ -134,35 +98,23 @@ export default function App() {
       >
         Skip to content
       </a>
-      <div className="site-shell board-shell">
-        <header className="top-navigation">
-          <nav aria-label="Main navigation">
-            <NavLink
-              to="/"
-              end
-              className={!isNavigationPage ? "active" : undefined}
-            >
-              Home
-            </NavLink>
-            <NavLink to="/blog">Blog</NavLink>
-            <NavLink to="/links">Links</NavLink>
-          </nav>
-        </header>
+      <div
+        className={`site-shell board-shell${isNavigationPage ? "" : " home-shell"}`}
+      >
+        {isNavigationPage && (
+          <header className="top-navigation">
+            <MainNav />
+          </header>
+        )}
         {isExplorer ? (
           <ProjectExplorer />
         ) : isNavigationPage ? (
           <NavigationPages
-            page={
-              isBlog
-                ? "blog"
-                : path === "/archive"
-                  ? "archive"
-                  : "links"
-            }
+            page={isBlog ? "blog" : path === "/archive" ? "archive" : "links"}
             postSlug={postSlug}
           />
         ) : (
-          <Home theme={theme} onToggleTheme={toggleTheme} />
+          <Home look={look} />
         )}
       </div>
       {path === "/about-us" && <Navigate to="/about" replace />}
@@ -173,28 +125,29 @@ export default function App() {
         path !== "/about-us" &&
         path !== "/projects/brainforge-coder-cards" &&
         !isNavigationPage && (
-        <DetailDialog title={title} onClose={closeDetail} routeKey={path}>
-          {path === "/about" ? (
-            <About />
-          ) : path === "/projects" ? (
-            <ProjectBrowser />
-          ) : path === "/athletics" ? (
-            <AthleticsContent />
-          ) : path === "/resume" ? (
-            <ResumePreview />
-          ) : path === "/education" ? (
-            <CourseworkDetails />
-          ) : language ? (
-            <LanguageDetails language={language} />
-          ) : project ? (
-            <ProjectDetail project={project} />
-          ) : (
-            <p>
-              This page isn’t here. <Link to="/">Return to the homepage.</Link>
-            </p>
-          )}
-        </DetailDialog>
-      )}
+          <DetailDialog title={title} onClose={closeDetail} routeKey={path}>
+            {path === "/about" ? (
+              <About />
+            ) : path === "/projects" ? (
+              <ProjectBrowser />
+            ) : path === "/athletics" ? (
+              <AthleticsContent />
+            ) : path === "/resume" ? (
+              <ResumePreview />
+            ) : path === "/education" ? (
+              <CourseworkDetails />
+            ) : language ? (
+              <LanguageDetails language={language} />
+            ) : project ? (
+              <ProjectDetail project={project} />
+            ) : (
+              <p>
+                This page isn’t here.{" "}
+                <Link to="/">Return to the homepage.</Link>
+              </p>
+            )}
+          </DetailDialog>
+        )}
     </>
   );
 }

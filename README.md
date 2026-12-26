@@ -34,6 +34,19 @@ npm run build
 ```
 Build output is saved to `website/docs/`.
 
+## Movable homepage and themes
+
+Visitors can drag, resize and hide the homepage tiles and pick a theme from the button on the
+introduction. Their choices are saved in their browser. On phones the tiles stay in place.
+
+| To change | Edit |
+| --- | --- |
+| Theme colors, or add a theme | `website/src/theme/cardTheme.ts` (and its button hue in `appPalette.ts`) |
+| Where tiles start, their sizes and theme color | `website/src/board/tiles.ts` |
+| What a tile shows | `website/src/pages/homeTiles.tsx`, drawings in `components/TileDrawings.tsx` |
+| Dragging and how other tiles make room | `website/src/board/useBoardPointer.ts`, `grid.ts` |
+| Board, theme panel and themed tile styles | `website/src/board/board.css` |
+
 ## Live Deployment
 
 The live site is https://pierceseigne.com/ and the repository is https://github.com/pseigne/website.
@@ -58,6 +71,7 @@ Run the automated Playwright & Axe accessibility suite:
 ```bash
 npm --prefix website run dev &
 node website/scripts/verify.mjs
+node website/scripts/verify-board.mjs   # dragging and themes
 ```
 Visual audit screenshots are stored in `.portfolio-checks/`.
 

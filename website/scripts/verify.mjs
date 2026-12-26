@@ -213,7 +213,8 @@ try {
   });
   const page = await context.newPage();
   await page.goto(url);
-  await page.getByRole("button", { name: "Switch to dark mode" }).click();
+  await page.getByRole("button", { name: "Theme", exact: true }).click();
+  await page.getByRole("button", { name: "Dark page" }).click();
   await page.reload();
   assert.equal(await page.locator("html").getAttribute("data-theme"), "dark");
   const trigger = page.locator(".coder-tile");

@@ -1,0 +1,237 @@
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useReducer,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import { arrange, homeBoard, type Board, type Sized } from "../board/grid";
+import { isTile, TILE_IDS, type TileId } from "../board/tiles";
+import { isTheme, themeTone, type ThemeId } from "./cardTheme";
+import { pageMode, pageVars, tileVars, type Mode } from "./look";
+
+/** Everything a visitor can change about the homepage. Undo covers all of it. */
+export type Look = {
+  theme: ThemeId;
+  /** The theme to go back to when Doug is pressed again. */
+  before: ThemeId | null;
+  hidden: TileId[];
+  /** null while the tiles stand in their usual places. */
+  board: Board | null;
+  sized: Sized;
+};
+export type LookPatch = Partial<Look>;
+
+const DEFAULT: Look = {
+  theme: "classic",
+  before: null,
+  hidden: [],
+  board: null,
+  sized: {},
+};
+// index.html reads the first two before the first paint.
+const LOOK_KEY = "portfolio-look";
+const MODE_KEY = "portfolio-theme";
+const DOUG_KEY = "portfolio-doug-found";
+
+const read = (key: string) => {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+};
+const write = (key: string, value: string | null) => {
+  try {
+    if (value === null) localStorage.removeItem(key);
+    else localStorage.setItem(key, value);
+  } catch {
+    /* The look still works for this visit. */
+  }
+};
+
+const isCells = (value: unknown, length: number): value is number[] =>
+  Array.isArray(value) &&
+  value.length === length &&
+  value.every(Number.isInteger);
+const entries = (value: unknown, length: number) =>
+  Object.fromEntries(
+    Object.entries(value && typeof value === "object" ? value : {}).filter(
+      ([id, cells]) => isTile(id) && isCells(cells, length),
+    ),
+  );
+
+function loadLook(): Look {
+  let saved: Record<string, unknown>;
+  try {
+    saved = JSON.parse(read(LOOK_KEY) ?? "{}") ?? {};
+  } catch {
+    return DEFAULT;
+  }
+  const hidden: TileId[] = Array.isArray(saved.hidden)
+    ? saved.hidden.filter(isTile).filter((id) => id !== "intro")
+    : [];
+  const sized = entries(saved.sized, 2) as Sized;
+  let board: Board | null = saved.board
+    ? (entries(saved.board, 4) as Board)
+    : null;
+  const shown = TILE_IDS.filter((id) => !hidden.includes(id));
+  // Saved before a tile was added or removed: keep the arrangement and close the gaps.
+  if (hidden.length || board) {
+    const matches =
+      board &&
+      shown.every((id) => board![id]) &&
+      Object.keys(board).length === shown.length;
+    if (!matches) board = arrange(shown, { ...homeBoard(), ...board }, sized);
+  }
+  return {
+    theme: isTheme(saved.theme) ? saved.theme : "classic",
+    before: isTheme(saved.before) ? saved.before : null,
+    hidden,
+    board,
+    sized,
+  };
+}
+
+function loadMode(): Mode {
+  const saved = read(MODE_KEY);
+  return saved === "light" || saved === "dark" ? saved : "auto";
+}
+
+const systemDark = () => window.matchMedia("(prefers-color-scheme: dark)");
+const watchSystem = (notify: () => void) => {
+  const media = systemDark();
+  media.addEventListener("change", notify);
+  return () => media.removeEventListener("change", notify);
+};
+
+type Step = { look: Look; words: string };
+type State = { look: Look; past: Step[]; future: Step[] };
+type Action =
+  | { type: "undo" | "redo" | "doug" }
+  | { type: "change"; patch: LookPatch; words: string };
+
+const same = (a: unknown, b: unknown) =>
+  JSON.stringify(a) === JSON.stringify(b);
+
+function reducer(state: State, action: Action): State {
+  const { look, past, future } = state;
+  if (action.type === "undo") {
+    const last = past.at(-1);
+    return last
+      ? {
+          look: last.look,
+          past: past.slice(0, -1),
+          future: [{ look, words: last.words }, ...future],
+        }
+      : state;
+  }
+  if (action.type === "redo") {
+    const [next, ...later] = future;
+    return next
+      ? {
+          look: next.look,
+          past: [...past, { look, words: next.words }],
+          future: later,
+        }
+      : state;
+  }
+  let next: Look;
+  if (action.type === "change") next = { ...look, ...action.patch };
+  else if (look.theme === "doug")
+    next = { ...look, theme: look.before ?? "classic", before: null };
+  else next = { ...look, theme: "doug", before: look.theme };
+  const words = action.type === "change" ? action.words : "Doug’s yellow";
+  return same(next, look)
+    ? state
+    : { look: next, past: [...past, { look, words }], future: [] };
+}
+
+/** The visitor's look, its history, and the colors it puts on the page. */
+export function useLook() {
+  const [{ look, past, future }, dispatch] = useReducer(reducer, null, () => ({
+    look: loadLook(),
+    past: [],
+    future: [],
+  }));
+  const [mode, setMode] = useState(loadMode);
+  const [preview, setPreview] = useState<ThemeId | null>(null);
+  const [dougFound, setDougFound] = useState(() => read(DOUG_KEY) !== null);
+  const isSystemDark = useSyncExternalStore(
+    watchSystem,
+    () => systemDark().matches,
+  );
+
+  const theme = preview ?? look.theme;
+  const page = pageMode(theme, mode, isSystemDark);
+  const vars = useMemo(() => pageVars(theme, page), [theme, page]);
+  const tiles = useMemo(() => tileVars(theme), [theme]);
+
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    root.dataset.theme = page;
+    root.dataset.tiles = themeTone(theme) === "dark" ? "dark" : "light";
+    root.classList.toggle("themed-page", theme !== "classic");
+    // Also clears the background index.html sets before the first paint.
+    root.style.removeProperty("--canvas");
+    for (const [name, value] of Object.entries(vars))
+      root.style.setProperty(name, value);
+    return () => {
+      for (const name of Object.keys(vars)) root.style.removeProperty(name);
+    };
+  }, [page, theme, vars]);
+
+  const savedPage = pageMode(look.theme, mode, isSystemDark);
+  useEffect(() => {
+    const paint =
+      look.theme === "classic"
+        ? undefined
+        : {
+            mode: savedPage,
+            canvas: pageVars(look.theme, savedPage)["--canvas"],
+          };
+    write(
+      LOOK_KEY,
+      same(look, DEFAULT) ? null : JSON.stringify({ ...look, paint }),
+    );
+  }, [look, savedPage]);
+  useEffect(() => write(MODE_KEY, mode === "auto" ? null : mode), [mode]);
+
+  const change = useCallback(
+    (patch: LookPatch, words: string) =>
+      dispatch({ type: "change", patch, words }),
+    [],
+  );
+  const undo = useCallback(() => dispatch({ type: "undo" }), []);
+  const redo = useCallback(() => dispatch({ type: "redo" }), []);
+  const reset = useCallback(() => change(DEFAULT, "Page reset"), [change]);
+  const pressDoug = useCallback(() => {
+    setPreview(null);
+    dispatch({ type: "doug" });
+    setDougFound(true);
+    write(DOUG_KEY, "1");
+  }, []);
+
+  return {
+    look,
+    theme,
+    page,
+    mode,
+    tiles,
+    dougFound,
+    /** What the next undo and redo would act on, in words. */
+    undoes: past.at(-1)?.words,
+    redoes: future[0]?.words,
+    isDefault: same(look, DEFAULT),
+    change,
+    undo,
+    redo,
+    reset,
+    setMode,
+    setPreview,
+    pressDoug,
+  };
+}
+export type LookState = ReturnType<typeof useLook>;

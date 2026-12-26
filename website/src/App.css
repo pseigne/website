@@ -216,7 +216,7 @@ a:active .detail-indicator {
   padding: 32px;
 }
 .intro-copy {
-  font-size: clamp(18px, 1.7vw, 21px);
+  font-size: clamp(18px, calc(1.7 * var(--vw)), 21px);
   line-height: 1.48;
   font-weight: 550;
   letter-spacing: -0.45px;
@@ -297,20 +297,8 @@ a:active .detail-indicator {
   max-width: 100%;
   filter: drop-shadow(0 8px 9px #00000010);
 }
-.neon-art {
-  padding: 0;
-  margin: 18px -30px 20px;
-  overflow: hidden;
-}
-.neon-art img {
-  width: 100%;
-  max-width: none;
-  object-fit: cover;
-  object-position: center 43%;
-  border-radius: 0;
-}
 .coder-tile .project-caption h2 {
-  font-size: clamp(32px, 3vw, 42px);
+  font-size: clamp(32px, calc(3 * var(--vw)), 42px);
   letter-spacing: -1.3px;
 }
 .neon-tile .project-caption h2 {
@@ -522,7 +510,7 @@ a:active .detail-indicator {
   align-items: flex-start;
 }
 .contact-tile h2 {
-  font-size: clamp(32px, 3.5vw, 46px);
+  font-size: clamp(32px, calc(3.5 * var(--vw)), 46px);
   letter-spacing: -1.4px;
   margin: 20px 0 0;
 }
@@ -992,7 +980,7 @@ a:active .detail-indicator {
     opacity: 1;
   }
 }
-@media (max-width: 1023px) {
+:where(:root.board-under-1024) {
   .bento-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-rows: auto;
@@ -1027,10 +1015,6 @@ a:active .detail-indicator {
   .coder-art {
     height: 340px;
     padding: 0;
-  }
-  .neon-art {
-    margin-left: -25px;
-    margin-right: -25px;
   }
   .neon-tile .project-caption h2 {
     font-size: 26px;
@@ -1085,29 +1069,7 @@ a:active .detail-indicator {
     gap: 24px;
   }
 }
-@media (max-width: 599px) {
-  .site-shell {
-    padding: 0 14px;
-  }
-  .site-header {
-    height: 86px;
-    gap: 10px;
-  }
-  .wordmark {
-    font-size: 20px;
-    letter-spacing: -0.7px;
-  }
-  .site-header nav {
-    gap: 12px;
-    font-size: 12px;
-  }
-  .site-header nav a svg {
-    display: none;
-  }
-  .site-header .icon-button {
-    width: 44px;
-    height: 44px;
-  }
+:where(:root:not(.board-650)) {
   .bento-grid {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: "intro" "photo" "coder" "neon" "athletics" "education" "projects" "places" "contact";
@@ -1150,10 +1112,6 @@ a:active .detail-indicator {
   }
   .neon-tile {
     min-height: 350px;
-  }
-  .neon-art {
-    height: 170px;
-    flex: 1;
   }
   .tile-identity,
   .tile h2.tile-identity {
@@ -1199,6 +1157,30 @@ a:active .detail-indicator {
   .contact-tile h2 {
     font-size: 32px;
     letter-spacing: -1px;
+  }
+}
+@media (max-width: 599px) {
+  .site-shell {
+    padding: 0 14px;
+  }
+  .site-header {
+    height: 86px;
+    gap: 10px;
+  }
+  .wordmark {
+    font-size: 20px;
+    letter-spacing: -0.7px;
+  }
+  .site-header nav {
+    gap: 12px;
+    font-size: 12px;
+  }
+  .site-header nav a svg {
+    display: none;
+  }
+  .site-header .icon-button {
+    width: 44px;
+    height: 44px;
   }
   .site-footer {
     flex-wrap: wrap;
@@ -1249,6 +1231,15 @@ a:active .detail-indicator {
     font-size: 12px;
   }
 }
+:where(:root.board-under-360) {
+  .tile {
+    padding: 22px;
+  }
+  .photo-tile,
+  .athletics-tile {
+    padding: 0;
+  }
+}
 @media (max-width: 359px) {
   .wordmark {
     font-size: 18px;
@@ -1258,13 +1249,6 @@ a:active .detail-indicator {
   }
   .site-shell {
     padding: 0 10px;
-  }
-  .tile {
-    padding: 22px;
-  }
-  .photo-tile,
-  .athletics-tile {
-    padding: 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -1,48 +1,158 @@
-import { useRef } from "react";
-import { Link } from "react-router-dom";
 import {
-  ArrowUpRight,
-  ArrowRight,
-  Mail,
-  MapPin,
-  GraduationCap,
-  Layers,
-  FileText,
-  Moon,
-  Sun,
-} from "lucide-react";
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from "react";
+import {
+  AnimatePresence,
+  domAnimation,
+  LazyMotion,
+  useReducedMotion,
+} from "motion/react";
+import type { MotionStyle } from "motion/react";
+import * as m from "motion/react-m";
+import { Plus, Redo2, RotateCcw, Trash2, Undo2 } from "lucide-react";
 import { gsap } from "gsap";
 import { useGSAP } from "@gsap/react";
-import TypingRoles from "../components/TypingRoles";
-import Greeting from "../components/Greeting";
-import ExperienceDock from "../components/ExperienceDock";
-import SocialsTile from "../components/SocialsTile";
-import VideoPlayer from "../components/VideoPlayer";
-import DetailIndicator from "../components/DetailIndicator";
-import { linkedinUrl, mailtoUrl } from "../data/links";
+import MainNav from "../components/MainNav";
+import ThemePanel, { ThemeButton } from "../board/ThemePanel";
 import {
-  CoderArtwork,
-  NeonArtwork,
-  ProjectArtwork,
-  EducationArtwork,
-  RouteArtwork,
-  EnvelopeArtwork,
-  TrackArtwork,
-  SyllabusArtwork,
-  ResumeArtwork,
-} from "../components/TileArtwork";
+  arrange,
+  clampRect,
+  COLS,
+  FIT_ROWS,
+  homeBoard,
+  reading,
+  rowsOf,
+} from "../board/grid";
+import { TILE_IDS, TILES, type Rect, type TileId } from "../board/tiles";
+import { useBoardPointer, type Box, type Plan } from "../board/useBoardPointer";
+import type { LookState } from "../theme/useLook";
+import { homeTiles } from "./homeTiles";
 
 gsap.registerPlugin(useGSAP);
-const detailState = { fromPortfolio: true };
 
-export default function Home({
-  theme,
-  onToggleTheme,
-}: {
-  theme: string;
-  onToggleTheme: () => void;
-}) {
-  const root = useRef<HTMLElement>(null);
+const GAP = 10;
+const MARGIN = 12;
+/** The menu bar and the space around it. */
+const BAR = 68;
+/** The board needs at least this much width; narrower windows get the phone layout. */
+const MIN_WIDTH = { mouse: 600, touch: 1000 };
+/** Windows narrower than this show the whole board scaled down. */
+const DESIGN_WIDTH = 1280;
+/** The board fits its rows to the window, down to this height; then the page scrolls. */
+const MIN_HEIGHT = 700;
+const EDGES = ["n", "e", "s", "w", "ne", "nw", "sw", "se"];
+const SPRING = {
+  type: "spring",
+  stiffness: 380,
+  damping: 34,
+  mass: 0.9,
+} as const;
+const STILL = { duration: 0 };
+/** The phone's order until the visitor rearranges the board. */
+const PHONE_ORDER: TileId[] = [
+  "intro",
+  "photo",
+  "coder",
+  "neon",
+  "tools",
+  "resume",
+  "socials",
+  "athletics",
+  "syllabus",
+  "education",
+  "places",
+  "projects",
+  "contact",
+];
+const same = (a: unknown, b: unknown) =>
+  JSON.stringify(a) === JSON.stringify(b);
+
+function useWindowSize() {
+  const read = () =>
+    [document.documentElement.clientWidth, innerHeight] as const;
+  const [size, setSize] = useState(read);
+  useEffect(() => {
+    const update = () => setSize(read());
+    addEventListener("resize", update);
+    return () => removeEventListener("resize", update);
+  }, []);
+  return size;
+}
+
+/** Tiles are drawn at the size they were designed for, then zoomed to fit. */
+function zoomOf(id: TileId, w: number, h: number) {
+  const [, , homeW, homeH] = TILES[id].home;
+  return Math.max(0.74, Math.min(1.75, w / homeW, h / homeH));
+}
+
+export default function Home({ look: state }: { look: LookState }) {
+  const { look, change, undo, redo } = state;
+  const page = useRef<HTMLElement>(null);
+  const [toast, setToast] = useState<{
+    text: string;
+    canUndo: boolean;
+    key: number;
+  } | null>(null);
+  const [trayOpen, setTrayOpen] = useState(false);
+  const [panelOpen, setPanelOpen] = useState(false);
+  const closePanel = useCallback(() => setPanelOpen(false), []);
+
+  const [windowW, windowH] = useWindowSize();
+  const [touch] = useState(() => matchMedia("(pointer: coarse)").matches);
+  const reduced = useReducedMotion();
+  const wide = windowW >= (touch ? MIN_WIDTH.touch : MIN_WIDTH.mouse);
+  const scale = wide ? Math.min(1, windowW / DESIGN_WIDTH) : 1;
+  const viewW = windowW / scale;
+  // The menu bar and the margins are not scaled, so they come off the window first.
+  const roomH = (windowH - BAR - MARGIN) / scale + BAR + MARGIN;
+  const viewH = wide
+    ? Math.min(Math.max(MIN_HEIGHT, roomH), viewW * 0.8)
+    : windowH;
+
+  const shown = useMemo(
+    () => TILE_IDS.filter((id) => !look.hidden.includes(id)),
+    [look.hidden],
+  );
+  const board = useMemo(() => look.board ?? homeBoard(), [look.board]);
+  const rows = rowsOf(board);
+  const boardW = (windowW - 2 * MARGIN) / scale;
+  const cellW = (boardW + GAP) / COLS;
+  const cellH =
+    (viewH - BAR - MARGIN + GAP) / Math.min(FIT_ROWS, Math.max(3, rows));
+  const boxOf = ([x, y, w, h]: Rect): Box => ({
+    left: x * cellW,
+    top: y * cellH,
+    width: w * cellW - GAP,
+    height: h * cellH - GAP,
+  });
+
+  // The tiles' styles follow the board's size, not the window's: see board.css.
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    const layout = {
+      "board-wide": wide,
+      "board-short": wide && viewH <= 800,
+      "board-650": wide || windowW >= 650,
+      "board-under-1024": !wide && windowW < 1024,
+      "board-under-360": !wide && windowW < 360,
+    };
+    for (const [name, on] of Object.entries(layout))
+      root.classList.toggle(name, on);
+    root.style.setProperty("--vw", `${viewW / 100}px`);
+    root.style.setProperty("--vh", `${viewH / 100}px`);
+    return () => {
+      root.classList.remove(...Object.keys(layout));
+      root.style.removeProperty("--vw");
+      root.style.removeProperty("--vh");
+    };
+  }, [wide, viewW, viewH, windowW]);
+
   useGSAP(
     () => {
       const media = gsap.matchMedia();
@@ -58,243 +168,361 @@ export default function Home({
       });
       return () => media.revert();
     },
-    { scope: root },
+    { scope: page },
   );
 
+  const say = (text: string, canUndo = false) =>
+    setToast((last) => ({ text, canUndo, key: (last?.key ?? 0) + 1 }));
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(null), 4500);
+    return () => clearTimeout(timer);
+  }, [toast]);
+  const undoAndSay = () => {
+    if (!state.undoes) return;
+    say(`Undid: ${state.undoes}`);
+    undo();
+  };
+  const redoAndSay = () => {
+    if (!state.redoes) return;
+    say(`Redid: ${state.redoes}`);
+    redo();
+  };
+
+  const plan = (id: TileId, rect: Rect): Plan | null => {
+    const [, , w, h] = rect;
+    const [, , wasW, wasH] = board[id]!;
+    const sized =
+      w === wasW && h === wasH ? look.sized : { ...look.sized, [id]: [w, h] };
+    const next = arrange(shown, board, sized, { id, rect });
+    return next && { board: next, sized, rect };
+  };
+  const drop = (id: TileId, next: Plan, resized: boolean) => {
+    setToast(null);
+    change(
+      {
+        board: same(next.board, homeBoard()) ? null : next.board,
+        sized: next.sized,
+      },
+      `${TILES[id].name} ${resized ? "resized" : "moved"}`,
+    );
+  };
+  const hide = (id: TileId) => {
+    const next = arrange(
+      shown.filter((other) => other !== id),
+      board,
+      look.sized,
+    );
+    if (id === "intro" || !next) return;
+    const words = `${TILES[id].name} hidden`;
+    change({ hidden: [...look.hidden, id], board: next }, words);
+    say(words, true);
+  };
+  const restore = (id: TileId) => {
+    const hidden = look.hidden.filter((other) => other !== id);
+    const next = arrange(
+      TILE_IDS.filter((other) => !hidden.includes(other)),
+      { ...board, [id]: TILES[id].home },
+      look.sized,
+    );
+    if (!next) return;
+    const words = `${TILES[id].name} added`;
+    change({ hidden, board: same(next, homeBoard()) ? null : next }, words);
+    say(words, true);
+    if (!hidden.length) setTrayOpen(false);
+  };
+  const reset = () => {
+    state.reset();
+    setTrayOpen(false);
+    say("Page reset", true);
+  };
+
+  const { active, bin } = useBoardPointer({
+    enabled: wide,
+    geometry: { cellW, cellH, gap: GAP, scale },
+    rows,
+    boxOf: (id) => boxOf(board[id]!),
+    rectOf: (id) => board[id]!,
+    plan,
+    onStart: () => {
+      setToast(null);
+      setTrayOpen(false);
+      setPanelOpen(false);
+    },
+    onDrop: drop,
+    onHide: hide,
+  });
+
+  const nudge = (event: KeyboardEvent, id: TileId) => {
+    if (event.key === "Delete" || event.key === "Backspace") {
+      hide(id);
+      return;
+    }
+    const step = {
+      ArrowLeft: [-1, 0],
+      ArrowRight: [1, 0],
+      ArrowUp: [0, -1],
+      ArrowDown: [0, 1],
+    }[event.key];
+    if (!step) return;
+    event.preventDefault();
+    const [x, y, w, h] = board[id]!;
+    const [dx, dy] = step;
+    const resize = event.shiftKey;
+    const rect = clampRect(
+      id,
+      resize ? [x, y, w + dx, h + dy] : [x + dx, y + dy, w, h],
+      rows,
+    );
+    const next = same(rect, board[id]) ? null : plan(id, rect);
+    if (!next) return;
+    drop(id, next, resize);
+    say(
+      `${TILES[id].name} ${resize ? `resized to ${rect[2]} by ${rect[3]}` : `moved to column ${rect[0] + 1}, row ${rect[1] + 1}`}`,
+    );
+  };
+
+  useEffect(() => {
+    const shortcuts = (event: globalThis.KeyboardEvent) => {
+      if (event.key === "Escape") setTrayOpen(false);
+      const key = event.key.toLowerCase();
+      if (
+        !(event.metaKey || event.ctrlKey) ||
+        event.altKey ||
+        (key !== "z" && key !== "y")
+      )
+        return;
+      // Leave undo alone in a dialog or a text field.
+      if ((event.target as Element).closest?.("dialog, input, textarea"))
+        return;
+      event.preventDefault();
+      if (event.shiftKey || key === "y") redoAndSay();
+      else undoAndSay();
+    };
+    addEventListener("keydown", shortcuts);
+    return () => removeEventListener("keydown", shortcuts);
+  });
+
+  const tiles = homeTiles({
+    themeButton: (
+      <ThemeButton
+        look={state}
+        open={panelOpen}
+        onClick={() => setPanelOpen(!panelOpen)}
+      />
+    ),
+    onDoug: state.pressDoug,
+  });
+  const cellClass = (id: TileId) => (state.tiles[id] ? "cell themed" : "cell");
+  const current = active?.plan?.board ?? board;
+  const stageH = Math.max(rows, rowsOf(current)) * cellH - GAP;
+  const move = reduced ? STILL : SPRING;
+  const hasHistory = !!state.undoes || !!state.redoes || !state.isDefault;
+
   return (
-    <main
-      ref={root}
-      id="main-content"
-      tabIndex={-1}
-      className="bento-grid board"
-    >
-      <section className="tile introduction" aria-labelledby="intro-title">
-        <div className="intro-topline">
-          <button
-            className="icon-button theme-toggle"
-            onClick={onToggleTheme}
-            aria-label={`Switch to ${theme === "light" ? "dark" : "light"} mode`}
-          >
-            {theme === "light" ? (
-              <Moon size={18} aria-hidden="true" />
-            ) : (
-              <Sun size={18} aria-hidden="true" />
-            )}
-          </button>
+    <LazyMotion features={domAnimation} strict>
+      <header className="top-navigation home-navigation">
+        <div className="bar-left">
+          {hasHistory ? (
+            <>
+              <button
+                className="bar-button icon"
+                aria-label="Undo"
+                title="Undo"
+                disabled={!state.undoes}
+                onClick={undoAndSay}
+              >
+                <Undo2 size={17} aria-hidden="true" />
+              </button>
+              <button
+                className="bar-button icon"
+                aria-label="Redo"
+                title="Redo"
+                disabled={!state.redoes}
+                onClick={redoAndSay}
+              >
+                <Redo2 size={17} aria-hidden="true" />
+              </button>
+              <button
+                className="bar-button"
+                disabled={state.isDefault}
+                onClick={reset}
+              >
+                <RotateCcw size={16} aria-hidden="true" />
+                Reset
+              </button>
+            </>
+          ) : (
+            wide && (
+              <p className="board-hint">
+                {touch
+                  ? "Hold a tile to move it."
+                  : "Drag tiles to move them. Pull an edge to resize."}
+              </p>
+            )
+          )}
         </div>
-        <div className="intro-copy">
-          <Greeting />
-          <p>
-            Associate engineer at{" "}
-            <span className="inline-brand">
-              <img src="/logos/neon.png" alt="" width="20" height="20" />
-              Neon.ai
-            </span>
-            , working across sales and marketing. Master’s student in public
-            policy at{" "}
-            <span className="inline-brand">
-              <img src="/logos/uva.ico" alt="" width="20" height="20" />
-              UVA
-            </span>
-            .
-          </p>
+        <MainNav home />
+        <div className="bar-right">
+          {look.hidden.length > 0 && (
+            <div className="hidden-tray">
+              <button
+                className="bar-button"
+                aria-expanded={trayOpen}
+                onClick={() => setTrayOpen(!trayOpen)}
+              >
+                {look.hidden.length} hidden
+              </button>
+              {trayOpen && (
+                <div className="tray-panel">
+                  {look.hidden.map((id) => (
+                    <button
+                      key={id}
+                      className="bar-button"
+                      onClick={() => restore(id)}
+                    >
+                      <Plus size={15} aria-hidden="true" />
+                      {TILES[id].name}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
         </div>
-        <TypingRoles />
-        <Link className="intro-about-link" to="/about" state={detailState}>
-          More about me →
-        </Link>
-      </section>
+      </header>
 
-      <figure className="tile photo-tile">
-        <img
-          className="photo-default"
-          src="/images/pierce.webp"
-          alt="Pierce with his Wisconsin track coaches at the track"
-          width="1200"
-          height="800"
-          fetchPriority="high"
-        />
-        <img
-          className="photo-hover"
-          src="/images/pierce-hover.jpg"
-          alt=""
-          aria-hidden="true"
-          width="1086"
-          height="724"
-        />
-      </figure>
-
-      <Link
-        className="tile coder-tile project-tile"
-        to="/projects/coder-cards"
-        state={detailState}
-        aria-label="Explore Coder Cards"
-      >
-        <div className="tile-heading">
-          <span className="tile-identity">
-            <img src="/logos/coder.svg" alt="" width="24" height="24" />
-            Coder Cards
-          </span>
-          <DetailIndicator />
-        </div>
-        <CoderArtwork />
-        <div className="project-caption">
-          <h2>Your GitHub Identity</h2>
-          <p>Product design & frontend</p>
-        </div>
-      </Link>
-
-      <Link
-        className="tile neon-tile project-tile"
-        to="/projects/neon-ai"
-        state={detailState}
-        aria-label="Explore Neon.ai Website"
-      >
-        <div className="tile-heading">
-          <span className="tile-identity">
-            <img src="/logos/neon.png" alt="" width="24" height="24" />
-            Neon.ai Website
-          </span>
-          <DetailIndicator />
-        </div>
-        <NeonArtwork />
-        <div className="project-caption">
-          <h2>A ground-up redesign of Neon’s website.</h2>
-          <p>Website design</p>
-        </div>
-      </Link>
-
-      <section className="tile athletics-tile">
-        <VideoPlayer compact playOnHover />
-        <TrackArtwork />
-        <Link
-          className="athletics-detail"
-          to="/athletics"
-          state={detailState}
-          aria-label="Explore athletics"
+      {wide ? (
+        <main
+          ref={page}
+          id="main-content"
+          tabIndex={-1}
+          style={{ height: stageH * scale }}
         >
-          <DetailIndicator />
-        </Link>
-        <div className="athletics-copy">
-          <span className="small-label">Track & cross country</span>
-          <h2>Running</h2>
+          <div
+            className="bento-grid board free"
+            style={{
+              width: boardW,
+              height: stageH,
+              transform: scale < 1 ? `scale(${scale})` : undefined,
+            }}
+          >
+            {active?.plan && (
+              <m.div
+                className="drop-slot"
+                initial={false}
+                animate={boxOf(active.plan.rect)}
+                transition={move}
+              />
+            )}
+            <AnimatePresence initial={false}>
+              {shown.map((id) => {
+                const held = active?.id === id ? active : null;
+                const rect = current[id]!;
+                const [, , w, h] = rect;
+                const box = held?.free ?? boxOf(rect);
+                return (
+                  <m.div
+                    key={id}
+                    data-tile={id}
+                    data-w={w}
+                    data-h={h}
+                    className={held ? `${cellClass(id)} held` : cellClass(id)}
+                    style={
+                      {
+                        ...state.tiles[id],
+                        "--zoom": zoomOf(id, w, h),
+                        transformOrigin:
+                          held && !held.edge ? held.origin : undefined,
+                      } as MotionStyle
+                    }
+                    initial={
+                      reduced ? false : { ...box, opacity: 0, scale: 0.94 }
+                    }
+                    animate={{
+                      ...box,
+                      opacity: held?.overBin ? 0.75 : 1,
+                      scale: held?.overBin ? 0.45 : 1,
+                    }}
+                    exit={{
+                      opacity: 0,
+                      scale: 0.4,
+                      transition: { duration: reduced ? 0 : 0.16 },
+                    }}
+                    transition={
+                      held ? { ...STILL, scale: move, opacity: move } : move
+                    }
+                  >
+                    <div className="cell-body">{tiles[id]}</div>
+                    {EDGES.map((edge) => (
+                      <span
+                        key={edge}
+                        className="edge"
+                        data-edge={edge}
+                        aria-hidden="true"
+                      />
+                    ))}
+                    <button
+                      className="tile-keys"
+                      aria-label={`Arrange ${TILES[id].name}. Arrow keys move it, Shift and arrow keys resize it${id === "intro" ? "" : ", Delete hides it"}.`}
+                      onKeyDown={(event) => nudge(event, id)}
+                    >
+                      Arrow keys move, Shift resizes
+                    </button>
+                  </m.div>
+                );
+              })}
+            </AnimatePresence>
+          </div>
+        </main>
+      ) : (
+        <main
+          ref={page}
+          id="main-content"
+          tabIndex={-1}
+          className="bento-grid board flow"
+        >
+          {(look.board ? reading(board) : PHONE_ORDER)
+            .filter((id) => shown.includes(id))
+            .map((id) => (
+              <div
+                key={id}
+                data-tile={id}
+                className={cellClass(id)}
+                style={state.tiles[id]}
+              >
+                <div className="cell-body">{tiles[id]}</div>
+              </div>
+            ))}
+        </main>
+      )}
+
+      {active && !active.edge && active.id !== "intro" && (
+        <div
+          ref={bin}
+          className="board-bin"
+          data-over={active.overBin || undefined}
+        >
+          <Trash2 size={21} strokeWidth={2.4} aria-hidden="true" />
+          {active.overBin ? "Release to hide" : "Drag here to hide"}
         </div>
-      </section>
-
-      <Link
-        className="tile education-tile"
-        to="/education"
-        state={detailState}
-        aria-label="Explore education and coursework"
-      >
-        <h2 id="education-title" className="tile-identity">
-          <GraduationCap size={20} strokeWidth={1.7} aria-hidden="true" />
-          Education
-        </h2>
-        <DetailIndicator />
-        <EducationArtwork />
-      </Link>
-
-      <Link
-        className="tile all-projects-tile"
-        to="/projects"
-        state={detailState}
-        aria-label="Explore all projects"
-      >
-        <div className="tile-heading">
-          <span className="tile-identity">
-            <Layers size={20} strokeWidth={1.7} aria-hidden="true" />
-            Projects
-          </span>
-          <DetailIndicator />
-        </div>
-        <ProjectArtwork />
-        <div className="project-caption">
-          <h2>More things I’ve made.</h2>
-          <p>Code, data & history.</p>
-        </div>
-      </Link>
-
-      <section className="tile places-tile">
-        <h2 className="tile-identity">
-          <MapPin size={20} strokeWidth={1.7} aria-hidden="true" />
-          Location
-        </h2>
-        <RouteArtwork />
-      </section>
-
-      <section className="tile contact-tile">
-        <span className="tile-identity">
-          <Mail size={20} strokeWidth={1.7} aria-hidden="true" />
-          Say hello
-        </span>
-        <h2>Send me a message</h2>
-        <div className="contact-bottom">
-          <div className="contact-actions">
-            <a className="contact-email" href={mailtoUrl}>
-              Email me <ArrowRight size={17} aria-hidden="true" />
-            </a>
-            <a
-              className="contact-email contact-linkedin"
-              href={linkedinUrl}
-              target="_blank"
-              rel="noreferrer"
+      )}
+      {panelOpen && <ThemePanel look={state} onClose={closePanel} />}
+      {toast && !active && (
+        <div className="board-toast" role="status" key={toast.key}>
+          <span>{toast.text}</span>
+          {toast.canUndo && (
+            <button
+              onClick={() => {
+                undo();
+                setToast(null);
+              }}
             >
-              LinkedIn <ArrowUpRight size={17} aria-hidden="true" />
-              <span className="sr-only"> (opens in a new tab)</span>
-            </a>
-          </div>
-          <div className="contact-graphic">
-            <EnvelopeArtwork />
-          </div>
+              Undo
+            </button>
+          )}
         </div>
-      </section>
-
-      <section className="tile tools-tile" aria-labelledby="tools-title">
-        <h2 id="tools-title">Experience with</h2>
-        <ExperienceDock />
-      </section>
-
-      <section className="tile resume-tile">
-        <Link className="resume-link" to="/resume" state={detailState}>
-          <ArrowUpRight
-            className="shortcut-arrow"
-            size={19}
-            aria-hidden="true"
-          />
-          <FileText size={28} strokeWidth={1.5} aria-hidden="true" />
-          <span>Résumé</span>
-          <ResumeArtwork />
-        </Link>
-        <footer className="board-meta">
-          <span>© {new Date().getFullYear()}</span>
-          <Link to="/archive">
-            Previous versions <ArrowUpRight size={11} aria-hidden="true" />
-          </Link>
-        </footer>
-      </section>
-
-      <SocialsTile />
-
-      <Link
-        className="tile syllabus-tile project-tile"
-        to="/projects/syllabus-analyzer"
-        state={detailState}
-        aria-label="Explore Syllabus Analyzer"
-      >
-        <div className="tile-heading">
-          <span className="tile-identity">
-            <FileText size={20} strokeWidth={1.7} aria-hidden="true" />
-            Syllabus Analyzer
-          </span>
-          <DetailIndicator />
-        </div>
-        <SyllabusArtwork />
-        <div className="project-caption">
-          <h2>Every syllabus in one place.</h2>
-          <p>Full-stack development</p>
-        </div>
-      </Link>
-    </main>
+      )}
+    </LazyMotion>
   );
 }

@@ -3,7 +3,7 @@ import { gsap } from "gsap";
 
 const wavePoses = [3, 2, 1, 2];
 
-export default function Greeting() {
+export default function Greeting({ onDoug }: { onDoug: () => void }) {
   const root = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
 
@@ -57,6 +57,40 @@ export default function Greeting() {
       wave.play();
     };
     const target = root.current!;
+    const doug = target.querySelector<HTMLElement>(".greeting-doug")!;
+    // Pressed, Doug hops and waves while the page turns yellow.
+    const press = () => {
+      if (!ready || motion.matches) return;
+      gsap.fromTo(
+        doug,
+        { y: 0, scaleX: 1.12, scaleY: 0.84 },
+        {
+          keyframes: [
+            {
+              y: -22,
+              scaleX: 0.95,
+              scaleY: 1.07,
+              duration: 0.16,
+              ease: "power2.out",
+            },
+            {
+              y: 0,
+              scaleX: 1.1,
+              scaleY: 0.88,
+              duration: 0.15,
+              ease: "power2.in",
+            },
+            { scaleX: 1, scaleY: 1, duration: 0.3, ease: "back.out(3)" },
+          ],
+          transformOrigin: "50% 100%",
+          overwrite: true,
+        },
+      );
+      if (entrance?.isActive() || wave?.isActive()) return;
+      wave = createWave();
+      wave.play();
+    };
+    doug.addEventListener("click", press);
     target.addEventListener("pointerenter", hover);
     motion.addEventListener("change", reset);
     Promise.all([
@@ -102,6 +136,8 @@ export default function Greeting() {
     return () => {
       alive = false;
       reset();
+      gsap.killTweensOf(doug);
+      doug.removeEventListener("click", press);
       target.removeEventListener("pointerenter", hover);
       motion.removeEventListener("change", reset);
     };
@@ -109,7 +145,12 @@ export default function Greeting() {
 
   return (
     <div ref={root} className="greeting-with-doug">
-      <span className="greeting-doug" role="img" aria-label="Doug the Duck">
+      <button
+        type="button"
+        className="greeting-doug"
+        aria-label="Doug the Duck"
+        onClick={onDoug}
+      >
         {[0, 1, 2, 3].map((frame) => (
           <img
             key={frame}
@@ -120,7 +161,7 @@ export default function Greeting() {
             height="256"
           />
         ))}
-      </span>
+      </button>
       <h1 id="intro-title" className="greeting" ref={heading}>
         Hello,
         <br />

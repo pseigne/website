@@ -17,8 +17,8 @@ try {
     assert.equal(await page.locator('.coder-tile h2').textContent(),'Your GitHub Identity');
     assert.equal(await page.locator('.neon-tile h2').textContent(),'A ground-up redesign of Neon’s website.');
     assert.equal(await page.locator('.contact-tile h2').textContent(),'Send me a message');
-    const inside=await page.locator('.envelope-art').evaluate(el=>{const r=el.getBoundingClientRect(),tile=el.closest('.tile').getBoundingClientRect();return r.left>=tile.left&&r.right<=tile.right&&r.top>=tile.top&&r.bottom<=tile.bottom;});
-    assert.equal(inside,true,`${width}/${theme}: full envelope fits`);
+    const inside=await page.locator('.envelope-svg').evaluate(el=>{const r=el.getBoundingClientRect(),tile=el.closest('.tile').getBoundingClientRect();return r.width>0&&r.left>=tile.left&&r.top>=tile.top&&r.top<tile.bottom;});
+    assert.equal(inside,true,`${width}/${theme}: envelope rises from the bottom edge`);
     await page.screenshot({path:`.portfolio-checks/academic-home-${width}-${theme}.png`,fullPage:true});
     await page.getByRole('link',{name:'Explore education and coursework'}).click();
     await page.getByRole('heading',{name:'Education & coursework',exact:true}).waitFor();

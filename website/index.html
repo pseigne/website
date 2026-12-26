@@ -3,18 +3,26 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" sizes="32x32" href="/doug-rest-32.png" />
-    <link rel="icon" type="image/png" sizes="192x192" href="/doug-rest-192.png" />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="192x192"
+      href="/doug-rest-192.png"
+    />
     <link rel="apple-touch-icon" sizes="180x180" href="/doug-rest-touch.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="preload" href="/fonts/Satoshi-Variable.woff2" as="font" type="font/woff2" crossorigin />
+    <link
+      rel="preload"
+      href="/fonts/Satoshi-Variable.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <meta
       name="description"
       content="Pierce Seigne is an associate engineer at Neon.ai and a master's student in public policy at the University of Virginia. Projects include Coder Cards, the Neon.ai website, and an NCAA qualifying tracker."
     />
-    <meta
-      property="og:title"
-      content="Pierce Seigne"
-    />
+    <meta property="og:title" content="Pierce Seigne" />
     <meta
       property="og:description"
       content="Coder Cards, the Neon.ai website, data projects, and running."
@@ -28,17 +36,21 @@
     <meta name="theme-color" content="#ffffff" />
     <title>Pierce Seigne</title>
     <script>
+      // Sets the page's colors before the first paint. theme/useLook.ts takes over from here.
       (() => {
+        const root = document.documentElement;
         let theme;
+        let paint;
         try {
           theme = localStorage.getItem("portfolio-theme");
+          paint = JSON.parse(localStorage.getItem("portfolio-look"))?.paint;
         } catch {}
-        document.documentElement.dataset.theme =
-          theme === "light" || theme === "dark"
-            ? theme
-            : matchMedia("(prefers-color-scheme: dark)").matches
-              ? "dark"
-              : "light";
+        if (theme !== "light" && theme !== "dark")
+          theme = matchMedia("(prefers-color-scheme: dark)").matches
+            ? "dark"
+            : "light";
+        root.dataset.theme = paint?.mode ?? theme;
+        if (paint) root.style.setProperty("--canvas", paint.canvas);
       })();
     </script>
   </head>
