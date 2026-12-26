@@ -8,13 +8,15 @@ import {
   useSyncExternalStore,
 } from "react";
 import { arrange, homeBoard, type Board, type Sized } from "../board/grid";
-import { isTile, TILE_IDS, type TileId } from "../board/tiles";
+import { isTile, TILE_IDS, TILES, type TileId } from "../board/tiles";
+import { LAYOUTS, type VisitorId } from "../board/visitors";
 import { isTheme, themeTone, type ThemeId } from "./cardTheme";
 import { pageMode, pageVars, tileVars, type Mode } from "./look";
 
 /** Everything a visitor can change about the homepage. Undo covers all of it. */
 export type Look = {
   theme: ThemeId;
+  visitor: VisitorId;
   /** The theme to go back to when Doug is pressed again. */
   before: ThemeId | null;
   hidden: TileId[];
@@ -24,12 +26,26 @@ export type Look = {
 };
 export type LookPatch = Partial<Look>;
 
+/** The tiles, places and sizes one kind of visitor starts with. */
+export function visitorLook(visitor: VisitorId) {
+  const board = LAYOUTS[visitor];
+  const sized: Sized = {};
+  for (const id of Object.keys(board) as TileId[]) {
+    const [, , w, h] = board[id]!;
+    const [, , homeW, homeH] = TILES[id].home;
+    if (w !== homeW || h !== homeH) sized[id] = [w, h];
+  }
+  return {
+    visitor,
+    hidden: TILE_IDS.filter((id) => !board[id]),
+    board: visitor === "all" ? null : board,
+    sized,
+  };
+}
 const DEFAULT: Look = {
   theme: "classic",
   before: null,
-  hidden: [],
-  board: null,
-  sized: {},
+  ...visitorLook("all"),
 };
 // index.html reads the first two before the first paint.
 const LOOK_KEY = "portfolio-look";
@@ -70,6 +86,13 @@ function loadLook(): Look {
   } catch {
     return DEFAULT;
   }
+  // Saved before the page asked who is visiting: keep the theme, start with the new tiles.
+  if (!Object.hasOwn(LAYOUTS, saved.visitor as string))
+    return {
+      ...DEFAULT,
+      theme: isTheme(saved.theme) ? saved.theme : "classic",
+      before: isTheme(saved.before) ? saved.before : null,
+    };
   const hidden: TileId[] = Array.isArray(saved.hidden)
     ? saved.hidden.filter(isTile).filter((id) => id !== "intro")
     : [];
@@ -89,6 +112,7 @@ function loadLook(): Look {
   return {
     theme: isTheme(saved.theme) ? saved.theme : "classic",
     before: isTheme(saved.before) ? saved.before : null,
+    visitor: saved.visitor as VisitorId,
     hidden,
     board,
     sized,
@@ -206,7 +230,10 @@ export function useLook() {
   );
   const undo = useCallback(() => dispatch({ type: "undo" }), []);
   const redo = useCallback(() => dispatch({ type: "redo" }), []);
-  const reset = useCallback(() => change(DEFAULT, "Page reset"), [change]);
+  const reset = useCallback(
+    () => change({ ...DEFAULT, ...visitorLook(look.visitor) }, "Page reset"),
+    [change, look.visitor],
+  );
   const pressDoug = useCallback(() => {
     setPreview(null);
     dispatch({ type: "doug" });
@@ -224,7 +251,7 @@ export function useLook() {
     /** What the next undo and redo would act on, in words. */
     undoes: past.at(-1)?.words,
     redoes: future[0]?.words,
-    isDefault: same(look, DEFAULT),
+    isDefault: same(look, { ...DEFAULT, ...visitorLook(look.visitor) }),
     change,
     undo,
     redo,

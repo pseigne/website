@@ -4,17 +4,18 @@ import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 const url = process.env.PORTFOLIO_URL || 'http://127.0.0.1:5173';
 await mkdir('.portfolio-checks', { recursive: true });
+// Skips the opening question.
+const met = () => localStorage.setItem('portfolio-visitor-met', '1');
 const browser = await chromium.launch({channel:'chrome',headless:true});
 try {
   for (const [width,height,theme] of [[375,900,'light'],[375,900,'dark'],[1280,720,'light'],[1366,768,'dark'],[1920,1080,'light']]) {
     const context=await browser.newContext({viewport:{width,height},colorScheme:theme,reducedMotion:'reduce'});
+    await context.addInitScript(met);
     const page=await context.newPage();const errors=[];page.on('pageerror',error=>errors.push(error.message));
     await page.goto(url);await page.evaluate(()=>document.fonts.ready);
     assert.equal(await page.getByRole('link',{name:'Work',exact:true}).count(),0);
-    assert.equal(await page.locator('.typed').textContent(),'Developer');
-    assert.equal(await page.locator('.typing-cursor').evaluate(el=>getComputedStyle(el).animationName),'none');
     assert.equal(await page.locator('.coder-tile .tile-identity').innerText(),'Coder Cards');
-    assert.equal(await page.locator('.coder-tile h2').textContent(),'Your GitHub Identity');
+    assert.equal(await page.locator('.coder-tile h2').textContent(),'Nearly 1,000 cards made.');
     assert.equal(await page.locator('.neon-tile h2').textContent(),'A ground-up redesign of Neon’s website.');
     assert.equal(await page.locator('.contact-tile h2').textContent(),'Send me a message');
     const inside=await page.locator('.envelope-svg').evaluate(el=>{const r=el.getBoundingClientRect(),tile=el.closest('.tile').getBoundingClientRect();return r.width>0&&r.left>=tile.left&&r.top>=tile.top&&r.top<tile.bottom;});
@@ -47,8 +48,4 @@ try {
     console.log(`PASS ${width}px ${theme}: contact artwork, coursework links, language filters, accessibility, focus`);
     await context.close();
   }
-  const page=await browser.newPage({reducedMotion:'no-preference'});await page.goto(url);
-  await page.waitForFunction(()=>document.querySelector('.typed')?.textContent==='Economist');
-  await page.waitForFunction(()=>document.querySelector('.typed')?.textContent==='Historian');
-  console.log('PASS original typing/deleting sequence');
 } finally {await browser.close();}

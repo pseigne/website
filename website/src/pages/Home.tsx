@@ -33,6 +33,9 @@ import { TILE_IDS, TILES, type Rect, type TileId } from "../board/tiles";
 import { useBoardPointer, type Box, type Plan } from "../board/useBoardPointer";
 import type { LookState } from "../theme/useLook";
 import { homeTiles } from "./homeTiles";
+import Welcome from "../components/Welcome";
+import { LAYOUTS, VISITORS, type VisitorId } from "../board/visitors";
+import { visitorLook } from "../theme/useLook";
 
 gsap.registerPlugin(useGSAP);
 
@@ -60,6 +63,8 @@ const PHONE_ORDER: TileId[] = [
   "photo",
   "coder",
   "neon",
+  "songs",
+  "study",
   "tools",
   "resume",
   "socials",
@@ -70,6 +75,12 @@ const PHONE_ORDER: TileId[] = [
   "projects",
   "contact",
 ];
+/** The introduction, the three best tiles, then the résumé, then the rest. */
+const phoneOrder = (ids: TileId[]): TileId[] => {
+  const early: TileId[] = ["intro", "resume", "socials"];
+  const rest = ids.filter((id) => !early.includes(id));
+  return ["intro", ...rest.slice(0, 3), "resume", "socials", ...rest.slice(3)];
+};
 const same = (a: unknown, b: unknown) =>
   JSON.stringify(a) === JSON.stringify(b);
 
@@ -92,7 +103,13 @@ function zoomOf(id: TileId, w: number, h: number) {
 }
 
 export default function Home({ look: state }: { look: LookState }) {
-  const { look, change, undo, redo } = state;
+  const { change, undo, redo } = state;
+  // The answer being pointed at in the welcome, shown but not saved.
+  const [peek, setPeek] = useState<VisitorId | null>(null);
+  const look = useMemo(
+    () => (peek ? { ...state.look, ...visitorLook(peek) } : state.look),
+    [peek, state.look],
+  );
   const page = useRef<HTMLElement>(null);
   const [toast, setToast] = useState<{
     text: string;
@@ -120,6 +137,27 @@ export default function Home({ look: state }: { look: LookState }) {
     [look.hidden],
   );
   const board = useMemo(() => look.board ?? homeBoard(), [look.board]);
+  const [asking, setAsking] = useState(() => {
+    try {
+      return !localStorage.getItem("portfolio-visitor-met");
+    } catch {
+      return true;
+    }
+  });
+  useEffect(() => {
+    if (asking) return;
+    try {
+      localStorage.setItem("portfolio-visitor-met", "1");
+    } catch {
+      /* It asks again next time. */
+    }
+  }, [asking]);
+  const meet = (id: VisitorId) => {
+    setPeek(null);
+    setAsking(false);
+    if (id === state.look.visitor) return;
+    change(visitorLook(id), `Showing ${VISITORS[id].short.toLowerCase()}`);
+  };
   const rows = rowsOf(board);
   const boardW = (windowW - 2 * MARGIN) / scale;
   const cellW = (boardW + GAP) / COLS;
@@ -201,7 +239,7 @@ export default function Home({ look: state }: { look: LookState }) {
     setToast(null);
     change(
       {
-        board: same(next.board, homeBoard()) ? null : next.board,
+        board: same(next.board, LAYOUTS.all) ? null : next.board,
         sized: next.sized,
       },
       `${TILES[id].name} ${resized ? "resized" : "moved"}`,
@@ -312,6 +350,8 @@ export default function Home({ look: state }: { look: LookState }) {
       />
     ),
     onDoug: state.pressDoug,
+    visitor: look.visitor,
+    onVisitor: meet,
   });
   const cellClass = (id: TileId) => (state.tiles[id] ? "cell themed" : "cell");
   const current = active?.plan?.board ?? board;
@@ -364,6 +404,9 @@ export default function Home({ look: state }: { look: LookState }) {
         </div>
         <MainNav home />
         <div className="bar-right">
+          <button className="bar-button" onClick={() => setAsking(true)}>
+            Who’s visiting?
+          </button>
           {look.hidden.length > 0 && (
             <div className="hidden-tray">
               <button
@@ -371,7 +414,8 @@ export default function Home({ look: state }: { look: LookState }) {
                 aria-expanded={trayOpen}
                 onClick={() => setTrayOpen(!trayOpen)}
               >
-                {look.hidden.length} hidden
+                <Plus size={16} aria-hidden="true" />
+                More tiles
               </button>
               {trayOpen && (
                 <div className="tray-panel">
@@ -482,7 +526,7 @@ export default function Home({ look: state }: { look: LookState }) {
           tabIndex={-1}
           className="bento-grid board flow"
         >
-          {(look.board ? reading(board) : PHONE_ORDER)
+          {(look.board ? phoneOrder(reading(board)) : PHONE_ORDER)
             .filter((id) => shown.includes(id))
             .map((id) => (
               <div
@@ -506,6 +550,17 @@ export default function Home({ look: state }: { look: LookState }) {
           <Trash2 size={21} strokeWidth={2.4} aria-hidden="true" />
           {active.overBin ? "Release to hide" : "Drag here to hide"}
         </div>
+      )}
+      {asking && (
+        <Welcome
+          visitor={look.visitor}
+          onPreview={setPeek}
+          onPick={meet}
+          onClose={() => {
+            setPeek(null);
+            setAsking(false);
+          }}
+        />
       )}
       {panelOpen && <ThemePanel look={state} onClose={closePanel} />}
       {toast && !active && (

@@ -6,10 +6,13 @@ import assert from "node:assert/strict";
 const url = process.env.PORTFOLIO_URL || "http://127.0.0.1:5173";
 const output = new URL("../../.portfolio-checks/", import.meta.url).pathname;
 await mkdir(output, { recursive: true });
+// Skips the opening question.
+const met = () => localStorage.setItem("portfolio-visitor-met", "1");
 const browser = await chromium.launch({ channel: "chrome", headless: true });
 try {
   // A cold expansion must work without fetching another JavaScript module.
   const expansionContext = await browser.newContext();
+  await expansionContext.addInitScript(met);
   const expansionPage = await expansionContext.newPage();
   const expansionErrors = [];
   expansionPage.on("pageerror", (error) => expansionErrors.push(error.message));
@@ -44,6 +47,7 @@ try {
         colorScheme: theme,
         reducedMotion: "reduce",
       });
+      await context.addInitScript(met);
       const page = await context.newPage();
       const errors = [];
       page.on("pageerror", (error) => errors.push(error.message));
@@ -121,6 +125,7 @@ try {
         colorScheme: theme,
         reducedMotion: "reduce",
       });
+      await context.addInitScript(met);
       const page = await context.newPage();
       await page.goto(url);
       await page.evaluate(async () => {
@@ -211,6 +216,7 @@ try {
     reducedMotion: "reduce",
     colorScheme: "light",
   });
+  await context.addInitScript(met);
   const page = await context.newPage();
   await page.goto(url);
   await page.getByRole("button", { name: "Theme", exact: true }).click();

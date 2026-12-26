@@ -8,7 +8,8 @@ import {
   Layers,
   FileText,
 } from "lucide-react";
-import TypingRoles from "../components/TypingRoles";
+import * as Studio from "../components/StudioTiles";
+import { VISITOR_IDS, VISITORS, type VisitorId } from "../board/visitors";
 import Greeting from "../components/Greeting";
 import ExperienceDock from "../components/ExperienceDock";
 import SocialsTile from "../components/SocialsTile";
@@ -36,34 +37,82 @@ const detailState = { fromPortfolio: true };
 export function homeTiles({
   themeButton,
   onDoug,
+  visitor,
+  onVisitor,
 }: {
   themeButton: React.ReactNode;
   onDoug: () => void;
+  visitor: VisitorId;
+  onVisitor: (id: VisitorId) => void;
 }): Record<TileId, React.ReactNode> {
+  const neon = (
+    <span className="inline-brand">
+      <img src="/logos/neon.png" alt="" width="20" height="20" />
+      Neon.ai
+    </span>
+  );
+  const uva = (
+    <span className="inline-brand">
+      <img src="/logos/uva.ico" alt="" width="20" height="20" />
+      UVA
+    </span>
+  );
+  const pitch: Record<VisitorId, React.ReactNode> = {
+    all: (
+      <>
+        I design frontends and find answers in data. Associate engineer at{" "}
+        {neon}, and a master’s student in public policy at {uva}.
+      </>
+    ),
+    design: (
+      <>
+        I design and build frontends. Developers have made nearly 1,000 Coder
+        Cards, and I redesigned the website at {neon}.
+      </>
+    ),
+    data: (
+      <>
+        I use statistics to answer questions people argue about. Economics at
+        Wisconsin, now public policy at {uva}.
+      </>
+    ),
+    runner: (
+      <>
+        I ran for Wisconsin and now I run for {uva}. I also build the tools I
+        wish I’d had as a runner.
+      </>
+    ),
+  };
   return {
+    songs: <Studio.Songs />,
+    study: <Studio.Study />,
+    ballot: <Studio.Ballot />,
+    methods: <Studio.Methods />,
+    tracker: <Studio.Tracker />,
+    process: <Studio.Process />,
+    redesign: <Studio.Redesign />,
+    system: <Studio.System />,
+    paces: <Studio.Paces />,
     intro: (
       <section className="tile introduction" aria-labelledby="intro-title">
         <div className="intro-topline">{themeButton}</div>
         <div className="intro-copy">
           <Greeting onDoug={onDoug} />
-          <p>
-            Associate engineer at{" "}
-            <span className="inline-brand">
-              <img src="/logos/neon.png" alt="" width="20" height="20" />
-              Neon.ai
-            </span>
-            , working across sales and marketing. Master’s student in public
-            policy at{" "}
-            <span className="inline-brand">
-              <img src="/logos/uva.ico" alt="" width="20" height="20" />
-              UVA
-            </span>
-            .
-          </p>
+          <p>{pitch[visitor]}</p>
         </div>
-        <TypingRoles />
+        <div className="visitor-chips" role="group" aria-label="Show me">
+          {VISITOR_IDS.map((id) => (
+            <button
+              key={id}
+              aria-pressed={visitor === id}
+              onClick={() => onVisitor(id)}
+            >
+              {VISITORS[id].short}
+            </button>
+          ))}
+        </div>
         <Link className="intro-about-link" to="/about" state={detailState}>
-          More about me →
+          About me →
         </Link>
       </section>
     ),
@@ -103,7 +152,7 @@ export function homeTiles({
         </div>
         <CoderArtwork />
         <div className="project-caption">
-          <h2>Your GitHub Identity</h2>
+          <h2>Nearly 1,000 cards made.</h2>
           <p>Product design & frontend</p>
         </div>
       </Link>
@@ -241,7 +290,7 @@ export function homeTiles({
         <footer className="board-meta">
           <span>© {new Date().getFullYear()}</span>
           <Link to="/archive">
-            Previous versions <ArrowUpRight size={11} aria-hidden="true" />
+            Past versions <ArrowUpRight size={11} aria-hidden="true" />
           </Link>
         </footer>
       </section>

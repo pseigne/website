@@ -1,7 +1,8 @@
 // Lays tiles out on a six-column grid with no gaps. The tile being moved or
 // resized goes exactly where it was put; the rest are placed around it with
 // the smallest total change. Six rows fill the window, and more rows scroll.
-import { TILE_IDS, TILES, type Rect, type Size, type TileId } from "./tiles";
+import { LAYOUTS } from "./visitors";
+import { TILES, type Rect, type Size, type TileId } from "./tiles";
 
 export type Board = Partial<Record<TileId, Rect>>;
 /** Sizes the visitor picked by hand. */
@@ -17,11 +18,7 @@ const MAX_TRIES = 5000;
 const ROW_COST = 3; // each row more or fewer than fits the window
 const HOLE_COST = 7;
 
-export const homeBoard = () =>
-  Object.fromEntries(TILE_IDS.map((id) => [id, TILES[id].home])) as Record<
-    TileId,
-    Rect
-  >;
+export const homeBoard = () => ({ ...LAYOUTS.all }) as Board;
 export const rowsOf = (board: Board) =>
   Math.max(1, ...Object.values(board).map(([, y, , h]) => y + h));
 /** Tiles in reading order: top to bottom, then left to right. */

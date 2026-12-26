@@ -329,6 +329,10 @@ export const projects: Project[] = [
     summary:
       "Built a regression workflow around 58 million rows of Federal Election Commission data to study political donor behavior.",
     stack: ["Python", "SQL", "Regression"],
+    sections: [
+      { title: "What I found", text: "Education was the strongest predictor of small-dollar donations, nearly twice as important as median household income, the next strongest.\n\n- **Democrats:** education stayed the strongest driver.\n- **Republicans:** homeownership was the main driver.\n- **Both:** older counties gave more." },
+      { title: "How I tested it", text: "I joined FEC contributions of $200 or less to Census, housing and 2024 turnout data. A random forest ranked the predictors, a best subset regression compared all 255 variable combinations, and k-means sorted 3,097 counties into four groups." },
+    ],
     links: [
       {
         label: "Read the research",
@@ -346,6 +350,10 @@ export const projects: Project[] = [
     summary:
       "Looked at how temperature, altitude, and school selectivity relate to year-over-year improvement across more than 70,000 NCAA Division I distance performances.",
     stack: ["Python", "scikit-learn", "OLS"],
+    sections: [
+      { title: "What I found", text: "Nothing I tested predicted who improved. Across 7,105 athlete and event records from 151 schools, temperature, altitude and school selectivity all had correlations with yearly improvement below 0.03." },
+      { title: "What that means", text: "Runners did get faster: the median 5k runner improved about 7.6 seconds a year. Where they trained just didn't explain how much. Correlation can't rule out effects that cancel each other out, so I'd want training data next." },
+    ],
     links: [
       { label: "View source", url: "https://github.com/pseigne/tffrs-scraper" },
     ],
@@ -461,6 +469,10 @@ export const projects: Project[] = [
     summary:
       "Explored whether the rise of short-form audio trends is associated with changing song lengths.",
     stack: ["Python", "Spotify API", "Economics"],
+    sections: [
+      { title: "What I found", text: "Songs on Billboard's year-end Hot 100 averaged 232 seconds in the earlier years and 197 seconds from 2019 on. That is 35 seconds shorter (t = 17.2, 1,978 songs)." },
+      { title: "What it can't tell you", text: "The drop lines up with TikTok's arrival, but songs were already getting shorter before 2018. The timing fits; it doesn't prove TikTok caused it." },
+    ],
     links: [
       {
         label: "Read the research",

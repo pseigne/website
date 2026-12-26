@@ -125,8 +125,8 @@ function MiniCard({ className, title }: { className: string; title?: string }) {
         strokeLinecap="round"
       />
       {box(4, 136, 112, 43, "butter")}
-      {label(11, 148, "TESTS", "butter")}
-      {label(11, 170, "8.6%", "butter", 18)}
+      {label(11, 148, "STYLE", "butter")}
+      {label(11, 170, "97.3%", "butter", 18)}
       {box(284, 66, 54, 43, "indigo")}
       {label(290, 78, "REPOS", "indigo")}
       {label(290, 101, "8", "indigo", 18)}

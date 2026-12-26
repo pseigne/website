@@ -21,6 +21,7 @@ import "./App.css";
 import "./TileArtwork.css";
 import "./BentoBoard.css";
 import "./board/board.css";
+import "./board/studio.css";
 
 export default function App() {
   const location = useLocation();

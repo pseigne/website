@@ -91,6 +91,15 @@ export const TILES = {
   education: tile("Education", [3, 0, 1, 2], "amber", MEDIUM),
   places: tile("Location", [2, 0, 1, 2], "teal", MEDIUM),
   projects: tile("Projects", [4, 4, 1, 2], "sky", TALL),
+  songs: tile("Song length study", [0, 0, 2, 2], "sky", BIG),
+  study: tile("Runner improvement study", [2, 4, 2, 2], "sage", BIG),
+  ballot: tile("Small donors study", [4, 0, 2, 2], "rose", BIG),
+  methods: tile("Methods", [0, 2, 2, 2], "teal", BIG),
+  tracker: tile("NCAA tracker", [4, 2, 2, 2], "amber", BIG),
+  process: tile("Sketch to launch", [0, 0, 2, 2], "lilac", BIG),
+  redesign: tile("Before and after", [4, 0, 2, 2], "indigo", BIG),
+  system: tile("Design rules", [0, 2, 2, 2], "midnight", BIG),
+  paces: tile("Split calculator", [0, 2, 2, 2], "butter", BIG),
   contact: tile("Say hello", [5, 4, 1, 2], "midnight", TALL),
 };
 

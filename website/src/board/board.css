@@ -343,7 +343,7 @@ body {
 }
 .board-hint {
   margin: 0;
-  font-size: 14px;
+  font-size: calc(14px * var(--t-b, 1));
   color: var(--muted);
 }
 .top-navigation nav a.active,
@@ -436,7 +436,7 @@ body {
   border-radius: calc(26px / var(--zoom) / 1.25);
 }
 .board.free > [data-w="1"] .project-caption h2 {
-  font-size: 26px;
+  font-size: calc(26px * var(--t-h, 1));
 }
 .board.free
   > [data-w="1"][data-h="1"]

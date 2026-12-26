@@ -1,5 +1,5 @@
 :root {
-  font-family: "Satoshi", sans-serif;
+  font-family: var(--t-text, "Satoshi"), sans-serif;
   color: var(--text);
   background: var(--canvas);
   font-synthesis: none;
@@ -85,7 +85,7 @@ img {
   display: flex;
   align-items: center;
   gap: 26px;
-  font-size: 14px;
+  font-size: calc(14px * var(--t-b, 1));
   font-weight: 550;
 }
 .site-header nav a,
@@ -147,10 +147,10 @@ a.tile:hover {
   box-shadow: inset 0 0 0 1px var(--line);
 }
 .tile h2 {
-  font-size: 30px;
-  font-weight: 750;
+  font-size: calc(30px * var(--t-h, 1));
+  font-weight: var(--t-w, 750);
   line-height: 1.13;
-  letter-spacing: -0.9px;
+  letter-spacing: calc(-0.9px * var(--t-lk, 1) + var(--t-ls, 0em));
   margin: 0;
 }
 .tile-heading {
@@ -164,7 +164,7 @@ a.tile:hover {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 16px;
+  font-size: calc(16px * var(--t-b, 1));
   font-weight: 650;
   letter-spacing: -0.3px;
   line-height: 1.3;
@@ -199,12 +199,12 @@ a:active .detail-indicator {
   transition-duration: 70ms;
 }
 .small-label {
-  font-size: 12px;
+  font-size: max(12px, var(--t-min, 0px));
   font-weight: 550;
   letter-spacing: 0.01em;
 }
 .small-copy {
-  font-size: 13px;
+  font-size: max(13px, var(--t-min, 0px));
   color: var(--muted);
   line-height: 1.5;
   margin: 10px 0 0;
@@ -224,7 +224,7 @@ a:active .detail-indicator {
 .introduction h1 {
   display: inline;
   font: inherit;
-  font-weight: 800;
+  font-weight: var(--t-w, 800);
   margin: 0;
 }
 .introduction p {
@@ -234,7 +234,7 @@ a:active .detail-indicator {
 .introduction .intro-secondary {
   display: block;
   margin-top: 16px;
-  font-size: 16px;
+  font-size: calc(16px * var(--t-b, 1));
   font-weight: 450;
   line-height: 1.5;
   letter-spacing: -0.2px;
@@ -298,11 +298,11 @@ a:active .detail-indicator {
   filter: drop-shadow(0 8px 9px #00000010);
 }
 .coder-tile .project-caption h2 {
-  font-size: clamp(32px, calc(3 * var(--vw)), 42px);
-  letter-spacing: -1.3px;
+  font-size: calc(clamp(32px, calc(3 * var(--vw)), 42px) * var(--t-h, 1));
+  letter-spacing: calc(-1.3px * var(--t-lk, 1) + var(--t-ls, 0em));
 }
 .neon-tile .project-caption h2 {
-  font-size: 26px;
+  font-size: calc(26px * var(--t-h, 1));
 }
 .project-tile:hover .project-art img {
   transform: scale(1.025);
@@ -310,7 +310,7 @@ a:active .detail-indicator {
 .project-caption p {
   margin: 10px 0 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: max(13px, var(--t-min, 0px));
 }
 .athletics-tile {
   grid-area: athletics;
@@ -383,11 +383,11 @@ a:active .detail-indicator {
 }
 .athletics-copy h2 {
   margin: 13px 0 10px;
-  font-size: 34px;
+  font-size: calc(34px * var(--t-h, 1));
 }
 .athletics-copy p {
   margin: 0;
-  font-size: 13px;
+  font-size: max(13px, var(--t-min, 0px));
   line-height: 1.5;
 }
 .education-tile {
@@ -406,18 +406,18 @@ a:active .detail-indicator {
   flex-shrink: 0;
 }
 .education-line h3 {
-  font-size: 16px;
+  font-size: calc(16px * var(--t-b, 1));
   font-weight: 650;
   letter-spacing: -0.3px;
   margin: 0;
 }
 .education-line p {
-  font-size: 15px;
+  font-size: calc(15px * var(--t-b, 1));
   margin: 5px 0 0;
 }
 .education-line span {
   display: block;
-  font-size: 13px;
+  font-size: max(13px, var(--t-min, 0px));
   color: var(--muted);
   margin-top: 5px;
   line-height: 1.5;
@@ -428,7 +428,7 @@ a:active .detail-indicator {
   flex-direction: column;
 }
 .all-projects-tile h2 {
-  font-size: 29px;
+  font-size: calc(29px * var(--t-h, 1));
   margin-top: auto;
 }
 .project-glyph {
@@ -463,7 +463,7 @@ a:active .detail-indicator {
 }
 .places-list li {
   position: relative;
-  font-size: 14px;
+  font-size: calc(14px * var(--t-b, 1));
   font-weight: 650;
   padding-bottom: 18px;
 }
@@ -484,7 +484,7 @@ a:active .detail-indicator {
   display: block;
   font-weight: 400;
   color: var(--muted);
-  font-size: 12px;
+  font-size: max(12px, var(--t-min, 0px));
   margin-top: 4px;
 }
 .contact-tile {
@@ -510,8 +510,8 @@ a:active .detail-indicator {
   align-items: flex-start;
 }
 .contact-tile h2 {
-  font-size: clamp(32px, calc(3.5 * var(--vw)), 46px);
-  letter-spacing: -1.4px;
+  font-size: calc(clamp(32px, calc(3.5 * var(--vw)), 46px) * var(--t-h, 1));
+  letter-spacing: calc(-1.4px * var(--t-lk, 1) + var(--t-ls, 0em));
   margin: 20px 0 0;
 }
 .contact-email {
@@ -519,7 +519,7 @@ a:active .detail-indicator {
   min-height: 44px;
   align-items: center;
   gap: 32px;
-  font-size: 15px;
+  font-size: calc(15px * var(--t-b, 1));
   font-weight: 650;
   background: #f5f5f7;
   color: #1d1d1f;
@@ -545,7 +545,7 @@ a:active .detail-indicator {
   display: flex;
   align-items: center;
   gap: 25px;
-  font-size: 12px;
+  font-size: max(12px, var(--t-min, 0px));
   margin-top: 14px;
   color: #b1b1b9;
 }
@@ -555,7 +555,7 @@ a:active .detail-indicator {
   justify-content: space-between;
   align-items: center;
   color: var(--muted);
-  font-size: 12px;
+  font-size: max(12px, var(--t-min, 0px));
   padding: 24px 4px 32px;
 }
 .site-footer a {
@@ -601,7 +601,7 @@ a:active .detail-indicator {
   padding: 10px 14px;
   background: var(--canvas);
   z-index: 3;
-  font-size: 12px;
+  font-size: max(12px, var(--t-min, 0px));
 }
 .dialog-toolbar .icon-button {
   width: 36px;
@@ -611,21 +611,21 @@ a:active .detail-indicator {
   padding: 4px 36px 36px;
 }
 .dialog-content > h1 {
-  font-size: clamp(26px, 2.6vw, 34px);
-  font-weight: 750;
-  letter-spacing: -1px;
+  font-size: calc(clamp(26px, 2.6vw, 34px) * var(--t-h, 1));
+  font-weight: var(--t-w, 750);
+  letter-spacing: calc(-1px * var(--t-lk, 1) + var(--t-ls, 0em));
   line-height: 1.15;
   margin: 0 0 14px;
   outline: none;
 }
 .lead {
-  font-size: 15.5px;
+  font-size: calc(15.5px * var(--t-b, 1));
   line-height: 1.55;
   color: var(--muted);
   margin: 0 0 18px;
 }
 .prose {
-  font-size: 14.5px;
+  font-size: calc(14.5px * var(--t-b, 1));
   line-height: 1.65;
   overflow-wrap: anywhere;
 }
@@ -633,14 +633,14 @@ a:active .detail-indicator {
   margin-bottom: 14px;
 }
 .prose h2 {
-  font-size: 19px;
-  letter-spacing: -0.4px;
-  font-weight: 750;
+  font-size: calc(19px * var(--t-h, 1));
+  letter-spacing: calc(-0.4px * var(--t-lk, 1) + var(--t-ls, 0em));
+  font-weight: var(--t-w, 750);
   margin: 24px 0 8px;
   line-height: 1.2;
 }
 .prose h3 {
-  font-size: 16px;
+  font-size: calc(16px * var(--t-b, 1));
   font-weight: 600;
   margin: 18px 0 8px;
 }
@@ -678,7 +678,7 @@ a:active .detail-indicator {
   border-radius: 50px;
   min-height: 40px;
   padding: 8px 16px;
-  font-size: 13px;
+  font-size: max(13px, var(--t-min, 0px));
   font-weight: 550;
 }
 .primary-button:hover {
@@ -686,7 +686,7 @@ a:active .detail-indicator {
 }
 .project-role {
   color: var(--muted);
-  font-size: 13px;
+  font-size: max(13px, var(--t-min, 0px));
 }
 .project-actions {
   display: flex;
@@ -706,7 +706,7 @@ a:active .detail-indicator {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  font-size: 12px;
+  font-size: max(12px, var(--t-min, 0px));
   color: var(--muted);
   gap: 12px;
   margin-top: 9px;
@@ -749,7 +749,7 @@ a:active .detail-indicator {
   object-fit: contain;
 }
 .section-figure figcaption {
-  font-size: 12px;
+  font-size: max(12px, var(--t-min, 0px));
   line-height: 1.45;
   color: var(--muted);
 }
@@ -784,7 +784,7 @@ a:active .detail-indicator {
   object-fit: contain;
 }
 .before-after-label {
-  font-size: 12px;
+  font-size: max(12px, var(--t-min, 0px));
   font-weight: 600;
   color: var(--muted);
 }
@@ -810,7 +810,7 @@ a:active .detail-indicator {
 }
 .stack-list li {
   padding: 4px 10px;
-  font-size: 12px;
+  font-size: max(12px, var(--t-min, 0px));
   border: 1px solid var(--line);
   border-radius: 30px;
 }
@@ -820,7 +820,7 @@ a:active .detail-indicator {
 }
 .prose table {
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: max(13px, var(--t-min, 0px));
 }
 .prose td,
 .prose th {
@@ -838,7 +838,7 @@ a:active .detail-indicator {
   border-radius: 30px;
   padding: 10px 16px;
   min-height: 44px;
-  font-size: 13px;
+  font-size: max(13px, var(--t-min, 0px));
 }
 .project-filters button[aria-pressed="true"] {
   background: var(--text);
@@ -846,7 +846,7 @@ a:active .detail-indicator {
 }
 .result-count {
   color: var(--muted);
-  font-size: 12px;
+  font-size: max(12px, var(--t-min, 0px));
   margin: 16px 0 8px;
 }
 .project-list {
@@ -872,7 +872,7 @@ a:active .detail-indicator {
   align-items: center;
   gap: 6px;
   min-height: 44px;
-  font-size: 14px;
+  font-size: calc(14px * var(--t-b, 1));
   font-weight: 650;
 }
 .selected-work-summary > a:hover {
@@ -906,10 +906,10 @@ a:active .detail-indicator {
 }
 .project-list-heading h2 {
   flex: 1;
-  font-size: 14px;
+  font-size: calc(14px * var(--t-h, 1));
   line-height: 1.4;
-  font-weight: 650;
-  letter-spacing: -0.2px;
+  font-weight: var(--t-w, 650);
+  letter-spacing: calc(-0.2px * var(--t-lk, 1) + var(--t-ls, 0em));
   margin: 0;
 }
 .project-list-heading .detail-indicator {
@@ -917,7 +917,7 @@ a:active .detail-indicator {
   height: 28px;
 }
 .project-list-item p {
-  font-size: 14px;
+  font-size: calc(14px * var(--t-b, 1));
   font-weight: 550;
   line-height: 1.5;
   margin: 0 0 12px;
@@ -993,10 +993,10 @@ a:active .detail-indicator {
     min-height: 345px;
   }
   .intro-copy {
-    font-size: 18px;
+    font-size: calc(18px * var(--t-b, 1));
   }
   .introduction .intro-secondary {
-    font-size: 15px;
+    font-size: calc(15px * var(--t-b, 1));
   }
   .photo-tile,
   .athletics-tile {
@@ -1017,15 +1017,15 @@ a:active .detail-indicator {
     padding: 0;
   }
   .neon-tile .project-caption h2 {
-    font-size: 26px;
+    font-size: calc(26px * var(--t-h, 1));
   }
   .tile-identity,
   .tile h2.tile-identity {
-    font-size: 14px;
+    font-size: calc(14px * var(--t-b, 1));
     gap: 8px;
   }
   .project-caption h2 {
-    font-size: 26px;
+    font-size: calc(26px * var(--t-h, 1));
   }
   .athletics-tile {
     min-height: 350px;
@@ -1043,13 +1043,13 @@ a:active .detail-indicator {
     margin-top: 0;
   }
   .education-line h3 {
-    font-size: 14px;
+    font-size: calc(14px * var(--t-b, 1));
   }
   .education-line p {
-    font-size: 14px;
+    font-size: calc(14px * var(--t-b, 1));
   }
   .education-line span {
-    font-size: 12px;
+    font-size: max(12px, var(--t-min, 0px));
   }
   .school-mark {
     width: 35px;
@@ -1059,7 +1059,7 @@ a:active .detail-indicator {
     right: 25px;
   }
   .athletics-copy h2 {
-    font-size: 29px;
+    font-size: calc(29px * var(--t-h, 1));
   }
   .all-projects-tile,
   .places-tile {
@@ -1088,7 +1088,7 @@ a:active .detail-indicator {
     line-height: 1.5;
   }
   .introduction .intro-secondary {
-    font-size: 15px;
+    font-size: calc(15px * var(--t-b, 1));
   }
   .photo-tile {
     padding: 0;
@@ -1107,18 +1107,18 @@ a:active .detail-indicator {
     height: 230px;
   }
   .coder-tile .project-caption h2 {
-    font-size: 32px;
-    letter-spacing: -1px;
+    font-size: calc(32px * var(--t-h, 1));
+    letter-spacing: calc(-1px * var(--t-lk, 1) + var(--t-ls, 0em));
   }
   .neon-tile {
     min-height: 350px;
   }
   .tile-identity,
   .tile h2.tile-identity {
-    font-size: 15px;
+    font-size: calc(15px * var(--t-b, 1));
   }
   .project-caption h2 {
-    font-size: 28px;
+    font-size: calc(28px * var(--t-h, 1));
   }
   .athletics-tile {
     padding: 0;
@@ -1133,7 +1133,7 @@ a:active .detail-indicator {
     margin-top: 24px;
   }
   .education-line h3 {
-    font-size: 15px;
+    font-size: calc(15px * var(--t-b, 1));
   }
   .all-projects-tile {
     min-height: 255px;
@@ -1155,8 +1155,8 @@ a:active .detail-indicator {
     grid-template-columns: minmax(0, 1fr);
   }
   .contact-tile h2 {
-    font-size: 32px;
-    letter-spacing: -1px;
+    font-size: calc(32px * var(--t-h, 1));
+    letter-spacing: calc(-1px * var(--t-lk, 1) + var(--t-ls, 0em));
   }
 }
 @media (max-width: 599px) {
@@ -1173,7 +1173,7 @@ a:active .detail-indicator {
   }
   .site-header nav {
     gap: 12px;
-    font-size: 12px;
+    font-size: max(12px, var(--t-min, 0px));
   }
   .site-header nav a svg {
     display: none;
@@ -1209,10 +1209,10 @@ a:active .detail-indicator {
     padding: 4px 18px max(28px, env(safe-area-inset-bottom));
   }
   .dialog-content > h1 {
-    font-size: 26px;
+    font-size: calc(26px * var(--t-h, 1));
   }
   .lead {
-    font-size: 15px;
+    font-size: calc(15px * var(--t-b, 1));
   }
   .primary-button {
     min-height: 44px;
@@ -1228,7 +1228,7 @@ a:active .detail-indicator {
   }
   .project-filters button {
     padding: 10px 12px;
-    font-size: 12px;
+    font-size: max(12px, var(--t-min, 0px));
   }
 }
 :where(:root.board-under-360) {
@@ -1242,7 +1242,7 @@ a:active .detail-indicator {
 }
 @media (max-width: 359px) {
   .wordmark {
-    font-size: 18px;
+    font-size: calc(18px * var(--t-b, 1));
   }
   .site-header nav {
     gap: 8px;

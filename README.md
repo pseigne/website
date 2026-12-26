@@ -71,9 +71,17 @@ Run the automated Playwright & Axe accessibility suite:
 ```bash
 npm --prefix website run dev &
 node website/scripts/verify.mjs
-node website/scripts/verify-board.mjs   # dragging and themes
+node website/scripts/verify-board.mjs   # dragging, themes, and each visitor's tiles
 ```
 Visual audit screenshots are stored in `.portfolio-checks/`.
+
+## Who's visiting
+
+The homepage asks who is visiting once, then shows the tiles for that answer. The buttons on the introduction change it later.
+
+- `website/src/board/visitors.ts` holds the answers and where each one's tiles sit.
+- `website/src/components/StudioTiles.tsx` and `website/src/board/studio.css` hold the study and design tiles.
+- The type lives in the `--t-*` variables in `website/src/index.css`: headline and text fonts, headline size, weight and spacing, and the smallest text size.
 
 ## Project explorer and hosted apps
 

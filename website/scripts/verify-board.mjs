@@ -5,13 +5,17 @@ import assert from "node:assert/strict";
 
 const url = process.env.PORTFOLIO_URL || "http://127.0.0.1:5173";
 const browser = await chromium.launch({ channel: "chrome", headless: true });
-const open = async (options) => {
+const open = async (options, asking = false) => {
   const context = await browser.newContext({
     viewport: { width: 1440, height: 900 },
     reducedMotion: "reduce",
     colorScheme: "light",
     ...options,
   });
+  if (!asking)
+    await context.addInitScript(() =>
+      localStorage.setItem("portfolio-visitor-met", "1"),
+    );
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
@@ -63,7 +67,7 @@ async function arranging() {
   };
 
   const coder = await middle("coder");
-  await drag(coder, await middle("photo"));
+  await drag(coder, await middle("songs"));
   await page.locator(".drop-slot").waitFor();
   await page.mouse.up();
   assert.deepEqual((await saved()).board.coder, [0, 0, 2, 2], "Tile moved");
@@ -87,15 +91,15 @@ async function arranging() {
   assert.deepEqual((await saved()).sized.resume, [2, 1], "Tile resized");
   await noOverlap();
 
-  await drag(await middle("places"), [720, 850]);
+  await drag(await middle("projects"), [720, 850]);
   await page.locator(".board-bin[data-over]").waitFor();
   await page.mouse.up();
   await page.waitForFunction(
-    () => !document.querySelector("[data-tile=places]"),
+    () => !document.querySelector("[data-tile=projects]"),
   );
-  await button("1 hidden").click();
-  await button("Location").click();
-  await cell("places").waitFor();
+  await button("More tiles").click();
+  await button("Projects").click();
+  await cell("projects").waitFor();
 
   await drag(await middle("neon"), [300, 300]);
   await page.keyboard.press("Escape");
@@ -193,8 +197,43 @@ async function phone() {
   console.log("PASS phone: fixed tiles, theme panel fits");
 }
 
+async function visitors() {
+  const { context, page, errors } = await open({}, true);
+  await page.getByRole("heading", { name: "Who’s visiting?" }).waitFor();
+  await audit(page, "Opening question");
+  const pick = (name) => page.getByRole("button", { name }).click();
+  await pick(/hiring for data/);
+  await page.locator("dialog").waitFor({ state: "detached" });
+  await page.locator(".ballot-tile").waitFor();
+  assert.equal(await page.locator(".athletics-tile").count(), 0);
+  for (const [name, tile, count] of [
+    ["Design", "process", 12],
+    ["Running", "paces", 11],
+    ["Everything", "athletics", 13],
+    ["Data", "methods", 12],
+  ]) {
+    await page
+      .locator(".visitor-chips")
+      .getByRole("button", { name, exact: true })
+      .click();
+    await page.locator(`.${tile}-tile`).waitFor();
+    await page.waitForFunction(
+      (count) => document.querySelectorAll(".board .tile").length === count,
+      count,
+    );
+    await page.waitForTimeout(400);
+    await audit(page, `${name} tiles`);
+  }
+  await page.reload();
+  await page.locator(".methods-tile").waitFor();
+  assert.equal(await page.locator("dialog").count(), 0, "It asks only once");
+  assert.deepEqual(errors, []);
+  await context.close();
+  console.log("PASS opening question, each visitor’s tiles, reload");
+}
+
 try {
-  await Promise.all([arranging(), themes(), phone()]);
+  await Promise.all([arranging(), themes(), phone(), visitors()]);
   await Promise.all([
     contrast(["track", "vermont", "uva"], ["light", "dark"]),
     contrast(["wisconsin", "mono", "doug"], ["light", "dark"]),
