@@ -57,3 +57,18 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 - `wireframe-v0.1-sketch.webp`: Pierce Seigne's hand-drawn phone wireframe sketch for Coder Cards from July 2026 (`Desktop/10 Projects/BrainForge Coder Card/`), resized to 1200px wide WebP.
 - `v0.2-aug13.webp`: Coder Cards version 0.2 bento-grid prototype from August 13, 2026 (`Desktop/10 Projects/BrainForge Coder Card/`), resized to 1200px wide WebP.
 
+## Running photos
+
+- `running-race.webp`, `running-stride.webp`, `running-pack.webp`: stills from `athletics.mp4`.
+- `running-hanover.webp`: `../archive/v1/images/track2.JPG` from the first portfolio, resized to 1200px wide.
+
+## County maps (`counties/`)
+
+One shape per group of counties, drawn from [us-atlas](https://github.com/topojson/us-atlas) (ISC). The original county file from "Beyond the Ballot Box" was not available, so these were rebuilt in December 2026 from public records, following the paper's method:
+
+- Donations: [FEC individual contributions, 2023–24](https://www.fec.gov/data/browse-data/?tab=bulk-data), of $200 or less, to committees registered as Democratic or Republican, added up by ZIP code and then county.
+- Votes: [2024 presidential results by county](https://github.com/tonmcg/US_County_Level_Election_Results_08-24).
+- Population: Census estimates for 2018. ZIP codes to counties: the lookup in the R package choroplethr.
+- `vote`, `give`, `both` and `neither` split 3,112 counties at the median votes per person and the median donations per person. The paper used k-means, so a county can differ from the paper's groups.
+- `democrats` and `republicans`: the party whose committees received more of the small donations.
+- Connecticut reports votes by planning region, so its counties share the statewide turnout. Alaska reports by house district and is left out.

@@ -34,7 +34,7 @@ import { TILE_IDS, TILES, type Rect, type TileId } from "../board/tiles";
 import { useBoardPointer, type Box, type Plan } from "../board/useBoardPointer";
 import type { LookState } from "../theme/useLook";
 import { homeTiles } from "./homeTiles";
-import { DESIGNS, usePicks } from "../library";
+import { chosenFor, designsOf, usePicks } from "../library";
 import Welcome from "../components/Welcome";
 import { LAYOUTS, VISITORS, type VisitorId } from "../board/visitors";
 import { visitorLook } from "../theme/useLook";
@@ -357,9 +357,9 @@ export default function Home({ look: state }: { look: LookState }) {
     onVisitor: meet,
   };
   const tiles = homeTiles(controls);
-  // Designs picked in the tile library stand in for the current ones.
-  for (const id of Object.keys(picks) as TileId[]) {
-    const design = DESIGNS[id].find((item) => item.id === picks[id]);
+  // The chosen design for each tile, or the one picked in the tile library.
+  for (const id of Object.keys(tiles) as TileId[]) {
+    const design = designsOf(id).find((d) => d.id === chosenFor(id, picks));
     if (design) tiles[id] = design.render(controls);
   }
   const cellClass = (id: TileId) => (state.tiles[id] ? "cell themed" : "cell");

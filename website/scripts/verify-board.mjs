@@ -105,7 +105,7 @@ async function arranging() {
   await page.keyboard.press("Escape");
   await page.mouse.up();
   const before = await saved();
-  await page.locator(".neon-tile").click();
+  await page.locator('[data-tile="neon"]').click();
   await page.locator(".project-detail").waitFor();
   await page.keyboard.press("Escape");
   await page.waitForFunction(() => !document.querySelector("dialog"));
@@ -204,8 +204,8 @@ async function visitors() {
   const pick = (name) => page.getByRole("button", { name }).click();
   await pick(/hiring for data/);
   await page.locator("dialog").waitFor({ state: "detached" });
-  await page.locator(".ballot-tile").waitFor();
-  assert.equal(await page.locator(".athletics-tile").count(), 0);
+  await page.locator('[data-tile="ballot"]').waitFor();
+  assert.equal(await page.locator('[data-tile="athletics"]').count(), 0);
   for (const [name, tile, count] of [
     ["Design", "process", 12],
     ["Running", "paces", 11],
@@ -216,7 +216,7 @@ async function visitors() {
       .locator(".visitor-chips")
       .getByRole("button", { name, exact: true })
       .click();
-    await page.locator(`.${tile}-tile`).waitFor();
+    await page.locator(`[data-tile="${tile}"]`).waitFor();
     await page.waitForFunction(
       (count) => document.querySelectorAll(".board .tile").length === count,
       count,
@@ -225,7 +225,7 @@ async function visitors() {
     await audit(page, `${name} tiles`);
   }
   await page.reload();
-  await page.locator(".methods-tile").waitFor();
+  await page.locator('[data-tile="methods"]').waitFor();
   assert.equal(await page.locator("dialog").count(), 0, "It asks only once");
   assert.deepEqual(errors, []);
   await context.close();

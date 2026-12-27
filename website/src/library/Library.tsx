@@ -1,4 +1,4 @@
-// Every homepage tile next to four other ways to design it. Open it at /#/tiles.
+// The homepage tiles and the other ways to design them. Open it at /#/tiles.
 import { useCallback, useLayoutEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Check, Copy, House } from "lucide-react";
@@ -7,22 +7,57 @@ import { TILES, type TileId } from "../board/tiles";
 import type { VisitorId } from "../board/visitors";
 import { homeTiles } from "../pages/homeTiles";
 import type { LookState } from "../theme/useLook";
-import { clearPicks, DESIGNS, pick, usePicks } from ".";
+import {
+  chosenFor,
+  clearPicks,
+  designsOf,
+  FIRST,
+  NEXT,
+  pick,
+  usePicks,
+  type Picks,
+} from ".";
+import type { Design } from "./kit";
 import "./library.css";
+import "./next.css";
 
-const GROUPS: { name: string; tiles: TileId[] }[] = [
-  { name: "Me", tiles: ["intro", "photo", "education", "places", "athletics"] },
+const GROUPS: { name: string; about: string; tiles: TileId[] }[] = [
   {
-    name: "Design work",
-    tiles: ["coder", "neon", "redesign", "process", "system", "syllabus"],
+    name: "New this round",
+    about: "New designs from your notes. Pick the ones you like.",
+    tiles: [
+      "athletics",
+      "songs",
+      "study",
+      "ballot",
+      "tracker",
+      "syllabus",
+      "paces",
+      "projects",
+      "contact",
+    ],
   },
   {
-    name: "Data work",
-    tiles: ["songs", "study", "ballot", "methods", "tracker"],
+    name: "Picked",
+    about: "The ones you chose. They’re on the homepage now.",
+    tiles: [
+      "intro",
+      "coder",
+      "neon",
+      "process",
+      "methods",
+      "tools",
+      "photo",
+      "education",
+      "places",
+      "resume",
+      "socials",
+    ],
   },
   {
-    name: "Quick links",
-    tiles: ["paces", "projects", "tools", "resume", "socials", "contact"],
+    name: "Next round",
+    about: "Set aside for later, so nothing here has changed.",
+    tiles: ["redesign", "system"],
   },
 ];
 /** The size each tile has on the page for "Everything", or its usual size. */
@@ -79,6 +114,7 @@ export default function Library({ look }: { look: LookState }) {
   const [visitor, setVisitor] = useState<VisitorId>("all");
   const [themes, setThemes] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [earlier, setEarlier] = useState<TileId[]>([]);
   const closeThemes = useCallback(() => setThemes(false), []);
   const controls = {
     visitor,
@@ -93,23 +129,30 @@ export default function Library({ look }: { look: LookState }) {
     ),
   };
   const current = homeTiles(controls);
-  const chosen = (Object.keys(picks) as TileId[]).map(
-    (id) =>
-      `${TILES[id].name}: ${DESIGNS[id].find((d) => d.id === picks[id])!.name}`,
-  );
+  const nameOf = (id: TileId, picked: Picks) => {
+    const design = chosenFor(id, picked);
+    return designsOf(id).find((d) => d.id === design)?.name ?? "Current";
+  };
+  const changed = Object.keys(picks).length;
   const copy = () =>
-    navigator.clipboard.writeText(chosen.join("\n")).then(
-      () => setCopied(true),
-      () => setCopied(false),
-    );
+    navigator.clipboard
+      .writeText(
+        GROUPS.flatMap((group) => group.tiles)
+          .map((id) => `${TILES[id].name}: ${nameOf(id, picks)}`)
+          .join("\n"),
+      )
+      .then(
+        () => setCopied(true),
+        () => setCopied(false),
+      );
 
   return (
     <main id="main-content" tabIndex={-1} className="library">
       <header className="library-top">
         <h1>Tile library</h1>
         <p>
-          Every homepage tile, with four other ways to design it. Pick the ones
-          you like and see them together on the homepage.
+          Your picks are on the homepage. These are the new designs for the
+          rest. Use the ones you like and see them together.
         </p>
         <nav aria-label="Tiles">
           {GROUPS.map((group) => (
@@ -118,7 +161,7 @@ export default function Library({ look }: { look: LookState }) {
               {group.tiles.map((id) => (
                 <button
                   key={id}
-                  data-picked={!!picks[id] || undefined}
+                  data-picked={picks[id] !== undefined || undefined}
                   onClick={() =>
                     document.getElementById(`tile-${id}`)!.scrollIntoView({
                       behavior: matchMedia("(prefers-reduced-motion: reduce)")
@@ -135,83 +178,123 @@ export default function Library({ look }: { look: LookState }) {
           ))}
         </nav>
       </header>
-      {GROUPS.flatMap((group) => group.tiles).map((id) => {
-        const [w, h] = sizeOf(id);
-        const [, , homeW, homeH] = TILES[id].home;
-        const designs = [
-          {
-            id: "",
-            name: "Current",
-            why: "What the homepage has today.",
-            tile: current[id],
-          },
-          ...DESIGNS[id].map((d) => ({ ...d, tile: d.render(controls) })),
-        ];
-        const shown = picks[id] ?? "";
-        return (
-          <section
-            key={id}
-            id={`tile-${id}`}
-            className="library-row"
-            data-w={w}
-            data-h={h}
-            aria-label={TILES[id].name}
-          >
-            <h2>{TILES[id].name}</h2>
-            {designs.map((design) => (
-              <figure
-                key={design.id}
-                data-picked={design.id === shown || undefined}
+      {GROUPS.map((group) => (
+        <div
+          key={group.name}
+          className="library-group"
+          data-compact={group.name === "Picked" || undefined}
+        >
+          <header>
+            <h2>{group.name}</h2>
+            <p>{group.about}</p>
+          </header>
+          {group.tiles.map((id) => {
+            const [w, h] = sizeOf(id);
+            const [, , homeW, homeH] = TILES[id].home;
+            const shown = chosenFor(id, picks);
+            const open = earlier.includes(id);
+            const original = {
+              id: "",
+              name: "Current",
+              why: "The tile before any of this.",
+              tile: current[id],
+            };
+            const draw = (d: Design) => ({ ...d, tile: d.render(controls) });
+            const next = NEXT[id] ?? [];
+            const later = group.name === "Next round";
+            // What was picked stays in view, next to anything new.
+            const first = FIRST[id].filter(
+              (d) => open || later || d.id === shown,
+            );
+            const designs = [
+              ...next.map(draw),
+              ...first.map(draw),
+              ...(open || later || shown === "" ? [original] : []),
+            ];
+            const hidden = FIRST[id].length + next.length + 1 - designs.length;
+            return (
+              <section
+                key={id}
+                id={`tile-${id}`}
+                className="library-row"
+                data-w={w}
+                data-h={h}
+                data-open={open || undefined}
+                aria-label={TILES[id].name}
               >
-                <div
-                  className={`bento-grid board ${wide ? "free" : "flow"}`}
-                  style={
-                    wide
-                      ? { height: h === 2 ? tall : (tall - GAP) / 2 }
-                      : undefined
-                  }
-                >
-                  <div
-                    data-tile={id}
-                    data-w={w}
-                    data-h={h}
-                    className={look.tiles[id] ? "cell themed" : "cell"}
-                    style={
-                      {
-                        ...look.tiles[id],
-                        "--zoom": design.id
-                          ? 1
-                          : Math.max(0.74, Math.min(w / homeW, h / homeH)),
-                      } as React.CSSProperties
-                    }
+                <h3>
+                  {TILES[id].name}
+                  {(hidden > 0 || open) && (
+                    <button
+                      aria-expanded={open}
+                      onClick={() =>
+                        setEarlier(
+                          open
+                            ? earlier.filter((other) => other !== id)
+                            : [...earlier, id],
+                        )
+                      }
+                    >
+                      {open ? "Hide earlier ideas" : `${hidden} earlier ideas`}
+                    </button>
+                  )}
+                </h3>
+                {designs.map((design) => (
+                  <figure
+                    key={design.id}
+                    data-picked={design.id === shown || undefined}
                   >
-                    <div className="cell-body">{design.tile}</div>
-                  </div>
-                </div>
-                <figcaption>
-                  <span>
-                    <b>{design.name}</b>
-                    {design.why}
-                  </span>
-                  <button
-                    aria-pressed={design.id === shown}
-                    aria-label={`Use ${design.name} for ${TILES[id].name}`}
-                    onClick={() => {
-                      setCopied(false);
-                      pick({ [id]: design.id });
-                    }}
-                  >
-                    {design.id === shown ? (
-                      <Check size={16} aria-hidden="true" />
-                    ) : null}
-                    {design.id === shown ? "Using" : "Use"}
-                  </button>
-                </figcaption>
-              </figure>
-            ))}
-          </section>
-        );
-      })}
+                    <div
+                      className={`bento-grid board ${wide ? "free" : "flow"}`}
+                      style={
+                        wide
+                          ? { height: h === 2 ? tall : (tall - GAP) / 2 }
+                          : undefined
+                      }
+                    >
+                      <div
+                        data-tile={id}
+                        data-w={w}
+                        data-h={h}
+                        className={look.tiles[id] ? "cell themed" : "cell"}
+                        style={
+                          {
+                            ...look.tiles[id],
+                            "--zoom": design.id
+                              ? 1
+                              : Math.max(0.74, Math.min(w / homeW, h / homeH)),
+                          } as React.CSSProperties
+                        }
+                      >
+                        <div className="cell-body">{design.tile}</div>
+                      </div>
+                    </div>
+                    <figcaption>
+                      <span>
+                        <b>{design.name}</b>
+                        {design.why}
+                      </span>
+                      <button
+                        aria-pressed={design.id === shown}
+                        aria-label={`Use ${design.name} for ${TILES[id].name}`}
+                        onClick={() => {
+                          setCopied(false);
+                          pick({ [id]: design.id });
+                        }}
+                      >
+                        {design.id === shown ? (
+                          <Check size={16} aria-hidden="true" />
+                        ) : null}
+                        {design.id === shown ? "Using" : "Use"}
+                      </button>
+                    </figcaption>
+                  </figure>
+                ))}
+              </section>
+            );
+          })}
+        </div>
+      ))}
       <div className="library-bar">
         <ThemeButton
           look={look}
@@ -219,18 +302,18 @@ export default function Library({ look }: { look: LookState }) {
           onClick={() => setThemes(!themes)}
         />
         <span role="status">
-          {chosen.length
-            ? `${chosen.length} new ${chosen.length === 1 ? "design" : "designs"}`
-            : "All current"}
+          {changed
+            ? `${changed} ${changed === 1 ? "change" : "changes"}`
+            : "No changes yet"}
         </span>
-        {chosen.length > 0 && (
+        {changed > 0 && (
           <>
             <button className="bar-button" onClick={copy}>
               <Copy size={16} aria-hidden="true" />
               {copied ? "Copied" : "Copy my picks"}
             </button>
             <button className="bar-button" onClick={clearPicks}>
-              Clear
+              Undo changes
             </button>
           </>
         )}

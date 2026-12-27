@@ -6,6 +6,7 @@ const url = process.env.PORTFOLIO_URL || "http://127.0.0.1:5173";
 // Skips the opening question and shows the site's original tiles together.
 const allTiles = () => {
   localStorage.setItem("portfolio-visitor-met", "1");
+  localStorage.setItem("portfolio-tile-picks", JSON.stringify(Object.fromEntries("intro coder neon tools resume socials athletics projects contact education places songs methods process".split(" ").map((id) => [id, ""]))));
   localStorage.setItem(
     "portfolio-look",
     JSON.stringify({

@@ -1,8 +1,10 @@
-// The tile library: every tile has its current design and four others, all legible, and picks reach the homepage.
+// The tile library: every tile's designs are legible in every look, and picks reach the homepage.
 import { chromium } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import assert from "node:assert/strict";
 
+/** 22 tiles as they were, 88 designs from the first round and 32 from the second. */
+const DESIGNS = 142;
 const url = process.env.PORTFOLIO_URL || "http://127.0.0.1:5173";
 const browser = await chromium.launch({ channel: "chrome", headless: true });
 
@@ -31,7 +33,16 @@ const check = async (name, options, theme) => {
     await page.locator(".library-row figure[data-picked]").count(),
     22,
   );
-  assert.equal(await page.locator(".library-row > figure").count(), 110);
+  assert.equal(await page.locator(".library-row > figure").count(), 60);
+  for (const button of await page
+    .getByRole("button", { name: /earlier ideas$/ })
+    .all())
+    await button.evaluate((el) => el.click());
+  await page
+    .locator(".library-row > figure")
+    .nth(DESIGNS - 1)
+    .waitFor();
+  assert.equal(await page.locator(".library-row > figure").count(), DESIGNS);
   const small = await page
     .locator(".d-tile")
     .evaluateAll((tiles) =>
@@ -98,18 +109,45 @@ try {
   await page
     .getByRole("button", { name: "Use Cut short for Song length study" })
     .click();
-  await page.locator(".library-bar").getByText("1 new design").waitFor();
+  await page.locator(".library-bar").getByText("1 change").waitFor();
   await page
     .locator(".library-bar")
     .getByRole("link", { name: "Homepage" })
     .click();
   await page.reload();
   await page.locator('.cell[data-tile="songs"] .d-cut').waitFor();
+
+  // Dragging a slider sets the time and leaves the tile where it is.
   await page.goto(`${url}/#/tiles`);
-  await page.getByRole("button", { name: "Clear" }).click();
-  await page.locator(".library-bar").getByText("All current").waitFor();
+  await page
+    .getByRole("button", { name: "Use Goal first for Split calculator" })
+    .click();
+  await page
+    .locator(".library-bar")
+    .getByRole("link", { name: "Homepage" })
+    .click();
+  await page.locator(".home-navigation").waitFor();
+  await page
+    .getByRole("group", { name: "Show me" })
+    .getByRole("button", { name: "Running" })
+    .click();
+  const board = () =>
+    page.evaluate(() => localStorage.getItem("portfolio-look"));
+  const before = await board();
+  const slider = page.getByRole("slider", { name: "Mile time" });
+  const { x, y, width, height } = await slider.boundingBox();
+  await page.mouse.move(x + width * 0.1, y + height / 2);
+  await page.mouse.down();
+  await page.mouse.move(x + width * 0.6, y + height / 2, { steps: 5 });
+  await page.mouse.up();
+  assert.notEqual(await slider.inputValue(), "260");
+  assert.equal(await board(), before, "The slider does not move its tile");
+
+  await page.goto(`${url}/#/tiles`);
+  await page.getByRole("button", { name: "Undo changes" }).click();
+  await page.locator(".library-bar").getByText("No changes yet").waitFor();
   console.log(
-    "Tile library: 22 tiles, 110 designs, 11 looks, picks reach the homepage",
+    "Tile library: 22 tiles, 142 designs, 11 looks, picks reach the homepage",
   );
 } finally {
   await browser.close();

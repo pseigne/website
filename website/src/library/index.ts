@@ -9,6 +9,19 @@ import {
   studyDesigns,
 } from "./designs/data";
 import {
+  ballotNext,
+  songNext,
+  studyNext,
+  trackerNext,
+} from "./designs/next-data";
+import {
+  athleticsNext,
+  contactNext,
+  paceNext,
+  projectNext,
+  syllabusNext,
+} from "./designs/next-work";
+import {
   contactDesigns,
   paceDesigns,
   projectDesigns,
@@ -33,7 +46,20 @@ import {
   trackerDesigns,
 } from "./designs/work";
 
-export const DESIGNS: Record<TileId, Design[]> = {
+/** The newest round, for the tiles still being worked on. */
+export const NEXT: Partial<Record<TileId, Design[]>> = {
+  athletics: athleticsNext,
+  songs: songNext,
+  study: studyNext,
+  ballot: ballotNext,
+  tracker: trackerNext,
+  syllabus: syllabusNext,
+  paces: paceNext,
+  projects: projectNext,
+  contact: contactNext,
+};
+/** The first round: four designs for every tile. */
+export const FIRST: Record<TileId, Design[]> = {
   intro: introDesigns,
   photo: photoDesigns,
   education: educationDesigns,
@@ -57,16 +83,41 @@ export const DESIGNS: Record<TileId, Design[]> = {
   socials: socialDesigns,
   contact: contactDesigns,
 };
+export const designsOf = (id: TileId) => [...(NEXT[id] ?? []), ...FIRST[id]];
 
+/** A design's id for each tile. An empty id is the tile as it was before the library. */
 export type Picks = Partial<Record<TileId, string>>;
+/** What the homepage shows until someone picks something else. */
+export const CHOSEN: Picks = {
+  intro: "bubble",
+  education: "crests",
+  places: "pin",
+  athletics: "race",
+  coder: "hero",
+  neon: "logo",
+  process: "notebook",
+  songs: "tiktok",
+  methods: "shapes",
+  projects: "deck",
+  tools: "apps",
+  resume: "grab",
+  socials: "columns",
+  contact: "copy",
+};
+export const chosenFor = (id: TileId, picks: Picks) =>
+  picks[id] ?? CHOSEN[id] ?? "";
+
 const KEY = "portfolio-tile-picks";
 const listeners = new Set<() => void>();
 function load(): Picks {
   try {
     const saved: Picks = JSON.parse(localStorage.getItem(KEY) ?? "{}") ?? {};
     return Object.fromEntries(
-      (Object.keys(DESIGNS) as TileId[])
-        .filter((id) => DESIGNS[id].some((d) => d.id === saved[id]))
+      (Object.keys(FIRST) as TileId[])
+        .filter(
+          (id) =>
+            saved[id] === "" || designsOf(id).some((d) => d.id === saved[id]),
+        )
         .map((id) => [id, saved[id]]),
     );
   } catch {
@@ -74,10 +125,12 @@ function load(): Picks {
   }
 }
 let picks = load();
-/** Shows a design on the homepage. Without one, the tile goes back to the current design. */
+/** Shows designs on the homepage, in this browser only. */
 export function pick(changes: Picks) {
   picks = Object.fromEntries(
-    Object.entries({ ...picks, ...changes }).filter(([, design]) => design),
+    Object.entries({ ...picks, ...changes }).filter(
+      ([id, design]) => design !== (CHOSEN[id as TileId] ?? ""),
+    ),
   );
   try {
     localStorage.setItem(KEY, JSON.stringify(picks));

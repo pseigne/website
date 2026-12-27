@@ -7,7 +7,20 @@ const url = process.env.PORTFOLIO_URL || "http://127.0.0.1:5173";
 const output = new URL("../../.portfolio-checks/", import.meta.url).pathname;
 await mkdir(output, { recursive: true });
 // Skips the opening question.
-const met = () => localStorage.setItem("portfolio-visitor-met", "1");
+// Skips the opening question and shows the tiles from before the library, which this checks.
+const met = () => {
+  localStorage.setItem("portfolio-visitor-met", "1");
+  localStorage.setItem(
+    "portfolio-tile-picks",
+    JSON.stringify(
+      Object.fromEntries(
+        "intro coder neon tools resume socials athletics projects contact education places songs methods process"
+          .split(" ")
+          .map((id) => [id, ""]),
+      ),
+    ),
+  );
+};
 const browser = await chromium.launch({ channel: "chrome", headless: true });
 try {
   // A cold expansion must work without fetching another JavaScript module.
@@ -29,9 +42,7 @@ try {
     await expansionPage.locator("#detail-title").textContent(),
     "Coder Cards",
   );
-  await expansionPage
-    .getByRole("heading", { name: "The problem" })
-    .waitFor();
+  await expansionPage.getByRole("heading", { name: "The problem" }).waitFor();
   assert.deepEqual(expansionErrors, []);
   await expansionPage.keyboard.press("Escape");
   await expansionPage.waitForFunction(() => !document.querySelector("dialog"));
@@ -148,7 +159,9 @@ try {
             document.documentElement.scrollWidth <= innerWidth,
           centered:
             Math.abs(intro.x + intro.width / 2 - innerWidth / 2) < 2 &&
-            Math.abs(intro.y + intro.height / 2 - (board.y + board.height / 2)) < 2,
+            Math.abs(
+              intro.y + intro.height / 2 - (board.y + board.height / 2),
+            ) < 2,
           tilesVisible: [...document.querySelectorAll(".tile")].every(
             (tile) => {
               const rect = tile.getBoundingClientRect();
@@ -312,7 +325,10 @@ try {
     await page.locator("main").textContent(),
     /Data Science|A little about me/,
   );
-  assert.equal(await page.locator(".top-navigation a").first().textContent(), "Home");
+  assert.equal(
+    await page.locator(".top-navigation a").first().textContent(),
+    "Home",
+  );
   for (const route of ["athletics", "projects/not-real"]) {
     await page.goto(`${url}/#/${route}`);
     await page.getByRole("dialog").waitFor();

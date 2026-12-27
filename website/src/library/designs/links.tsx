@@ -97,7 +97,6 @@ export const contactDesigns: Design[] = [
     render: () => (
       <Shell {...contact} tone="dark" cls="d-copy">
         <CopyEmail />
-        <Linked />
       </Shell>
     ),
   },

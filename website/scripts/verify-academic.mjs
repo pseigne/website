@@ -5,7 +5,11 @@ import { mkdir } from 'node:fs/promises';
 const url = process.env.PORTFOLIO_URL || 'http://127.0.0.1:5173';
 await mkdir('.portfolio-checks', { recursive: true });
 // Skips the opening question.
-const met = () => localStorage.setItem('portfolio-visitor-met', '1');
+// Skips the opening question and shows the tiles from before the library, which this checks.
+const met = () => {
+  localStorage.setItem("portfolio-visitor-met", "1");
+  localStorage.setItem("portfolio-tile-picks", JSON.stringify(Object.fromEntries("intro coder neon tools resume socials athletics projects contact education places songs methods process".split(" ").map((id) => [id, ""]))));
+};
 const browser = await chromium.launch({channel:'chrome',headless:true});
 try {
   for (const [width,height,theme] of [[375,900,'light'],[375,900,'dark'],[1280,720,'light'],[1366,768,'dark'],[1920,1080,'light']]) {

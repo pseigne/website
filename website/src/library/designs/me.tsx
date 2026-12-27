@@ -284,11 +284,15 @@ export const educationDesigns: Design[] = [
       <Shell {...school} tone="dark" cls="d-crests">
         <div data-school="uw">
           <img src="/logos/wisconsin.svg" alt="Wisconsin" />
-          <h2 className="d-s">Economics</h2>
+          <h2>
+            <b>B.S.</b> Economics
+          </h2>
         </div>
         <div data-school="uva">
           <img src="/logos/uva.ico" alt="Virginia" />
-          <h2 className="d-s">Public Policy</h2>
+          <h2>
+            <b>M.P.P.</b> Public Policy
+          </h2>
         </div>
       </Shell>
     ),
@@ -347,7 +351,7 @@ export const educationDesigns: Design[] = [
 const place = { about: "Location", hue: "green" } as const;
 const [norwich, madison, charlottesville] = mapLocations;
 const HOME = { "50": norwich, "55": madison, "51": charlottesville } as const;
-function LocalTime() {
+function useLocalTime() {
   const read = () =>
     new Date().toLocaleTimeString("en-US", {
       timeZone: "America/New_York",
@@ -359,7 +363,10 @@ function LocalTime() {
     const timer = setInterval(() => setTime(read()), 10_000);
     return () => clearInterval(timer);
   }, []);
-  const [clock, half] = time.split(/\s/);
+  return time;
+}
+function LocalTime() {
+  const [clock, half] = useLocalTime().split(/\s/);
   return (
     <h2>
       {clock}
@@ -367,11 +374,12 @@ function LocalTime() {
     </h2>
   );
 }
+const Clock = () => <b>{useLocalTime()}</b>;
 export const placesDesigns: Design[] = [
   {
     id: "pin",
     name: "One pin",
-    why: "Where I am now.",
+    why: "Where I am now, and what time it is there.",
     render: () => (
       <Shell {...place} cls="d-pin">
         <svg
@@ -394,7 +402,10 @@ export const placesDesigns: Design[] = [
           strokeWidth={1.2}
           aria-hidden="true"
         />
-        <h2 className="d-s">Charlottesville, Virginia</h2>
+        <h2 className="d-s">
+          Charlottesville, Virginia
+          <Clock />
+        </h2>
       </Shell>
     ),
   },

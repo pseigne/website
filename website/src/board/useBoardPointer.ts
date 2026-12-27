@@ -197,7 +197,9 @@ export function useBoardPointer(config: Config) {
         g ||
         event.button !== 0 ||
         !event.isPrimary ||
-        !latest.current.enabled
+        !latest.current.enabled ||
+        // A slider has a drag of its own.
+        pressed.matches("input")
       )
         return;
       const id = cell.dataset.tile as TileId;

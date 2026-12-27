@@ -8,7 +8,7 @@
   padding: 44px 8px 26px;
 }
 .library h1,
-.library-row > h2 {
+.library-row > h3 {
   font-family: var(--t-head);
   font-stretch: var(--t-stretch);
   font-weight: 800;
@@ -69,7 +69,7 @@
 .library-row[data-w="1"] {
   grid-template-columns: repeat(6, minmax(0, 1fr));
 }
-.library-row > h2 {
+.library-row > h3 {
   padding: 8px;
   font-size: clamp(32px, 3.4vw, 50px);
   text-wrap: balance;
@@ -161,7 +161,7 @@
   .library-row[data-w="1"] {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
-  .library-row > h2 {
+  .library-row > h3 {
     grid-column: 1 / -1;
   }
 }

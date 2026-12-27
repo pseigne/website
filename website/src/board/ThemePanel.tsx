@@ -96,12 +96,13 @@ export default function ThemePanel({
   // Beside the introduction, so the tile and Doug stay in view; under the button when there is no room.
   useLayoutEffect(() => {
     const position = () => {
-      const button = document
-        .querySelector(".theme-button")
-        ?.getBoundingClientRect();
-      const tile = document
-        .querySelector(".introduction")
-        ?.getBoundingClientRect();
+      const opener = document.querySelector(
+        ".theme-button[aria-expanded='true']",
+      );
+      const button = opener?.getBoundingClientRect();
+      const tile = (
+        opener?.closest(".tile") ?? opener
+      )?.getBoundingClientRect();
       if (!button || !tile || !panel.current) return;
       const { offsetWidth: w, offsetHeight: h } = panel.current;
       const page = document.documentElement.clientWidth;
