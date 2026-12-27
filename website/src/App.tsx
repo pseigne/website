@@ -16,6 +16,7 @@ import NavigationPages from "./pages/NavigationPages";
 import ProjectExplorer from "./pages/ProjectExplorer";
 import { posts } from "./data/posts";
 import { projects } from "./data/projects";
+import Library from "./library/Library";
 import { useLook } from "./theme/useLook";
 import "./App.css";
 import "./TileArtwork.css";
@@ -30,6 +31,7 @@ export default function App() {
   const path = location.pathname;
   const isExplorer = path === "/links" || path.startsWith("/links/");
   const isBlog = path === "/blog" || path.startsWith("/blog/");
+  const isLibrary = path === "/tiles";
   const isNavigationPage = isBlog || isExplorer || path === "/archive";
   const postSlug = path.startsWith("/blog/")
     ? path.slice("/blog/".length)
@@ -64,21 +66,23 @@ export default function App() {
       : path === "/education"
         ? "Education & coursework"
         : undefined) ??
-    (path === "/blog"
-      ? "Blog"
-      : isExplorer
-        ? "Links"
-        : path === "/archive"
-          ? "Website archive"
-          : path === "/about"
-            ? "About"
-            : path === "/projects"
-              ? "Selected work"
-              : path === "/athletics"
-                ? "Running"
-                : path === "/resume"
-                  ? "Résumé"
-                  : "Page not found");
+    (isLibrary
+      ? "Tile library"
+      : path === "/blog"
+        ? "Blog"
+        : isExplorer
+          ? "Links"
+          : path === "/archive"
+            ? "Website archive"
+            : path === "/about"
+              ? "About"
+              : path === "/projects"
+                ? "Selected work"
+                : path === "/athletics"
+                  ? "Running"
+                  : path === "/resume"
+                    ? "Résumé"
+                    : "Page not found");
   useEffect(() => {
     document.title =
       path === "/" ? "Pierce Seigne" : `${title} — Pierce Seigne`;
@@ -107,7 +111,9 @@ export default function App() {
             <MainNav />
           </header>
         )}
-        {isExplorer ? (
+        {isLibrary ? (
+          <Library look={look} />
+        ) : isExplorer ? (
           <ProjectExplorer />
         ) : isNavigationPage ? (
           <NavigationPages
@@ -125,6 +131,7 @@ export default function App() {
       {path !== "/" &&
         path !== "/about-us" &&
         path !== "/projects/brainforge-coder-cards" &&
+        !isLibrary &&
         !isNavigationPage && (
           <DetailDialog title={title} onClose={closeDetail} routeKey={path}>
             {path === "/about" ? (

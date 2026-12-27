@@ -72,8 +72,15 @@ Run the automated Playwright & Axe accessibility suite:
 npm --prefix website run dev &
 node website/scripts/verify.mjs
 node website/scripts/verify-board.mjs   # dragging, themes, and each visitor's tiles
+node website/scripts/verify-library.mjs # every design in the tile library, in every theme
 ```
 Visual audit screenshots are stored in `.portfolio-checks/`.
+
+## Tile library
+
+Open `/#/tiles` to see every homepage tile next to four other designs for it. "Use" puts a design on the homepage in that browser only; "Copy my picks" copies the list. The current tiles stay the default.
+
+The designs are in `website/src/library/designs`, one file per group, and their styles are in `website/src/library/library.css`. To make a pick permanent, move its design into `website/src/pages/homeTiles.tsx`. The "Tile library" button is in `website/src/pages/Home.tsx`; take it out before this goes live.
 
 ## Who's visiting
 

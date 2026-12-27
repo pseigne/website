@@ -14,6 +14,7 @@ import {
   Vote,
 } from "lucide-react";
 import DetailIndicator from "./DetailIndicator";
+import { clock, SECONDS } from "../data/songs";
 
 const state = { fromPortfolio: true };
 const icon = { size: 20, strokeWidth: 1.7, "aria-hidden": true } as const;
@@ -62,15 +63,8 @@ const Caption = ({
   </div>
 );
 
-// Yearly averages read off figure 3.3 in the paper.
-const SECONDS = [
-  250.4, 239.6, 236.5, 246, 236.3, 239, 231.2, 234.2, 225, 231.2, 235.2, 222,
-  223.4, 222.9, 211, 194.5, 197.2, 195.3, 201.1, 194.8, 201.2,
-];
 const sx = (i: number) => (i / 20) * 100;
 const sy = (s: number) => ((256 - s) / 90) * 100;
-const clock = (s: number) =>
-  `${Math.floor(Math.round(s) / 60)}:${String(Math.round(s) % 60).padStart(2, "0")}`;
 export function Songs() {
   const [at, setAt] = useState<number | null>(null);
   const line = SECONDS.map((s, i) => `${sx(i)} ${sy(s)}`).join("L");

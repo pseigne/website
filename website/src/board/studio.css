@@ -223,6 +223,17 @@ dialog :is(h1, h2),
   text-align: center;
   line-height: 1.2;
 }
+/* Themes with strong tile colors: lighter squares, so the words stay readable. */
+.themed .ballot-grid span:nth-child(odd),
+.themed .ballot-grid span:nth-child(even) {
+  background: color-mix(in srgb, var(--text) var(--mix, 6%), transparent);
+}
+.themed .ballot-grid span:is(:nth-child(1), :nth-child(4)) {
+  --mix: 8%;
+}
+.themed .ballot-grid span:nth-child(2) {
+  --mix: 12%;
+}
 .ballot-art small {
   position: absolute;
   font-size: max(12px, var(--t-min, 0px));
