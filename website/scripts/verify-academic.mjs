@@ -8,7 +8,7 @@ await mkdir('.portfolio-checks', { recursive: true });
 // Skips the opening question and shows the tiles from before the library, which this checks.
 const met = () => {
   localStorage.setItem("portfolio-visitor-met", "1");
-  localStorage.setItem("portfolio-tile-picks", JSON.stringify(Object.fromEntries("intro coder neon tools resume socials athletics projects contact education places songs methods process".split(" ").map((id) => [id, ""]))));
+  localStorage.setItem("portfolio-final-picks", JSON.stringify(Object.fromEntries("intro coder neon tools resume socials athletics projects contact education places songs methods process".split(" ").map((id) => [id, ""]))));
 };
 const browser = await chromium.launch({channel:'chrome',headless:true});
 try {

@@ -135,7 +135,8 @@ export const CHOSEN: Picks = {
 export const chosenFor = (id: TileId, picks: Picks) =>
   picks[id] ?? CHOSEN[id] ?? "";
 
-const KEY = "portfolio-tile-picks";
+// Named for the finals, so picks saved before them no longer count.
+const KEY = "portfolio-final-picks";
 const listeners = new Set<() => void>();
 function load(): Picks {
   try {

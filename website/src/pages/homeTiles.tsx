@@ -127,11 +127,11 @@ export function homeTiles({
         />
         <img
           className="photo-hover"
-          src="/images/pierce-hover.jpg"
+          src="/images/pierce-bucky.webp"
           alt=""
           aria-hidden="true"
-          width="1086"
-          height="724"
+          width="1200"
+          height="800"
         />
       </figure>
     ),

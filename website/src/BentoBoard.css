@@ -1435,26 +1435,25 @@
   }
 }
 
-/* Two image layers keep the photo swap continuous in either direction. */
+/* Both photos are cropped so Pierce stands in the same spot. The second one
+   dissolves in over the first while both move in slowly, so Bucky joins them. */
+.board .photo-tile > img {
+  transform-origin: 50% 36%;
+}
 .board .photo-tile > .photo-hover {
   opacity: 0;
-  object-position: center 60%;
-  transform: scale(1.25);
-  transform-origin: center 60%;
 }
 @media (hover: hover) and (pointer: fine) {
   .board .photo-tile > img {
     transition:
-      opacity 180ms ease-out,
-      transform 320ms cubic-bezier(0.2, 0.85, 0.3, 1.2);
+      opacity 0.55s cubic-bezier(0.4, 0, 0.2, 1),
+      transform 1.4s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
-  .board .photo-tile:hover > .photo-default {
-    opacity: 0;
-    transform: scale(0.94);
+  .board .photo-tile:hover > img {
+    transform: scale(1.07);
   }
   .board .photo-tile:hover > .photo-hover {
     opacity: 1;
-    transform: scale(1.65);
   }
   .tool-dock .tool-icon {
     transition: transform 160ms ease-out;
@@ -1464,8 +1463,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .board .photo-tile:hover > .photo-default,
-  .board .photo-tile:hover > .photo-hover,
+  .board .photo-tile:hover > img,
   .tool-dock li:hover .tool-icon {
     transform: none;
   }

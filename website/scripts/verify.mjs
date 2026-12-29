@@ -11,7 +11,7 @@ await mkdir(output, { recursive: true });
 const met = () => {
   localStorage.setItem("portfolio-visitor-met", "1");
   localStorage.setItem(
-    "portfolio-tile-picks",
+    "portfolio-final-picks",
     JSON.stringify(
       Object.fromEntries(
         "intro coder neon tools resume socials athletics projects contact education places songs methods process"
