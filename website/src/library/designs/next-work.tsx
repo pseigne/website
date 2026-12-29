@@ -216,9 +216,30 @@ function Runner() {
   );
 }
 const EVENTS = [
-  { name: "1500m", meters: 1500, goal: 225, min: 206, max: 540 },
-  { name: "Mile", meters: 1609.344, goal: 260, min: 223, max: 600 },
-  { name: "5k", meters: 5000, goal: 900, min: 755, max: 2100 },
+  {
+    name: "1500m",
+    meters: 1500,
+    goal: 225,
+    min: 206,
+    max: 540,
+    marks: [400, 800, 1200],
+  },
+  {
+    name: "Mile",
+    meters: 1609.344,
+    goal: 260,
+    min: 223,
+    max: 600,
+    marks: [400, 800, 1200],
+  },
+  {
+    name: "5k",
+    meters: 5000,
+    goal: 900,
+    min: 755,
+    max: 2100,
+    marks: [1000, 2000, 3000],
+  },
 ];
 function EventGoal() {
   const [at, setAt] = useState(1);
@@ -252,6 +273,15 @@ function EventGoal() {
         </button>
       </div>
       <p>{lapTime(lapOf(goal, event.meters))} a lap</p>
+      {/* Only a taller tile has room for these. */}
+      <ol>
+        {event.marks.map((mark) => (
+          <li key={mark}>
+            <span>{mark}m</span>
+            <b>{clock(Math.round((goal * mark) / event.meters))}</b>
+          </li>
+        ))}
+      </ol>
     </Shell>
   );
 }

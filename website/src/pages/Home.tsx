@@ -33,6 +33,7 @@ import { TILE_IDS, TILES, type Rect, type TileId } from "../board/tiles";
 import { useBoardPointer, type Box, type Plan } from "../board/useBoardPointer";
 import type { LookState } from "../theme/useLook";
 import { homeTiles } from "./homeTiles";
+import { Room } from "../library/more";
 import { chosenFor, designsOf, usePicks } from "../library";
 import Welcome from "../components/Welcome";
 import { LAYOUTS, VISITORS, type VisitorId } from "../board/visitors";
@@ -96,8 +97,10 @@ function useWindowSize() {
   return size;
 }
 
-/** Tiles are drawn at the size they were designed for, then zoomed to fit. */
-function zoomOf(id: TileId, w: number, h: number) {
+/** Older tiles are drawn at the size they were designed for, then zoomed to
+    fit. The library's designs adjust to their size on their own. */
+function zoomOf(id: TileId, w: number, h: number, fits: boolean) {
+  if (fits) return 1;
   const [, , homeW, homeH] = TILES[id].home;
   return Math.max(0.74, Math.min(1.75, w / homeW, h / homeH));
 }
@@ -370,10 +373,13 @@ export default function Home({ look: state }: { look: LookState }) {
     onVisitor: meet,
   };
   const tiles = homeTiles(controls);
+  const fits = new Set<TileId>(["blog", "photo"]);
   // The chosen design for each tile, or the one picked in the tile library.
   for (const id of Object.keys(tiles) as TileId[]) {
     const design = designsOf(id).find((d) => d.id === chosenFor(id, picks));
-    if (design) tiles[id] = design.render(controls);
+    if (!design) continue;
+    tiles[id] = design.render(controls);
+    fits.add(id);
   }
   const cellClass = (id: TileId) => (state.tiles[id] ? "cell themed" : "cell");
   const current = active?.plan?.board ?? board;
@@ -421,7 +427,7 @@ export default function Home({ look: state }: { look: LookState }) {
                     style={
                       {
                         ...state.tiles[id],
-                        "--zoom": zoomOf(id, w, h),
+                        "--zoom": zoomOf(id, w, h, fits.has(id)),
                         transformOrigin:
                           held && !held.edge ? held.origin : undefined,
                       } as MotionStyle
@@ -447,7 +453,15 @@ export default function Home({ look: state }: { look: LookState }) {
                       held ? { ...STILL, scale: move, opacity: move } : move
                     }
                   >
-                    <div className="cell-body">{tiles[id]}</div>
+                    <div className="cell-body">
+                      {fits.has(id) ? (
+                        <Room id={id} w={w} h={h}>
+                          {tiles[id]}
+                        </Room>
+                      ) : (
+                        tiles[id]
+                      )}
+                    </div>
                     {EDGES.map((edge) => (
                       <span
                         key={edge}

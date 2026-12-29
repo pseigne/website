@@ -915,15 +915,17 @@
   left: 14px;
   font-size: 26px;
 }
-.free > [data-w="1"][data-h="1"] .d-copy > button {
-  justify-content: space-between;
-}
-.free > [data-w="1"][data-h="1"] .d-copy > button svg {
-  width: 32cqh;
-  height: 32cqh;
-}
-.free > [data-w="1"][data-h="1"] .d-tile.d-copy .d-m {
-  font-size: min(24cqh, 14cqw);
+@container (max-width: 260px) and (max-height: 170px) {
+  .board .d-copy > button {
+    justify-content: space-between;
+  }
+  .board .d-copy > button svg {
+    width: 32cqh;
+    height: 32cqh;
+  }
+  .board .d-tile.d-copy .d-m {
+    font-size: min(24cqh, 14cqw);
+  }
 }
 .free > [data-w="1"] .d-apps {
   display: grid !important;
