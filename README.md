@@ -73,6 +73,7 @@ npm --prefix website run dev &
 node website/scripts/verify.mjs
 node website/scripts/verify-board.mjs   # dragging, themes, and each visitor's tiles
 node website/scripts/verify-library.mjs # every design in the tile library, in every theme
+node website/scripts/verify-drag.mjs # drags every tile, and the parts that drag inside them
 ```
 Visual audit screenshots are stored in `.portfolio-checks/`.
 
