@@ -93,7 +93,9 @@
 .f-songs .f-text {
   max-width: 48em;
 }
-.f-words .w-action {
+.w-sheet .f-words .w-action {
+  background: var(--hero-ink);
+  color: var(--hero);
   margin-top: 22px;
 }
 .f-dots {
