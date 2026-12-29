@@ -99,6 +99,8 @@ export const FIRST: Record<TileId, Design[]> = {
   resume: resumeDesigns,
   socials: socialDesigns,
   contact: contactDesigns,
+  // New with the fullscreen board: homeTiles.tsx has its only design.
+  blog: [],
 };
 /** What came before the newest round. */
 export const earlierOf = (id: TileId) => [...(SECOND[id] ?? []), ...FIRST[id]];

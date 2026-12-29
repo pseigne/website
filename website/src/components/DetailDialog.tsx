@@ -5,11 +5,14 @@ export default function DetailDialog({
   children,
   onClose,
   routeKey,
+  wide = false,
 }: {
   title: string;
   children: ReactNode;
   onClose: () => void;
   routeKey: string;
+  /** Nearly fills the window, for the project explorer. */
+  wide?: boolean;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -26,7 +29,7 @@ export default function DetailDialog({
         trigger.focus({ preventScroll: true });
       else
         document
-          .querySelector<HTMLElement>('.top-navigation a[href="#/"]')
+          .getElementById("main-content")
           ?.focus({ preventScroll: true });
     };
   }, []);
@@ -62,7 +65,7 @@ export default function DetailDialog({
   return (
     <dialog
       ref={dialog}
-      className="detail-dialog"
+      className={wide ? "detail-dialog wide" : "detail-dialog"}
       aria-labelledby="detail-title"
       onKeyDown={handleKeyDown}
       onCancel={(event) => {

@@ -4,7 +4,6 @@ import {
   CourseworkDetails,
   LanguageDetails,
 } from "./components/AcademicDetails";
-import MainNav from "./components/MainNav";
 import About from "./components/About";
 import Home from "./pages/Home";
 import ProjectDetail from "./pages/ProjectDetail";
@@ -12,7 +11,8 @@ import DetailDialog from "./components/DetailDialog";
 import ProjectBrowser from "./components/ProjectBrowser";
 import { AthleticsContent } from "./components/PersonalDetails";
 import ResumePreview from "./components/ResumePreview";
-import NavigationPages from "./pages/NavigationPages";
+import { BlogList, BlogPost } from "./pages/Blog";
+import WebsiteArchive from "./pages/WebsiteArchive";
 import ProjectExplorer from "./pages/ProjectExplorer";
 import { posts } from "./data/posts";
 import { projects } from "./data/projects";
@@ -30,9 +30,7 @@ export default function App() {
   const look = useLook();
   const path = location.pathname;
   const isExplorer = path === "/links" || path.startsWith("/links/");
-  const isBlog = path === "/blog" || path.startsWith("/blog/");
   const isLibrary = path === "/tiles";
-  const isNavigationPage = isBlog || isExplorer || path === "/archive";
   const postSlug = path.startsWith("/blog/")
     ? path.slice("/blog/".length)
     : undefined;
@@ -103,26 +101,8 @@ export default function App() {
       >
         Skip to content
       </a>
-      <div
-        className={`site-shell board-shell${isNavigationPage ? "" : " home-shell"}`}
-      >
-        {isNavigationPage && (
-          <header className="top-navigation">
-            <MainNav />
-          </header>
-        )}
-        {isLibrary ? (
-          <Library look={look} />
-        ) : isExplorer ? (
-          <ProjectExplorer />
-        ) : isNavigationPage ? (
-          <NavigationPages
-            page={isBlog ? "blog" : path === "/archive" ? "archive" : "links"}
-            postSlug={postSlug}
-          />
-        ) : (
-          <Home look={look} />
-        )}
+      <div className="site-shell board-shell home-shell">
+        {isLibrary ? <Library look={look} /> : <Home look={look} />}
       </div>
       {path === "/about-us" && <Navigate to="/about" replace />}
       {path === "/projects/brainforge-coder-cards" && (
@@ -131,10 +111,22 @@ export default function App() {
       {path !== "/" &&
         path !== "/about-us" &&
         path !== "/projects/brainforge-coder-cards" &&
-        !isLibrary &&
-        !isNavigationPage && (
-          <DetailDialog title={title} onClose={closeDetail} routeKey={path}>
-            {path === "/about" ? (
+        !isLibrary && (
+          <DetailDialog
+            title={isExplorer ? "All projects" : title}
+            onClose={closeDetail}
+            routeKey={isExplorer ? "/links" : path}
+            wide={isExplorer}
+          >
+            {isExplorer ? (
+              <ProjectExplorer />
+            ) : path === "/blog" ? (
+              <BlogList />
+            ) : post ? (
+              <BlogPost post={post} />
+            ) : path === "/archive" ? (
+              <WebsiteArchive />
+            ) : path === "/about" ? (
               <About />
             ) : path === "/projects" ? (
               <ProjectBrowser />
