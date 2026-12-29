@@ -76,6 +76,7 @@ node website/scripts/verify.mjs
 node website/scripts/verify-board.mjs   # dragging, themes, and each visitor's tiles
 node website/scripts/verify-library.mjs # every design in the tile library, in every theme
 node website/scripts/verify-drag.mjs # drags every tile, and the parts that drag inside them
+node website/scripts/verify-sizes.mjs # every tile at ten sizes on three screens
 ```
 Visual audit screenshots are stored in `.portfolio-checks/`.
 
@@ -83,7 +84,7 @@ Visual audit screenshots are stored in `.portfolio-checks/`.
 
 Open `/#/tiles` to see the final design for every homepage tile. "Earlier ideas" shows the rest. "Use" puts a design on the homepage in that browser only; "Copy my picks" copies the list.
 
-The designs are in `website/src/library/designs`: `third.tsx` is the newest round, `next-*.tsx` the second and the others the first. Their styles are in `third.css`, `next.css` and `library.css` next to it. `CHOSEN` in `website/src/library/index.ts` is what the homepage shows by default. The "Tile library" button is in `website/src/pages/Home.tsx`; take it out before this goes live.
+The designs are in `website/src/library/designs`: `third.tsx` is the newest round, `next-*.tsx` the second and the others the first. Their styles are in `third.css`, `next.css` and `library.css` next to it. `CHOSEN` in `website/src/library/index.ts` is what the homepage shows by default. When a tile is bigger than its usual size, `website/src/library/more.tsx` adds a line and a few facts beside or below the design; the words are all in `MORE` there, and `more.css` also holds how each design changes at unusual sizes. The "Tile library" button is in `website/src/pages/Home.tsx`; take it out before this goes live.
 
 How the final tiles respond is in `live.ts` (which tile is live, and scrubbing, following and holding), `Drag.tsx` (lines and pages you drag inside a tile) and `motion.css`. A tile is live while a mouse is over it, the keyboard is in it or, on a touch screen, it is near the middle of the page.
 

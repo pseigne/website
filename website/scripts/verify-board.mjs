@@ -239,7 +239,7 @@ async function visitors() {
       .click();
     await page.locator(`[data-tile="${tile}"]`).waitFor();
     await page.waitForFunction(
-      (count) => document.querySelectorAll(".board .tile").length === count,
+      (count) => document.querySelectorAll(".board .cell").length === count,
       count,
     );
     await page.waitForTimeout(400);

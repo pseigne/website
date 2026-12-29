@@ -364,10 +364,12 @@ body {
   justify-content: center;
   gap: 16px 26px;
 }
-.free > [data-tile="tools"][data-w="2"]:not([data-h="1"]) .cell-body {
+.free
+  > [data-tile="tools"][data-w="2"]:not([data-h="1"])
+  .cell-body:has(> .tools-tile) {
   zoom: calc(var(--zoom) * 1.25);
 }
-.free > [data-tile="tools"][data-w="2"]:not([data-h="1"]) .tile {
+.free > [data-tile="tools"][data-w="2"]:not([data-h="1"]) .tools-tile {
   border-radius: calc(26px / var(--zoom) / 1.25);
 }
 .board.free > [data-w="1"] .project-caption h2 {

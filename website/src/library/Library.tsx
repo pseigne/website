@@ -21,6 +21,7 @@ import "./library.css";
 import "./next.css";
 import "./third.css";
 import "./motion.css";
+import "./more.css";
 
 const GROUPS: { name: string; about: string; tiles: TileId[] }[] = [
   {
