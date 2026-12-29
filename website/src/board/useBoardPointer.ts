@@ -166,7 +166,7 @@ export function useBoardPointer(config: Config) {
       refresh();
     };
 
-    const end = (commit: boolean) => {
+    const end = (commit: boolean, released = true) => {
       if (!g) return;
       const ended = g;
       g = null;
@@ -180,8 +180,21 @@ export function useBoardPointer(config: Config) {
         event.preventDefault();
         event.stopPropagation();
       };
-      addEventListener("click", swallow, true);
-      setTimeout(() => removeEventListener("click", swallow, true), 60);
+      const guard = new AbortController();
+      const { signal } = guard;
+      addEventListener("click", swallow, { signal, capture: true });
+      const rest = () => setTimeout(() => guard.abort(), 60);
+      // After Escape the button is still down, and the click comes later, or
+      // never, when it is let go outside the page.
+      if (released) rest();
+      else {
+        addEventListener("pointerup", rest, { signal, capture: true });
+        for (const lost of ["pointercancel", "pointerdown", "blur"])
+          addEventListener(lost, () => guard.abort(), {
+            signal,
+            capture: true,
+          });
+      }
       setActive(null);
       if (!commit) return;
       if (ended.overBin) latest.current.onHide(ended.id);
@@ -248,7 +261,7 @@ export function useBoardPointer(config: Config) {
       if (event.key !== "Escape" || !g?.dragging) return;
       event.preventDefault();
       event.stopPropagation();
-      end(false);
+      end(false, false);
     };
     const whileDragging = (event: Event) => {
       if (g?.dragging) event.preventDefault();

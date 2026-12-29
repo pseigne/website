@@ -13,33 +13,45 @@ type Point = [x: number, y: number];
 const between = (lo: number, hi: number, v: number) =>
   Math.max(lo, Math.min(hi, v));
 
-/** Keeps a tile's --px and --py under the pointer. `span` is how far they
- * travel from 0 to 1, as a share of the tile; negative moves the other way. */
+/** Keeps a tile's --px and --py under the pointer. `travel` is how many pixels
+ * each covers from 0 to 1 in a tile of this size; negative goes the other way. */
 function useDrag(
-  span: Point,
-  limits: [number, number],
+  travel: (width: number, height: number) => Point,
+  limits: Point,
   onMove?: (x: number) => void,
 ) {
-  const held = useRef<{ from: Point; at: Point; moved: boolean } | null>(null);
+  const held = useRef<{
+    pointer: number;
+    from: Point;
+    at: Point;
+    moved: boolean;
+  } | null>(null);
   const dragged = useRef(false);
   const tileOf = (event: { currentTarget: HTMLElement }) =>
     event.currentTarget.closest<HTMLElement>(".d-tile")!;
+  const spanOf = (tile: HTMLElement) => {
+    const { width, height } = tile.getBoundingClientRect();
+    return travel(width, height);
+  };
   const read = (tile: HTMLElement): Point => {
-    const style = getComputedStyle(tile);
-    return [
-      parseFloat(style.getPropertyValue("--px")),
-      parseFloat(style.getPropertyValue("--py")),
-    ];
+    // Where it is heading, if an arrow key has just moved it.
+    const now = (name: string) =>
+      parseFloat(
+        tile.style.getPropertyValue(name) ||
+          getComputedStyle(tile).getPropertyValue(name),
+      );
+    return [now("--px"), now("--py")];
   };
   const set = (tile: HTMLElement, [x, y]: Point) => {
     const px = between(...limits, x);
     tile.dataset.moved = "";
     tile.style.setProperty("--px", px.toFixed(4));
-    if (span[1]) tile.style.setProperty("--py", between(0, 1, y).toFixed(4));
+    if (spanOf(tile)[1])
+      tile.style.setProperty("--py", between(0, 1, y).toFixed(4));
     onMove?.(px);
   };
   const drop = (event: PointerEvent<HTMLElement>) => {
-    if (!held.current) return;
+    if (event.pointerId !== held.current?.pointer) return;
     dragged.current = held.current.moved;
     held.current = null;
     delete tileOf(event).dataset.dragging;
@@ -51,31 +63,36 @@ function useDrag(
       onPointerDown: (event: PointerEvent<HTMLElement>) => {
         if (event.button !== 0 || !event.isPrimary) return;
         dragged.current = false;
-        const at = read(tileOf(event));
+        // On a Mac, Control and a click open the menu.
+        if (event.ctrlKey) return;
         held.current = {
+          pointer: event.pointerId,
           from: [event.clientX, event.clientY],
-          at,
+          at: read(tileOf(event)),
           moved: false,
         };
         event.currentTarget.setPointerCapture(event.pointerId);
       },
       onPointerMove: (event: PointerEvent<HTMLElement>) => {
         const start = held.current;
-        if (!start) return;
+        if (event.pointerId !== start?.pointer) return;
+        // The release was lost, for example to a menu.
+        if (!event.buttons) return drop(event);
         const dx = event.clientX - start.from[0];
         const dy = event.clientY - start.from[1];
         if (!start.moved && Math.hypot(dx, dy) < 4) return;
         start.moved = true;
         const tile = tileOf(event);
         tile.dataset.dragging = "";
-        const { width, height } = tile.getBoundingClientRect();
+        const [across, down] = spanOf(tile);
         set(tile, [
-          start.at[0] + dx / (width * span[0]),
-          start.at[1] + (span[1] && dy / (height * span[1])),
+          start.at[0] + dx / across,
+          start.at[1] + (down && dy / down),
         ]);
       },
       onPointerUp: drop,
       onPointerCancel: drop,
+      onLostPointerCapture: drop,
       onKeyDown: (event: KeyboardEvent<HTMLElement>) => {
         const step = {
           ArrowLeft: [-1, 0],
@@ -87,9 +104,9 @@ function useDrag(
         event.preventDefault();
         const tile = tileOf(event);
         const [x, y] = read(tile);
-        // On a plain slider, up and down count as right and left.
-        const across = span[1] ? step[0] : step[0] - step[1];
-        set(tile, [x + across * 0.1, y + step[1] * 0.2]);
+        // On a plain slider, up counts as right and down as left.
+        const across = onMove ? step[0] - step[1] : step[0];
+        set(tile, [x + across * 0.1, y + step[1] * 0.25]);
       },
     },
   };
@@ -106,7 +123,11 @@ export function Grip({
   span?: number;
 }) {
   const [at, setAt] = useState(start);
-  const { handlers } = useDrag([span, 0], [0.06, 0.94], setAt);
+  const { handlers } = useDrag(
+    (width) => [width * span, 0],
+    [0.06, 0.94],
+    setAt,
+  );
   return (
     <span
       className="d-grip"
@@ -126,19 +147,24 @@ export function Grip({
   );
 }
 
-/** Something bigger than its tile that you drag around. A press that doesn't
- * move opens the tile's page. */
+/** The brand guide's wall of pages, which you drag around. It ends above the
+ * headline, so the rest of the tile still moves the tile. A press that doesn't
+ * drag opens the tile's page. */
 export function Pan({
   label,
-  span,
   children,
 }: {
   label: string;
-  /** How far it slides, as a share of the tile's width and height. */
-  span: Point;
   children: ReactNode;
 }) {
-  const { dragged, handlers } = useDrag([-span[0], -span[1]], [0, 1]);
+  // The same distances as .d-pan > div in motion.css.
+  const { dragged, handlers } = useDrag(
+    (width, height) => [
+      -0.5 * width,
+      -Math.max(0, 0.88 * width - 0.52 * height),
+    ],
+    [0, 1],
+  );
   return (
     <div
       className="d-pan"
@@ -161,7 +187,7 @@ export function Pan({
           );
       }}
     >
-      {children}
+      <div>{children}</div>
     </div>
   );
 }

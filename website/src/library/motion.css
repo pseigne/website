@@ -16,12 +16,14 @@
   inherits: false;
   initial-value: 0;
 }
-:is(.d-notebook, .d-split, .d-hero26, .d-guide) {
+.cell .d-tile:is(.d-notebook, .d-split, .d-guide) {
   transition:
+    background-color 0.3s,
+    color 0.3s,
     --px 0.35s ease-out,
     --py 0.35s ease-out;
 }
-.d-tile[data-dragging] {
+.cell .d-tile[data-dragging]:not([hidden]) {
   transition: none;
 }
 
@@ -353,6 +355,12 @@
   opacity: 1;
 }
 
+/* Swiping sideways reads the bars or the list; up and down still scrolls */
+.board .d-tile:is(.d-dated, .d-clean, .d-hero26),
+.board .d-tile:is(.d-dated, .d-clean, .d-hero26) .d-whole {
+  touch-action: pan-y pinch-zoom;
+}
+
 /* Songs */
 .d-dated i {
   height: calc(var(--h) * 100%);
@@ -409,7 +417,7 @@
   left: 37.4cqw;
 }
 
-/* Coder Cards: a window onto the whole card */
+/* Coder Cards: moving across it flips through the cards */
 .d-hero26 h2 {
   position: absolute;
   left: var(--pad);
@@ -418,44 +426,22 @@
 }
 .d-hero26 > div[aria-hidden] {
   position: absolute;
-  inset: 30cqh 7% 0;
+  /* On a tall tile the card sits at the bottom. */
+  inset: max(30cqh, 100cqh - 75.8cqw) 7% 0;
   overflow: hidden;
   border-radius: 12px 12px 0 0;
   box-shadow: 0 14px 40px #0004;
 }
 .d-hero26 > div img {
   position: absolute;
-  top: calc(var(--py) * (70cqh - 80.3cqw));
+  top: 0;
   left: 0;
   width: 100%;
   opacity: 0;
-  transition: opacity 0.3s;
 }
 .d-hero26 > div img[data-on] {
   opacity: 1;
 }
-.d-hero26 > div[role="group"] {
-  position: absolute;
-  z-index: 4;
-  right: calc(7% + 10px);
-  bottom: 10px;
-  display: flex;
-  gap: 6px;
-  padding: 6px;
-  border-radius: 99px;
-  background: #fff;
-  box-shadow: 0 3px 14px #0006;
-}
-.d-hero26 button {
-  width: 30px;
-  height: 30px;
-  border: 3px solid #fff;
-  border-radius: 50%;
-}
-.d-hero26 button[aria-pressed="true"] {
-  outline: 3px solid #17171a;
-}
-
 /* The knob on a dividing line. The strip around the line drags it too. */
 .d-grip {
   position: absolute;
@@ -468,7 +454,7 @@
     calc(var(--cut) - var(--lean, 0%) - 22px) 100%
   );
   cursor: ew-resize;
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
   outline: none;
   user-select: none;
 }
@@ -606,20 +592,34 @@
 .d-guide {
   --px: 0.3;
 }
-.d-guide > .d-pan {
-  left: calc(-50% * var(--px) - 3%);
-  top: calc(-5cqh - 86cqh * var(--py));
-  width: 156%;
+.d-pan {
+  position: absolute;
   z-index: 4;
+  inset: 0 0 46%;
+  border-radius: inherit;
   cursor: grab;
-  touch-action: pan-y;
-  user-select: none;
+  touch-action: pan-y pinch-zoom;
+  outline: none;
 }
 .d-guide[data-dragging] > .d-pan {
   cursor: grabbing;
 }
-.d-guide > .d-pan:focus-visible {
-  outline: 3px solid #fff;
+/* It stops when the last pages reach the headline. Drag.tsx has the same sums. */
+.d-pan > div {
+  left: calc(-50cqw * var(--px) - 3cqw);
+  top: calc(-5cqh - max(0px, 88cqw - 52cqh) * var(--py));
+  width: 156cqw;
+  pointer-events: none;
+  user-select: none;
+}
+.d-guide:has(> .d-pan:focus-visible)::after {
+  content: "";
+  position: absolute;
+  z-index: 6;
+  inset: 6px;
+  border: 3px solid #fff;
+  border-radius: 20px;
+  pointer-events: none;
 }
 .board .d-tile.d-guide h2 {
   z-index: 5;
@@ -844,10 +844,6 @@
 
 /* Touch screens have no mouse to follow, so these play once on their own. */
 @media (hover: none) {
-  [data-live] .d-hero26 {
-    --py: 0.6;
-    transition-duration: 1.6s;
-  }
   [data-live] .d-shapes > a :is(svg, b) {
     translate: 0 -5cqh;
   }

@@ -1,6 +1,12 @@
 // What makes tiles respond. A tile is "live" while a mouse is over it, while the
 // keyboard is in it, or, on a touch screen, while it is near the middle of the page.
-import { useEffect, useRef, useState, type PointerEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type MouseEvent,
+  type PointerEvent,
+} from "react";
 
 const cellOf = (target: EventTarget | null) =>
   target instanceof Element ? target.closest<HTMLElement>(".cell") : null;
@@ -14,7 +20,7 @@ export function useLiveTiles() {
     let focused: HTMLElement | null = null;
     let middle: HTMLElement[] = [];
     let frame = 0;
-    const mark = () =>
+    const mark = () => {
       document
         .querySelectorAll<HTMLElement>(".cell")
         .forEach((cell) =>
@@ -23,9 +29,12 @@ export function useLiveTiles() {
             cell === over || cell === focused || middle.includes(cell),
           ),
         );
+    };
     addEventListener(
       "pointerover",
       (event) => {
+        // While a tile is moved or resized, the ones it passes over stay still.
+        if (document.documentElement.matches(".moving, .resizing")) return;
         const cell =
           event.pointerType === "mouse" ? cellOf(event.target) : null;
         if (cell === over) return;
@@ -107,41 +116,38 @@ const where = (event: PointerEvent<HTMLElement>, within = "") => {
  * The steps span the tile, or the element with data-scrub in it. */
 export function useScrub(count: number, axis: "x" | "y" = "x") {
   const [at, setAt] = useState<number | null>(null);
+  // Where a finger landed, until it is clearly going sideways, not scrolling.
+  const landed = useRef<[number, number] | null>(null);
   const clear = () => setAt(null);
   return [
     at,
     {
-      onPointerMove: (event: PointerEvent<HTMLElement>) =>
-        setAt(
-          Math.min(
-            count - 1,
-            Math.floor(where(event, "[data-scrub]")[axis] * count),
-          ),
-        ),
+      onPointerDown: (event: PointerEvent<HTMLElement>) => {
+        landed.current =
+          event.pointerType === "touch" ? [event.clientX, event.clientY] : null;
+      },
+      onPointerMove: (event: PointerEvent<HTMLElement>) => {
+        if (landed.current) {
+          const dx = Math.abs(event.clientX - landed.current[0]);
+          const dy = Math.abs(event.clientY - landed.current[1]);
+          if (dx < 6 || dx < dy) return;
+          landed.current = null;
+        }
+        const { x, y } = where(event, "[data-scrub]");
+        const along = axis === "x" || event.pointerType === "touch" ? x : y;
+        setAt(Math.min(count - 1, Math.floor(along * count)));
+      },
       onPointerLeave: clear,
       onPointerCancel: clear,
     },
   ] as const;
 }
 
-/** Tells the styles where a mouse is, from 0 to 1, as --px and --py. */
-export const follow = {
-  onPointerMove: (event: PointerEvent<HTMLElement>) => {
-    if (event.pointerType !== "mouse") return;
-    const { x, y } = where(event);
-    event.currentTarget.style.setProperty("--px", x.toFixed(3));
-    event.currentTarget.style.setProperty("--py", y.toFixed(3));
-  },
-  onPointerLeave: (event: PointerEvent<HTMLElement>) => {
-    event.currentTarget.style.removeProperty("--px");
-    event.currentTarget.style.removeProperty("--py");
-  },
-};
-
 /** Calls `step` on a press, then faster and faster while it is held. */
 export function useHold(step: () => void) {
   const latest = useRef(step);
   const timer = useRef(0);
+  const ran = useRef(false);
   useEffect(() => {
     latest.current = step;
   });
@@ -149,18 +155,30 @@ export function useHold(step: () => void) {
   useEffect(() => stop, []);
   const again = (wait: number) => {
     timer.current = window.setTimeout(() => {
+      ran.current = true;
       latest.current();
       again(Math.max(28, wait * 0.86));
     }, wait);
   };
   return {
-    onPointerDown: () => {
+    // The board must not pick the tile up while the button is held.
+    "data-drag": "",
+    onPointerDown: (event: PointerEvent<HTMLElement>) => {
       stop();
+      ran.current = false;
+      if (event.button !== 0 || event.ctrlKey) return;
       timer.current = window.setTimeout(() => again(120), 320);
     },
     onPointerUp: stop,
     onPointerLeave: stop,
     onPointerCancel: stop,
-    onClick: () => latest.current(),
+    // A long press on a touch screen would open a menu.
+    onContextMenu: (event: MouseEvent<HTMLElement>) => event.preventDefault(),
+    onClick: (event: MouseEvent<HTMLElement>) => {
+      // The click that ends a hold is not one more step.
+      // One from the keyboard always counts, even after a hold that slid off.
+      if (!ran.current || event.detail === 0) latest.current();
+      ran.current = false;
+    },
   };
 }

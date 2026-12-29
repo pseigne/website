@@ -8,7 +8,13 @@ import {
   useSyncExternalStore,
 } from "react";
 import { arrange, homeBoard, type Board, type Sized } from "../board/grid";
-import { isTile, TILE_IDS, TILES, type TileId } from "../board/tiles";
+import {
+  isTile,
+  TILE_IDS,
+  TILES,
+  type Rect,
+  type TileId,
+} from "../board/tiles";
 import { LAYOUTS, type VisitorId } from "../board/visitors";
 import { isTheme, themeTone, type ThemeId } from "./cardTheme";
 import { pageMode, pageVars, tileVars, type Mode } from "./look";
@@ -93,18 +99,28 @@ function loadLook(): Look {
       theme: isTheme(saved.theme) ? saved.theme : "classic",
       before: isTheme(saved.before) ? saved.before : null,
     };
-  const hidden: TileId[] = Array.isArray(saved.hidden)
+  let hidden: TileId[] = Array.isArray(saved.hidden)
     ? saved.hidden.filter(isTile).filter((id) => id !== "intro")
     : [];
   const sized = entries(saved.sized, 2) as Sized;
   let board: Board | null = saved.board
     ? (entries(saved.board, 4) as Board)
     : null;
+  // The brand guide took the place of the old "Design rules" tile.
+  const old = (saved.board as Record<string, unknown> | null)?.system;
+  if (board && isCells(old, 4) && hidden.includes("neon")) {
+    board.neon = old as Rect;
+    const size = (saved.sized as Record<string, unknown> | null)?.system;
+    if (isCells(size, 2)) sized.neon = size as Sized["neon"];
+    else delete sized.neon;
+    hidden = hidden.filter((id) => id !== "neon");
+  }
   const shown = TILE_IDS.filter((id) => !hidden.includes(id));
   // Saved before a tile was added or removed: keep the arrangement and close the gaps.
   if (hidden.length || board) {
     const matches =
       board &&
+      Object.keys(saved.board as object).every(isTile) &&
       shown.every((id) => board![id]) &&
       Object.keys(board).length === shown.length;
     if (!matches) board = arrange(shown, { ...homeBoard(), ...board }, sized);

@@ -128,6 +128,12 @@ export default function Home({ look: state }: { look: LookState }) {
   const [touch] = useState(() => matchMedia("(pointer: coarse)").matches);
   const reduced = useReducedMotion();
   const wide = windowW >= (touch ? MIN_WIDTH.touch : MIN_WIDTH.mouse);
+  // The first tiles are already in place; only ones added later fade in.
+  const [settled, setSettled] = useState(false);
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => setSettled(wide));
+    return () => cancelAnimationFrame(frame);
+  }, [wide]);
   const scale = wide ? Math.min(1, windowW / DESIGN_WIDTH) : 1;
   const viewW = windowW / scale;
   // The menu bar and the margins are not scaled, so they come off the window first.
@@ -205,7 +211,8 @@ export default function Home({ look: state }: { look: LookState }) {
           stagger: 0.025,
           duration: 0.5,
           ease: "power2.out",
-          clearProps: "all",
+          // Not "all": tiles keep what you dragged in their own style.
+          clearProps: "transform,translate,rotate,scale,opacity",
         });
       });
       return () => media.revert();
@@ -473,7 +480,7 @@ export default function Home({ look: state }: { look: LookState }) {
                 transition={move}
               />
             )}
-            <AnimatePresence initial={false}>
+            <AnimatePresence>
               {shown.map((id) => {
                 const held = active?.id === id ? active : null;
                 const rect = current[id]!;
@@ -494,8 +501,12 @@ export default function Home({ look: state }: { look: LookState }) {
                           held && !held.edge ? held.origin : undefined,
                       } as MotionStyle
                     }
+                    // Not "false": in development, Motion then puts tiles back
+                    // where they first were on every later change.
                     initial={
-                      reduced ? false : { ...box, opacity: 0, scale: 0.94 }
+                      reduced || !settled
+                        ? { ...box, opacity: 1, scale: 1 }
+                        : { ...box, opacity: 0, scale: 0.94 }
                     }
                     animate={{
                       ...box,

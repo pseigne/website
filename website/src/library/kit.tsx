@@ -110,7 +110,7 @@ export function Stage({
 }: ShellProps &
   Pick<
     HTMLAttributes<HTMLElement>,
-    "onPointerMove" | "onPointerLeave" | "onPointerCancel"
+    "onPointerDown" | "onPointerMove" | "onPointerLeave" | "onPointerCancel"
   >) {
   return (
     <section

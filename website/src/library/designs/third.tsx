@@ -17,7 +17,7 @@ import DetailIndicator from "../../components/DetailIndicator";
 import { clock, SECONDS } from "../../data/songs";
 import { Shell, Stage, times, vars, type Design } from "../kit";
 import { Pan } from "../Drag";
-import { follow, useScrub } from "../live";
+import { useScrub } from "../live";
 import { CountyMap, type Group } from "./next-data";
 
 const songs = {
@@ -513,35 +513,32 @@ const coder = {
   hue: "indigo",
 } as const;
 const card = (look = "") => `/images/coder-card-2026${look}.webp`;
-const LOOKS = [
-  ["Blue", "", "#1d43b8"],
-  ["Rose", "-rose", "#f0b9b7"],
-  ["Mono", "-mono", "#3b352f"],
-];
+const CARDS = Array.from(
+  { length: 17 },
+  (_, i) => `/images/coder-cards/${String(i + 1).padStart(2, "0")}.webp`,
+);
+/** Moving across the tile flips through every card, left to right. */
 function Card() {
-  const [look, setLook] = useState("");
+  const [at, scrub] = useScrub(CARDS.length);
+  // The card you stop on stays when you leave.
+  const [shown, setShown] = useState(0);
+  // The rest load once someone reaches for the tile, and show once loaded.
+  const [wanted, setWanted] = useState(false);
+  const [loaded, setLoaded] = useState<number[]>([0]);
+  if (at !== null && !wanted) setWanted(true);
+  if (at !== null && at !== shown && loaded.includes(at)) setShown(at);
   return (
-    <Stage {...coder} tone="soft" cls="d-hero26" {...follow}>
+    <Stage {...coder} tone="soft" cls="d-hero26" {...scrub}>
       <h2 className="d-m">Your GitHub, as a card.</h2>
       <div aria-hidden="true">
-        {LOOKS.map(([name, file]) => (
+        {(wanted ? CARDS : CARDS.slice(0, 1)).map((src, i) => (
           <img
-            key={name}
-            src={card(file)}
+            key={src}
+            src={src}
             alt=""
             draggable={false}
-            data-on={file === look || undefined}
-          />
-        ))}
-      </div>
-      <div role="group" aria-label="Card look">
-        {LOOKS.map(([name, file, color]) => (
-          <button
-            key={name}
-            aria-label={name}
-            aria-pressed={file === look}
-            style={{ background: color }}
-            onClick={() => setLook(file)}
+            data-on={i === shown || undefined}
+            onLoad={() => setLoaded((had) => [...had, i])}
           />
         ))}
       </div>
@@ -552,7 +549,7 @@ export const coderThird: Design[] = [
   {
     id: "hero26",
     name: "The card itself, 2026",
-    why: "Your newest card. Move over it to see the rest, or press a color for another look.",
+    why: "Move across it to flip through 17 looks, all of them yours.",
     render: () => <Card />,
   },
   {
@@ -671,10 +668,7 @@ export const neonThird: Design[] = [
     why: "The highlights: logo, colors, type and tagline. Drag the pages around to look them over.",
     render: () => (
       <Stage {...neon} tone="dark" cls="d-neon d-guide">
-        <Pan
-          label="Pages from the brand guide. Drag or use the arrow keys to look around."
-          span={[0.5, 0.86]}
-        >
+        <Pan label="Pages from the brand guide. Drag or use the arrow keys to look around.">
           {PAGES.map((page) => (
             <img
               key={page}

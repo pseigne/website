@@ -98,6 +98,10 @@ body {
 .board.free > .cell {
   position: absolute;
 }
+/* Nothing in a tile can cover the edges you pull to resize it. */
+.cell > .cell-body {
+  isolation: isolate;
+}
 .board.free > .cell > .cell-body {
   height: 100%;
   zoom: var(--zoom);

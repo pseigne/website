@@ -130,11 +130,16 @@ try {
     .getByRole("button", { name: "Temperature" })
     .press("Enter");
   await tile("study").getByRole("heading", { name: "Temperature" }).waitFor();
-  await tile("coder").locator("[role=group] button").nth(1).click();
-  assert.equal(
-    await tile("coder").locator("img[data-on]").getAttribute("src"),
-    "/images/coder-card-2026-rose.webp",
-  );
+  // Moving across Coder Cards flips through all of them.
+  await point("coder", 0.02, 0.6);
+  for (const card of [1, 9, 17]) {
+    await point("coder", (card - 0.5) / 17, 0.6);
+    await tile("coder")
+      .locator(
+        `img[data-on][src$="/coder-cards/${String(card).padStart(2, "0")}.webp"]`,
+      )
+      .waitFor();
+  }
   await page.goto(`${url}/#/tiles`);
   await page
     .getByRole("region", { name: "Song length study" })
