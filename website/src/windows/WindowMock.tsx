@@ -6,11 +6,10 @@ import type { CssVars } from "../theme/look";
 import type { TileId } from "../board/tiles";
 import { WINDOW_IDS, WINDOWS, type WindowId } from "./content";
 import { DIRECTIONS, setDirection, useDirection } from "./direction";
-import Walk from "./Walk";
-import BigPicture from "./BigPicture";
 import Scroll from "./Scroll";
-import Filmstrip from "./Filmstrip";
+import Film from "./film/Film";
 import "./windows.css";
+import "./film/film.css";
 
 /** Switches direction and window. Only for choosing; it goes away with the mockups. */
 export function Switcher({ id }: { id: WindowId }) {
@@ -19,7 +18,11 @@ export function Switcher({ id }: { id: WindowId }) {
     <div className="w-switch">
       <div role="group" aria-label="Design">
         {DIRECTIONS.map((name, i) => (
-          <button key={name} aria-pressed={i === direction} onClick={() => setDirection(i)}>
+          <button
+            key={name}
+            aria-pressed={i === direction}
+            onClick={() => setDirection(i)}
+          >
             {name}
           </button>
         ))}
@@ -87,7 +90,7 @@ export default function WindowMock({
       ?.querySelector<HTMLElement>("#window-title")
       ?.focus({ preventScroll: true });
   }, [id, direction]);
-  const Direction = [Walk, Walk, BigPicture, Scroll, Filmstrip][direction];
+  const Direction = [Scroll, Scroll, Film][direction];
   const theme = tiles[id];
   return (
     <dialog

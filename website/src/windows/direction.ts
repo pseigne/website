@@ -1,12 +1,6 @@
 import { useSyncExternalStore } from "react";
-export const DIRECTIONS = [
-  "Today",
-  "First version",
-  "Big picture",
-  "Scroll",
-  "Filmstrip",
-];
-const KEY = "portfolio-walkthrough";
+export const DIRECTIONS = ["Today", "Scroll before", "New scroll"];
+const KEY = "portfolio-scroll";
 const listeners = new Set<() => void>();
 let current = 2;
 try {

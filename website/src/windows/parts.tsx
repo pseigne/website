@@ -23,28 +23,6 @@ const LIT: Record<ChartView, (i: number) => boolean> = {
   trend: () => false,
   early: (i) => i < LAST_BEFORE,
 };
-/** The chart at thumbnail size: the same bars, the same ones lit. */
-export const MiniChart = ({ view }: { view: ChartView }) => (
-  <span className="w-mini" aria-hidden="true">
-    {SECONDS.map((s, i) => (
-      <i
-        key={i}
-        style={{ height: share(s) }}
-        data-after={i > LAST_BEFORE || undefined}
-        data-dim={(!LIT[view](i) && view !== "trend") || undefined}
-      />
-    ))}
-    {view === "trend" && (
-      <svg viewBox="0 0 21 270" preserveAspectRatio="none">
-        <path
-          d={`M0 ${TOP - fitted(0)}L21 ${TOP - fitted(20)}`}
-          vectorEffect="non-scaling-stroke"
-        />
-      </svg>
-    )}
-  </span>
-);
-
 /** Average hit length per year. Bars start at zero, so their heights compare fairly. */
 export function SongChart({ view = "all" }: { view?: ChartView }) {
   const [at, scrub] = useScrub(SECONDS.length);
@@ -87,11 +65,7 @@ export function SongChart({ view = "all" }: { view?: ChartView }) {
           </b>
         )}
         {view === "after" && (
-          <b
-            className="w-avg"
-            data-after
-            style={vars({ "--y": share(AFTER) })}
-          >
+          <b className="w-avg" data-after style={vars({ "--y": share(AFTER) })}>
             <em>3:17 since</em>
           </b>
         )}
@@ -103,7 +77,9 @@ export function SongChart({ view = "all" }: { view?: ChartView }) {
           </span>
         )}
         {at !== null && (
-          <output style={vars({ "--x": (at + 0.5) / 21, "--y": share(SECONDS[at]) })}>
+          <output
+            style={vars({ "--x": (at + 0.5) / 21, "--y": share(SECONDS[at]) })}
+          >
             {clock(SECONDS[at])} <small>in {2004 + at}</small>
           </output>
         )}
@@ -136,12 +112,22 @@ export const Actions = ({ id }: { id: WindowId }) => (
 );
 
 export const ProjectLink = ({ slug }: { slug: string }) => (
-  <Link className="w-project" to={`/projects/${slug}`} state={{ fromPortfolio: true }}>
+  <Link
+    className="w-project"
+    to={`/projects/${slug}`}
+    state={{ fromPortfolio: true }}
+  >
     {SHORT_NAMES[slug]} <ArrowUpRight size={17} aria-hidden="true" />
   </Link>
 );
 
-export const Courses = ({ list, codes }: { list: Course[]; codes?: boolean }) => (
+export const Courses = ({
+  list,
+  codes,
+}: {
+  list: Course[];
+  codes?: boolean;
+}) => (
   <ul className="w-courses">
     {list.map((course) => (
       <li key={course.code + course.title}>

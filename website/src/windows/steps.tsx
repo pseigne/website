@@ -1,12 +1,6 @@
 // Each window's story as steps: a title, a sentence or two, and a picture.
-import { useState, type KeyboardEvent, type ReactNode } from "react";
-import {
-  Courses,
-  MiniChart,
-  ProjectLink,
-  SongChart,
-  type ChartView,
-} from "./parts";
+import type { ReactNode } from "react";
+import { Courses, ProjectLink, SongChart, type ChartView } from "./parts";
 import {
   CLASS_PROJECTS,
   DIRECTION_BOARDS,
@@ -22,7 +16,6 @@ export type Step = {
   text: ReactNode;
   when?: string;
   picture: ReactNode;
-  thumb: ReactNode;
   /** Steps that share a key keep the same picture, so it changes instead of being replaced. */
   pictureKey: string;
   school?: "uw" | "uva";
@@ -65,7 +58,6 @@ const shot = (src: string, alt: string) => ({
       alt={alt}
     />
   ),
-  thumb: <img src={src} alt="" />,
   pictureKey: src,
 });
 
@@ -75,7 +67,6 @@ export function stepsFor(id: WindowId): Step[] {
       title,
       text,
       picture: <SongChart view={view} />,
-      thumb: <MiniChart view={view} />,
       pictureKey: "chart",
     }));
   if (id === "coder")
@@ -102,13 +93,6 @@ export function stepsFor(id: WindowId): Step[] {
                   </li>
                 ))}
               </ul>
-            ),
-            thumb: (
-              <span className="w-miniboards">
-                {DIRECTION_BOARDS.map(({ src }) => (
-                  <img key={src} src={src} alt="" />
-                ))}
-              </span>
             ),
             pictureKey: "boards",
           }),
@@ -145,28 +129,7 @@ export function stepsFor(id: WindowId): Step[] {
           <Courses list={group.courses} codes />
         </div>
       ),
-      thumb: (
-        <span className="w-crest" data-school={school}>
-          <img src={crest} alt="" />
-          {group.courses.length} classes
-        </span>
-      ),
       pictureKey: group.title,
     };
   });
-}
-
-/** Which step is showing, and the arrow keys that move it. */
-export function useSteps(id: WindowId) {
-  const steps = stepsFor(id);
-  const [at, setAt] = useState(0);
-  const go = (to: number) =>
-    setAt(Math.max(0, Math.min(steps.length - 1, to)));
-  const onKeyDown = (event: KeyboardEvent) => {
-    if (event.key === "ArrowRight" || event.key === "ArrowDown") go(at + 1);
-    else if (event.key === "ArrowLeft" || event.key === "ArrowUp") go(at - 1);
-    else return;
-    event.preventDefault();
-  };
-  return { steps, at, go, onKeyDown, step: steps[at] };
 }

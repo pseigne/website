@@ -1,0 +1,379 @@
+/* The cinematic windows: nearly the full screen, one stage that stays put. */
+.w-dialog:has(.f-track) {
+  --sheet-h: calc(100dvh - 88px);
+  padding: 14px 14px 74px;
+}
+.w-sheet:has(.f-track) {
+  width: 100%;
+  height: var(--sheet-h);
+  background: var(--hero);
+  scrollbar-width: none;
+}
+.w-sheet:has(.f-track) > .w-close {
+  position: fixed;
+  top: 28px;
+  right: 28px;
+  margin: 0;
+  float: none;
+}
+.f-stage {
+  position: sticky;
+  top: 0;
+  height: var(--sheet-h);
+  overflow: hidden;
+  background: var(--hero);
+  color: var(--hero-ink);
+}
+.f-canvas,
+.f-set {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.f-set {
+  perspective: 1500px;
+}
+
+/* Words */
+.f-words {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.f-words section {
+  position: absolute;
+  left: 64px;
+  top: 0;
+  bottom: 0;
+  width: min(37%, 520px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.f-songs .f-words section {
+  top: clamp(28px, 6vh, 64px);
+  bottom: auto;
+  width: auto;
+  right: 100px;
+  max-width: 1040px;
+}
+.w-sheet .f-words :is(h1, h2) {
+  font-size: clamp(40px, min(5vw, 9.4vh), 76px);
+  line-height: 0.98;
+  margin-bottom: 18px;
+}
+.w-sheet .f-songs .f-words :is(h1, h2) {
+  font-size: clamp(40px, min(6.4vw, 11vh), 100px);
+  margin-bottom: 14px;
+}
+.f-words b {
+  font-size: 20px;
+  font-weight: 750;
+  margin-bottom: 8px;
+  color: var(--hero-accent);
+}
+.f-education .f-words b {
+  color: inherit;
+}
+.f-words section > img {
+  height: 72px;
+  width: auto;
+  margin-bottom: 18px;
+}
+.f-text {
+  font-size: 21px;
+  line-height: 1.42;
+  max-width: 34em;
+  text-wrap: pretty;
+}
+.f-songs .f-text {
+  max-width: 48em;
+}
+.f-words .w-action {
+  margin-top: 22px;
+}
+.f-dots {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  translate: 0 -50%;
+}
+.f-dots {
+  padding: 4px 0;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--hero) 82%, transparent);
+}
+.f-education .f-dots {
+  background: none;
+}
+.f-dots button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.f-dots button::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 9px;
+  background: currentColor;
+  opacity: 0.4;
+  transition:
+    height 0.25s ease-out,
+    opacity 0.25s;
+}
+.f-dots button[data-on]::before {
+  height: 26px;
+  opacity: 1;
+}
+.f-dots button:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: -3px;
+  border-radius: 10px;
+}
+.f-hint {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 16px;
+  font-weight: 650;
+  opacity: 0;
+  pointer-events: none;
+}
+.f-hint svg {
+  animation: f-nudge 1.6s ease-in-out infinite;
+}
+@keyframes f-nudge {
+  50% {
+    transform: translateY(5px);
+  }
+}
+
+.f-stage:not(.f-songs) .f-hint {
+  left: 64px;
+  translate: none;
+}
+
+/* Pictures */
+.f-prop {
+  position: absolute;
+  max-width: none;
+  will-change: transform;
+}
+.f-set img {
+  display: block;
+  max-width: none;
+}
+.f-coder .f-prop:is(img) {
+  border-radius: 14px;
+  box-shadow: 0 30px 70px #0a0f3a40;
+}
+.f-coder .f-persona {
+  border-radius: 32px;
+}
+.f-card,
+.f-pieces {
+  transform-style: preserve-3d;
+}
+.f-pieces,
+.f-plate {
+  position: absolute;
+  inset: 0;
+}
+.f-plate {
+  border-radius: 14px;
+  background: #ebebec;
+  box-shadow: 0 50px 100px #0a0f3a66;
+}
+.f-pieces > div {
+  position: absolute;
+  background-repeat: no-repeat;
+  border-radius: 12px;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+}
+.f-pieces > div:first-child {
+  border-radius: 14px 14px 0 0;
+}
+.f-wall {
+  position: absolute;
+  display: grid;
+  grid-template-columns: repeat(5, var(--card));
+  gap: calc(var(--card) * 0.06);
+  will-change: transform;
+}
+.f-wall img {
+  width: 100%;
+  border-radius: 10px;
+  box-shadow: 0 14px 40px #0a0f3a40;
+}
+/* Keeps the words readable where the wall runs behind them. */
+.f-shade {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: linear-gradient(
+    90deg,
+    var(--hero) 41%,
+    color-mix(in srgb, var(--hero) 0%, transparent) 62%
+  );
+}
+.f-site {
+  overflow: hidden;
+  border-radius: 18px;
+  box-shadow: 0 50px 120px #00000080;
+}
+.f-site img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+.f-top {
+  object-fit: cover;
+  object-position: top;
+  border-radius: 12px;
+  box-shadow: 0 24px 60px #00000066;
+}
+.f-final {
+  z-index: 3;
+  border-radius: 18px;
+  box-shadow: 0 50px 120px #00000080;
+}
+
+/* Classes */
+.f-school > ul {
+  position: absolute;
+  left: 47%;
+  top: 0;
+}
+.f-school > ul li {
+  position: absolute;
+  white-space: nowrap;
+  transform-origin: 0 0;
+  will-change: transform, opacity;
+}
+.f-school > ul span {
+  display: block;
+  font-family: var(--t-head);
+  font-stretch: var(--t-stretch);
+  font-weight: var(--t-w);
+  font-size: clamp(20px, 3.3vh, 32px);
+  line-height: 1.15;
+}
+.f-school > ul .w-project {
+  visibility: hidden;
+  margin: 0;
+  font-size: 17px;
+}
+.f-next {
+  position: absolute;
+  inset: 0;
+  background: #232d4b;
+  color: #fff;
+  clip-path: circle(0);
+}
+.f-next ul {
+  position: absolute;
+  left: 47%;
+  right: 64px;
+  top: 50%;
+  translate: 0 -50%;
+  display: grid;
+  gap: 26px;
+}
+.f-next li {
+  font-family: var(--t-head);
+  font-stretch: var(--t-stretch);
+  font-weight: var(--t-w);
+  font-size: clamp(28px, 3.6vw, 54px);
+  line-height: 1.02;
+  text-wrap: balance;
+}
+
+@media (max-width: 848px) {
+  .f-words section,
+  .f-songs .f-words section {
+    left: 20px;
+    right: 20px;
+    top: 24px;
+    bottom: auto;
+    width: auto;
+  }
+  .w-sheet .f-words :is(h1, h2),
+  .w-sheet .f-songs .f-words :is(h1, h2) {
+    font-size: clamp(34px, 10.4vw, 60px);
+    margin-bottom: 10px;
+    padding-right: 48px;
+  }
+  .f-words b {
+    font-size: 17px;
+    margin-bottom: 4px;
+  }
+  .f-words section > img {
+    height: 44px;
+    margin-bottom: 10px;
+  }
+  .f-text {
+    font-size: 17px;
+  }
+  .f-words .w-action {
+    margin-top: 12px;
+  }
+  .f-dots {
+    display: none;
+  }
+  .f-stage .f-hint.f-hint {
+    bottom: 8px;
+    left: 50%;
+    translate: -50% 0;
+  }
+  .f-shade {
+    background: linear-gradient(
+      180deg,
+      var(--hero) 40%,
+      color-mix(in srgb, var(--hero) 0%, transparent) 60%
+    );
+  }
+  .f-school > ul {
+    left: 20px;
+  }
+  .f-school > ul span {
+    font-size: 17px;
+  }
+  .f-next ul {
+    left: 20px;
+    right: 20px;
+    top: 72%;
+    gap: 14px;
+  }
+  .f-next li {
+    font-size: 26px;
+  }
+}
+@media (max-width: 700px) {
+  .w-dialog:has(.f-track) {
+    --sheet-h: calc(100dvh - 104px);
+    padding: 0 0 104px;
+  }
+  .w-sheet:has(.f-track) > .w-close {
+    top: 14px;
+    right: 14px;
+  }
+}
