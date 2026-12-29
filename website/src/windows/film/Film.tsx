@@ -1,8 +1,9 @@
 // The cinematic window: one picture that your scrolling plays like a film.
 import { useRef, type KeyboardEvent, type ReactNode } from "react";
+import { Link } from "react-router-dom";
 import { ChevronDown } from "lucide-react";
 import { Actions } from "../parts";
-import { WINDOWS, type WindowId } from "../content";
+import { SHORT_NAMES, WINDOWS, type WindowId } from "../content";
 import { clamp, SCENE, still, useDraw, useFilm, type Draw } from "./engine";
 import { SCENES } from "./scenes";
 import SongFilm from "./SongFilm";
@@ -61,6 +62,7 @@ export default function Film({ id }: { id: WindowId }) {
   return (
     <div
       className="f-track"
+      // School colors stay put when the theme changes.
       data-school={id === "education" ? "uw" : undefined}
       style={{
         height: `calc(var(--sheet-h) * ${(scenes.length - 1) * SCENE + 1})`,
@@ -89,6 +91,18 @@ export default function Film({ id }: { id: WindowId }) {
                   {scene.title}
                 </Heading>
                 <Text>{scene.text}</Text>
+                {scene.project && (
+                  <Link
+                    className="w-action"
+                    to={`/projects/${scene.project}`}
+                    state={{ fromPortfolio: true }}
+                  >
+                    See the project
+                    <span className="sr-only">
+                      : {SHORT_NAMES[scene.project]}
+                    </span>
+                  </Link>
+                )}
                 {i === scenes.length - 1 && WINDOWS[id].actions.length > 0 && (
                   <Actions id={id} />
                 )}

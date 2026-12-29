@@ -1,7 +1,14 @@
 // The words of each film, one entry per scene.
 import type { WindowId } from "../content";
 
-type Scene = { title: string; text: string; when?: string; crest?: string };
+type Scene = {
+  /** Slug of a project to link to. */
+  project?: string;
+  title: string;
+  text: string;
+  when?: string;
+  crest?: string;
+};
 export const SCENES: Record<WindowId, Scene[]> = {
   songs: [
     {
@@ -28,7 +35,7 @@ export const SCENES: Record<WindowId, Scene[]> = {
   coder: [
     {
       title: "Your GitHub, as a card.",
-      text: "Coder Cards reads your code and shows what kind of developer you are. I came up with it, prototyped it and designed the frontend.",
+      text: "Coder Cards reads your code and shows what kind of developer you are. I came up with it, prototyped it and designed the frontend. This is my 2026.",
     },
     {
       when: "July",
@@ -41,14 +48,19 @@ export const SCENES: Record<WindowId, Scene[]> = {
       text: "The first prototype gave you a character on a tall gradient card. It looked good, but it told you very little.",
     },
     {
-      when: "August",
+      when: "September",
       title: "Then, one idea per tile.",
-      text: "I moved everything into a grid, then kept fixing it: clearer numbers, calmer colors, better spacing. This is where it landed.",
+      text: "That rule made the card that launched. Developers have made nearly 1,000 since. I built it at Neon.ai with Roger Wiebe and Charlie Bailey.",
     },
     {
-      when: "September",
-      title: "Nearly 1,000 cards.",
-      text: "That’s how many developers have made since launch. I built it at Neon.ai with Roger Wiebe and Charlie Bailey.",
+      when: "Version 2",
+      title: "Every tile, redrawn.",
+      text: "Bigger numbers, fewer words, and drawings that show you the stat. You can drag the tiles around and change the theme.",
+    },
+    {
+      when: "December",
+      title: "No two have to match.",
+      text: "Every card here is mine, made from the same GitHub. You pick the layout and the theme.",
     },
   ],
   neon: [
@@ -67,13 +79,19 @@ export const SCENES: Record<WindowId, Scene[]> = {
       text: "I mocked up the same homepage six ways before building anything, from a Swiss grid to a research journal.",
     },
     {
+      when: "October",
       title: "One came from Neon itself.",
       text: "The company holds 17 patents in conversational AI. So this one draws the page like a patent, on a quiet blueprint grid.",
     },
     {
-      when: "October",
-      title: "Now it’s being tested.",
-      text: "The redesign runs against the old homepage, measured on how many visitors reach out to the team.",
+      when: "November",
+      title: "Then I wrote the rules down.",
+      text: "I designed Neon’s brand guidelines. One typeface for headlines, and three colors that each have one job.",
+    },
+    {
+      when: "December",
+      title: "Now the site follows them.",
+      text: "The new homepage is being tested against the old one, measured on how many visitors reach out to the team.",
     },
   ],
   education: [
@@ -81,18 +99,43 @@ export const SCENES: Record<WindowId, Scene[]> = {
       crest: "/logos/wisconsin.svg",
       when: "University of Wisconsin–Madison",
       title: "Economics, with code and history.",
-      text: "A B.S. in economics, with minors in computer science and history. These are the classes behind it.",
+      text: "A B.S. in economics, with minors in computer science and history. Five of these classes turned into projects.",
     },
     {
-      crest: "/logos/wisconsin.svg",
-      title: "Five of them became projects.",
-      text: "Final papers and class assignments that I kept working on. Open any of them.",
+      when: "Building User Interfaces",
+      title: "An app that reads your syllabus.",
+      text: "Drop in any syllabus and AI turns it into the same clear page, with every due date and the grade you still need.",
+      project: "syllabus-analyzer",
+    },
+    {
+      when: "Statistics: Measurement in Economics",
+      title: "Songs that keep getting shorter.",
+      text: "I timed 1,978 hits and compared the ones before and after TikTok. The average lost 35 seconds.",
+      project: "tiktok-song-duration",
+    },
+    {
+      when: "Econometrics with AI & Machine Learning",
+      title: "What makes runners improve?",
+      text: "Nothing I tested. Across 7,105 athlete and event records, temperature, altitude and how selective a school is had almost no link to who got faster.",
+      project: "ncaa-performance-analysis",
+    },
+    {
+      when: "Data Analysis and Big Data",
+      title: "Who votes, and who gives?",
+      text: "I sorted 3,097 counties by who turns out and who makes small donations, so a campaign knows what to ask for in each one.",
+      project: "resource-allocation-model",
+    },
+    {
+      when: "Crime & Punishment in the Middle Ages",
+      title: "Heresy, by blood.",
+      text: "My capstone argues that the Spanish Inquisition served the state, and came to judge people by their ancestors instead of their beliefs.",
+      project: "medieval-history-capstone",
     },
     {
       crest: "/logos/uva.ico",
       when: "University of Virginia",
       title: "Now, public policy.",
-      text: "I’m in my first semester at the Frank Batten School, running for UVA at the same time.",
+      text: "Economics taught me to look at the data. Policy makes me ask who it affects. I’m at the Frank Batten School until 2028, and I run for UVA.",
     },
   ],
 };

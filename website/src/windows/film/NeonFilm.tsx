@@ -1,17 +1,28 @@
-// The old site, the update that cuts across it, a wall of six directions, and the one
-// that comes forward and becomes the real thing.
+// The old site, the update that cuts across it and a wall of six directions. The one
+// that was kept becomes the brand's rules, and the rules fold into the new homepage.
 import { useRef, type RefObject } from "react";
 import { DIRECTION_BOARDS } from "../content";
 import { clamp, mix, place, seg, useDraw, type Draw } from "./engine";
 
 const AT = "/projects/neon-ai/";
 const KEPT = 5;
+/** The brand's colors, and the one job each has. */
+const JOBS = [
+  ["#6b3fd6", "Purple", "something to press"],
+  ["#19c2e6", "Cyan", "data"],
+  ["#d92d48", "Red", "an error"],
+];
+const HOME = 1101 / 908;
 
 export default function NeonFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
   const first = useRef<HTMLDivElement>(null);
   const update = useRef<HTMLImageElement>(null);
   const boards = useRef<HTMLDivElement>(null);
-  const final = useRef<HTMLImageElement>(null);
+  const night = useRef<HTMLDivElement>(null);
+  const home = useRef<HTMLImageElement>(null);
+  const emblem = useRef<HTMLImageElement>(null);
+  const type = useRef<HTMLDivElement>(null);
+  const jobs = useRef<HTMLDivElement>(null);
 
   useDraw(draws, ({ p, w, h, open }) => {
     const spot = place(w, h, 1200 / 860);
@@ -50,6 +61,7 @@ export default function NeonFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
     const step = bw * 1.09;
     const lean = seg(p, 1.2, 2) * (1 - seg(p, 2.1, 2.9));
     const forward = seg(p, 2.15, 3);
+    const drop = seg(p, 3.05, 3.7);
     [...boards.current!.children].forEach((child, i) => {
       const col = (i % 3) - 1;
       const row = Math.floor(i / 3) - 0.5;
@@ -68,21 +80,82 @@ export default function NeonFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
         child as HTMLElement,
         bw * big,
         mix(bh, (width * 0.92) / 1.12, kept ? forward : 0),
-        `translate3d(${rx * off}px, ${ry * off + (1 - come) * h}px, ${kept ? -seg(p, 3.05, 3.9) * 900 : -forward * 500}px) rotateZ(${-9 * lean}deg) rotateX(${(1 - come) * -50}deg)`,
-        clamp(come * 2) * (kept ? 1 - seg(p, 3.4, 3.8) : 1 - seg(p, 2.2, 2.85)),
+        `translate3d(${rx * off}px, ${ry * off + (1 - come) * h}px, ${kept ? -drop * 700 : -forward * 500}px) rotateZ(${-9 * lean}deg) rotateX(${(1 - come) * -50}deg)`,
+        clamp(come * 2) * (kept ? 1 - seg(p, 3.3, 3.7) : 1 - seg(p, 2.2, 2.85)),
       );
       (child as HTMLElement).style.zIndex = kept ? "2" : "1";
     });
 
-    const land = seg(p, 3.02, 3.85);
-    const fw = spot.wide ? w * 0.54 : w * 0.92;
-    put(
-      final.current!,
-      fw,
-      fw / 1.6,
-      `translate3d(0, ${(1 - land) * h * 0.9}px, ${mix(300, 0, land)}px) rotateX(${mix(-40, 0, land)}deg)`,
-      seg(p, 3.02, 3.1),
+    // The rules: a sheet of blocks that runs to the window's edges
+    const x0 = spot.wide ? Math.round(w * 0.47) : 0;
+    const y0 = spot.wide ? 0 : Math.round(h * 0.42);
+    const rw = w - x0;
+    const rh = h - y0;
+    const upper = rh * 0.56;
+    const half = rw / 2;
+    const fold = seg(p, 4.05, 4.9);
+    const box = (
+      element: HTMLElement,
+      x: number,
+      y: number,
+      ww: number,
+      hh: number,
+      transform = "none",
+    ) => {
+      element.style.left = `${x}px`;
+      element.style.top = `${y}px`;
+      element.style.width = `${ww}px`;
+      element.style.height = `${hh}px`;
+      element.style.transform = transform;
+      element.style.visibility = p > 3.05 ? "visible" : "hidden";
+    };
+    const slide = (i: number) => 1 - seg(p, 3.08 + i * 0.09, 3.6 + i * 0.09);
+    // The dark block grows into the homepage, and its logo goes where logos go.
+    const hw = spot.wide ? Math.min(w * 0.5, h * 0.86 * HOME) : spot.width;
+    const hh = hw / HOME;
+    const nx = mix(x0, spot.x - hw / 2, fold);
+    const ny = mix(y0, spot.y - hh / 2, fold);
+    const nw = mix(half, hw, fold);
+    const nh = mix(upper, hh, fold);
+    const lift = `translateY(${-slide(0) * h * 1.05}px)`;
+    box(night.current!, nx, ny, nw, nh, lift);
+    night.current!.style.borderRadius = `${fold * 18}px`;
+    night.current!.style.boxShadow =
+      fold > 0 ? `0 50px 120px rgb(0 0 0 / ${fold * 0.5})` : "none";
+    home.current!.style.opacity = String(seg(p, 4.55, 4.95));
+    const k = hw / 1101;
+    const size = mix(Math.min(half, upper) * 0.56, 43 * k, fold);
+    const cx = mix(x0 + half / 2, spot.x - hw / 2 + 100 * k, fold);
+    const cy = mix(y0 + upper / 2, spot.y - hh / 2 + 29.5 * k, fold);
+    const spin = slide(0) * -120;
+    box(
+      emblem.current!,
+      cx - size / 2,
+      cy - size / 2,
+      size,
+      size,
+      `${lift} rotate(${spin}deg)`,
     );
+    box(
+      type.current!,
+      x0 + half,
+      y0,
+      half,
+      upper,
+      `translateX(${(slide(1) + fold) * half * 1.05}px)`,
+    );
+    type.current!.style.fontSize = `${Math.min(half, upper * 1.2) / 10}px`;
+    [...jobs.current!.children].forEach((child, i) => {
+      const away = seg(p, 4.05 + i * 0.05, 4.6 + i * 0.05);
+      box(
+        child as HTMLElement,
+        x0 + Math.round((rw / 3) * i),
+        y0 + upper,
+        Math.ceil(rw / 3) + 1,
+        rh - upper + 1,
+        `translateY(${(slide(2 + i) + away) * (rh - upper) * 1.05}px)`,
+      );
+    });
   });
   return (
     <div className="f-set" aria-hidden="true">
@@ -95,10 +168,29 @@ export default function NeonFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
           <img key={src} className="f-prop f-top" src={src} alt="" />
         ))}
       </div>
+      <div ref={jobs}>
+        {JOBS.map(([color, name, job]) => (
+          <div
+            key={name}
+            className="f-block f-job"
+            style={{ background: color }}
+          >
+            <b>{name}</b>
+            <span>means {job}</span>
+          </div>
+        ))}
+      </div>
+      <div ref={type} className="f-block f-type">
+        <b>Aa</b>
+        <span>Unbounded</span>
+      </div>
+      <div ref={night} className="f-block f-night">
+        <img ref={home} src={`${AT}v2-home-dec-2026.webp`} alt="" />
+      </div>
       <img
-        ref={final}
-        className="f-prop f-final"
-        src={`${AT}redesign-oct-2026.webp`}
+        ref={emblem}
+        className="f-block"
+        src="/images/neon-brand/emblem.svg"
         alt=""
       />
     </div>
