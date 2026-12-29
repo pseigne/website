@@ -1,6 +1,10 @@
 # Pierce Seigne — Personal Portfolio
 
-Personal portfolio website built with React 19, TypeScript, Vite, and Tailwind CSS. Built to deploy as a static site on GitHub Pages.
+My personal website, with projects, writing, and hosted versions of my apps. Built with React 19, TypeScript, Vite, and Tailwind CSS, and deployed as a static site on GitHub Pages.
+
+**[Visit pierceseigne.com](https://pierceseigne.com/)**
+
+<img src=".github/images/home.jpg" alt="The pierceseigne.com home page" width="800">
 
 ## Project Structure
 
