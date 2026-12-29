@@ -1,4 +1,4 @@
-// Mockups of three ways a tile's window could look, on three windows. Not final.
+// Mockups of the ways a tile's window could walk through its story. Not final.
 import { useEffect, useRef, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { X } from "lucide-react";
@@ -6,9 +6,10 @@ import type { CssVars } from "../theme/look";
 import type { TileId } from "../board/tiles";
 import { WINDOW_IDS, WINDOWS, type WindowId } from "./content";
 import { DIRECTIONS, setDirection, useDirection } from "./direction";
-import Opened from "./Opened";
-import BoardWindow from "./BoardWindow";
 import Walk from "./Walk";
+import BigPicture from "./BigPicture";
+import Scroll from "./Scroll";
+import Filmstrip from "./Filmstrip";
 import "./windows.css";
 
 /** Switches direction and window. Only for choosing; it goes away with the mockups. */
@@ -86,7 +87,7 @@ export default function WindowMock({
       ?.querySelector<HTMLElement>("#window-title")
       ?.focus({ preventScroll: true });
   }, [id, direction]);
-  const Direction = [Opened, Opened, BoardWindow, Walk][direction];
+  const Direction = [Walk, Walk, BigPicture, Scroll, Filmstrip][direction];
   const theme = tiles[id];
   return (
     <dialog

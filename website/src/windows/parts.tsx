@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import { clock, SECONDS } from "../data/songs";
@@ -24,6 +23,20 @@ const LIT: Record<ChartView, (i: number) => boolean> = {
   trend: () => false,
   early: (i) => i < LAST_BEFORE,
 };
+/** The chart at thumbnail size: the same bars, the same ones lit. */
+export const MiniChart = ({ view }: { view: ChartView }) => (
+  <span className="w-mini" aria-hidden="true">
+    {SECONDS.map((s, i) => (
+      <i
+        key={i}
+        style={{ height: share(s) }}
+        data-after={i > LAST_BEFORE || undefined}
+        data-dim={(!LIT[view](i) && view !== "trend") || undefined}
+      />
+    ))}
+  </span>
+);
+
 /** Average hit length per year. Bars start at zero, so their heights compare fairly. */
 export function SongChart({ view = "all" }: { view?: ChartView }) {
   const [at, scrub] = useScrub(SECONDS.length);
@@ -94,30 +107,6 @@ export function SongChart({ view = "all" }: { view?: ChartView }) {
           </span>
         ))}
       </div>
-    </div>
-  );
-}
-
-const CARDS = Array.from(
-  { length: 17 },
-  (_, i) => `/images/coder-cards/${String(i + 1).padStart(2, "0")}.webp`,
-);
-/** Moving across the card flips through all 17 looks. */
-export function CardFlip() {
-  const [at, scrub] = useScrub(CARDS.length);
-  const [kept, setKept] = useState(0);
-  if (at !== null && at !== kept) setKept(at);
-  return (
-    <div className="w-flip" data-scrub {...scrub}>
-      {CARDS.map((src, i) => (
-        <img
-          key={src}
-          src={src}
-          alt={i === 0 ? "A Coder Card for pseigne" : ""}
-          data-on={i === kept || undefined}
-          draggable={false}
-        />
-      ))}
     </div>
   );
 }

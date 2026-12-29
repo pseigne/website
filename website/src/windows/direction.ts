@@ -1,13 +1,19 @@
 import { useSyncExternalStore } from "react";
-export const DIRECTIONS = ["Today", "Opened tile", "Small board", "Walkthrough"];
-const KEY = "portfolio-window-direction";
+export const DIRECTIONS = [
+  "Today",
+  "First version",
+  "Big picture",
+  "Scroll",
+  "Filmstrip",
+];
+const KEY = "portfolio-walkthrough";
 const listeners = new Set<() => void>();
-let current = 1;
+let current = 2;
 try {
-  const saved = Number(localStorage.getItem(KEY) ?? 1);
+  const saved = Number(localStorage.getItem(KEY) ?? 2);
   if (DIRECTIONS[saved]) current = saved;
 } catch {
-  /* Starts on the first direction. */
+  /* Starts on the first new version. */
 }
 export function setDirection(next: number) {
   current = next;

@@ -2,7 +2,7 @@
 import { coursework } from "../data/coursework";
 import { projects } from "../data/projects";
 
-export type WindowId = "songs" | "coder" | "education";
+export type WindowId = "songs" | "coder" | "neon" | "education";
 export const WINDOWS: Record<
   WindowId,
   {
@@ -27,6 +27,13 @@ export const WINDOWS: Record<
     about: "Coder Cards, product design and frontend, 2026",
     actions: [{ label: "Make your card", url: "https://codercards.ai/" }],
   },
+  neon: {
+    path: "/projects/neon-ai",
+    name: "Neon.ai",
+    title: "Neon’s website, from the ground up.",
+    about: "Neon.ai, website design, 2026",
+    actions: [{ label: "See it live", url: "https://neon.ai/v2/home" }],
+  },
   education: {
     path: "/education",
     name: "Education",
@@ -43,46 +50,80 @@ export const VERSIONS = [
     when: "July",
     title: "Two sketches",
     text: "I drew every stat in a box, then a phone version to see what people would look at first. That set the main rule: one idea per tile.",
-    short: "Every stat in its own box",
     src: `${at}wireframe-v0.1-sketch.webp`,
     alt: "Hand-drawn phone wireframe for Coder Cards with notes in the margins",
-    fit: "contain",
   },
   {
     when: "July 22",
     title: "One big persona",
     text: "The first prototype gave you a character on a tall gradient card. It looked good, but it held very little data.",
-    short: "One persona, little data",
     src: `${at}card01-jul22.webp`,
     alt: "Early prototype, a tall purple and pink gradient card titled The Mason",
-    fit: "contain",
   },
   {
     when: "August 13",
     title: "The grid",
     text: "Version 0.2 moved everything into a bento grid. It was the first version I showed the team.",
-    short: "A grid, and the first team review",
     src: `${at}v0.2-aug13.webp`,
     alt: "Coder Cards version 0.2 arranged as a bento grid",
-    fit: "cover",
   },
   {
     when: "Late August",
     title: "Numbers first",
     text: "Each tile now leads with its number. I calmed the colors and fixed the spacing on small screens.",
-    short: "The number is the headline",
     src: `${at}v0.7-aug27.webp`,
     alt: "Coder Cards version 0.7 with pastel tiles and large numbers",
-    fit: "cover",
   },
   {
     when: "September",
     title: "Launch",
     text: "Developers have made nearly 1,000 unique cards since it launched at codercards.ai.",
-    short: "Live, with nearly 1,000 cards made",
     src: `${at}final-sep13.webp`,
     alt: "The Coder Card that shipped in September 2026",
-    fit: "contain",
+  },
+] as const;
+
+const neon = "/projects/neon-ai/";
+export const DIRECTION_BOARDS = [
+  ["01-living-patent", "Living Patent"],
+  ["02-swiss-industrial", "Swiss Industrial"],
+  ["03-research-journal", "Research Journal"],
+  ["04-dimensional-night", "Dimensional Night"],
+  ["05-warm-document", "Warm Document"],
+  ["06-dimensional-patent", "Dimensional Patent"],
+].map(([file, name]) => ({ src: `${neon}${file}.webp`, name }));
+export const NEON_STEPS = [
+  {
+    when: "June",
+    title: "The site I started with",
+    text: "It wasn’t built for phones, and it didn’t show who Neon is as a company.",
+    src: `${neon}june-2026-hero.webp`,
+    alt: "Neon.ai homepage in June 2026",
+  },
+  {
+    when: "Summer",
+    title: "I updated it, and it still missed",
+    text: "The problem sat deeper than anything I was changing. So I stopped patching and started over.",
+    src: `${neon}summer-2026-hero.webp`,
+    alt: "My first update of the Neon.ai homepage, with a purple hero",
+  },
+  {
+    title: "Six directions, side by side",
+    text: "I mocked up the same homepage six ways before building anything, from a Swiss grid to a research journal.",
+    boards: true,
+  },
+  {
+    title: "The one that fit",
+    text: "Neon holds 17 patents in conversational AI. Dimensional Patent draws the page like one, on a quiet blueprint grid.",
+    src: DIRECTION_BOARDS[5].src,
+    alt: "The Dimensional Patent homepage concept",
+  },
+  {
+    when: "October",
+    title: "The redesign, now in testing",
+    text: "It runs against the old homepage in an A/B test, measured on how many visitors reach out to the team.",
+    src: `${neon}redesign-oct-2026.webp`,
+    alt: "Redesigned Neon.ai homepage with large headlines on a blueprint grid",
   },
 ] as const;
 
