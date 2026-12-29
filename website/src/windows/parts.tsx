@@ -34,6 +34,14 @@ export const MiniChart = ({ view }: { view: ChartView }) => (
         data-dim={(!LIT[view](i) && view !== "trend") || undefined}
       />
     ))}
+    {view === "trend" && (
+      <svg viewBox="0 0 21 270" preserveAspectRatio="none">
+        <path
+          d={`M0 ${TOP - fitted(0)}L21 ${TOP - fitted(20)}`}
+          vectorEffect="non-scaling-stroke"
+        />
+      </svg>
+    )}
   </span>
 );
 

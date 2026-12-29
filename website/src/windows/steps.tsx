@@ -57,7 +57,14 @@ const SONG_STEPS: [ChartView, string, string][] = [
 ];
 
 const shot = (src: string, alt: string) => ({
-  picture: <img className="w-shot" src={src} alt={alt} />,
+  picture: (
+    <img
+      className="w-shot"
+      data-tall={src === DIRECTION_BOARDS[5].src || undefined}
+      src={src}
+      alt={alt}
+    />
+  ),
   thumb: <img src={src} alt="" />,
   pictureKey: src,
 });

@@ -41,8 +41,9 @@
   line-height: 1.45;
 }
 .w-sheet[data-window="neon"] {
-  --hero: #0b0b10;
-  --hero-accent: #a78bfa;
+  --full: #3a2a82;
+  --hero: #3a2a82;
+  --hero-accent: #bda6f7;
 }
 .w-sheet[data-window="coder"] {
   --full: #c3cdf7;
@@ -238,7 +239,10 @@
 }
 .w-avg em {
   position: absolute;
-  left: 0;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--hero);
+  left: 6px;
   bottom: 9px;
   font-size: 21px;
   line-height: 1;
@@ -298,6 +302,13 @@
   float: none;
   margin: 0;
   right: 16px;
+}
+
+/* This one scrolls, so its close button has to follow. */
+.w-sheet[data-direction="3"] > .w-close {
+  position: sticky;
+  top: 16px;
+  margin: 16px 0 -60px calc(100% - 60px);
 }
 
 /* The first version */
@@ -513,6 +524,12 @@
 .w-view > .w-classes > img {
   align-self: flex-start;
 }
+.w-shot[data-tall] {
+  height: 100% !important;
+  aspect-ratio: 1.05;
+  object-fit: cover;
+  object-position: top;
+}
 .w-boards {
   height: 100%;
   min-height: 0;
@@ -607,6 +624,9 @@
 .w-say > div {
   padding-top: 5px;
   font-size: 18px;
+}
+.w-say .w-project {
+  display: flex;
 }
 .w-say b {
   display: block;
@@ -722,6 +742,33 @@
 .w-caption .w-project {
   display: flex;
 }
+.w-arrows {
+  display: flex;
+  gap: 8px;
+  margin-top: 20px;
+}
+.w-arrows button {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: color-mix(in srgb, currentColor 16%, transparent);
+  color: inherit;
+}
+.w-arrows button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.w-mini svg {
+  position: absolute;
+  inset: 10px 10px 0;
+  width: calc(100% - 20px);
+  height: calc(100% - 10px);
+  stroke: var(--hero-accent);
+  stroke-width: 3;
+}
 .w-strip.w-strip {
   position: relative;
   display: flex;
@@ -770,6 +817,7 @@
     0 0 0 5px var(--text);
 }
 .w-mini {
+  position: relative;
   height: 100%;
   display: flex;
   align-items: flex-end;
@@ -934,6 +982,13 @@
   .w-pinned {
     padding: 18px;
   }
+  /* Room for the close button above the chart. */
+  .w-pinned:has(.w-chart) {
+    padding-top: 66px;
+  }
+  .w-view > .w-classes > img {
+    display: none;
+  }
   .w-story {
     padding: 24px 18px 0;
   }
@@ -949,6 +1004,10 @@
   }
   .w-frame {
     padding: 18px;
+  }
+  /* The thumbnails are enough on a phone. */
+  .w-arrows {
+    display: none;
   }
   .w-caption h2 {
     font-size: 30px;
@@ -986,5 +1045,28 @@
   .w-sheet :is(*, *::before) {
     animation: none !important;
     transition: none !important;
+  }
+}
+/* Short windows, such as a small laptop with browser bars */
+@media (max-height: 780px) and (min-width: 701px) {
+  .w-boards img {
+    aspect-ratio: 1.05;
+  }
+  .w-view > .w-classes > img {
+    display: none;
+  }
+  .w-view > .w-classes .w-courses {
+    gap: 5px 28px;
+    font-size: 17px;
+  }
+  .w-say {
+    min-height: 0;
+    margin: 6px 0 14px;
+  }
+  .w-say h2 {
+    font-size: 40px;
+  }
+  .w-big footer {
+    margin-top: 12px;
   }
 }

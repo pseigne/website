@@ -1,5 +1,6 @@
 // Every step is a small picture along the bottom, so the whole story shows at once.
 import { useEffect, useRef } from "react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Actions } from "./parts";
 import { WINDOWS, type WindowId } from "./content";
 import { useSteps } from "./steps";
@@ -30,6 +31,22 @@ export default function Filmstrip({ id }: { id: WindowId }) {
         <div className="w-caption" aria-live="polite">
           <h2>{step.title}</h2>
           <div>{step.text}</div>
+          <div className="w-arrows">
+            <button
+              aria-label="Previous"
+              disabled={at === 0}
+              onClick={() => go(at - 1)}
+            >
+              <ArrowLeft size={20} aria-hidden="true" />
+            </button>
+            <button
+              aria-label="Next"
+              disabled={at === steps.length - 1}
+              onClick={() => go(at + 1)}
+            >
+              <ArrowRight size={20} aria-hidden="true" />
+            </button>
+          </div>
         </div>
       </div>
       <ol className="w-strip" ref={strip}>
