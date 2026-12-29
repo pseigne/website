@@ -100,6 +100,7 @@ export const TILES = {
   redesign: tile("Before and after", [4, 0, 2, 2], "indigo", BIG),
   paces: tile("Split calculator", [0, 2, 2, 2], "butter", BIG),
   contact: tile("Say hello", [5, 4, 1, 2], "midnight", TALL),
+  blog: tile("Blog", [5, 4, 1, 2], "butter", MEDIUM),
 };
 
 export type TileId = keyof typeof TILES;

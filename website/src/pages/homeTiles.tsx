@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import BlogTile from "../components/BlogTile";
 import {
   ArrowUpRight,
   ArrowRight,
@@ -295,6 +296,7 @@ export function homeTiles({
       </section>
     ),
     socials: <SocialsTile />,
+    blog: <BlogTile />,
     syllabus: (
       <Link
         className="tile syllabus-tile project-tile"

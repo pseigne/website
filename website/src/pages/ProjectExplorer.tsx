@@ -45,7 +45,8 @@ export default function ProjectExplorer() {
     if (!menuOpen) return;
     menu.current?.querySelector<HTMLElement>('a[aria-current="page"]')?.focus();
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") { setMenuOpen(false); menuButton.current?.focus(); }
+      // Escape closes the menu, not the dialog around it.
+      if (event.key === "Escape") { event.preventDefault(); setMenuOpen(false); menuButton.current?.focus(); }
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
@@ -63,13 +64,12 @@ export default function ProjectExplorer() {
   }
   if (!entry || !project || (view !== "case-study" && !preview)) return <Navigate to={`/links/${directory[0].slug}`} replace />;
   const openUrl = preview?.url || entry.previews[0]?.url || project.links[0]?.url;
-  return <main id="main-content" tabIndex={-1} className="project-explorer">
+  return <div className="project-explorer">
     <div className="explorer-mobile-header">
       <span>{entry.label}</span>
       <button ref={menuButton} aria-expanded={menuOpen} aria-controls="project-directory" onClick={() => setMenuOpen(!menuOpen)}>Projects {menuOpen ? <X size={18} /> : <ChevronDown size={18} />}</button>
     </div>
     <aside id="project-directory" ref={menu} className={`explorer-sidebar ${menuOpen ? "is-open" : ""}`} aria-label="Project directory">
-      <div className="explorer-identity"><Link to="/">Pierce Seigne</Link><p>Apps, websites, and papers</p></div>
       <nav aria-label="Browse projects">
         {directoryGroups.map(group => <section className="explorer-group" key={group}>
           <h2>{group}</h2>
@@ -85,7 +85,7 @@ export default function ProjectExplorer() {
       </nav>
     </aside>
     <section className="explorer-canvas" aria-labelledby="explorer-title">
-      <header className="explorer-project-header"><p>{project.year}</p><h1 id="explorer-title" tabIndex={-1} ref={heading}>{entry.label}</h1></header>
+      <header className="explorer-project-header"><p>{project.year}</p><h2 id="explorer-title" tabIndex={-1} ref={heading}>{entry.label}</h2></header>
       <div className="explorer-toolbar">
         <nav aria-label="Project views" className="explorer-views">
           <Link to={`/links/${slug}`} aria-current={view === "case-study" ? "page" : undefined}>Case study</Link>
@@ -104,5 +104,5 @@ export default function ProjectExplorer() {
         return <div key={key} hidden={!active} inert={!active} className="explorer-preview"><Preview preview={frame} title={item.label} /></div>;
       }))}
     </section>
-  </main>;
+  </div>;
 }

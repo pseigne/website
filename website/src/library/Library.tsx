@@ -48,6 +48,7 @@ const GROUPS: { name: string; about: string; tiles: TileId[] }[] = [
       "resume",
       "socials",
       "contact",
+      "blog",
     ],
   },
 ];

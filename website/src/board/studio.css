@@ -1,5 +1,5 @@
 /* The opening question, the study and design tiles, and the headline font. */
-:is(.board, .navigation-page, dialog.detail-dialog, .explorer, .welcome)
+:is(.board, dialog.detail-dialog, .explorer, .welcome)
   :is(h1, h2):not(.tile-identity),
 dialog :is(h1, h2),
 .paces-goal output {
