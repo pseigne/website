@@ -15,12 +15,10 @@ import {
 } from "motion/react";
 import type { MotionStyle } from "motion/react";
 import * as m from "motion/react-m";
-import { Plus, Redo2, RotateCcw, Trash2, Undo2 } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import { gsap } from "gsap";
 import { useGSAP } from "@gsap/react";
-import { Link } from "react-router-dom";
 import { useLiveTiles } from "../library/live";
-import MainNav from "../components/MainNav";
 import ThemePanel, { ThemeButton } from "../board/ThemePanel";
 import {
   arrange,
@@ -44,14 +42,12 @@ gsap.registerPlugin(useGSAP);
 
 const GAP = 10;
 const MARGIN = 12;
-/** The menu bar and the space around it. */
-const BAR = 68;
 /** The board needs at least this much width; narrower windows get the phone layout. */
 const MIN_WIDTH = { mouse: 600, touch: 1000 };
 /** Windows narrower than this show the whole board scaled down. */
 const DESIGN_WIDTH = 1280;
 /** The board fits its rows to the window, down to this height; then the page scrolls. */
-const MIN_HEIGHT = 700;
+const MIN_HEIGHT = 600;
 const EDGES = ["n", "e", "s", "w", "ne", "nw", "sw", "se"];
 const SPRING = {
   type: "spring",
@@ -76,6 +72,7 @@ const PHONE_ORDER: TileId[] = [
   "education",
   "places",
   "projects",
+  "blog",
   "contact",
 ];
 /** The introduction, the three best tiles, then the résumé, then the rest. */
@@ -120,7 +117,6 @@ export default function Home({ look: state }: { look: LookState }) {
     canUndo: boolean;
     key: number;
   } | null>(null);
-  const [trayOpen, setTrayOpen] = useState(false);
   const [panelOpen, setPanelOpen] = useState(false);
   const closePanel = useCallback(() => setPanelOpen(false), []);
 
@@ -136,11 +132,9 @@ export default function Home({ look: state }: { look: LookState }) {
   }, [wide]);
   const scale = wide ? Math.min(1, windowW / DESIGN_WIDTH) : 1;
   const viewW = windowW / scale;
-  // The menu bar and the margins are not scaled, so they come off the window first.
-  const roomH = (windowH - BAR - MARGIN) / scale + BAR + MARGIN;
-  const viewH = wide
-    ? Math.min(Math.max(MIN_HEIGHT, roomH), viewW * 0.8)
-    : windowH;
+  // The margins are not scaled, so they come off the window first.
+  const roomH = (windowH - 2 * MARGIN) / scale + 2 * MARGIN;
+  const viewH = wide ? Math.max(MIN_HEIGHT, roomH) : windowH;
 
   const shown = useMemo(
     () => TILE_IDS.filter((id) => !look.hidden.includes(id)),
@@ -164,9 +158,21 @@ export default function Home({ look: state }: { look: LookState }) {
       /* It asks again next time. */
     }
   }, [asking]);
-  const meet = (id: VisitorId) => {
+  const say = (text: string, canUndo = false) =>
+    setToast((last) => ({ text, canUndo, key: (last?.key ?? 0) + 1 }));
+  // With no menu bar to say so, mention once that the tiles move.
+  const doneAsking = () => {
     setPeek(null);
     setAsking(false);
+    if (asking && wide)
+      say(
+        touch
+          ? "Hold any tile to move it."
+          : "Drag any tile to move it. Pull an edge to resize.",
+      );
+  };
+  const meet = (id: VisitorId) => {
+    doneAsking();
     if (id === state.look.visitor) return;
     change(visitorLook(id), `Showing ${VISITORS[id].short.toLowerCase()}`);
   };
@@ -174,7 +180,7 @@ export default function Home({ look: state }: { look: LookState }) {
   const boardW = (windowW - 2 * MARGIN) / scale;
   const cellW = (boardW + GAP) / COLS;
   const cellH =
-    (viewH - BAR - MARGIN + GAP) / Math.min(FIT_ROWS, Math.max(3, rows));
+    (viewH - 2 * MARGIN + GAP) / Math.min(FIT_ROWS, Math.max(3, rows));
   const boxOf = ([x, y, w, h]: Rect): Box => ({
     left: x * cellW,
     top: y * cellH,
@@ -222,8 +228,6 @@ export default function Home({ look: state }: { look: LookState }) {
     { scope: page },
   );
 
-  const say = (text: string, canUndo = false) =>
-    setToast((last) => ({ text, canUndo, key: (last?.key ?? 0) + 1 }));
   useEffect(() => {
     if (!toast) return;
     const timer = setTimeout(() => setToast(null), 4500);
@@ -249,14 +253,15 @@ export default function Home({ look: state }: { look: LookState }) {
     return next && { board: next, sized, rect };
   };
   const drop = (id: TileId, next: Plan, resized: boolean) => {
-    setToast(null);
+    const words = `${TILES[id].name} ${resized ? "resized" : "moved"}`;
     change(
       {
         board: same(next.board, LAYOUTS.all) ? null : next.board,
         sized: next.sized,
       },
-      `${TILES[id].name} ${resized ? "resized" : "moved"}`,
+      words,
     );
+    say(words, true);
   };
   const hide = (id: TileId) => {
     const next = arrange(
@@ -280,11 +285,10 @@ export default function Home({ look: state }: { look: LookState }) {
     const words = `${TILES[id].name} added`;
     change({ hidden, board: same(next, homeBoard()) ? null : next }, words);
     say(words, true);
-    if (!hidden.length) setTrayOpen(false);
   };
   const reset = () => {
     state.reset();
-    setTrayOpen(false);
+    setPanelOpen(false);
     say("Page reset", true);
   };
 
@@ -297,7 +301,6 @@ export default function Home({ look: state }: { look: LookState }) {
     plan,
     onStart: () => {
       setToast(null);
-      setTrayOpen(false);
       setPanelOpen(false);
     },
     onDrop: drop,
@@ -335,7 +338,6 @@ export default function Home({ look: state }: { look: LookState }) {
 
   useEffect(() => {
     const shortcuts = (event: globalThis.KeyboardEvent) => {
-      if (event.key === "Escape") setTrayOpen(false);
       const key = event.key.toLowerCase();
       if (
         !(event.metaKey || event.ctrlKey) ||
@@ -377,88 +379,9 @@ export default function Home({ look: state }: { look: LookState }) {
   const current = active?.plan?.board ?? board;
   const stageH = Math.max(rows, rowsOf(current)) * cellH - GAP;
   const move = reduced ? STILL : SPRING;
-  const hasHistory = !!state.undoes || !!state.redoes || !state.isDefault;
 
   return (
     <LazyMotion features={domAnimation} strict>
-      <header className="top-navigation home-navigation">
-        <div className="bar-left">
-          {hasHistory ? (
-            <>
-              <button
-                className="bar-button icon"
-                aria-label="Undo"
-                title="Undo"
-                disabled={!state.undoes}
-                onClick={undoAndSay}
-              >
-                <Undo2 size={17} aria-hidden="true" />
-              </button>
-              <button
-                className="bar-button icon"
-                aria-label="Redo"
-                title="Redo"
-                disabled={!state.redoes}
-                onClick={redoAndSay}
-              >
-                <Redo2 size={17} aria-hidden="true" />
-              </button>
-              <button
-                className="bar-button"
-                disabled={state.isDefault}
-                onClick={reset}
-              >
-                <RotateCcw size={16} aria-hidden="true" />
-                Reset
-              </button>
-            </>
-          ) : (
-            wide && (
-              <p className="board-hint">
-                {touch
-                  ? "Hold a tile to move it."
-                  : "Drag tiles to move them. Pull an edge to resize."}
-              </p>
-            )
-          )}
-        </div>
-        <MainNav home />
-        <div className="bar-right">
-          <Link className="bar-button" to="/tiles">
-            Tile library
-          </Link>
-          <button className="bar-button" onClick={() => setAsking(true)}>
-            Who’s visiting?
-          </button>
-          {look.hidden.length > 0 && (
-            <div className="hidden-tray">
-              <button
-                className="bar-button"
-                aria-expanded={trayOpen}
-                onClick={() => setTrayOpen(!trayOpen)}
-              >
-                <Plus size={16} aria-hidden="true" />
-                More tiles
-              </button>
-              {trayOpen && (
-                <div className="tray-panel">
-                  {look.hidden.map((id) => (
-                    <button
-                      key={id}
-                      className="bar-button"
-                      onClick={() => restore(id)}
-                    >
-                      <Plus size={15} aria-hidden="true" />
-                      {TILES[id].name}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-      </header>
-
       {wide ? (
         <main
           ref={page}
@@ -583,13 +506,26 @@ export default function Home({ look: state }: { look: LookState }) {
           visitor={look.visitor}
           onPreview={setPeek}
           onPick={meet}
-          onClose={() => {
-            setPeek(null);
-            setAsking(false);
+          onClose={doneAsking}
+        />
+      )}
+      {panelOpen && (
+        <ThemePanel
+          look={state}
+          onClose={closePanel}
+          page={{
+            hint: !wide
+              ? undefined
+              : touch
+                ? "Hold a tile to move it."
+                : "Drag tiles to move them. Pull an edge to resize.",
+            undo: undoAndSay,
+            redo: redoAndSay,
+            reset,
+            restore,
           }}
         />
       )}
-      {panelOpen && <ThemePanel look={state} onClose={closePanel} />}
       {toast && !active && (
         <div className="board-toast" role="status" key={toast.key}>
           <span>{toast.text}</span>

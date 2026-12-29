@@ -99,6 +99,8 @@ export const FIRST: Record<TileId, Design[]> = {
   resume: resumeDesigns,
   socials: socialDesigns,
   contact: contactDesigns,
+  // New with the fullscreen board: homeTiles.tsx has its only design.
+  blog: [],
 };
 /** What came before the newest round. */
 export const earlierOf = (id: TileId) => [...(SECOND[id] ?? []), ...FIRST[id]];
@@ -135,7 +137,8 @@ export const CHOSEN: Picks = {
 export const chosenFor = (id: TileId, picks: Picks) =>
   picks[id] ?? CHOSEN[id] ?? "";
 
-const KEY = "portfolio-tile-picks";
+// Named for the finals, so picks saved before them no longer count.
+const KEY = "portfolio-final-picks";
 const listeners = new Set<() => void>();
 function load(): Picks {
   try {

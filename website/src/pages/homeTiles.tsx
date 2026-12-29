@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import BlogTile from "../components/BlogTile";
 import {
   ArrowUpRight,
   ArrowRight,
@@ -127,11 +128,11 @@ export function homeTiles({
         />
         <img
           className="photo-hover"
-          src="/images/pierce-hover.jpg"
+          src="/images/pierce-bucky.webp"
           alt=""
           aria-hidden="true"
-          width="1086"
-          height="724"
+          width="1200"
+          height="800"
         />
       </figure>
     ),
@@ -295,6 +296,7 @@ export function homeTiles({
       </section>
     ),
     socials: <SocialsTile />,
+    blog: <BlogTile />,
     syllabus: (
       <Link
         className="tile syllabus-tile project-tile"

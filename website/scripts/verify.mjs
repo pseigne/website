@@ -11,7 +11,7 @@ await mkdir(output, { recursive: true });
 const met = () => {
   localStorage.setItem("portfolio-visitor-met", "1");
   localStorage.setItem(
-    "portfolio-tile-picks",
+    "portfolio-final-picks",
     JSON.stringify(
       Object.fromEntries(
         "intro coder neon tools resume socials athletics projects contact education places songs methods process"
@@ -77,7 +77,7 @@ try {
         await page.locator("html").getAttribute("data-theme"),
         theme,
       );
-      assert.equal(await page.locator(".tile").count(), 13);
+      assert.equal(await page.locator(".tile").count(), 14);
       assert.equal(
         await page.evaluate(
           () => document.documentElement.scrollWidth <= innerWidth,
@@ -179,6 +179,8 @@ try {
             ),
           ]
             .filter((element) => !element.closest('[aria-hidden="true"]'))
+            // One-cell tiles hide the copy they have no room for.
+            .filter((element) => element.checkVisibility())
             .filter((element) => {
               const rect = element.getBoundingClientRect();
               const tile = element.closest(".tile").getBoundingClientRect();
@@ -325,10 +327,7 @@ try {
     await page.locator("main").textContent(),
     /Data Science|A little about me/,
   );
-  assert.equal(
-    await page.locator(".top-navigation a").first().textContent(),
-    "Home",
-  );
+  assert.equal(await page.locator("header nav").count(), 0, "No menu bar");
   for (const route of ["athletics", "projects/not-real"]) {
     await page.goto(`${url}/#/${route}`);
     await page.getByRole("dialog").waitFor();

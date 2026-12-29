@@ -24,6 +24,11 @@ export const posts: Post[] = [
   },
 ];
 
+/** Newest first. */
+export const sortedPosts = [...posts].sort((a, b) =>
+  b.date.localeCompare(a.date),
+);
+
 export function formatPostDate(isoDate: string): string {
   const [year, month, day] = isoDate.split("-").map(Number);
   return new Date(Date.UTC(year, month - 1, day)).toLocaleDateString("en-US", {

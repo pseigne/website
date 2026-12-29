@@ -3,8 +3,8 @@ import { chromium } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import assert from "node:assert/strict";
 
-/** 21 tiles as they were, 84 designs from the first round, 32 from the second and 18 from the third. */
-const DESIGNS = 155;
+/** 22 tiles as they were, 84 designs from the first round, 32 from the second and 18 from the third. */
+const DESIGNS = 156;
 const url = process.env.PORTFOLIO_URL || "http://127.0.0.1:5173";
 const browser = await chromium.launch({ channel: "chrome", headless: true });
 
@@ -28,12 +28,12 @@ const check = async (name, options, theme) => {
     await page.getByRole("radio", { name: theme }).click();
     await page.keyboard.press("Escape");
   }
-  assert.equal(await page.locator(".library-row").count(), 21);
+  assert.equal(await page.locator(".library-row").count(), 22);
   assert.equal(
     await page.locator(".library-row figure[data-picked]").count(),
-    21,
+    22,
   );
-  assert.equal(await page.locator(".library-row > figure").count(), 21);
+  assert.equal(await page.locator(".library-row > figure").count(), 22);
   for (const button of await page
     .getByRole("button", { name: /earlier ideas$/ })
     .all())
@@ -169,7 +169,7 @@ try {
     .locator(".library-bar")
     .getByRole("link", { name: "Homepage" })
     .click();
-  await page.locator(".home-navigation").waitFor();
+  await page.locator(".library-bar").waitFor({ state: "detached" });
   await page
     .getByRole("group", { name: "Show me" })
     .getByRole("button", { name: "Running" })
@@ -227,7 +227,7 @@ try {
   await page.getByRole("button", { name: "Undo changes" }).click();
   await page.locator(".library-bar").getByText("No changes yet").waitFor();
   console.log(
-    "Tile library: 21 tiles, 155 designs, 11 looks, picks reach the homepage, tiles respond",
+    "Tile library: 22 tiles, 156 designs, 11 looks, picks reach the homepage, tiles respond",
   );
 } finally {
   await browser.close();

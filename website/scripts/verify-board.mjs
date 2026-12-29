@@ -97,9 +97,13 @@ async function arranging() {
   await page.waitForFunction(
     () => !document.querySelector("[data-tile=projects]"),
   );
-  await button("More tiles").click();
-  await button("Projects").click();
+  await button("Theme").click();
+  await page
+    .getByRole("group", { name: "More tiles" })
+    .getByRole("button", { name: "Projects" })
+    .click();
   await cell("projects").waitFor();
+  await page.keyboard.press("Escape");
 
   await drag(await middle("neon"), [300, 300]);
   await page.keyboard.press("Escape");
@@ -111,6 +115,7 @@ async function arranging() {
   await page.waitForFunction(() => !document.querySelector("dialog"));
   assert.deepEqual(await saved(), before, "Escape puts a dragged tile back");
 
+  await button("Theme").click();
   await button("Reset").click();
   assert.equal(await saved(), null, "Reset");
   await page
@@ -137,11 +142,27 @@ async function themes() {
   await page.getByRole("radio", { name: "Vermont" }).click();
   await page.keyboard.press("Escape");
   const vermont = await canvas();
-  await page.getByRole("link", { name: "Blog", exact: true }).click();
-  await page.locator(".navigation-page").first().waitFor();
+  // A post in the tile opens that post. The rest of the tile opens the list.
+  await page
+    .locator('[data-tile="blog"]')
+    .getByRole("link", { name: /How Coder Cards started/ })
+    .click();
+  await page.locator("dialog .blog-post").waitFor();
+  await page.keyboard.press("Escape");
+  await page.waitForFunction(() => !document.querySelector("dialog"));
+  await page
+    .getByRole("link", { name: "Explore the blog" })
+    .click({ position: { x: 60, y: 30 } });
+  await page.locator("dialog .blog-list").waitFor();
   assert.equal(await canvas(), vermont, "The theme covers every page");
   await audit(page, "Themed blog");
-  await page.getByRole("link", { name: "Home", exact: true }).click();
+  await page
+    .getByRole("link", { name: "Welcome to my website" })
+    .last()
+    .click();
+  await page.locator("dialog .blog-post").waitFor();
+  await page.keyboard.press("Escape");
+  await page.waitForFunction(() => !document.querySelector("dialog"));
 
   const doug = page.getByRole("button", { name: "Doug the Duck" });
   await doug.click();
@@ -207,10 +228,10 @@ async function visitors() {
   await page.locator('[data-tile="ballot"]').waitFor();
   assert.equal(await page.locator('[data-tile="athletics"]').count(), 0);
   for (const [name, tile, count] of [
-    ["Design", "process", 12],
-    ["Running", "paces", 11],
-    ["Everything", "athletics", 13],
-    ["Data", "methods", 12],
+    ["Design", "process", 14],
+    ["Running", "paces", 13],
+    ["Everything", "athletics", 14],
+    ["Data", "methods", 14],
   ]) {
     await page
       .locator(".visitor-chips")

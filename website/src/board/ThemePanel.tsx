@@ -7,9 +7,11 @@ import {
   type KeyboardEvent,
 } from "react";
 import { createPortal } from "react-dom";
-import { Dices, Moon, Sun } from "lucide-react";
+import { Dices, Moon, Plus, Redo2, RotateCcw, Sun, Undo2 } from "lucide-react";
+import { Link } from "react-router-dom";
 import { THEME_IDS, THEMES, themeTone, type ThemeId } from "../theme/cardTheme";
 import { buttonColors, themeDots, type Mode } from "../theme/look";
+import { TILES, type TileId } from "./tiles";
 import type { LookState } from "../theme/useLook";
 
 const MODES: { id: Mode; name: string; face: React.ReactNode }[] = [
@@ -80,9 +82,18 @@ function ThemeCircle({
 export default function ThemePanel({
   look: state,
   onClose,
+  page: home,
 }: {
   look: LookState;
   onClose: () => void;
+  /** What can be done to the homepage's tiles. The tile library has none of it. */
+  page?: {
+    hint?: string;
+    undo: () => void;
+    redo: () => void;
+    reset: () => void;
+    restore: (id: TileId) => void;
+  };
 }) {
   const { look, mode, page, dougFound, change, setMode, setPreview } = state;
   const panel = useRef<HTMLDivElement>(null);
@@ -246,6 +257,62 @@ export default function ThemePanel({
         <Dices size={16} aria-hidden="true" />
         Surprise me
       </button>
+      {home && (
+        <section className="panel-page" aria-labelledby="panel-page-title">
+          <h2 id="panel-page-title">Tiles</h2>
+          {home.hint && <p>{home.hint}</p>}
+          <div className="panel-history">
+            <button
+              type="button"
+              className="bar-button"
+              disabled={!state.undoes}
+              onClick={home.undo}
+            >
+              <Undo2 size={15} aria-hidden="true" />
+              Undo
+            </button>
+            <button
+              type="button"
+              className="bar-button"
+              disabled={!state.redoes}
+              onClick={home.redo}
+            >
+              <Redo2 size={15} aria-hidden="true" />
+              Redo
+            </button>
+            <button
+              type="button"
+              className="bar-button"
+              disabled={state.isDefault}
+              onClick={home.reset}
+            >
+              <RotateCcw size={15} aria-hidden="true" />
+              Reset
+            </button>
+          </div>
+          {look.hidden.length > 0 && (
+            <div className="panel-more" role="group" aria-label="More tiles">
+              {look.hidden.map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  className="bar-button"
+                  onClick={() => home.restore(id)}
+                >
+                  <Plus size={14} aria-hidden="true" />
+                  {TILES[id].name}
+                </button>
+              ))}
+            </div>
+          )}
+          {/* For choosing designs while developing. Visitors never see it. */}
+          {import.meta.env.DEV && (
+            <Link className="bar-button panel-library" to="/tiles">
+              Tile library
+            </Link>
+          )}
+        </section>
+      )}
     </div>,
     document.body,
   );
