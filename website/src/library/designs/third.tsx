@@ -13,8 +13,9 @@ import {
   Users,
 } from "lucide-react";
 import DetailIndicator from "../../components/DetailIndicator";
-import { SECONDS } from "../../data/songs";
-import { Shell, times, type Design } from "../kit";
+import { clock, SECONDS } from "../../data/songs";
+import { Shell, Stage, times, vars, type Design } from "../kit";
+import { follow, useScrub } from "../live";
 import { CountyMap, type Group } from "./next-data";
 
 const songs = {
@@ -24,38 +25,48 @@ const songs = {
 } as const;
 /** TikTok reached the US in 2018, the 15th bar. */
 const TIKTOK = 14;
+function Years() {
+  const [at, scrub] = useScrub(SECONDS.length);
+  return (
+    <Stage {...songs} tone="dark" cls="d-years d-dated" {...scrub}>
+      <h2 className="d-m">
+        {at === null
+          ? "Hits got 35 seconds shorter."
+          : `${clock(SECONDS[at])} was the average hit in ${2004 + at}.`}
+      </h2>
+      <div
+        data-scrub
+        role="img"
+        aria-label="Average length of a hit song each year from 2004 to 2024. It drops after TikTok arrives in 2018."
+      >
+        {SECONDS.map((s, i) => (
+          <i
+            key={i}
+            data-after={i > TIKTOK || undefined}
+            data-at={i === at || undefined}
+            style={vars({ "--h": (s - 160) / 92, "--i": i })}
+          />
+        ))}
+        <span>
+          <b>TikTok, 2018</b>
+        </span>
+      </div>
+      <ol aria-hidden="true">
+        {[0, 5, 10, 14, 20].map((i) => (
+          <li key={i} style={{ left: `${((i + 0.5) / 21) * 100}%` }}>
+            {2004 + i}
+          </li>
+        ))}
+      </ol>
+    </Stage>
+  );
+}
 export const songThird: Design[] = [
   {
     id: "dated",
     name: "A bar for every year, dated",
-    why: "The one you picked, with the years along the bottom.",
-    render: () => (
-      <Shell {...songs} tone="dark" cls="d-years d-dated">
-        <h2 className="d-m">Hits got 35 seconds shorter.</h2>
-        <div
-          role="img"
-          aria-label="Average length of a hit song each year from 2004 to 2024. It drops after TikTok arrives in 2018."
-        >
-          {SECONDS.map((s, i) => (
-            <i
-              key={i}
-              data-after={i > TIKTOK || undefined}
-              style={{ height: `${((s - 160) / 92) * 100}%` }}
-            />
-          ))}
-          <span>
-            <b>TikTok, 2018</b>
-          </span>
-        </div>
-        <ol aria-hidden="true">
-          {[0, 5, 10, 14, 20].map((i) => (
-            <li key={i} style={{ left: `${((i + 0.5) / 21) * 100}%` }}>
-              {2004 + i}
-            </li>
-          ))}
-        </ol>
-      </Shell>
-    ),
+    why: "Move across the bars to read any year.",
+    render: () => <Years />,
   },
 ];
 
@@ -119,26 +130,41 @@ function OneFactor() {
     </section>
   );
 }
+function Factors() {
+  const [lit, setLit] = useState<string | null>(null);
+  const factor = FACTORS.find(([, name]) => name === lit);
+  return (
+    <Stage {...study} cls="d-factors">
+      <div aria-live="polite">
+        <h2 className="d-m">
+          {factor
+            ? factor[1]
+            : "What outside factors influence college distance runners?"}
+        </h2>
+        {factor && <p>{factor[2]}</p>}
+      </div>
+      <ul>
+        {FACTORS.map(([Icon, name]) => (
+          <li key={name}>
+            <button
+              aria-pressed={name === lit}
+              onClick={() => setLit(name === lit ? null : name)}
+            >
+              <Icon size={19} strokeWidth={2.3} aria-hidden="true" />
+              {name}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </Stage>
+  );
+}
 export const studyThird: Design[] = [
   {
     id: "factors",
     name: "Outside factors",
-    why: "Your question, then the things I tested.",
-    render: () => (
-      <Shell {...study} cls="d-factors">
-        <h2 className="d-m">
-          What outside factors influence college distance runners?
-        </h2>
-        <ul>
-          {FACTORS.map(([Icon, name]) => (
-            <li key={name}>
-              <Icon size={19} strokeWidth={2.3} aria-hidden="true" />
-              {name}
-            </li>
-          ))}
-        </ul>
-      </Shell>
-    ),
+    why: "Your question, then the things I tested. Press one to see how I measured it.",
+    render: () => <Factors />,
   },
   {
     id: "onefactor",
@@ -234,42 +260,60 @@ const tracker = {
   about: "NCAA tracker",
   hue: "orange",
 } as const;
-/** The men's mile, indoors 2025–26, as the tracker shows it. */
-const LIST = [
-  ["15", "3:53.86"],
-  ["16", "3:53.90"],
-  ["17", "3:54.35"],
+/** 6th to 20th in the men's mile, indoors 2025–26, in seconds past 3:52, as the tracker shows them. */
+const MILE = [
+  0.44, 0.49, 0.62, 0.73, 0.84, 0.95, 1.05, 1.51, 1.65, 1.86, 1.9, 2.35, 2.37,
+  2.43, 2.56,
 ];
-const Rows = () => (
-  <ol>
-    {LIST.map(([place, time]) => (
-      <li key={place} data-out={place === "17" || undefined}>
-        <span>{place}</span>
-        {time}
-      </li>
-    ))}
-  </ol>
-);
+const FIRST_PLACE = 6;
+/** 16th, the last one to qualify on time. */
+const LINE = 10;
+const mile = (s: number) => `3:${(52 + s).toFixed(2)}`;
+function Qualifiers() {
+  const [at, scrub] = useScrub(MILE.length - 2, "y");
+  // Three places show at once. The middle one is the one being read.
+  const middle = (at ?? LINE - 1) + 1;
+  const gap = MILE[LINE] - MILE[middle];
+  return (
+    <Stage {...tracker} tone="soft" cls="d-clean" {...scrub}>
+      <span className="d-head">
+        <Timer size={20} strokeWidth={2} aria-hidden="true" />
+        NCAA tracker
+      </span>
+      <h2 className="d-m">Who’s in, who’s out, every night.</h2>
+      <div aria-hidden="true">
+        <b>
+          {at === null
+            ? "Men’s mile"
+            : middle === LINE
+              ? "Last one in"
+              : `${Math.abs(gap).toFixed(2)}s ${gap > 0 ? "to spare" : "short"}`}
+        </b>
+        <div>
+          <ol style={vars({ "--from": middle - 1 })}>
+            {MILE.map((s, i) => (
+              <li
+                key={i}
+                data-out={i > LINE || undefined}
+                data-first={i === LINE + 1 || undefined}
+                data-at={(at !== null && i === middle) || undefined}
+              >
+                <span>{FIRST_PLACE + i}</span>
+                {mile(s)}
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </Stage>
+  );
+}
 export const trackerThird: Design[] = [
   {
     id: "clean",
     name: "Current, cleaned up",
-    why: "Same idea and layout. The screen now shows one event and the line, big enough to read.",
-    render: () => (
-      <Shell
-        {...tracker}
-        tone="soft"
-        cls="d-clean"
-        icon={Timer}
-        label="NCAA tracker"
-      >
-        <h2 className="d-m">Who’s in, who’s out, every night.</h2>
-        <div aria-hidden="true">
-          <b>Men’s mile</b>
-          <Rows />
-        </div>
-      </Shell>
-    ),
+    why: "Move up and down to run through the list and see who’s over the line.",
+    render: () => <Qualifiers />,
   },
   {
     id: "cutoff",
@@ -378,6 +422,20 @@ const Page = ({ kind }: { kind: number }) => (
     </g>
   </svg>
 );
+/** What every page turns into. */
+const Tidy = () => (
+  <svg viewBox="0 0 100 130" aria-hidden="true">
+    <rect width="100" height="130" rx="8" fill="var(--art-1)" />
+    <g fill="var(--art-on)">
+      {[16, 53, 90].map((y) => (
+        <g key={y}>
+          <rect x="13" y={y} width="28" height="6" rx="3" opacity=".6" />
+          <rect x="13" y={y + 11} width="66" height="11" rx="4" />
+        </g>
+      ))}
+    </g>
+  </svg>
+);
 export const syllabusThird: Design[] = [
   {
     id: "nobody",
@@ -416,14 +474,17 @@ export const syllabusThird: Design[] = [
   {
     id: "match",
     name: "Made to match",
-    why: "The real problem: every professor formats it differently.",
+    why: "Every professor formats it differently. The pages turn over and match.",
     render: () => (
       <Shell {...syllabus} cls="d-match">
         <h2 className="d-m">Every syllabus, one format.</h2>
         <div aria-hidden="true">
-          <Page kind={0} />
-          <Page kind={1} />
-          <Page kind={2} />
+          {[0, 1, 2].map((kind) => (
+            <figure key={kind}>
+              <Page kind={kind} />
+              <Tidy />
+            </figure>
+          ))}
         </div>
         <dl aria-hidden="true">
           <div>
@@ -450,17 +511,47 @@ const coder = {
   hue: "indigo",
 } as const;
 const card = (look = "") => `/images/coder-card-2026${look}.webp`;
+const LOOKS = [
+  ["Blue", "", "#1d43b8"],
+  ["Rose", "-rose", "#f0b9b7"],
+  ["Mono", "-mono", "#3b352f"],
+];
+function Card() {
+  const [look, setLook] = useState("");
+  return (
+    <Stage {...coder} tone="soft" cls="d-hero26" {...follow}>
+      <h2 className="d-m">Your GitHub, as a card.</h2>
+      <div aria-hidden="true">
+        {LOOKS.map(([name, file]) => (
+          <img
+            key={name}
+            src={card(file)}
+            alt=""
+            draggable={false}
+            data-on={file === look || undefined}
+          />
+        ))}
+      </div>
+      <div role="group" aria-label="Card look">
+        {LOOKS.map(([name, file, color]) => (
+          <button
+            key={name}
+            aria-label={name}
+            aria-pressed={file === look}
+            style={{ background: color }}
+            onClick={() => setLook(file)}
+          />
+        ))}
+      </div>
+    </Stage>
+  );
+}
 export const coderThird: Design[] = [
   {
     id: "hero26",
     name: "The card itself, 2026",
-    why: "The design you picked, showing your newest card.",
-    render: () => (
-      <Shell {...coder} tone="soft" cls="d-hero d-hero26">
-        <h2 className="d-m">Your GitHub, as a card.</h2>
-        <img src={card()} alt="" draggable={false} />
-      </Shell>
-    ),
+    why: "Your newest card. Move over it to see the rest, or press a color for another look.",
+    render: () => <Card />,
   },
   {
     id: "looks",
@@ -539,7 +630,17 @@ const Flow = () => (
     })}
   </svg>
 );
-const PAGES = ["emblem-page", "palette", "cover", "type", "pattern", "website"];
+const PAGES = [
+  "emblem-page",
+  "palette",
+  "cover",
+  "type",
+  "pattern",
+  "website",
+  "unbounded",
+  "tagline",
+  "neutrals",
+];
 export const neonThird: Design[] = [
   {
     id: "emblem",
@@ -575,9 +676,9 @@ export const neonThird: Design[] = [
   {
     id: "guide",
     name: "The brand guide",
-    why: "Real pages from it. It shows you built a system, not one page.",
+    why: "Nine real pages from it. Move around to look them over.",
     render: () => (
-      <Shell {...neon} tone="dark" cls="d-neon d-guide">
+      <Stage {...neon} tone="dark" cls="d-neon d-guide" {...follow}>
         <div aria-hidden="true">
           {PAGES.map((page) => (
             <img
@@ -588,8 +689,8 @@ export const neonThird: Design[] = [
             />
           ))}
         </div>
-        <h2>I wrote the brand guide.</h2>
-      </Shell>
+        <h2>Designed Neon.ai’s Brand Guidelines</h2>
+      </Stage>
     ),
   },
   {

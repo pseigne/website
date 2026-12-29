@@ -91,7 +91,6 @@ export function homeTiles({
     tracker: <Studio.Tracker />,
     process: <Studio.Process />,
     redesign: <Studio.Redesign />,
-    system: <Studio.System />,
     paces: <Studio.Paces />,
     intro: (
       <section className="tile introduction" aria-labelledby="intro-title">

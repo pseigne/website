@@ -1,4 +1,5 @@
 // Designs for the statistics tiles. Every number comes from the papers and notebooks.
+import { Link } from "react-router-dom";
 import {
   Activity,
   Bug,
@@ -147,7 +148,7 @@ export const songDesigns: Design[] = [
 
 const study = {
   to: "/projects/ncaa-performance-analysis",
-  about: "College runners",
+  about: "Runner study",
   hue: "green",
 } as const;
 /** Correlation with yearly improvement, from the notebook. */
@@ -362,23 +363,38 @@ export const methodDesigns: Design[] = [
   {
     id: "shapes",
     name: "Picture each one",
-    why: "Each method is the shape it makes.",
+    why: "Point at one to see the project it’s from, and press to open it.",
     render: () => (
       <Shell {...methods} tone="soft" cls="d-shapes">
         {(
           [
-            [Spline, "Regression"],
-            [Trees, "Random forest"],
-            [Grape, "Clustering"],
-            [ChartScatter, "Correlation"],
-            [Bug, "Web scraping"],
-            [Sigma, "t-tests"],
+            [Spline, "Regression", "Song length", "tiktok-song-duration"],
+            [
+              Trees,
+              "Random forest",
+              "Small donors",
+              "resource-allocation-model",
+            ],
+            [Grape, "Clustering", "County types", "resource-allocation-model"],
+            [
+              ChartScatter,
+              "Correlation",
+              "Runner study",
+              "ncaa-performance-analysis",
+            ],
+            [Bug, "Web scraping", "NCAA tracker", "tfrrs-monitor"],
+            [Sigma, "t-tests", "Song length", "tiktok-song-duration"],
           ] as const
-        ).map(([Icon, name]) => (
-          <div key={name}>
+        ).map(([Icon, name, used, slug]) => (
+          <Link
+            key={name}
+            to={`/projects/${slug}`}
+            state={{ fromPortfolio: true }}
+          >
             <Icon strokeWidth={1.7} aria-hidden="true" />
             <b>{name}</b>
-          </div>
+            <span>{used}</span>
+          </Link>
         ))}
       </Shell>
     ),

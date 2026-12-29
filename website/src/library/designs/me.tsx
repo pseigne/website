@@ -1,6 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 // Designs for the tiles about Pierce.
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, GraduationCap, MapPin, Trophy } from "lucide-react";
 import VideoPlayer from "../../components/VideoPlayer";
@@ -30,6 +30,41 @@ const About = () => (
     About me <ArrowRight size={16} aria-hidden="true" />
   </Link>
 );
+/** Doug, waving while someone is near. */
+function WavingDoug({ onDoug }: Controls) {
+  const [pose, setPose] = useState(3);
+  const timer = useRef(0);
+  const wave = () => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    clearInterval(timer.current);
+    let step = 0;
+    timer.current = window.setInterval(() => {
+      step += 1;
+      setPose([3, 2, 1, 2][step % 4]);
+      if (step === 16) clearInterval(timer.current);
+    }, 110);
+  };
+  useEffect(() => () => clearInterval(timer.current), []);
+  return (
+    <button
+      className="d-doug"
+      aria-label="Doug the Duck"
+      onClick={onDoug}
+      onPointerEnter={wave}
+      onFocus={wave}
+    >
+      {[1, 2, 3].map((n) => (
+        <img
+          key={n}
+          src={`/images/doug-wave-${n}.png`}
+          alt=""
+          draggable={false}
+          style={{ opacity: n === pose ? 1 : 0 }}
+        />
+      ))}
+    </button>
+  );
+}
 const Doug = ({ onDoug, pose = 3 }: Controls & { pose?: number }) => (
   <button className="d-doug" aria-label="Doug the Duck" onClick={onDoug}>
     <img src={`/images/doug-wave-${pose}.png`} alt="" draggable={false} />
@@ -43,10 +78,14 @@ export const introDesigns: Design[] = [
     render: (c) => (
       <Shell {...intro} cls="d-bubble">
         <div className="d-theme">{c.themeButton}</div>
-        <Doug {...c} />
+        <WavingDoug {...c} />
         <div className="d-speech">
           <h1>Hi! This is Pierce’s site.</h1>
-          <p>I’m Doug. What brings you here?</p>
+          <p aria-live="polite">
+            {c.visitor === "all"
+              ? "I’m Doug. What brings you here?"
+              : `${VISITORS[c.visitor].gets}. All yours!`}
+          </p>
         </div>
         <Chips {...c} />
         <About />
@@ -286,12 +325,14 @@ export const educationDesigns: Design[] = [
           <img src="/logos/wisconsin.svg" alt="Wisconsin" />
           <h2>
             <b>B.S.</b> Economics
+            <small>Class of 2026</small>
           </h2>
         </div>
         <div data-school="uva">
           <img src="/logos/uva.ico" alt="Virginia" />
           <h2>
             <b>M.P.P.</b> Public Policy
+            <small>Class of 2028</small>
           </h2>
         </div>
       </Shell>
@@ -379,7 +420,7 @@ export const placesDesigns: Design[] = [
   {
     id: "pin",
     name: "One pin",
-    why: "Where I am now, and what time it is there.",
+    why: "Where I am now, and what time it is there. The map zooms out to where I’ve lived.",
     render: () => (
       <Shell {...place} cls="d-pin">
         <svg
@@ -388,20 +429,40 @@ export const placesDesigns: Design[] = [
           preserveAspectRatio="xMidYMid slice"
           aria-hidden="true"
         >
-          {usStates.map((s) => (
-            <path
-              key={s.id}
-              d={s.path}
-              data-home={s.id === "51" || undefined}
+          <g className="d-states-zoom">
+            {usStates.map((s) => (
+              <path
+                key={s.id}
+                d={s.path}
+                data-home={s.id === "51" || undefined}
+                data-past={s.id === "50" || s.id === "55" || undefined}
+              />
+            ))}
+          </g>
+          {/* Where the three homes are once the map has zoomed out. */}
+          <g className="d-route">
+            <path d="M860 227 710 259 819 309" pathLength={1} />
+            <circle cx="860" cy="227" r="4.5" />
+            <circle cx="710" cy="259" r="4.5" />
+            <text x="872" y="215" textAnchor="end">
+              Vermont
+            </text>
+            <text x="699" y="308">
+              Wisconsin
+            </text>
+          </g>
+          <g className="d-marker-pin">
+            <MapPin
+              x={-23}
+              y={-43}
+              width={46}
+              height={46}
+              fill="currentColor"
+              stroke="#fff"
+              strokeWidth={1.2}
             />
-          ))}
+          </g>
         </svg>
-        <MapPin
-          fill="currentColor"
-          stroke="#fff"
-          strokeWidth={1.2}
-          aria-hidden="true"
-        />
         <h2 className="d-s">
           Charlottesville, Virginia
           <Clock />

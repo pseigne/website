@@ -1,6 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 // Designs for the tiles that send people somewhere, and the split calculator.
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowDownToLine,
@@ -24,8 +24,14 @@ const state = { fromPortfolio: true };
 const contact = { about: "Contact", hue: "yellow" } as const;
 function CopyEmail() {
   const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => setCopied(false), 2500);
+    return () => clearTimeout(timer);
+  }, [copied]);
   return (
     <button
+      data-copied={copied || undefined}
       onClick={() =>
         navigator.clipboard.writeText(emailAddress).then(
           () => setCopied(true),
@@ -34,7 +40,9 @@ function CopyEmail() {
       }
     >
       {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
-      <span className="d-m">{copied ? "Copied" : "Copy my email"}</span>
+      <span className="d-m" aria-live="polite">
+        {copied ? "Copied" : "Copy my email"}
+      </span>
     </button>
   );
 }
@@ -130,7 +138,7 @@ export const toolDesigns: Design[] = [
     render: () => (
       <Shell {...about} tone="soft" cls="d-apps">
         {tools.map((t) => (
-          <Mark key={t.id} id={t.id} />
+          <Mark key={t.id} id={t.id} named />
         ))}
       </Shell>
     ),
@@ -188,6 +196,7 @@ export const resumeDesigns: Design[] = [
     why: "One word and an arrow.",
     render: () => (
       <Shell {...resume} tone="solid" cls="d-grab">
+        <img src="/images/resume-page.webp" alt="" draggable={false} />
         <h2 className="d-l">Résumé</h2>
         <ArrowDownToLine strokeWidth={2.4} aria-hidden="true" />
       </Shell>
@@ -291,7 +300,14 @@ export const socialDesigns: Design[] = [
     why: "Three big targets, one logo each.",
     render: () => (
       <Shell {...social} tone="dark" cls="d-columns">
-        <Profiles show={(p) => p.mark} />
+        <Profiles
+          show={(p) => (
+            <>
+              <img src={p.face} alt="" draggable={false} />
+              {p.mark}
+            </>
+          )}
+        />
       </Shell>
     ),
   },

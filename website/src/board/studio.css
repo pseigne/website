@@ -42,12 +42,6 @@ dialog :is(h1, h2),
 .board .redesign-tile {
   --tile-accent: #697ee2;
 }
-.board .system-tile {
-  background: #1c1c1f;
-  color: #fff;
-  --muted: #b5b5bf;
-  --tile-accent: #a98bf0;
-}
 .board .paces-tile {
   background: #f7f1dc;
   --tile-accent: #8a6d12;
@@ -375,32 +369,6 @@ dialog :is(h1, h2),
   line-height: 1.3;
 }
 
-.system-art {
-  position: absolute;
-  left: 50%;
-  right: 0;
-  top: 62px;
-  bottom: 0;
-  display: grid;
-  grid-template-rows: 1.8fr 1.3fr 1fr 0.8fr;
-  border-radius: 16px 0 0;
-  overflow: hidden;
-  box-shadow: 0 0 0 1px #fff3;
-}
-.system-art span {
-  display: flex;
-  align-items: center;
-  padding: 0 16px;
-  color: #fff;
-  font-size: max(13px, var(--t-min, 0px));
-  font-weight: 650;
-}
-.system-art span:nth-child(3) {
-  color: #08262b;
-}
-.system-art span:nth-child(4) {
-  color: #240406;
-}
 
 .board .paces-tile {
   display: flex;
@@ -579,12 +547,12 @@ dialog :is(h1, h2),
 }
 :root:not(.board-650)
   .flow
-  .studio-tile:is(.study-tile, .ballot-tile, .system-tile) {
+  .studio-tile:is(.study-tile, .ballot-tile) {
   min-height: 424px;
 }
 :root:not(.board-650)
   .flow
-  :is(.study-tile, .ballot-tile, .system-tile, .tracker-tile)
+  :is(.study-tile, .ballot-tile, .tracker-tile)
   .project-caption {
   width: auto;
   right: 22px;
@@ -597,16 +565,11 @@ dialog :is(h1, h2),
   left: 22px;
   bottom: 180px;
 }
-:root:not(.board-650) .flow .system-art {
-  left: 22px;
-  bottom: 160px;
-  border-radius: 16px 0 0 16px;
-}
-.free > [data-w="1"] :is(.study-art, .ballot-art, .system-art) {
+.free > [data-w="1"] :is(.study-art, .ballot-art) {
   left: 18px;
   bottom: 150px;
 }
-.free > [data-h="1"] :is(.study-art, .ballot-art, .system-art) {
+.free > [data-h="1"] :is(.study-art, .ballot-art) {
   display: none;
 }
 :root:not(.board-650) .flow .songs-art {

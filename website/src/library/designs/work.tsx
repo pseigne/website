@@ -1,14 +1,7 @@
 // Designs for the project tiles.
-import {
-  Check,
-  FileText,
-  MousePointer2,
-  Palette,
-  PenTool,
-  Timer,
-  X,
-} from "lucide-react";
-import { Say, Shell, times, vars, type Design } from "../kit";
+import { Check, FileText, PenTool, Timer } from "lucide-react";
+import { Say, Shell, Stage, times, vars, type Design } from "../kit";
+import { follow } from "../live";
 import type { Slot } from "../../theme/cardTheme";
 
 const CARDS = "/projects/coder-cards/";
@@ -277,6 +270,7 @@ const redesign = {
   hue: "indigo",
 } as const;
 const OLD = "/projects/neon-ai/june-2026-hero.webp";
+const NEW = "/projects/neon-ai/v2-home-dec-2026.webp";
 const TRIES = [
   "01-living-patent",
   "02-swiss-industrial",
@@ -289,14 +283,17 @@ export const redesignDesigns: Design[] = [
   {
     id: "split",
     name: "Diagonal split",
-    why: "One page, cut between June and October.",
+    why: "One page, old and new. Slide across it to see more of either.",
     render: () => (
-      <Shell {...redesign} tone="dark" cls="d-split">
+      <Stage {...redesign} tone="dark" cls="d-split" {...follow}>
         <img src={OLD} alt="" draggable={false} />
-        <img src={SITE} alt="" draggable={false} />
-        <b>June</b>
-        <b>October</b>
-      </Shell>
+        <div aria-hidden="true">
+          <img src={NEW} alt="" draggable={false} />
+        </div>
+        <i />
+        <b>Before</b>
+        <b>After</b>
+      </Stage>
     ),
   },
   {
@@ -404,16 +401,20 @@ export const processDesigns: Design[] = [
   {
     id: "notebook",
     name: "Just the sketch",
-    why: "It feels like opening my notebook.",
+    why: "My notebook. Slide across it to see what it became.",
     render: () => (
-      <Shell {...process} tone="soft" cls="d-notebook">
+      <Stage {...process} tone="soft" cls="d-notebook" {...follow}>
         <img
           src={`${CARDS}wireframe-v0.1-sketch.webp`}
           alt=""
           draggable={false}
         />
+        <div className="d-became" aria-hidden="true">
+          <img src="/images/coder-card-2026.webp" alt="" draggable={false} />
+          <p>It became this.</p>
+        </div>
         <h2>It started like this.</h2>
-      </Shell>
+      </Stage>
     ),
   },
   {
@@ -427,87 +428,6 @@ export const processDesigns: Design[] = [
           {times(12, (i) => (
             <i key={i} data-kept={[1, 4, 10].includes(i) || undefined} />
           ))}
-        </div>
-      </Shell>
-    ),
-  },
-];
-
-const system = {
-  to: "/projects/neon-ai",
-  about: "Design rules",
-  hue: "purple",
-} as const;
-const COLORS = [
-  ["Page", "#0b0b10", "#fff"],
-  ["Press", "#6d3fd6", "#fff"],
-  ["Read", "#35c3d6", "#08262b"],
-  ["Caught", "#e5484d", "#240406"],
-];
-export const systemDesigns: Design[] = [
-  {
-    id: "stripes",
-    name: "Four stripes",
-    why: "Four colors and the job each one does.",
-    render: () => (
-      <Shell {...system} tone="dark" cls="d-stripes">
-        {COLORS.map(([name, color, ink]) => (
-          <h2 key={name} style={{ background: color, color: ink }}>
-            {name}
-          </h2>
-        ))}
-      </Shell>
-    ),
-  },
-  {
-    id: "press",
-    name: "Purple means press",
-    why: "One rule you’ll remember.",
-    render: () => (
-      <Shell {...system} tone="soft" cls="d-press">
-        <h2>
-          <span>Purple means press</span>
-        </h2>
-        <MousePointer2
-          fill="#141418"
-          stroke="#fff"
-          strokeWidth={1.4}
-          aria-hidden="true"
-        />
-      </Shell>
-    ),
-  },
-  {
-    id: "contrast",
-    name: "Easy to read",
-    why: "Good contrast, shown instead of claimed.",
-    render: () => (
-      <Shell {...system} tone="soft" cls="d-contrast">
-        <div aria-hidden="true">
-          <b>Aa</b>
-          <X strokeWidth={3} />
-        </div>
-        <div>
-          <b aria-hidden="true">Aa</b>
-          <Check strokeWidth={3} aria-hidden="true" />
-        </div>
-        <h2 className="d-pill">If you can’t read it, it’s not done</h2>
-      </Shell>
-    ),
-  },
-  {
-    id: "thumb",
-    name: "Thumb size",
-    why: "The smallest button I allow, at real size.",
-    render: () => (
-      <Shell {...system} cls="d-thumb" icon={Palette} label="Design rules">
-        <Say big="44" unit="px">
-          Every button fits a thumb.
-        </Say>
-        <div aria-hidden="true">
-          <i />
-          <i />
-          <i />
         </div>
       </Shell>
     ),

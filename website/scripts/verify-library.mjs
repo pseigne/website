@@ -3,8 +3,8 @@ import { chromium } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import assert from "node:assert/strict";
 
-/** 22 tiles as they were, 88 designs from the first round, 32 from the second and 18 from the third. */
-const DESIGNS = 160;
+/** 21 tiles as they were, 84 designs from the first round, 32 from the second and 18 from the third. */
+const DESIGNS = 155;
 const url = process.env.PORTFOLIO_URL || "http://127.0.0.1:5173";
 const browser = await chromium.launch({ channel: "chrome", headless: true });
 
@@ -28,12 +28,12 @@ const check = async (name, options, theme) => {
     await page.getByRole("radio", { name: theme }).click();
     await page.keyboard.press("Escape");
   }
-  assert.equal(await page.locator(".library-row").count(), 22);
+  assert.equal(await page.locator(".library-row").count(), 21);
   assert.equal(
     await page.locator(".library-row figure[data-picked]").count(),
-    22,
+    21,
   );
-  assert.equal(await page.locator(".library-row > figure").count(), 45);
+  assert.equal(await page.locator(".library-row > figure").count(), 21);
   for (const button of await page
     .getByRole("button", { name: /earlier ideas$/ })
     .all())
@@ -65,8 +65,6 @@ const check = async (name, options, theme) => {
     `${name}: page scrolls sideways`,
   );
   const { violations } = await new AxeBuilder({ page })
-    // The faint letters in "Easy to read" are its example of bad contrast.
-    .exclude(".d-contrast > div[aria-hidden]")
     .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
     .analyze();
   assert.deepEqual(
@@ -106,6 +104,49 @@ try {
     throw new Error(failed.map((r) => r.reason.message).join("\n"));
 
   const { page } = results[0].value;
+
+  // The final tiles respond to a mouse, a press and the keyboard.
+  // A fresh page, so the browser doesn't restore an old scroll position.
+  await page.goto("about:blank");
+  await page.goto(`${url}/#/tiles`);
+  await page.locator(".library-row").first().waitFor();
+  const tile = (id) => page.locator(`#tile-${id} figure[data-picked] .cell`);
+  const point = async (id, x, y) => {
+    await tile(id).evaluate((el) => el.scrollIntoView({ block: "center" }));
+    const box = await tile(id).boundingBox();
+    await page.mouse.move(box.x + box.width * x - 3, box.y + box.height * y);
+    await page.mouse.move(box.x + box.width * x, box.y + box.height * y);
+  };
+  await point("songs", 0.07, 0.8);
+  await tile("songs").getByText("average hit in 2004").waitFor();
+  await point("songs", 0.93, 0.8);
+  await tile("songs").getByText("average hit in 2024").waitFor();
+  assert.equal(await page.locator("[data-live]").count(), 1);
+  await point("tracker", 0.8, 0.95);
+  await tile("tracker")
+    .getByText(/s short$/)
+    .waitFor();
+  await point("redesign", 0.2, 0.5);
+  assert.equal(
+    await tile("redesign")
+      .locator(".d-split")
+      .evaluate((el) => Math.round(el.style.getPropertyValue("--px") * 10)),
+    2,
+  );
+  await tile("study")
+    .getByRole("button", { name: "Temperature" })
+    .press("Enter");
+  await tile("study").getByRole("heading", { name: "Temperature" }).waitFor();
+  await tile("coder").locator("[role=group] button").nth(1).click();
+  assert.equal(
+    await tile("coder").locator("img[data-on]").getAttribute("src"),
+    "/images/coder-card-2026-rose.webp",
+  );
+  await page.goto(`${url}/#/tiles`);
+  await page
+    .getByRole("region", { name: "Song length study" })
+    .getByRole("button", { name: /earlier ideas$/ })
+    .click();
   await page
     .getByRole("button", { name: "Use Cut short for Song length study" })
     .click();
@@ -151,7 +192,7 @@ try {
   await page.getByRole("button", { name: "Undo changes" }).click();
   await page.locator(".library-bar").getByText("No changes yet").waitFor();
   console.log(
-    "Tile library: 22 tiles, 160 designs, 11 looks, picks reach the homepage",
+    "Tile library: 21 tiles, 155 designs, 11 looks, picks reach the homepage, tiles respond",
   );
 } finally {
   await browser.close();

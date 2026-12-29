@@ -50,6 +50,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 - `june-2026-hero.webp`: screenshot of the Neon.ai homepage captured June 16, 2026 (`Desktop/20 Areas/26 Neon/Website/Original Website/`), resized to 1200px wide WebP.
 - `summer-2026-hero.webp`: screenshot of Pierce Seigne's first summer 2026 update to the Neon.ai homepage (`Desktop/40 Archive/41 Archived Projects/Neon.ai Website Redesign/`), resized to 1200px wide WebP.
 - `01-living-patent.webp` through `06-dimensional-patent.webp`: six homepage visual direction boards designed by Pierce Seigne (`Desktop/10 Projects/Neon.ai Website v2/`), resized to 1200px wide WebP.
+- `v2-home-dec-2026.webp`: screenshot of neon.ai/v2/home captured December 29, 2026, cropped to the headline and numbers.
 - `redesign-oct-2026.webp`: live capture of the redesigned Neon.ai homepage captured October 18, 2026, resized to 1200px wide WebP.
 
 ## Blog posts (`../blog/`)
@@ -75,6 +76,7 @@ One shape per group of counties, drawn from [us-atlas](https://github.com/topojs
 
 ## Neon.ai brand and the 2026 Coder Cards
 
-- `neon-brand/emblem.svg` and `neon-brand/wordmark.svg`: Neon's v2 logo files, unchanged. The `.webp` pages are pages 1, 20, 29, 40, 53 and 86 of the Neon AI brand guidelines (November 7, 2026), which the user made.
+- `neon-brand/emblem.svg` and `neon-brand/wordmark.svg`: Neon's v2 logo files, unchanged. The `.webp` pages are pages 1, 2, 20, 29, 30, 40, 41, 53 and 86 of the Neon AI brand guidelines (November 7, 2026), which the user made.
 - `coder-card-2026.webp`, `coder-card-2026-rose.webp` and `coder-card-2026-mono.webp`: the user's own 2026 cards, exported December 18, 2026 and resized to 1200px wide.
 - `../fonts/unbounded-latin-wght-normal.woff2`: Unbounded, Neon's headline font, from Fontsource under the SIL Open Font License. Only the Neon tiles use it.
+- `resume-page.webp`: a small copy of `../resume/page-1.jpg`.

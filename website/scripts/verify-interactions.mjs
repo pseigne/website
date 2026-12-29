@@ -6,12 +6,12 @@ const url = process.env.PORTFOLIO_URL || "http://127.0.0.1:5173";
 // Skips the opening question and shows the site's original tiles together.
 const allTiles = () => {
   localStorage.setItem("portfolio-visitor-met", "1");
-  localStorage.setItem("portfolio-tile-picks", JSON.stringify(Object.fromEntries("intro coder neon tools resume socials athletics projects contact education places songs methods process".split(" ").map((id) => [id, ""]))));
+  localStorage.setItem("portfolio-tile-picks", JSON.stringify(Object.fromEntries("intro coder neon syllabus tools resume socials athletics projects contact education places songs methods process".split(" ").map((id) => [id, ""]))));
   localStorage.setItem(
     "portfolio-look",
     JSON.stringify({
       visitor: "all",
-      hidden: ["songs", "study", "ballot", "methods", "tracker", "process", "redesign", "system", "paces"],
+      hidden: ["songs", "study", "ballot", "methods", "tracker", "process", "redesign", "paces"],
       board: {
         photo: [0, 0, 2, 2], places: [2, 0, 1, 2], education: [3, 0, 1, 2], neon: [4, 0, 2, 2],
         tools: [0, 2, 2, 1], resume: [0, 3, 1, 1], socials: [1, 3, 1, 1], intro: [2, 2, 2, 2], coder: [4, 2, 2, 2],

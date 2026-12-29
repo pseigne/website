@@ -98,7 +98,6 @@ export const TILES = {
   tracker: tile("NCAA tracker", [4, 2, 2, 2], "amber", BIG),
   process: tile("Sketch to launch", [0, 0, 2, 2], "lilac", BIG),
   redesign: tile("Before and after", [4, 0, 2, 2], "indigo", BIG),
-  system: tile("Design rules", [0, 2, 2, 2], "midnight", BIG),
   paces: tile("Split calculator", [0, 2, 2, 2], "butter", BIG),
   contact: tile("Say hello", [5, 4, 1, 2], "midnight", TALL),
 };

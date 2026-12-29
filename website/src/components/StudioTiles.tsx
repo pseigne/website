@@ -5,7 +5,6 @@ import {
   Activity,
   ChartLine,
   Minus,
-  Palette,
   PenTool,
   Plus,
   Ruler,
@@ -297,32 +296,6 @@ export const Redesign = () => (
         />
         <figcaption>October</figcaption>
       </figure>
-    </div>
-  </Project>
-);
-
-const COLORS = [
-  ["Page", "#0b0b10"],
-  ["Actions", "#6d3fd6"],
-  ["Data", "#35c3d6"],
-  ["Caught", "#e5484d"],
-];
-export const System = () => (
-  <Project
-    kind="system"
-    to="neon-ai"
-    name="Design rules"
-    mark={<Palette {...icon} />}
-  >
-    <Caption title="Four colors, one job each.">
-      AA contrast, 44px targets, phone first
-    </Caption>
-    <div className="system-art">
-      {COLORS.map(([name, color]) => (
-        <span key={name} style={{ background: color }}>
-          {name}
-        </span>
-      ))}
     </div>
   </Project>
 );

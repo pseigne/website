@@ -19,6 +19,7 @@ import { Plus, Redo2, RotateCcw, Trash2, Undo2 } from "lucide-react";
 import { gsap } from "gsap";
 import { useGSAP } from "@gsap/react";
 import { Link } from "react-router-dom";
+import { useLiveTiles } from "../library/live";
 import MainNav from "../components/MainNav";
 import ThemePanel, { ThemeButton } from "../board/ThemePanel";
 import {
@@ -106,6 +107,7 @@ function zoomOf(id: TileId, w: number, h: number) {
 
 export default function Home({ look: state }: { look: LookState }) {
   const { change, undo, redo } = state;
+  useLiveTiles();
   // The answer being pointed at in the welcome, shown but not saved.
   const [peek, setPeek] = useState<VisitorId | null>(null);
   const look = useMemo(

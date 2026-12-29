@@ -1,6 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 // The parts the tile designs share.
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties, HTMLAttributes, ReactNode } from "react";
 import { Link } from "react-router-dom";
 import type { LucideIcon } from "lucide-react";
 import DetailIndicator from "../components/DetailIndicator";
@@ -94,6 +94,42 @@ export function Shell({
       aria-label={about}
     >
       {inside}
+    </section>
+  );
+}
+
+/** A tile with its own controls. The rest of it still opens its page. */
+export function Stage({
+  cls,
+  hue,
+  tone = "full",
+  to,
+  about,
+  children,
+  ...events
+}: ShellProps &
+  Pick<
+    HTMLAttributes<HTMLElement>,
+    "onPointerMove" | "onPointerLeave" | "onPointerCancel"
+  >) {
+  return (
+    <section
+      className={`tile d-tile d-stage ${cls}`}
+      data-hue={hue}
+      data-tone={tone}
+      aria-label={about}
+      {...events}
+    >
+      {to && (
+        <Link
+          className="d-whole"
+          to={to}
+          state={{ fromPortfolio: true }}
+          aria-label={`Explore ${about}`}
+        />
+      )}
+      {to && <DetailIndicator />}
+      {children}
     </section>
   );
 }

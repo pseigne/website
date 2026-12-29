@@ -5,7 +5,7 @@ export const VISITORS = {
   design: {
     short: "Design",
     ask: "I’m hiring for design or frontend",
-    gets: "Case studies, sketches and design rules",
+    gets: "Case studies, sketches and a brand guide",
   },
   data: {
     short: "Data",
@@ -47,7 +47,7 @@ export const LAYOUTS: Record<VisitorId, Layout> = {
     process: [0, 0, 2, 2],
     coder: [2, 0, 2, 2],
     redesign: [4, 0, 2, 2],
-    system: [0, 2, 2, 2],
+    neon: [0, 2, 2, 2],
     intro: [2, 2, 2, 2],
     tracker: [4, 2, 2, 2],
     syllabus: [0, 4, 2, 2],

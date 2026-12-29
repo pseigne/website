@@ -78,9 +78,11 @@ Visual audit screenshots are stored in `.portfolio-checks/`.
 
 ## Tile library
 
-Open `/#/tiles` to see the designs for every homepage tile. New designs come first, then the ones that are picked, then the tiles set aside for later. "Earlier ideas" shows the rest. "Use" puts a design on the homepage in that browser only; "Copy my picks" copies the list.
+Open `/#/tiles` to see the final design for every homepage tile. "Earlier ideas" shows the rest. "Use" puts a design on the homepage in that browser only; "Copy my picks" copies the list.
 
 The designs are in `website/src/library/designs`: `third.tsx` is the newest round, `next-*.tsx` the second and the others the first. Their styles are in `third.css`, `next.css` and `library.css` next to it. `CHOSEN` in `website/src/library/index.ts` is what the homepage shows by default. The "Tile library" button is in `website/src/pages/Home.tsx`; take it out before this goes live.
+
+How the final tiles respond is in `live.ts` (which tile is live, and scrubbing, following and holding) and `motion.css`. A tile is live while a mouse is over it, the keyboard is in it or, on a touch screen, it is near the middle of the page.
 
 The county map's data and how it was made are in `website/public/images/SOURCES.md`.
 

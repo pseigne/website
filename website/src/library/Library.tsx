@@ -11,46 +11,44 @@ import {
   chosenFor,
   clearPicks,
   designsOf,
-  earlierOf,
   pick,
-  SECOND,
-  THIRD,
   usePicks,
   type Picks,
 } from ".";
 import type { Design } from "./kit";
+import { useLiveTiles } from "./live";
 import "./library.css";
 import "./next.css";
 import "./third.css";
+import "./motion.css";
 
 const GROUPS: { name: string; about: string; tiles: TileId[] }[] = [
   {
-    name: "New this round",
-    about: "New designs from your latest notes.",
-    tiles: ["syllabus", "study", "ballot", "tracker", "songs", "neon", "coder"],
-  },
-  {
-    name: "Picked",
-    about: "The ones you chose. They’re on the homepage now.",
+    name: "The final tiles",
+    about: "Point at one, press it or tab to it to see what it does.",
     tiles: [
       "intro",
-      "process",
-      "paces",
-      "methods",
-      "tools",
       "photo",
       "education",
       "places",
+      "athletics",
+      "coder",
+      "neon",
+      "redesign",
+      "process",
+      "songs",
+      "study",
+      "ballot",
+      "tracker",
+      "syllabus",
+      "methods",
+      "paces",
       "projects",
+      "tools",
       "resume",
       "socials",
       "contact",
     ],
-  },
-  {
-    name: "Still open",
-    about: "Waiting for a pick, so nothing here has changed.",
-    tiles: ["athletics", "redesign", "system"],
   },
 ];
 /** The size each tile has on the page for "Everything", or its usual size. */
@@ -103,6 +101,7 @@ function useTileSize() {
 
 export default function Library({ look }: { look: LookState }) {
   const { wide, tall } = useTileSize();
+  useLiveTiles();
   const picks = usePicks();
   const [visitor, setVisitor] = useState<VisitorId>("all");
   const [themes, setThemes] = useState(false);
@@ -144,8 +143,8 @@ export default function Library({ look }: { look: LookState }) {
       <header className="library-top">
         <h1>Tile library</h1>
         <p>
-          Your picks are on the homepage. Try the new designs with Use, then
-          open the homepage to see them together.
+          These are the final tiles, and they are on the homepage. Earlier ideas
+          are still here if you want to go back to one.
         </p>
         <nav aria-label="Tiles">
           {GROUPS.map((group) => (
@@ -172,11 +171,7 @@ export default function Library({ look }: { look: LookState }) {
         </nav>
       </header>
       {GROUPS.map((group) => (
-        <div
-          key={group.name}
-          className="library-group"
-          data-compact={group.name === "Picked" || undefined}
-        >
+        <div key={group.name} className="library-group" data-compact>
           <header>
             <h2>{group.name}</h2>
             <p>{group.about}</p>
@@ -193,20 +188,12 @@ export default function Library({ look }: { look: LookState }) {
               tile: current[id],
             };
             const draw = (d: Design) => ({ ...d, tile: d.render(controls) });
-            const waiting = group.name === "Still open";
-            // Tiles waiting for a pick show their latest round.
-            const next =
-              THIRD[id] ?? (waiting ? (SECOND[id] ?? earlierOf(id)) : []);
-            // What was picked stays in view, next to anything new.
-            const first = earlierOf(id).filter(
-              (d) => !next.includes(d) && (open || d.id === shown),
-            );
-            const showOriginal =
-              open || shown === "" || (waiting && !SECOND[id]);
+            // The one in use stays in view; the rest open with a press.
             const designs = [
-              ...next.map(draw),
-              ...first.map(draw),
-              ...(showOriginal ? [original] : []),
+              ...designsOf(id)
+                .filter((d) => open || d.id === shown)
+                .map(draw),
+              ...(open || shown === "" ? [original] : []),
             ];
             const hidden = designsOf(id).length + 1 - designs.length;
             return (

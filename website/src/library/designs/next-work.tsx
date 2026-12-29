@@ -15,10 +15,59 @@ import {
 } from "lucide-react";
 import { emailAddress, mailtoUrl } from "../../data/links";
 import { clock } from "../../data/songs";
-import { Shell, vars, type Design } from "../kit";
+import { Shell, Stage, vars, type Design } from "../kit";
+import { useHold } from "../live";
 
 const running = { to: "/athletics", about: "athletics", hue: "red" } as const;
-/** A photo here, the race video on the page it opens. */
+/** A photo that becomes the race while a mouse is over it. */
+function RacePhoto({ file, at }: { file: string; at: string }) {
+  const [near, setNear] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  return (
+    <Stage
+      {...running}
+      tone="dark"
+      cls="d-photo"
+      onPointerMove={(event) => {
+        if (
+          !near &&
+          event.pointerType === "mouse" &&
+          !matchMedia("(prefers-reduced-motion: reduce)").matches
+        )
+          setNear(true);
+      }}
+      onPointerLeave={() => {
+        setNear(false);
+        setPlaying(false);
+      }}
+    >
+      <img
+        src={`/images/running-${file}.webp`}
+        alt=""
+        draggable={false}
+        style={{ objectPosition: at }}
+      />
+      {near && (
+        <video
+          src="/images/athletics.mp4"
+          autoPlay
+          muted
+          loop
+          playsInline
+          aria-hidden="true"
+          data-playing={playing || undefined}
+          onPlaying={() => setPlaying(true)}
+        />
+      )}
+      <h2 className="d-l">Running</h2>
+      <span className="d-watchit">
+        <Play size={16} fill="currentColor" aria-hidden="true" />
+        Watch
+      </span>
+    </Stage>
+  );
+}
+/** The video itself, with sound, is on the page it opens. */
 const photo = (
   id: string,
   name: string,
@@ -29,21 +78,7 @@ const photo = (
   id,
   name,
   why,
-  render: () => (
-    <Shell {...running} tone="dark" cls="d-photo">
-      <img
-        src={`/images/running-${file}.webp`}
-        alt=""
-        draggable={false}
-        style={{ objectPosition: at }}
-      />
-      <h2 className="d-l">Running</h2>
-      <span className="d-watchit">
-        <Play size={16} fill="currentColor" aria-hidden="true" />
-        Watch
-      </span>
-    </Shell>
-  ),
+  render: () => <RacePhoto file={file} at={at} />,
 });
 export const athleticsNext: Design[] = [
   photo(
@@ -196,6 +231,8 @@ function EventGoal() {
         i === at ? Math.max(event.min, Math.min(event.max, next)) : old,
       ),
     );
+  const faster = useHold(() => setGoal(goal - 1));
+  const slower = useHold(() => setGoal(goal + 1));
   return (
     <Shell {...pace} cls="d-events">
       <div role="group" aria-label="Race">
@@ -206,17 +243,11 @@ function EventGoal() {
         ))}
       </div>
       <div>
-        <button
-          aria-label="One second faster"
-          onClick={() => setGoal(goal - 1)}
-        >
+        <button aria-label="One second faster" {...faster}>
           <Minus strokeWidth={3} aria-hidden="true" />
         </button>
         <h2>{clock(goal)}</h2>
-        <button
-          aria-label="One second slower"
-          onClick={() => setGoal(goal + 1)}
-        >
+        <button aria-label="One second slower" {...slower}>
           <Plus strokeWidth={3} aria-hidden="true" />
         </button>
       </div>
@@ -246,7 +277,7 @@ export const paceNext: Design[] = [
   {
     id: "events",
     name: "Pick your race",
-    why: "Works for the 1500m, the mile and the 5k.",
+    why: "Works for the 1500m, the mile and the 5k. Hold a button to go faster.",
     render: () => <EventGoal />,
   },
 ];
@@ -328,7 +359,7 @@ export const syllabusNext: Design[] = [
 const all = { to: "/projects", about: "all projects", hue: "indigo" } as const;
 const SHOTS = [
   ["Coder Cards", "/images/coder-card-2026.webp", "coder-cards"],
-  ["Neon.ai", "/projects/neon-ai/redesign-oct-2026.webp", "neon-ai"],
+  ["Neon.ai", "/projects/neon-ai/v2-home-dec-2026.webp", "neon-ai"],
   ["NCAA tracker", "/images/tfrrs.webp", "tfrrs-monitor"],
   ["Syllabus Analyzer", "/images/syllabus.webp", "syllabus-analyzer"],
   ["Running tools", "/images/running.webp", "running-utilities"],
@@ -364,6 +395,32 @@ function Flip() {
     </section>
   );
 }
+function Hand() {
+  const [at, setAt] = useState<number | null>(null);
+  const cards = SHOTS.slice(0, 4);
+  return (
+    <Stage {...all} tone="soft" cls="d-fan">
+      <h2 className="d-m">{at === null ? "More work" : cards[at][0]}</h2>
+      <div onPointerLeave={() => setAt(null)}>
+        {cards.map(([name, src, slug], i) => (
+          <Link
+            key={name}
+            to={`/projects/${slug}`}
+            state={{ fromPortfolio: true }}
+            aria-label={name}
+            data-up={i === at || undefined}
+            draggable={false}
+            onPointerEnter={() => setAt(i)}
+            onFocus={() => setAt(i)}
+            onBlur={() => setAt(null)}
+          >
+            <img src={src} alt="" draggable={false} />
+          </Link>
+        ))}
+      </div>
+    </Stage>
+  );
+}
 export const projectNext: Design[] = [
   {
     id: "flip",
@@ -374,17 +431,8 @@ export const projectNext: Design[] = [
   {
     id: "fan",
     name: "Hand of cards",
-    why: "The stack fanned out, so you see a piece of each one.",
-    render: () => (
-      <Shell {...all} tone="soft" cls="d-fan">
-        <h2 className="d-m">More work</h2>
-        <div aria-hidden="true">
-          {SHOTS.slice(0, 4).map(([name, src]) => (
-            <img key={name} src={src} alt="" draggable={false} />
-          ))}
-        </div>
-      </Shell>
-    ),
+    why: "Point at a card and it comes up with its name. Press it to open that project.",
+    render: () => <Hand />,
   },
   {
     id: "tabs",

@@ -46,7 +46,7 @@
 }
 
 /* The runner study */
-.d-factors h2,
+.d-factors > div,
 .d-sum h2 {
   position: absolute;
   left: var(--pad);
@@ -69,7 +69,9 @@
   padding: 0;
   list-style: none;
 }
-.d-factors li {
+.d-factors button {
+  border: 0;
+  transition: scale 0.15s;
   display: flex;
   align-items: center;
   gap: 7px;
@@ -170,10 +172,10 @@
 
 /* Small donors, with the story */
 .d-story .d-map {
-  width: 65cqw;
+  width: 57cqw;
   left: auto;
-  right: -7cqw;
-  top: 10cqh;
+  right: -0.5cqw;
+  top: 13cqh;
   translate: none;
 }
 .d-story > div[aria-live] {
@@ -213,34 +215,45 @@
   color: #fff;
 }
 .d-clean > div > b {
+  display: block;
   font-size: 18px;
   line-height: 1.2;
 }
+.d-clean > div > div {
+  height: 60cqh;
+  margin-top: 2.5cqh;
+  overflow: hidden;
+}
 .d-clean ol {
-  margin: 2.5cqh 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
+  translate: 0 calc(var(--from) * -20cqh);
+  transition: translate 0.25s ease-out;
 }
 .d-clean li {
   display: flex;
-  align-items: baseline;
-  height: 20cqh;
   align-items: center;
+  height: 20cqh;
   gap: 4cqw;
   font: 800 min(14cqh, 8cqw)/1 var(--t-head);
   font-stretch: var(--t-stretch);
   font-variant-numeric: tabular-nums;
+  transition: opacity 0.15s;
 }
 .d-clean li span {
   width: 1.2em;
   color: #ff9d66;
 }
-.d-clean li[data-out] {
-  border-top: 4px solid #ff7a3d;
+.d-clean li[data-out],
+.d-clean li[data-out] span {
   color: #b9b9c0;
 }
-.d-clean li[data-out] span {
-  color: inherit;
+.d-clean li[data-first] {
+  border-top: 4px solid #ff7a3d;
+}
+.d-clean ol:has([data-at]) li:not([data-at]) {
+  opacity: 0.6;
 }
 .d-cutoff > div {
   display: flex;
@@ -350,23 +363,40 @@
 .board .d-tile.d-match h2 {
   font-size: min(13cqh, 7.1cqw);
 }
-.d-match > div svg {
+.d-match figure {
   position: absolute;
   left: 5cqw;
   top: 37cqh;
   height: 56cqh;
+  aspect-ratio: 100/130;
+  margin: 0;
   rotate: -12deg;
-  filter: drop-shadow(0 3px 8px #0002);
+  transform-style: preserve-3d;
+  transition: 0.45s cubic-bezier(0.3, 0.9, 0.3, 1);
+  transition-property: rotate, left, top, height, transform;
 }
-.d-match > div svg:nth-child(2) {
+.d-match figure:nth-child(2) {
   left: 16cqw;
   top: 34cqh;
   rotate: 4deg;
+  transition-delay: 0.09s;
 }
-.d-match > div svg:nth-child(3) {
+.d-match figure:nth-child(3) {
   left: 27cqw;
   top: 41cqh;
   rotate: 15deg;
+  transition-delay: 0.18s;
+}
+.d-match figure svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  filter: drop-shadow(0 3px 6px #0003);
+}
+.d-match figure svg + svg {
+  transform: rotateY(180deg);
 }
 .d-match dl {
   position: absolute;
@@ -398,9 +428,6 @@
 }
 
 /* Coder Cards, 2026 */
-.d-hero26 > img {
-  top: 30cqh;
-}
 .d-looks h2 {
   position: absolute;
   z-index: 2;
@@ -572,9 +599,9 @@
 
 /* Phones: the tiles are narrower and taller. */
 :root:not(.board-wide) .flow .d-story .d-map {
-  width: 66cqw;
-  right: -17cqw;
-  top: 21cqh;
+  width: 54cqw;
+  right: 0;
+  top: 24cqh;
 }
 :root:not(.board-wide) .flow .d-guide > div {
   left: -20%;

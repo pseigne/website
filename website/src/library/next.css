@@ -1177,36 +1177,6 @@
 .board .d-tile:is(.d-fan, .d-tabs) h2.d-m {
   font-size: min(14cqh, 14cqw);
 }
-.d-fan img {
-  position: absolute;
-  left: 18%;
-  top: 42cqh;
-  width: 64%;
-  height: 66cqh;
-  object-fit: cover;
-  object-position: 0 0;
-  border-radius: 12px;
-  border: 4px solid #fff;
-  transform-origin: 50% 160%;
-  rotate: -21deg;
-  box-shadow: 0 4px 14px #0004;
-  transition: rotate 0.25s;
-}
-.d-fan img:nth-child(2) {
-  rotate: -7deg;
-}
-.d-fan img:nth-child(3) {
-  rotate: 7deg;
-}
-.d-fan img:nth-child(4) {
-  rotate: 21deg;
-}
-.d-fan:hover img:nth-child(1) {
-  rotate: -26deg;
-}
-.d-fan:hover img:nth-child(4) {
-  rotate: 26deg;
-}
 .d-tabs figure {
   position: absolute;
   left: 12px;
@@ -1441,9 +1411,6 @@
   display: flex;
   flex-direction: column-reverse;
 }
-.d-pin > svg:not(.d-cover) {
-  top: 45%;
-}
 .d-pin .d-cover {
   top: -10%;
 }
@@ -1459,7 +1426,6 @@
     offset-distance: 8%;
   }
   .d-flip img,
-  .d-fan img,
   .d-envelope i,
   .d-switch > button,
   .d-map i {

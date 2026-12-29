@@ -729,7 +729,7 @@
   grid-template: 1fr 1fr / repeat(3, 1fr);
   gap: 3px;
 }
-.d-shapes > div {
+.d-shapes > a {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -740,7 +740,7 @@
   text-align: center;
   line-height: 1.1;
 }
-.d-shapes > div:nth-child(even) {
+.d-shapes > a:nth-child(even) {
   background: color-mix(in srgb, var(--art-1) 26%, transparent);
 }
 .d-shapes svg {
@@ -883,25 +883,6 @@
 }
 .d-blueprint .d-say {
   right: 50%;
-}
-.d-split > img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 40%;
-}
-.d-split > img + img {
-  object-position: 0 0;
-  clip-path: polygon(58% 0, 100% 0, 100% 100%, 38% 100%);
-}
-.d-split::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: #fff;
-  clip-path: polygon(57.5% 0, 58.5% 0, 38.5% 100%, 37.5% 100%);
 }
 .d-split > b {
   position: absolute;
@@ -1124,122 +1105,6 @@
 }
 
 /* Design rules */
-.d-stripes {
-  display: grid !important;
-  grid-template-columns: 1.5fr 1.2fr 1fr 1fr;
-}
-.board .d-tile.d-stripes h2 {
-  display: flex;
-  align-items: flex-end;
-  padding: 0 0 var(--pad) 14px;
-  font-size: min(12cqh, 6.4cqw);
-}
-.d-stripes > .detail-indicator {
-  color: #240406 !important;
-}
-.d-press h2 {
-  position: absolute;
-  left: 50%;
-  top: 47%;
-  translate: -50% -50%;
-}
-.board .d-tile.d-press h2 span {
-  display: block;
-  padding: 7cqh 7cqw;
-  border-radius: 99px;
-  background: #6d3fd6;
-  color: #fff;
-  font-size: min(12.5cqh, 7cqw);
-  line-height: 1;
-  white-space: nowrap;
-  box-shadow: 0 9px 0 #4a2799;
-}
-.d-press > svg {
-  position: absolute;
-  width: 17cqh;
-  height: 17cqh;
-  left: 74%;
-  top: 60%;
-}
-.d-contrast > div {
-  position: absolute;
-  inset: 0 50% 0 0;
-  background: #ececf0;
-  color: #cfcfd6;
-}
-.d-contrast > div + div {
-  inset: 0 0 0 50%;
-  background: #17171a;
-  color: #fff;
-}
-.d-contrast > div b {
-  position: absolute;
-  left: 50%;
-  top: 42%;
-  translate: -50% -50%;
-  font: 800 52cqh/1 var(--t-head);
-  font-stretch: 75%;
-}
-.d-contrast > div svg {
-  position: absolute;
-  left: 14px;
-  top: 14px;
-  width: 32px;
-  height: 32px;
-  padding: 6px;
-  border-radius: 50%;
-  background: #b3261e;
-  color: #fff;
-}
-.d-contrast > div + div svg {
-  background: #7ddc9a;
-  color: #0c2916;
-}
-.board .d-tile.d-contrast h2.d-pill {
-  position: absolute;
-  left: 50%;
-  bottom: 14px;
-  translate: -50% 0;
-  padding: 9px 16px;
-  background: #fff;
-  color: #17171a;
-  font:
-    700 16px/1.15 var(--t-text),
-    sans-serif;
-  letter-spacing: 0;
-  white-space: nowrap;
-}
-.d-contrast > .detail-indicator {
-  color: #fff !important;
-}
-.d-thumb > div[aria-hidden] {
-  position: absolute;
-  right: 9%;
-  top: 50%;
-  translate: 0 -50%;
-}
-.d-thumb i {
-  position: absolute;
-  right: 0;
-  top: 0;
-  translate: 0 -50%;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: var(--art-1);
-}
-.d-thumb i:nth-child(2) {
-  width: 100px;
-  height: 100px;
-  right: -28px;
-  opacity: 0.28;
-}
-.d-thumb i:nth-child(3) {
-  width: 170px;
-  height: 170px;
-  right: -63px;
-  opacity: 0.15;
-}
 
 /* Syllabus */
 .d-calendar h2 {
@@ -2008,15 +1873,6 @@
 }
 .d-pin .d-cover path[data-home] {
   fill: color-mix(in srgb, var(--art-1) 62%, transparent);
-}
-.d-pin > svg:not(.d-cover) {
-  position: absolute;
-  left: 61%;
-  top: 54.9%;
-  width: 25cqh;
-  height: 25cqh;
-  translate: -50% -92%;
-  color: #d6392c;
 }
 .board .d-tile.d-pin h2 {
   position: absolute;
@@ -2881,9 +2737,6 @@
   width: 18px;
   height: 18px;
 }
-.d-stripes {
-  grid-template-columns: 1.25fr 1.15fr 1fr 1.3fr;
-}
 .d-struck s::after {
   height: max(4px, 1.7cqh);
   top: 54%;
@@ -2894,23 +2747,6 @@
 }
 .board .d-tile.d-record p {
   max-width: 74%;
-}
-.d-split {
-  background: #000 !important;
-}
-.d-split > img {
-  inset: 0 auto auto -12%;
-  width: 80%;
-  height: auto;
-}
-.d-split > img + img {
-  inset: 0 auto auto 48%;
-  width: 100%;
-  max-width: none;
-  clip-path: polygon(12% 0, 100% 0, 100% 100%, -2% 100%);
-}
-.d-split::after {
-  clip-path: polygon(59.5% 0, 60.5% 0, 46.5% 100%, 45.5% 100%);
 }
 .d-gap > div i {
   background: #fff;
