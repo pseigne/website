@@ -46,7 +46,7 @@ function Years() {
             key={i}
             data-after={i > TIKTOK || undefined}
             data-at={i === at || undefined}
-            style={vars({ "--h": (s - 160) / 92, "--i": i })}
+            style={vars({ "--h": s / 252, "--i": i })}
           />
         ))}
         <span>

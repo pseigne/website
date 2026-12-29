@@ -169,7 +169,7 @@ try {
     .locator(".library-bar")
     .getByRole("link", { name: "Homepage" })
     .click();
-  await page.locator(".board.free").waitFor();
+  await page.locator(".library-bar").waitFor({ state: "detached" });
   await page
     .getByRole("group", { name: "Show me" })
     .getByRole("button", { name: "Running" })
