@@ -126,13 +126,6 @@ try {
   await tile("tracker")
     .getByText(/s short$/)
     .waitFor();
-  await point("redesign", 0.2, 0.5);
-  assert.equal(
-    await tile("redesign")
-      .locator(".d-split")
-      .evaluate((el) => Math.round(el.style.getPropertyValue("--px") * 10)),
-    2,
-  );
   await tile("study")
     .getByRole("button", { name: "Temperature" })
     .press("Enter");
@@ -187,6 +180,43 @@ try {
   await page.mouse.up();
   assert.notEqual(await slider.inputValue(), "260");
   assert.equal(await board(), before, "The slider does not move its tile");
+
+  // Dragging a line or the pages in a tile leaves the tile where it is.
+  await page
+    .getByRole("group", { name: "Show me" })
+    .getByRole("button", { name: "Design" })
+    .click();
+  const still = await board();
+  const px = (id) =>
+    page
+      .locator(`.cell[data-tile="${id}"] .d-tile`)
+      .evaluate((el) =>
+        parseFloat(getComputedStyle(el).getPropertyValue("--px")),
+      );
+  const drag = async (id, part, dx) => {
+    const handle = page.locator(`.cell[data-tile="${id}"] ${part}`);
+    await handle.waitFor();
+    const box = await handle.boundingBox();
+    const cell = await page.locator(`.cell[data-tile="${id}"]`).boundingBox();
+    const x = part === ".d-pan" ? cell.x + cell.width / 2 : box.x + 21;
+    const y = part === ".d-pan" ? cell.y + cell.height * 0.3 : box.y + 21;
+    const was = await px(id);
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + dx, y, { steps: 5 });
+    await page.mouse.up();
+    return (await px(id)) - was;
+  };
+  assert((await drag("redesign", ".d-grip > span", 80)) > 0.1);
+  assert((await drag("process", ".d-grip > span", -120)) < -0.2);
+  assert((await drag("neon", ".d-pan", -80)) > 0.2);
+  assert.equal(await board(), still, "Dragging inside a tile does not move it");
+  assert(!page.url().includes("projects"), "Dragging does not open the page");
+  await page.locator('.cell[data-tile="redesign"] .d-grip').press("ArrowLeft");
+  await page.locator('.cell[data-tile="neon"] .d-pan').click({
+    position: { x: 200, y: 60 },
+  });
+  await page.waitForURL(/projects\/neon-ai/);
 
   await page.goto(`${url}/#/tiles`);
   await page.getByRole("button", { name: "Undo changes" }).click();

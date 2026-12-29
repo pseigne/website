@@ -198,8 +198,8 @@ export function useBoardPointer(config: Config) {
         event.button !== 0 ||
         !event.isPrimary ||
         !latest.current.enabled ||
-        // A slider has a drag of its own.
-        pressed.matches("input")
+        // Sliders, and parts of tiles you drag, have a drag of their own.
+        pressed.closest("input, [data-drag]")
       )
         return;
       const id = cell.dataset.tile as TileId;

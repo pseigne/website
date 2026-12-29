@@ -8,6 +8,7 @@ import {
   GraduationCap,
   HandCoins,
   MountainSnow,
+  Move,
   Thermometer,
   Timer,
   Users,
@@ -15,6 +16,7 @@ import {
 import DetailIndicator from "../../components/DetailIndicator";
 import { clock, SECONDS } from "../../data/songs";
 import { Shell, Stage, times, vars, type Design } from "../kit";
+import { Pan } from "../Drag";
 import { follow, useScrub } from "../live";
 import { CountyMap, type Group } from "./next-data";
 
@@ -666,10 +668,13 @@ export const neonThird: Design[] = [
   {
     id: "guide",
     name: "The brand guide",
-    why: "The highlights: logo, colors, type and tagline. Move around to look them over.",
+    why: "The highlights: logo, colors, type and tagline. Drag the pages around to look them over.",
     render: () => (
-      <Stage {...neon} tone="dark" cls="d-neon d-guide" {...follow}>
-        <div aria-hidden="true">
+      <Stage {...neon} tone="dark" cls="d-neon d-guide">
+        <Pan
+          label="Pages from the brand guide. Drag or use the arrow keys to look around."
+          span={[0.5, 0.86]}
+        >
           {PAGES.map((page) => (
             <img
               key={page}
@@ -678,8 +683,11 @@ export const neonThird: Design[] = [
               draggable={false}
             />
           ))}
-        </div>
+        </Pan>
         <h2>Designed Neon.ai’s Brand Guidelines</h2>
+        <span className="d-knob" aria-hidden="true">
+          <Move size={20} strokeWidth={2.6} />
+        </span>
       </Stage>
     ),
   },

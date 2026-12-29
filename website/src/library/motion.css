@@ -21,6 +21,9 @@
     --px 0.35s ease-out,
     --py 0.35s ease-out;
 }
+.d-tile[data-dragging] {
+  transition: none;
+}
 
 /* A link under a tile's own controls, so the rest of the tile opens its page */
 .d-whole {
@@ -453,10 +456,59 @@
   outline: 3px solid #17171a;
 }
 
-/* Sketch to launch: slide across the sketch */
+/* The knob on a dividing line. The strip around the line drags it too. */
+.d-grip {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  clip-path: polygon(
+    calc(var(--cut) + var(--lean, 0%) - 22px) 0,
+    calc(var(--cut) + var(--lean, 0%) + 22px) 0,
+    calc(var(--cut) - var(--lean, 0%) + 22px) 100%,
+    calc(var(--cut) - var(--lean, 0%) - 22px) 100%
+  );
+  cursor: ew-resize;
+  touch-action: pan-y;
+  outline: none;
+  user-select: none;
+}
+.d-grip > span {
+  position: absolute;
+  top: 50%;
+  left: var(--cut);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #17171a;
+  color: #fff;
+  translate: -50% -50%;
+}
+.d-grip svg {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  margin: 0 -2px;
+  transition: translate 0.2s;
+}
+.d-grip:hover svg:first-child {
+  translate: -2px 0;
+}
+.d-grip:hover svg:last-child {
+  translate: 2px 0;
+}
+.d-grip:focus-visible > span {
+  box-shadow:
+    inset 0 0 0 3px #17171a,
+    inset 0 0 0 6px #fff;
+}
+
+/* Sketch to launch: drag the line across the sketch */
 .d-notebook {
-  --px: 1;
-  --cut: calc(var(--px) * 116% - 8%);
+  --px: 0.84;
+  --cut: calc(var(--px) * 100%);
 }
 .d-became {
   z-index: 1;
@@ -492,10 +544,20 @@
   background: #17171a;
 }
 
-/* Before and after, on a diagonal that follows the mouse */
+/* Before and after, on a diagonal you can drag */
 .d-split {
   --px: 0.5;
   --cut: calc(8% + var(--px) * 84%);
+  --lean: 8%;
+}
+.d-split .d-grip > span {
+  background: #fff;
+  color: #17171a;
+}
+.d-split .d-grip:focus-visible > span {
+  box-shadow:
+    inset 0 0 0 3px #fff,
+    inset 0 0 0 6px #17171a;
 }
 .d-split > img {
   position: absolute;
@@ -540,14 +602,69 @@
   clip-path: inset(0 0 36%);
 }
 
-/* The brand guide: look around the wall */
+/* The brand guide: drag the pages around */
 .d-guide {
-  --px: 0.5;
+  --px: 0.3;
 }
-.board .d-tile.d-guide > div {
-  left: calc(-12% * var(--px) - 3%);
-  top: calc(-3cqh - 54cqh * var(--py));
-  width: 118%;
+.d-guide > .d-pan {
+  left: calc(-50% * var(--px) - 3%);
+  top: calc(-5cqh - 86cqh * var(--py));
+  width: 156%;
+  z-index: 4;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+.d-guide[data-dragging] > .d-pan {
+  cursor: grabbing;
+}
+.d-guide > .d-pan:focus-visible {
+  outline: 3px solid #fff;
+}
+.board .d-tile.d-guide h2 {
+  z-index: 5;
+  pointer-events: none;
+}
+
+/* When a tile is live its knob moves a little, to say it can be dragged. The
+   line itself stays put, so it is where you aim. */
+@keyframes d-nudge-left {
+  50% {
+    translate: -4px 0;
+  }
+}
+@keyframes d-nudge-right {
+  50% {
+    translate: 4px 0;
+  }
+}
+@keyframes d-nudge {
+  50% {
+    --px: 0.4;
+  }
+}
+[data-live] .d-grip svg:first-child {
+  animation: d-nudge-left 0.6s 2 ease-in-out;
+}
+[data-live] .d-grip svg:last-child {
+  animation: d-nudge-right 0.6s 2 ease-in-out;
+}
+[data-live] .d-guide:not([data-moved], [data-dragging]) {
+  animation: d-nudge 0.9s ease-in-out;
+}
+.d-guide > .d-knob {
+  position: absolute;
+  z-index: 5;
+  right: 14px;
+  bottom: 14px;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #fff;
+  color: #17171a;
+  pointer-events: none;
 }
 
 /* On a phone the map is wider than it is tall, so it zooms out further */
@@ -688,7 +805,8 @@
     top: 48cqh;
   }
   .d-events > div:first-of-type,
-  .d-split > b {
+  .d-split > b,
+  .d-guide > .d-knob {
     display: none;
   }
   .d-events > div + div {
@@ -726,19 +844,6 @@
 
 /* Touch screens have no mouse to follow, so these play once on their own. */
 @media (hover: none) {
-  [data-live] .d-notebook {
-    --px: 0;
-    transition-duration: 1.1s;
-  }
-  [data-live] .d-split {
-    --px: 0.24;
-    transition-duration: 1.1s;
-  }
-  [data-live] .d-guide {
-    --px: 0.5;
-    --py: 0.35;
-    transition-duration: 1.6s;
-  }
   [data-live] .d-hero26 {
     --py: 0.6;
     transition-duration: 1.6s;

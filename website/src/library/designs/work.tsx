@@ -1,7 +1,7 @@
 // Designs for the project tiles.
 import { Check, FileText, PenTool, Timer } from "lucide-react";
 import { Say, Shell, Stage, times, vars, type Design } from "../kit";
-import { follow } from "../live";
+import { Grip } from "../Drag";
 import type { Slot } from "../../theme/cardTheme";
 
 const CARDS = "/projects/coder-cards/";
@@ -283,9 +283,9 @@ export const redesignDesigns: Design[] = [
   {
     id: "split",
     name: "Diagonal split",
-    why: "One page, old and new. Slide across it to see more of either.",
+    why: "One page, old and new. Drag the line to see more of either.",
     render: () => (
-      <Stage {...redesign} tone="dark" cls="d-split" {...follow}>
+      <Stage {...redesign} tone="dark" cls="d-split">
         <img src={OLD} alt="" draggable={false} />
         <div aria-hidden="true">
           <img src={NEW} alt="" draggable={false} />
@@ -293,6 +293,7 @@ export const redesignDesigns: Design[] = [
         <i />
         <b>Before</b>
         <b>After</b>
+        <Grip label="Before and after" start={0.5} span={0.84} />
       </Stage>
     ),
   },
@@ -401,9 +402,9 @@ export const processDesigns: Design[] = [
   {
     id: "notebook",
     name: "Just the sketch",
-    why: "My notebook. Slide across it to see what it became.",
+    why: "My notebook. Drag the line across it to see what it became.",
     render: () => (
-      <Stage {...process} tone="soft" cls="d-notebook" {...follow}>
+      <Stage {...process} tone="soft" cls="d-notebook">
         <img
           src={`${CARDS}wireframe-v0.1-sketch.webp`}
           alt=""
@@ -414,6 +415,7 @@ export const processDesigns: Design[] = [
           <p>It became this.</p>
         </div>
         <h2>It started like this.</h2>
+        <Grip label="Sketch to finished card" start={0.84} />
       </Stage>
     ),
   },
