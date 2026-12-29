@@ -18,6 +18,9 @@ import { posts } from "./data/posts";
 import { projects } from "./data/projects";
 import Library from "./library/Library";
 import { useLook } from "./theme/useLook";
+import WindowMock, { Switcher } from "./windows/WindowMock";
+import { WINDOW_IDS, WINDOWS } from "./windows/content";
+import { useDirection } from "./windows/direction";
 import "./App.css";
 import "./TileArtwork.css";
 import "./BentoBoard.css";
@@ -29,6 +32,8 @@ export default function App() {
   const navigate = useNavigate();
   const look = useLook();
   const path = location.pathname;
+  const mocked = WINDOW_IDS.find((id) => WINDOWS[id].path === path);
+  const direction = useDirection();
   const isExplorer = path === "/links" || path.startsWith("/links/");
   const isBlog = path === "/blog" || path.startsWith("/blog/");
   const isLibrary = path === "/tiles";
@@ -128,7 +133,11 @@ export default function App() {
       {path === "/projects/brainforge-coder-cards" && (
         <Navigate to="/projects/coder-cards" state={location.state} replace />
       )}
-      {path !== "/" &&
+      {mocked && direction > 0 && (
+        <WindowMock id={mocked} tiles={look.tiles} onClose={closeDetail} />
+      )}
+      {!(mocked && direction > 0) &&
+        path !== "/" &&
         path !== "/about-us" &&
         path !== "/projects/brainforge-coder-cards" &&
         !isLibrary &&
@@ -154,6 +163,7 @@ export default function App() {
                 <Link to="/">Return to the homepage.</Link>
               </p>
             )}
+            {mocked && <Switcher id={mocked} />}
           </DetailDialog>
         )}
     </>

@@ -148,6 +148,8 @@ export default function Home({ look: state }: { look: LookState }) {
   );
   const board = useMemo(() => look.board ?? homeBoard(), [look.board]);
   const [asking, setAsking] = useState(() => {
+    // A link straight to a window shows that window, not the question.
+    if (!/^#?\/?$/.test(location.hash)) return false;
     try {
       return !localStorage.getItem("portfolio-visitor-met");
     } catch {
