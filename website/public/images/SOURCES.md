@@ -76,7 +76,7 @@ One shape per group of counties, drawn from [us-atlas](https://github.com/topojs
 
 ## Neon.ai brand and the 2026 Coder Cards
 
-- `neon-brand/emblem.svg` and `neon-brand/wordmark.svg`: Neon's v2 logo files, unchanged. The `.webp` pages are pages 1, 2, 20, 29, 30, 40, 41, 53 and 86 of the Neon AI brand guidelines (November 7, 2026), which the user made.
+- `neon-brand/emblem.svg` and `neon-brand/wordmark.svg`: Neon's v2 logo files, unchanged. The `.webp` pages are highlights of the Neon AI brand guidelines (November 7, 2026), which the user made: the logo, the palette, the headline font (part of page 41) and the tagline.
 - `coder-card-2026.webp`, `coder-card-2026-rose.webp` and `coder-card-2026-mono.webp`: the user's own 2026 cards, exported December 18, 2026 and resized to 1200px wide.
 - `../fonts/unbounded-latin-wght-normal.woff2`: Unbounded, Neon's headline font, from Fontsource under the SIL Open Font License. Only the Neon tiles use it.
 - `resume-page.webp`: a small copy of `../resume/page-1.jpg`.

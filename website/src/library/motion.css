@@ -545,9 +545,9 @@
   --px: 0.5;
 }
 .board .d-tile.d-guide > div {
-  left: calc(-32% * var(--px) - 8%);
-  top: calc(-9cqh - 62cqh * var(--py));
-  width: 148%;
+  left: calc(-12% * var(--px) - 3%);
+  top: calc(-3cqh - 54cqh * var(--py));
+  width: 118%;
 }
 
 /* On a phone the map is wider than it is tall, so it zooms out further */
@@ -735,8 +735,8 @@
     transition-duration: 1.1s;
   }
   [data-live] .d-guide {
-    --px: 0.9;
-    --py: 0.55;
+    --px: 0.5;
+    --py: 0.35;
     transition-duration: 1.6s;
   }
   [data-live] .d-hero26 {

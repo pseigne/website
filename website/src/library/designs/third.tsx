@@ -630,17 +630,7 @@ const Flow = () => (
     })}
   </svg>
 );
-const PAGES = [
-  "emblem-page",
-  "palette",
-  "cover",
-  "type",
-  "pattern",
-  "website",
-  "unbounded",
-  "tagline",
-  "neutrals",
-];
+const PAGES = ["emblem-page", "palette", "unbounded", "tagline"];
 export const neonThird: Design[] = [
   {
     id: "emblem",
@@ -676,7 +666,7 @@ export const neonThird: Design[] = [
   {
     id: "guide",
     name: "The brand guide",
-    why: "Nine real pages from it. Move around to look them over.",
+    why: "The highlights: logo, colors, type and tagline. Move around to look them over.",
     render: () => (
       <Stage {...neon} tone="dark" cls="d-neon d-guide" {...follow}>
         <div aria-hidden="true">

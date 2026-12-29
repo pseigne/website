@@ -538,8 +538,8 @@
   top: -7cqh;
   width: 112%;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 9px;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
   rotate: -5deg;
 }
 .d-guide > div img {
@@ -602,8 +602,4 @@
   width: 54cqw;
   right: 0;
   top: 24cqh;
-}
-:root:not(.board-wide) .flow .d-guide > div {
-  left: -20%;
-  width: 150%;
 }

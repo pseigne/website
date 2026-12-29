@@ -331,7 +331,7 @@ export const educationDesigns: Design[] = [
         <div data-school="uva">
           <img src="/logos/uva.ico" alt="Virginia" />
           <h2>
-            <b>M.P.P.</b> Public Policy
+            <b>M.S.</b> Public Policy
             <small>Class of 2028</small>
           </h2>
         </div>
