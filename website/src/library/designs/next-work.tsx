@@ -327,7 +327,7 @@ export const syllabusNext: Design[] = [
 
 const all = { to: "/projects", about: "all projects", hue: "indigo" } as const;
 const SHOTS = [
-  ["Coder Cards", "/images/coder-card.webp", "coder-cards"],
+  ["Coder Cards", "/images/coder-card-2026.webp", "coder-cards"],
   ["Neon.ai", "/projects/neon-ai/redesign-oct-2026.webp", "neon-ai"],
   ["NCAA tracker", "/images/tfrrs.webp", "tfrrs-monitor"],
   ["Syllabus Analyzer", "/images/syllabus.webp", "syllabus-analyzer"],

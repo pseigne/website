@@ -11,53 +11,46 @@ import {
   chosenFor,
   clearPicks,
   designsOf,
-  FIRST,
-  NEXT,
+  earlierOf,
   pick,
+  SECOND,
+  THIRD,
   usePicks,
   type Picks,
 } from ".";
 import type { Design } from "./kit";
 import "./library.css";
 import "./next.css";
+import "./third.css";
 
 const GROUPS: { name: string; about: string; tiles: TileId[] }[] = [
   {
     name: "New this round",
-    about: "New designs from your notes. Pick the ones you like.",
-    tiles: [
-      "athletics",
-      "songs",
-      "study",
-      "ballot",
-      "tracker",
-      "syllabus",
-      "paces",
-      "projects",
-      "contact",
-    ],
+    about: "New designs from your latest notes.",
+    tiles: ["syllabus", "study", "ballot", "tracker", "songs", "neon", "coder"],
   },
   {
     name: "Picked",
     about: "The ones you chose. They’re on the homepage now.",
     tiles: [
       "intro",
-      "coder",
-      "neon",
       "process",
+      "paces",
       "methods",
       "tools",
       "photo",
       "education",
       "places",
+      "projects",
       "resume",
       "socials",
+      "contact",
     ],
   },
   {
-    name: "Next round",
-    about: "Set aside for later, so nothing here has changed.",
-    tiles: ["redesign", "system"],
+    name: "Still open",
+    about: "Waiting for a pick, so nothing here has changed.",
+    tiles: ["athletics", "redesign", "system"],
   },
 ];
 /** The size each tile has on the page for "Everything", or its usual size. */
@@ -151,8 +144,8 @@ export default function Library({ look }: { look: LookState }) {
       <header className="library-top">
         <h1>Tile library</h1>
         <p>
-          Your picks are on the homepage. These are the new designs for the
-          rest. Use the ones you like and see them together.
+          Your picks are on the homepage. Try the new designs with Use, then
+          open the homepage to see them together.
         </p>
         <nav aria-label="Tiles">
           {GROUPS.map((group) => (
@@ -200,18 +193,22 @@ export default function Library({ look }: { look: LookState }) {
               tile: current[id],
             };
             const draw = (d: Design) => ({ ...d, tile: d.render(controls) });
-            const next = NEXT[id] ?? [];
-            const later = group.name === "Next round";
+            const waiting = group.name === "Still open";
+            // Tiles waiting for a pick show their latest round.
+            const next =
+              THIRD[id] ?? (waiting ? (SECOND[id] ?? earlierOf(id)) : []);
             // What was picked stays in view, next to anything new.
-            const first = FIRST[id].filter(
-              (d) => open || later || d.id === shown,
+            const first = earlierOf(id).filter(
+              (d) => !next.includes(d) && (open || d.id === shown),
             );
+            const showOriginal =
+              open || shown === "" || (waiting && !SECOND[id]);
             const designs = [
               ...next.map(draw),
               ...first.map(draw),
-              ...(open || later || shown === "" ? [original] : []),
+              ...(showOriginal ? [original] : []),
             ];
-            const hidden = FIRST[id].length + next.length + 1 - designs.length;
+            const hidden = designsOf(id).length + 1 - designs.length;
             return (
               <section
                 key={id}

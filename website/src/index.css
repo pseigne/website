@@ -23,6 +23,13 @@
   font-stretch: 62% 125%;
   font-display: swap;
 }
+/* Neon.ai's headline font, for its own tiles only. */
+@font-face {
+  font-family: "Unbounded";
+  src: url("/fonts/unbounded-latin-wght-normal.woff2") format("woff2");
+  font-weight: 200 900;
+  font-display: swap;
+}
 @font-face {
   font-family: "Gabarito";
   src: url("/fonts/gabarito-latin-wght-normal.woff2") format("woff2");

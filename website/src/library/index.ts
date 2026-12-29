@@ -22,6 +22,15 @@ import {
   syllabusNext,
 } from "./designs/next-work";
 import {
+  ballotThird,
+  coderThird,
+  neonThird,
+  songThird,
+  studyThird,
+  syllabusThird,
+  trackerThird,
+} from "./designs/third";
+import {
   contactDesigns,
   paceDesigns,
   projectDesigns,
@@ -47,7 +56,17 @@ import {
 } from "./designs/work";
 
 /** The newest round, for the tiles still being worked on. */
-export const NEXT: Partial<Record<TileId, Design[]>> = {
+export const THIRD: Partial<Record<TileId, Design[]>> = {
+  coder: coderThird,
+  neon: neonThird,
+  songs: songThird,
+  study: studyThird,
+  ballot: ballotThird,
+  tracker: trackerThird,
+  syllabus: syllabusThird,
+};
+/** The second round. */
+export const SECOND: Partial<Record<TileId, Design[]>> = {
   athletics: athleticsNext,
   songs: songNext,
   study: studyNext,
@@ -83,7 +102,12 @@ export const FIRST: Record<TileId, Design[]> = {
   socials: socialDesigns,
   contact: contactDesigns,
 };
-export const designsOf = (id: TileId) => [...(NEXT[id] ?? []), ...FIRST[id]];
+/** What came before the newest round. */
+export const earlierOf = (id: TileId) => [...(SECOND[id] ?? []), ...FIRST[id]];
+export const designsOf = (id: TileId) => [
+  ...(THIRD[id] ?? []),
+  ...earlierOf(id),
+];
 
 /** A design's id for each tile. An empty id is the tile as it was before the library. */
 export type Picks = Partial<Record<TileId, string>>;
@@ -93,12 +117,16 @@ export const CHOSEN: Picks = {
   education: "crests",
   places: "pin",
   athletics: "race",
-  coder: "hero",
-  neon: "logo",
+  coder: "hero26",
+  neon: "emblem",
   process: "notebook",
-  songs: "tiktok",
+  songs: "dated",
+  study: "factors",
+  ballot: "story",
+  tracker: "clean",
+  paces: "events",
   methods: "shapes",
-  projects: "deck",
+  projects: "fan",
   tools: "apps",
   resume: "grab",
   socials: "columns",

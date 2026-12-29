@@ -72,3 +72,9 @@ One shape per group of counties, drawn from [us-atlas](https://github.com/topojs
 - `vote`, `give`, `both` and `neither` split 3,112 counties at the median votes per person and the median donations per person. The paper used k-means, so a county can differ from the paper's groups.
 - `democrats` and `republicans`: the party whose committees received more of the small donations.
 - Connecticut reports votes by planning region, so its counties share the statewide turnout. Alaska reports by house district and is left out.
+
+## Neon.ai brand and the 2026 Coder Cards
+
+- `neon-brand/emblem.svg` and `neon-brand/wordmark.svg`: Neon's v2 logo files, unchanged. The `.webp` pages are pages 1, 20, 29, 40, 53 and 86 of the Neon AI brand guidelines (November 7, 2026), which the user made.
+- `coder-card-2026.webp`, `coder-card-2026-rose.webp` and `coder-card-2026-mono.webp`: the user's own 2026 cards, exported December 18, 2026 and resized to 1200px wide.
+- `../fonts/unbounded-latin-wght-normal.woff2`: Unbounded, Neon's headline font, from Fontsource under the SIL Open Font License. Only the Neon tiles use it.

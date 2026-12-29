@@ -3,8 +3,8 @@ import { chromium } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import assert from "node:assert/strict";
 
-/** 22 tiles as they were, 88 designs from the first round and 32 from the second. */
-const DESIGNS = 142;
+/** 22 tiles as they were, 88 designs from the first round, 32 from the second and 18 from the third. */
+const DESIGNS = 160;
 const url = process.env.PORTFOLIO_URL || "http://127.0.0.1:5173";
 const browser = await chromium.launch({ channel: "chrome", headless: true });
 
@@ -33,7 +33,7 @@ const check = async (name, options, theme) => {
     await page.locator(".library-row figure[data-picked]").count(),
     22,
   );
-  assert.equal(await page.locator(".library-row > figure").count(), 60);
+  assert.equal(await page.locator(".library-row > figure").count(), 45);
   for (const button of await page
     .getByRole("button", { name: /earlier ideas$/ })
     .all())
@@ -120,6 +120,10 @@ try {
   // Dragging a slider sets the time and leaves the tile where it is.
   await page.goto(`${url}/#/tiles`);
   await page
+    .getByRole("region", { name: "Split calculator" })
+    .getByRole("button", { name: /earlier ideas$/ })
+    .click();
+  await page
     .getByRole("button", { name: "Use Goal first for Split calculator" })
     .click();
   await page
@@ -147,7 +151,7 @@ try {
   await page.getByRole("button", { name: "Undo changes" }).click();
   await page.locator(".library-bar").getByText("No changes yet").waitFor();
   console.log(
-    "Tile library: 22 tiles, 142 designs, 11 looks, picks reach the homepage",
+    "Tile library: 22 tiles, 160 designs, 11 looks, picks reach the homepage",
   );
 } finally {
   await browser.close();

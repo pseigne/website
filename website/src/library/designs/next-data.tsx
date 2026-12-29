@@ -305,9 +305,10 @@ const ballot = {
   about: "Beyond the Ballot Box",
   hue: "red",
 } as const;
-type Group = "vote" | "give" | "both" | "neither" | "democrats" | "republicans";
+export type Group =
+  "vote" | "give" | "both" | "neither" | "democrats" | "republicans";
 /** Counties, one layer per group. How they were sorted is in public/images/SOURCES.md. */
-const CountyMap = ({ show, lit }: { show: Group[]; lit?: Group }) => (
+export const CountyMap = ({ show, lit }: { show: Group[]; lit?: Group }) => (
   <div className="d-map" aria-hidden="true">
     {show.map((group) => (
       <i
