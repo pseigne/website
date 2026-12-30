@@ -17,7 +17,11 @@ type Scene = {
   when?: string;
   /** Hold the words back for a moment, so the picture is seen first. */
   beat?: boolean;
+  /** More places to stop at while scrolling, before the next scene. */
+  stops?: number;
   crest?: string;
+  /** Another project to go to from here. */
+  also?: { slug: string; image: string; name: string; text: string };
 };
 export const SCENES: Record<WindowId, Scene[]> = {
   songs: [
@@ -75,10 +79,13 @@ export const SCENES: Record<WindowId, Scene[]> = {
     {
       title: "Every tile I designed",
       beat: true,
+      stops: 1,
       text: "Developers are particularly picky about what things look like. Ask any of them about Mac vs. PC to see what I mean. So I worked hard on making a bunch of different designs, working on a theming engine, and making the tiles resizable so every dev could make the card just how they liked.",
     },
     {
       title: "You can resize any tile",
+      // One for each size the tile goes to.
+      stops: 4,
       text: "Drag the corner and the tile redraws itself to fit. A small one shows the hour you code most, and a big one shows your whole day.",
     },
     {
@@ -115,13 +122,19 @@ export const SCENES: Record<WindowId, Scene[]> = {
       text: "The homepage now has facts that people can check, like the number of patents. The site also says which projects you can use today and which ones are still being built.",
     },
     {
+      title: "Deciding how it should look",
+      text: "Besides what is on the website, the question of how it should look came up. Each demo had its own logo, gradients and fonts, and it just needed to be standardized for the brand.",
+    },
+    {
       when: "November",
       title: "Neon’s brand guidelines",
-      text: "I also designed the company’s brand guidelines. They cover the logo, the font for headlines and what each color is used for.",
+      text: "So I designed the company’s brand guidelines. They cover the logo, the font for headlines and what each color is used for.",
     },
     {
       when: "December",
       title: "The new homepage",
+      // The products, and then what teams build.
+      stops: 2,
       text: "This is the live site in the new style. Below the headline, three cards explain the products, and the next section shows what teams build with them.",
     },
     {
@@ -131,6 +144,12 @@ export const SCENES: Record<WindowId, Scene[]> = {
     {
       title: "It’s live now",
       text: "Some visitors see this homepage and others see the old one, so we can tell which gets more people to contact the team.",
+      also: {
+        slug: "coder-cards",
+        image: "/images/coder-card-2026.webp",
+        name: "Coder Cards",
+        text: "Check out another project I did at Neon.",
+      },
     },
   ],
   education: [

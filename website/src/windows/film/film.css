@@ -171,10 +171,6 @@
   translate: none;
 }
 
-.f-education .f-hint.f-hint {
-  bottom: 6px;
-}
-
 /* Pictures */
 .f-prop {
   position: absolute;
@@ -334,7 +330,7 @@
 }
 .f-type {
   z-index: 2;
-  padding: 1em;
+  padding: 1em 64px 1em 1em;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -345,7 +341,7 @@
   font-family: "Unbounded", sans-serif;
 }
 .f-type b {
-  font-size: 4.2em;
+  font-size: 3.7em;
   font-weight: 900;
   line-height: 1;
 }
@@ -532,11 +528,11 @@
 }
 
 /* From the brand guidelines on, the window itself follows them. */
-.f-neon .f-words section:nth-child(n + 7) {
+.f-neon .f-words section:nth-child(n + 8) {
   color: #fff;
   width: min(41% - 64px, 520px);
 }
-.w-sheet .f-neon .f-words section:nth-child(n + 7) h2 {
+.w-sheet .f-neon .f-words section:nth-child(n + 8) h2 {
   font-family: "Unbounded", sans-serif;
   font-stretch: normal;
   font-weight: 800;
@@ -545,10 +541,10 @@
   letter-spacing: -0.035em;
   text-transform: none;
 }
-.f-neon .f-words section:nth-child(n + 7) :is(b, .f-text) {
+.f-neon .f-words section:nth-child(n + 8) :is(b, .f-text) {
   color: #c9c9d1;
 }
-.w-sheet .f-neon .f-words section:nth-child(n + 7) .w-action {
+.w-sheet .f-neon .f-words section:nth-child(n + 8) .w-action {
   background: #6b3fd6;
   color: #fff;
 }
@@ -581,13 +577,112 @@
   inset: 0;
   perspective: 1700px;
 }
-.f-neon .f-live img {
-  position: absolute;
+.f-browser {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   border-radius: 14px;
+  background: #0a0a0c;
   box-shadow:
-    0 0 0 1px #34343c,
+    0 0 0 1px #3f3f48,
     0 40px 90px #000000b0;
-  will-change: transform, opacity;
+}
+.f-bar {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 12px;
+  background: #26262b;
+}
+.f-bar i {
+  width: 10px;
+  height: 10px;
+  border-radius: 10px;
+  background: #ff5f57;
+}
+.f-bar i:nth-child(2) {
+  background: #febc2e;
+}
+.f-bar i:nth-child(3) {
+  background: #28c840;
+}
+.f-bar span {
+  position: absolute;
+  inset: 0;
+  text-align: center;
+  color: #d6d6dc;
+  font-size: 13px;
+  line-height: 26px;
+}
+.f-view {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.f-view img {
+  display: block;
+  width: 100%;
+}
+/* The site's own menu stays at the top while the page scrolls under it. */
+.f-view .f-nav {
+  position: absolute;
+  top: 0;
+}
+.f-home {
+  position: absolute;
+  inset: calc(100% * 44 / 680) 0 0;
+}
+.f-home img {
+  position: absolute;
+  height: 100%;
+}
+.f-mixed {
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+}
+.f-mixed img {
+  position: absolute;
+  inset: 17% 8%;
+  width: 84%;
+  height: 66%;
+  object-fit: scale-down;
+}
+.f-also {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 26px;
+  padding: 12px 18px 12px 12px;
+  border-radius: 16px;
+  background: #18181b;
+  box-shadow: inset 0 0 0 1px #3a3a42;
+  color: #d6d6d6;
+  font-size: 17px;
+  line-height: 1.35;
+  text-decoration: none;
+}
+.f-also img {
+  width: 104px;
+  border-radius: 7px;
+}
+.f-words .f-also b {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0 0 2px;
+  padding: 0;
+  color: #fff;
+  font-size: 18px;
+}
+@media (hover: hover) {
+  .f-also:hover {
+    background: #232328;
+  }
 }
 .f-neon .f-dots {
   z-index: 5;
@@ -629,7 +724,17 @@
     translate: 4px 0;
   }
 }
-.f-subjects span {
+/* The W is left plain. A stroke shows its classes while the mouse is on it. */
+.f-blocks .f-piece span {
+  opacity: 0;
+  transition:
+    opacity 0.2s ease,
+    translate 0.2s ease-out;
+}
+.f-blocks [data-over] span {
+  opacity: 1;
+}
+.f-subjects > span {
   position: absolute;
   left: 0;
   top: 0;
@@ -639,38 +744,8 @@
   font-size: 18px;
   font-weight: 700;
 }
-.f-picked {
-  position: absolute;
-  left: 20px;
-  right: 20px;
-  font-size: 15px;
-  line-height: 1.35;
-}
-.f-tabs {
-  position: absolute;
-  left: 0;
-}
-.f-tabs button {
-  position: absolute;
-  translate: -50% 0;
-  padding: 5px 8px;
-  border: 0;
-  border-radius: 20px;
-  background: none;
-  color: inherit;
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1.3;
-  cursor: pointer;
-}
-.f-tabs [aria-pressed="true"] {
-  background: #fff;
-  color: #17171a;
-}
-.f-picked a {
-  color: inherit;
-  font-weight: 700;
-  text-underline-offset: 2px;
+.f-subjects > span > span:last-child {
+  display: none;
 }
 .f-next {
   position: absolute;
@@ -681,9 +756,7 @@
 
 /* Links to the projects, each with its block's color */
 .f-projects {
-  display: flex;
-  flex-wrap: wrap;
-  column-gap: 20px;
+  display: grid;
 }
 .f-projects li {
   display: flex;
@@ -704,39 +777,33 @@
   color: inherit;
 }
 
-/* The first scene has the W under it. */
-.f-education .f-words section:first-child {
-  top: clamp(28px, 6vh, 64px);
-  bottom: auto;
-  width: auto;
-  right: 64px;
-}
-.f-education .f-words section:first-child > img {
-  position: absolute;
-  top: 0;
-  right: 60px;
-  height: clamp(72px, 13vh, 116px);
-  margin: 0;
-}
-.w-sheet .f-education .f-words h1 {
-  font-size: clamp(40px, min(5.6vw, 11vh), 92px);
-}
-
-@media (max-width: 848px) {
-  .f-blocks .f-piece {
-    transition: filter 0.2s ease;
+@media (max-width: 1150px) {
+  .f-subjects > span > span:first-child {
+    display: none;
   }
-  .f-blocks:not([data-moving])[data-picked="0"] .f-piece:not([data-stroke="0"]),
-  .f-blocks:not([data-moving])[data-picked="1"] .f-piece:not([data-stroke="1"]),
-  .f-blocks:not([data-moving])[data-picked="2"] .f-piece:not([data-stroke="2"]),
-  .f-blocks:not([data-moving])[data-picked="3"]
-    .f-piece:not([data-stroke="3"]) {
-    filter: opacity(0.45);
+  .f-subjects > span > span:last-child {
+    display: inline;
+  }
+}
+@media (max-width: 848px) {
+  .f-also {
+    gap: 12px;
+    margin-top: 14px;
+    padding: 8px 12px 8px 8px;
+    font-size: 15px;
+  }
+  .f-also img {
+    width: 72px;
+  }
+  .f-type {
+    padding: 1em;
+  }
+  .f-subjects > span {
+    font-size: 15px;
   }
 
   .f-words section,
-  .f-songs .f-words section,
-  .f-education .f-words section:first-child {
+  .f-songs .f-words section {
     left: 20px;
     right: 20px;
     top: 24px;
@@ -744,17 +811,12 @@
     width: auto;
   }
   .w-sheet .f-words :is(h1, h2),
-  .w-sheet .f-songs .f-words :is(h1, h2),
-  .w-sheet .f-education .f-words h1 {
+  .w-sheet .f-songs .f-words :is(h1, h2) {
     font-size: clamp(34px, 10.4vw, 60px);
     margin-bottom: 10px;
     padding-right: 48px;
   }
-  .w-sheet .f-education .f-words h1 {
-    font-size: clamp(30px, 9vw, 60px);
-    padding-right: 0;
-  }
-  .f-neon .f-words section:nth-child(n + 7) {
+  .f-neon .f-words section:nth-child(n + 8) {
     width: auto;
   }
   .f-flow {
@@ -762,7 +824,7 @@
     height: 64%;
     mask-image: linear-gradient(transparent, #000 34%);
   }
-  .w-sheet .f-neon .f-words section:nth-child(n + 7) h2 {
+  .w-sheet .f-neon .f-words section:nth-child(n + 8) h2 {
     font-size: clamp(27px, 7.8vw, 48px);
   }
   .f-projects li {
@@ -889,42 +951,6 @@
   .w-sheet:has(.f-track) > .w-close {
     top: 14px;
     right: 14px;
-  }
-}
-
-/* A small phone has no room for the list, and the classes under the W are links too. */
-@media (min-width: 849px) and (max-width: 1150px) {
-  .f-page {
-    gap: 4px;
-    padding: 0 6px;
-    font-size: 11.5px !important;
-  }
-  .f-page svg {
-    width: 13px;
-  }
-  .f-seals svg {
-    width: 18px;
-    height: 18px;
-  }
-}
-@media (max-width: 848px) and (max-height: 760px) {
-  .f-coder .f-text {
-    font-size: 15px;
-  }
-  .f-panel p {
-    font-size: 12px;
-    line-height: 1.15;
-  }
-  .f-panel > div:last-child b {
-    font-size: 1.35em;
-  }
-  .f-education .f-projects:not(:focus-within) {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: 0;
-    overflow: hidden;
-    clip-path: inset(50%);
   }
 }
 

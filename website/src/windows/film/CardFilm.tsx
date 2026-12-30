@@ -1,19 +1,10 @@
 // This year's card comes apart, back to the sketch it started from. The prototypes become
 // the card that launched, which morphs into version 2, whose tiles fly out to a wall of
-// every design. One tile from the wall resizes by itself, the rest join it, they all change
+// every design. One tile from the wall resizes as you scroll, the rest join it, they all change
 // theme, and then they morph into the finished 2026 card.
 import { useRef, useState, type CSSProperties, type RefObject } from "react";
 import { Pause, Play } from "lucide-react";
-import {
-  BEAT,
-  clamp,
-  mix,
-  place,
-  seg,
-  still,
-  useDraw,
-  type Draw,
-} from "./engine";
+import { clamp, mix, place, seg, still, useDraw, type Draw } from "./engine";
 import { BENTO, CELLS, FROM_CARD, SIZES, WALL, type Spot } from "./tiles";
 
 const AT = "/projects/coder-cards/";
@@ -140,11 +131,11 @@ export default function CardFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
   const solo = useRef<HTMLDivElement>(null);
   const phone = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
-  /** When the lone tile began to resize, the card to change theme, and the wall to rest. */
-  const began = useRef<(number | null)[]>([null, null, null]);
+  /** When the card began to change theme. */
+  const began = useRef<number | null>(null);
   const [stopped, setStopped] = useState(still);
 
-  useDraw(draws, ({ p: at, w, h, open, time }) => {
+  useDraw(draws, ({ p: at, w, h, open, time, stop, words }) => {
     // The prototype on a grid is one extra scene the card itself waits through.
     const p = at < 2 ? at : Math.max(2, at - 1);
     const spot = place(w, h, W / 1120);
@@ -260,13 +251,6 @@ export default function CardFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
       clamp(swing * 3) * (1 - seg(at, 3.3, 3.75)),
     );
 
-    const since = (n: number, on: boolean, off: boolean) => {
-      if (on) began.current[n] ??= time;
-      else if (off) began.current[n] = null;
-      const start = began.current[n];
-      return start === null ? 0 : still() ? 99 : time - start;
-    };
-
     // Version 2's tiles fly out to their places in a wall of every design, and the
     // other designs turn up around them.
     const sheet = every.current!;
@@ -282,8 +266,7 @@ export default function CardFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
       p > 4 && p < 5.75 ? 1 : 0,
     );
     // The wall has a moment to itself before the words come in over it.
-    const rest = since(2, p > 4.93, p < 4.7);
-    const dark = seg(rest, BEAT, BEAT + 0.8) * (1 - seg(p, 5.08, 5.36));
+    const dark = words(6) * seg(p, 4.6, 4.85) * (1 - seg(p, 5.08, 5.36));
     dim.current!.style.opacity = String(dark);
     if (p > 4 && p < 5.75)
       [...sheet.firstElementChild!.children].forEach((child, i) => {
@@ -318,15 +301,11 @@ export default function CardFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
         );
       });
 
-    // One tile comes out of the wall to the middle. It resizes by itself while you
-    // read, and scrolling on takes it straight to its last size.
-    const alone = since(0, p > 5.8 && p < 6.4, p < 5.45);
-    const leg = Math.max(
-      clamp((alone - 0.7) / 1.45, 0, 4),
-      seg(p, 6.02, 6.12) * 4,
-    );
+    // One tile comes out of the wall to the middle. Scrolling takes it
+    // from one size to the next, with a stop at each.
+    const leg = stop(7);
     const whole = Math.min(3, Math.floor(leg));
-    const step = ease(clamp((leg - whole) * 1.35));
+    const step = ease(leg - whole);
     const along = mix(STOPS[whole], STOPS[whole + 1], step);
     const low = Math.floor(along);
     const cell = (n: number) =>
@@ -357,7 +336,7 @@ export default function CardFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
         crop(SIZES.src, image, SIZES.w, SIZES.h),
       );
     (lone.lastElementChild as HTMLElement).style.opacity = String(
-      clamp((alone - 0.3) * 4) * (1 - clamp((leg - 3.75) * 5)),
+      seg(p, 5.86, 6) * (1 - clamp((leg - 3.75) * 5)),
     );
 
     // It takes its place on the card, the others come in beside it, and themes sweep over.
@@ -391,7 +370,10 @@ export default function CardFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
       `translate3d(${-alongside * settle}px, 0, 0)`,
       landed,
     );
-    const sweeping = since(1, p > 6.93 && p < 7.3, p < 6.6);
+    if (p > 6.93 && p < 7.3) began.current ??= time;
+    else if (p < 6.6) began.current = null;
+    const start = began.current;
+    const sweeping = start === null ? 0 : still() ? 99 : time - start;
     const last = SWEEPS.length - 1;
     const turn = Math.max(clamp((sweeping - 0.9) / EVERY, 0, last), 0);
     const from7 = Math.min(last, Math.floor(turn));
@@ -484,11 +466,7 @@ export default function CardFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
     if (play && movie.paused) void movie.play().catch(() => {});
     if (!play && !movie.paused) movie.pause();
 
-    return (
-      (p > 4.7 && p < 5.1 && rest < BEAT + 1) ||
-      (p > 5.45 && p < 6.4 && leg < 4) ||
-      (p > 6.6 && p < 7.3 && turn < last)
-    );
+    return p > 6.6 && p < 7.3 && turn < last;
   });
 
   return (

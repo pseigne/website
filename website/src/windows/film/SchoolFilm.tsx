@@ -53,13 +53,6 @@ const SUBJECTS: { group: string; short: string; names: string[] }[] = [
   },
 ];
 const CLASSES = wisconsin.groups.flatMap((group) => group.courses);
-/** The color of each stroke, and of the text on it. */
-const PAINT = [
-  ["#ffffff", "#17171a"],
-  ["#17171a", "#ffffff"],
-  ["#8a0509", "#ffffff"],
-  ["#f3dcb5", "#17171a"],
-];
 const BLOCKS = SUBJECTS.flatMap(({ names }, stroke) =>
   names.map((name, row) => ({ name, stroke, row, of: names.length })),
 ).map((block, i) => {
@@ -68,8 +61,8 @@ const BLOCKS = SUBJECTS.flatMap(({ names }, stroke) =>
   return {
     ...block,
     slug: made?.project.slug,
-    color: color?.[0] ?? PAINT[block.stroke][0],
-    ink: color?.[1] ?? PAINT[block.stroke][1],
+    color: color?.[0] ?? "#ffffff",
+    ink: color?.[1] ?? "#17171a",
   };
 });
 /** Virginia's four, down the first stroke of the V and then down the second. */
@@ -139,31 +132,28 @@ export default function SchoolFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
   const names = useRef<HTMLDivElement>(null);
   const next = useRef<HTMLDivElement>(null);
   const fresh = useRef<HTMLDivElement>(null);
-  const list = useRef<HTMLParagraphElement>(null);
-  const tabs = useRef<HTMLDivElement>(null);
   /** The window size the names were last fitted to. */
   const fitted = useRef({ blocks: "", fresh: "" });
-  /** The stroke whose classes a phone lists. */
-  const [picked, setPicked] = useState(1);
+  /** The stroke the mouse is over, which shows its classes. */
+  const [over, setOver] = useState(-1);
 
   useDraw(draws, ({ p, w, h, open }) => {
     const wide = w > 820;
-    const left = wide ? 64 : 20;
-    const room = w - left * 2 - (wide ? 24 : 0);
-    // The W uses the height left under the words.
+    // Beside the words, or under them on a phone.
     const [words, after] = blocks
       .current!.closest(".f-stage")!
       .querySelectorAll<HTMLElement>(".f-words section");
-    const top = words.offsetTop + words.offsetHeight + (wide ? 26 : 14);
-    const floor = wide ? h - 74 : h - 136;
-    const old = letter(4, left, top, room, Math.max(80, floor - top));
-    const vw = wide ? Math.min(w * 0.5, h * 0.92) : w - left * 2;
-    const vy = wide
-      ? h * 0.12
-      : Math.max(h * 0.44, after.offsetTop + after.offsetHeight + 16);
+    const under = (section: HTMLElement, most: number) =>
+      Math.max(h * most, section.offsetTop + section.offsetHeight + 18);
+    const width = wide ? Math.min(w * 0.5, h * 1.1) : w - 40;
+    const x = wide ? w * 0.7 - width / 2 : 20;
+    const top = wide ? h * 0.2 : under(words, 0.4);
+    const floor = wide ? h * 0.78 : h - 52;
+    const old = letter(4, x, top, width, Math.max(80, floor - top));
+    const vw = wide ? Math.min(w * 0.46, h * 0.88) : width;
+    const vy = wide ? h * 0.12 : under(after, 0.44);
     const vh = wide ? h * 0.76 : h * 0.96 - vy;
-    const vx = wide ? w * 0.47 + (w * 0.5 - vw) / 2 : left;
-    const made = letter(2, vx, vy, vw, vh);
+    const made = letter(2, wide ? w * 0.7 - vw / 2 : x, vy, vw, vh);
 
     const size = `${w} ${h} ${top} ${document.fonts.status}`;
     const refit = wide && p < 0.03 && fitted.current.blocks !== size;
@@ -206,26 +196,14 @@ export default function SchoolFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
       element.style.pointerEvents = p < 0.05 ? "auto" : "none";
       if (half)
         element.style.background = `color-mix(in srgb, ${color}, ${FRESH[stroke * 2 + (row < of / 2 ? 0 : 1)]} ${seg(p, 0.35, 0.75) * 100}%)`;
-      const label = element.firstElementChild as HTMLElement;
       if (refit) fit(element, Math.min(24, a.band * 0.14), tall - 5);
-      label.style.opacity = wide ? String(1 - seg(p, 0.06, 0.26)) : "0";
     });
     const quiet = 1 - seg(p, 0.03, 0.2);
     old.forEach(({ bottom, band }, i) => {
       const element = names.current!.children[i] as HTMLElement;
-      element.style.transform = `translate3d(${bottom}px, ${floor + 10}px, 0)`;
+      element.style.transform = `translate3d(${bottom}px, ${floor + (wide ? 14 : 8)}px, 0)`;
       element.style.width = `${band}px`;
-      element.style.opacity = wide ? String(seg(open, 0.7, 1) * quiet) : "0";
-    });
-    // A phone names the strokes with buttons, which list a stroke's classes.
-    old.forEach(({ bottom, band }, i) => {
-      const element = tabs.current!.children[i] as HTMLElement;
-      element.style.left = `${bottom + band / 2}px`;
-    });
-    [tabs.current!, list.current!].forEach((element, i) => {
-      element.style.top = `${floor + (i ? 40 : 4)}px`;
       element.style.opacity = String(seg(open, 0.7, 1) * quiet);
-      element.style.visibility = wide || quiet < 0.01 ? "hidden" : "visible";
     });
 
     // Virginia opens from the bottom corner
@@ -249,18 +227,21 @@ export default function SchoolFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
     });
   });
 
-  const { names: shown } = SUBJECTS[picked];
-  const start = BLOCKS.findIndex(({ stroke }) => stroke === picked);
   return (
     <>
       <div className="f-set" aria-hidden="true">
         <div ref={next} className="f-next" />
-        <div ref={blocks} data-picked={picked} className="f-blocks">
+        <div
+          ref={blocks}
+          className="f-blocks"
+          onPointerLeave={() => setOver(-1)}
+        >
           {BLOCKS.map(({ name, stroke, slug, color, ink }) => {
             const props = {
               className: "f-piece",
               style: { background: color, color: ink },
-              "data-stroke": stroke,
+              "data-over": stroke === over || undefined,
+              onPointerEnter: () => setOver(stroke),
             };
             return slug ? (
               <Link
@@ -269,12 +250,6 @@ export default function SchoolFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
                 to={`/projects/${slug}`}
                 state={{ fromPortfolio: true }}
                 tabIndex={-1}
-                onClick={(event) => {
-                  // On a phone the blocks are too small to aim at, so the stroke is picked.
-                  if (innerWidth > 848) return;
-                  event.preventDefault();
-                  setPicked(stroke);
-                }}
               >
                 <span>
                   {name.slice(0, name.lastIndexOf(" ") + 1)}
@@ -284,7 +259,7 @@ export default function SchoolFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
                 </span>
               </Link>
             ) : (
-              <div key={name} {...props} onClick={() => setPicked(stroke)}>
+              <div key={name} {...props}>
                 <span>{name}</span>
               </div>
             );
@@ -302,40 +277,14 @@ export default function SchoolFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
           ))}
         </div>
         <div ref={names} className="f-subjects">
-          {SUBJECTS.map(({ group }) => (
-            <span key={group}>{group}</span>
+          {SUBJECTS.map(({ group, short }) => (
+            <span key={group}>
+              <span>{group}</span>
+              <span>{short}</span>
+            </span>
           ))}
         </div>
       </div>
-      <div ref={tabs} className="f-tabs">
-        {SUBJECTS.map(({ group, short }, i) => (
-          <button
-            key={group}
-            aria-label={group}
-            aria-pressed={i === picked}
-            onClick={() => setPicked(i)}
-          >
-            {short}
-          </button>
-        ))}
-      </div>
-      <p ref={list} className="f-picked">
-        {shown.map((name, i) => {
-          const { slug } = BLOCKS[start + i];
-          return (
-            <span key={name}>
-              {i > 0 && ", "}
-              {slug ? (
-                <Link to={`/projects/${slug}`} state={{ fromPortfolio: true }}>
-                  {name}
-                </Link>
-              ) : (
-                name
-              )}
-            </span>
-          );
-        })}
-      </p>
       <div className="sr-only">
         {SUBJECTS.map(({ group, names }) => (
           <p key={group}>

@@ -1,13 +1,13 @@
 // The cinematic window: one picture that your scrolling plays like a film.
 import { useRef, type KeyboardEvent, type ReactNode } from "react";
-import { ChevronDown } from "lucide-react";
+import { Link } from "react-router-dom";
+import { ArrowUpRight, ChevronDown } from "lucide-react";
 import { Actions, ProjectLink } from "../parts";
 import { WINDOWS, type WindowId } from "../content";
 import {
-  BEAT,
   clamp,
   SCENE,
-  seg,
+  restsOf,
   still,
   useDraw,
   useFilm,
@@ -32,24 +32,14 @@ export default function Film({ id }: { id: WindowId }) {
   const dots = useRef<HTMLOListElement>(null);
   const hint = useRef<HTMLDivElement>(null);
   const draws = useRef<Set<Draw>>(new Set());
-  /** When each scene marked `beat` came to rest. */
-  const rested = useRef<Record<number, number>>({});
   const scenes = SCENES[id];
   const Picture = PICTURES[id];
-  useFilm(stage, draws);
-  useDraw(draws, ({ p, open, time }) => {
-    let waiting = false;
+  useFilm(stage, draws, scenes);
+  useDraw(draws, ({ p, open, words: said }) => {
     [...words.current!.children].forEach((child, i) => {
       const element = child as HTMLElement;
       const d = p - i;
-      let shown = clamp(1.25 - Math.abs(d) * 3.2);
-      if (scenes[i].beat && !still()) {
-        if (Math.abs(d) > 0.3) delete rested.current[i];
-        else if (d > -0.07) rested.current[i] ??= time;
-        const wait = time - (rested.current[i] ?? time);
-        shown *= seg(wait, BEAT, BEAT + 0.7);
-        waiting ||= i in rested.current && wait < BEAT + 0.7;
-      }
+      const shown = clamp(1.25 - Math.abs(d) * 3.2) * said(i);
       element.style.opacity = String(shown * clamp(open * 2));
       element.style.transform = `translate3d(0, ${-d * 130}px, 0)`;
       element.style.pointerEvents = shown > 0.5 ? "auto" : "none";
@@ -60,15 +50,17 @@ export default function Film({ id }: { id: WindowId }) {
     hint.current!.style.opacity = String(
       clamp(1 - p * 5) * clamp(open * 2 - 1),
     );
-    return waiting;
   });
-  const goTo = (i: number) => {
+  const rests = restsOf(scenes);
+  const scrollTo = (at: number) => {
     const sheet = stage.current!.closest(".w-sheet")!;
     sheet.scrollTo({
-      top: clamp(i, 0, scenes.length - 1) * sheet.clientHeight * SCENE,
+      top: at * sheet.clientHeight * SCENE,
       behavior: still() ? "auto" : "smooth",
     });
   };
+  const goTo = (scene: number) =>
+    scrollTo(rests.find((rest) => rest.scene === scene)!.at);
   const onKeyDown = (event: KeyboardEvent) => {
     const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[
       event.key
@@ -76,7 +68,16 @@ export default function Film({ id }: { id: WindowId }) {
     if (!step) return;
     event.preventDefault();
     const sheet = stage.current!.closest(".w-sheet")!;
-    goTo(Math.round(sheet.scrollTop / (sheet.clientHeight * SCENE)) + step);
+    const from = sheet.scrollTop / (sheet.clientHeight * SCENE);
+    // A stop that only leaves time for the words is not a step of its own.
+    const steps = rests
+      .filter(({ scene, stop }) => !stop || !scenes[scene].beat)
+      .map(({ at }) => at);
+    const to =
+      step > 0
+        ? steps.find((at) => at > from + 0.05)
+        : steps.findLast((at) => at < from - 0.05);
+    if (to !== undefined) scrollTo(to);
   };
   return (
     <div
@@ -84,7 +85,7 @@ export default function Film({ id }: { id: WindowId }) {
       // School colors stay put when the theme changes.
       data-school={id === "education" ? "uw" : undefined}
       style={{
-        height: `calc(var(--sheet-h) * ${(scenes.length - 1) * SCENE + 1})`,
+        height: `calc(var(--sheet-h) * ${rests.at(-1)!.at * SCENE + 1})`,
       }}
       onKeyDown={onKeyDown}
     >
@@ -122,6 +123,22 @@ export default function Film({ id }: { id: WindowId }) {
                 )}
                 {i === scenes.length - 1 && WINDOWS[id].actions.length > 0 && (
                   <Actions id={id} />
+                )}
+                {scene.also && (
+                  <Link
+                    className="f-also"
+                    to={`/projects/${scene.also.slug}`}
+                    state={{ fromPortfolio: true }}
+                  >
+                    <img src={scene.also.image} alt="" />
+                    <span>
+                      <b>
+                        {scene.also.name}{" "}
+                        <ArrowUpRight size={17} aria-hidden="true" />
+                      </b>
+                      {scene.also.text}
+                    </span>
+                  </Link>
                 )}
               </section>
             );

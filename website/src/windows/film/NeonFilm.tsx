@@ -2,7 +2,7 @@
 // page becomes one of many, and three panels turn from the old words to the new ones to
 // the facts behind them. Then the brand's rules take over the whole window, and the
 // live pages glide through it.
-import { useRef, type RefObject } from "react";
+import { useRef, type ReactNode, type RefObject } from "react";
 import {
   Award,
   House,
@@ -134,32 +134,50 @@ const JOBS = [
   ["#19c2e6", "Cyan", "data"],
   ["#d92d48", "Red", "an error"],
 ];
-/** Screenshots of the live site. The first three are one long homepage. The rest join
- *  them in rows of three. */
-const LIVE = [
-  "home",
-  "forge",
-  "teams",
-  "brainforge",
-  "ccai",
-  "solutions",
-  "research",
-  "platform",
-  "about",
+/** What Neon's site and demos looked like next to each other, all taken from the live pages. */
+const LOGOS = [
+  ["site", "#000000"],
+  ["compare", "#fcf8f5"],
+  ["shield", "#191c22"],
+  ["ccai", "#0a0d13"],
 ];
-/** Where each page sits in the rows: column, then row. The homepage is in the first column, beside the words. */
-const SEATS = [
-  [0, 1],
-  [0, 0],
-  [2, 0],
-  [1, 0],
-  [1, 1],
-  [2, 1],
-  [1, 2],
-  [0, 2],
-  [2, 2],
+const GRADIENTS = [
+  ["#33c6f3", "#ab63d6"],
+  ["#0d7a86", "#6b3aa8"],
+  ["#4ecad6", "#c084e0"],
+  ["#5558e3", "#7c4fe8"],
 ];
-const PAGE = 1.6;
+const FONTS = [
+  ["inter", "#0f0f0f"],
+  ["geist", "#f1f1fc"],
+  ["system", "#191b1f"],
+];
+const MIXED = [LOGOS.slice(0, 2), LOGOS.slice(2), GRADIENTS, FONTS];
+/** The live homepage, in the three parts it stops at. */
+const HOME = ["home", "forge", "teams"];
+/** The pages that open around it. */
+const PAGES = [
+  ["platform", "neon.ai/platform"],
+  ["brainforge", "neon.ai/platform/brainforge"],
+  ["ccai", "neon.ai/platform/ccai"],
+  ["solutions", "neon.ai/solutions"],
+  ["research", "neon.ai/research"],
+];
+/** A screenshot's height for its width. */
+const PAGE = 680 / 1280;
+
+/** A browser window. */
+const Browser = ({ url, children }: { url: string; children: ReactNode }) => (
+  <div className="f-prop f-browser">
+    <div className="f-bar">
+      <i />
+      <i />
+      <i />
+      <span>{url}</span>
+    </div>
+    <div className="f-view">{children}</div>
+  </div>
+);
 export default function NeonFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
   const first = useRef<HTMLDivElement>(null);
   const update = useRef<HTMLImageElement>(null);
@@ -168,14 +186,18 @@ export default function NeonFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
   const menus = useRef<HTMLDivElement>(null);
   const panels = useRef<HTMLDivElement>(null);
   const status = useRef<HTMLDivElement>(null);
+  const mixed = useRef<HTMLDivElement>(null);
   const night = useRef<HTMLDivElement>(null);
   const lines = useRef<SVGSVGElement>(null);
   const live = useRef<HTMLDivElement>(null);
+  const home = useRef<HTMLDivElement>(null);
   const emblem = useRef<HTMLImageElement>(null);
   const type = useRef<HTMLDivElement>(null);
   const jobs = useRef<HTMLDivElement>(null);
 
-  useDraw(draws, ({ p, w, h, open }) => {
+  useDraw(draws, ({ p: at, w, h, open, stop }) => {
+    // The logos that didn't match are one extra scene the other pictures wait through.
+    const p = at < 4 ? at : Math.max(4, at - 1);
     const spot = place(w, h, 1200 / 860);
     const width = spot.wide ? Math.min(w * 0.5, h * 0.95) : spot.width;
     const put = (
@@ -309,7 +331,7 @@ export default function NeonFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
     // Three panels turn twice: old words, new words with their picture, facts. They sit
     // side by side like the cards on the site, or in rows on a phone.
     const facts = seg(p, 3.1, 3.75);
-    const gone = seg(p, 4.05, 4.6);
+    const gone = seg(at, 4.05, 4.6);
     const col = (aw - gap * 2) / 3;
     const tallest = spot.wide
       ? Math.min(ah * 0.86, col * 1.62)
@@ -358,6 +380,47 @@ export default function NeonFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
         `translate3d(${gone * w * 0.7}px, ${(1 - t) * 90}px, 0)`,
         t * (1 - gone),
       );
+    });
+
+    // Four rows of things that should have matched. They leave as the rules slide in.
+    const names = spot.wide ? 34 : 24;
+    const between = spot.wide ? 14 : 8;
+    const bar = Math.min(
+      (ah - names * 3 - between * 6) / 4,
+      spot.wide ? 108 : 70,
+    );
+    let drop = (ah - (bar * 4 + names * 3 + between * 3)) / 2;
+    [...mixed.current!.children].forEach((row, n) => {
+      const [head, ...tiles] = [...row.children] as HTMLElement[];
+      const titled = n !== 1;
+      const leave = seg(at, 5.06 + n * 0.05, 5.44 + n * 0.05);
+      head.style.fontSize = `${spot.wide ? 17 : 14}px`;
+      lay(
+        head,
+        0,
+        drop,
+        aw,
+        names,
+        "none",
+        titled ? seg(at, 4.5 + n * 0.08, 4.72 + n * 0.08) * (1 - leave) : 0,
+      );
+      if (titled) drop += names;
+      const each = (aw - between * (tiles.length - 1)) / tiles.length;
+      tiles.forEach((tile, i) => {
+        const wait = 4.44 + n * 0.09 + i * 0.03;
+        const t = seg(at, wait, wait + 0.24);
+        const side = (i + n) % 2 ? 1 : -1;
+        lay(
+          tile,
+          i * (each + between),
+          drop,
+          each,
+          bar,
+          `translate3d(${side * (1 - t) * 90}px, ${(1 - t) * h * 0.5 + leave * h * 0.7}px, 0) rotate(${side * ((1 - t) * 24 + leave * 18)}deg)`,
+          clamp(t * 3) * (1 - leave),
+        );
+      });
+      drop += bar + between;
     });
 
     // The rules: a sheet of blocks that runs to the window's edges
@@ -442,50 +505,46 @@ export default function NeonFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
       if (ring) ring.style.opacity = String(clamp((t - 0.9) * 10));
     });
 
-    // The live pages. The headline fills the window, then the page backs off and
-    // scrolls, then every page lines up in rows, then the homepage comes forward.
-    const page = spot.wide ? Math.min(w * 0.53, h * 1.14) : w * 0.9;
-    const middle = spot.wide ? w * 0.69 : w / 2;
-    const level = spot.wide ? h / 2 : h * 0.71;
-    const near = seg(p, 5.42, 5.96);
-    const scroll = seg(p, 6.06, 6.46);
-    const line3 = seg(p, 6.44, 6.94);
-    const forth = seg(p, 7.08, 7.8);
-    const pt = page / PAGE;
-    const seat = spot.wide ? 0.66 : 0.6;
-    const pitch = 14;
+    // The homepage opens in a browser and scrolls. It then makes room for the other
+    // pages, and comes back at the end. Every window stays whole the entire time.
+    const frame = 26;
+    // Clear of the dots on the right, which have a backing of their own.
+    const page = spot.wide
+      ? Math.min(w * 0.52, h * 1.3, (w - 66 - spot.x) * 2)
+      : w * 0.9;
+    const view = page * PAGE;
+    const whole = view + frame;
+    const near = seg(p, 5.42, 5.94);
+    const spread = seg(p, 6.12, 6.66);
+    const forth = seg(p, 7.1, 7.76);
+    // The last words on a phone are longer, so the window sits lower under them.
+    const dip = spot.wide
+      ? 0
+      : forth * Math.max(0, h - 14 - whole / 2 - spot.y);
+    const columns = 2;
+    const cell = Math.min(
+      (page - gap) / columns / page,
+      ((spot.wide ? h * 0.84 : ah) - gap * 2) / 3 / whole,
+    );
     [...live.current!.children].forEach((child, i) => {
       const element = child as HTMLElement;
-      element.style.width = `${page}px`;
-      element.style.height = `${pt}px`;
-      element.style.left = `${middle - page / 2}px`;
-      element.style.top = `${level - pt / 2}px`;
-      const [col, row] = SEATS[i];
-      // On the long homepage
-      const stack = i < 3 ? i * (pt + pitch) - scroll * 2 * (pt + pitch) : 0;
-      const big = mix(2.1, 1, near);
-      const fromX = i < 3 ? (1 - near) * page * 0.5 : (col - 1) * page * 1.5;
-      const fromY =
-        i < 3 ? stack * big + (1 - near) * pt * 0.35 : (row - 1) * pt * 1.9;
-      // In the rows, each column a little lower than the last
-      const rowX =
-        (col - (spot.wide ? 0 : 0.5)) * (page * seat + pitch) +
-        (spot.wide ? w * 0.67 - middle : 0);
-      const rowY = (row - 1) * (pt * seat + pitch) + col * pt * 0.12;
-      const back = i === 0 ? 0 : forth;
-      const x = mix(mix(fromX, rowX, line3), i === 0 ? 0 : rowX * 1.5, forth);
-      const y = mix(mix(fromY, rowY, line3), i === 0 ? 0 : rowY * 1.5, forth);
-      const scale = mix(mix(big, seat, line3), i === 0 ? 1 : seat, forth);
-      const lean = line3 * (1 - forth);
-      const seen =
-        i < 3
-          ? seg(p, 5.42, 5.6)
-          : seg(p, 6.5 + (i - 3) * 0.03, 6.72 + (i - 3) * 0.03);
-      element.style.transform = `translate3d(${x}px, ${y}px, ${-back * 500}px) rotateY(${lean * -16}deg) rotateX(${lean * 7}deg) scale(${scale})`;
-      element.style.zIndex = i === 0 ? "2" : "1";
-      const opacity = seen * (1 - seg(p, 7.1, 7.55) * (i === 0 ? 0 : 1));
-      element.style.opacity = String(opacity);
-      element.style.visibility = opacity < 0.005 ? "hidden" : "visible";
+      const x = ((i % columns) - 0.5) * (page * cell + gap);
+      const y = (Math.floor(i / columns) - 1) * (whole * cell + gap);
+      const late = i ? seg(p, 6.14 + i * 0.05, 6.6 + i * 0.05) : spread;
+      const t = late * (1 - forth);
+      put(
+        element,
+        page,
+        whole,
+        `translate3d(${x * t}px, ${y * t + (1 - near) * h * 0.9 + dip}px, 0) scale(${mix(i ? cell * 0.7 : 1, cell, t)})`,
+        i ? clamp(t * 1.6) : clamp(near * 3),
+      );
+      element.style.zIndex = i ? "1" : "2";
+    });
+    const down = stop(7) * (1 - spread);
+    [...home.current!.children].forEach((part, i) => {
+      (part as HTMLElement).style.transform =
+        `translate3d(0, ${(i - down) * 100}%, 0)`;
     });
   });
   return (
@@ -554,6 +613,34 @@ export default function NeonFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
           </div>
         ))}
       </div>
+      <div ref={mixed}>
+        {MIXED.map((row, n) => (
+          <div key={n}>
+            <div className="f-prop f-menu">
+              {["Logos", "", "Gradients", "Fonts"][n]}
+            </div>
+            {row.map(([name, color]) => (
+              <div
+                key={name}
+                className="f-prop f-mixed"
+                style={{
+                  background:
+                    n === 2
+                      ? `linear-gradient(100deg, ${name}, ${color})`
+                      : color,
+                }}
+              >
+                {n !== 2 && (
+                  <img
+                    src={`${AT}mixed/${n < 2 ? "logo" : "font"}-${name}.webp`}
+                    alt=""
+                  />
+                )}
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
       <div ref={jobs}>
         {JOBS.map(([color, name, job]) => (
           <div
@@ -573,8 +660,18 @@ export default function NeonFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
       <div ref={night} className="f-block f-night" />
       <NeonBackground ref={lines} />
       <div ref={live} className="f-live">
-        {LIVE.map((name) => (
-          <img key={name} src={`${AT}live/${name}.webp`} alt="" />
+        <Browser url="neon.ai">
+          <div ref={home} className="f-home">
+            {HOME.map((part) => (
+              <img key={part} src={`${AT}live/${part}.webp`} alt="" />
+            ))}
+          </div>
+          <img className="f-nav" src={`${AT}live/home-bar.webp`} alt="" />
+        </Browser>
+        {PAGES.map(([name, url]) => (
+          <Browser key={name} url={url}>
+            <img src={`${AT}live/${name}.webp`} alt="" />
+          </Browser>
         ))}
       </div>
       <img
