@@ -10,7 +10,7 @@ const browser = await chromium.launch({ channel: "chrome", headless: true });
 const HOMES = {
   "2x2":
     "intro photo athletics coder neon redesign process songs study ballot tracker syllabus methods paces",
-  "1x2": "education places projects contact blog",
+  "1x2": "education places projects contact",
   "2x1": "tools",
   "1x1": "resume socials",
 };
@@ -177,7 +177,7 @@ try {
   if (failed.length)
     throw new Error(failed.map((r) => r.reason.stack).join("\n\n"));
   console.log(
-    "Sizes: 22 tiles at 10 sizes on 3 screens fit their words and say more when bigger",
+    "Sizes: 21 tiles at 10 sizes on 3 screens fit their words and say more when bigger",
   );
 } finally {
   await browser.close();

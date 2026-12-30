@@ -11,10 +11,8 @@ import DetailDialog from "./components/DetailDialog";
 import ProjectBrowser from "./components/ProjectBrowser";
 import { AthleticsContent } from "./components/PersonalDetails";
 import ResumePreview from "./components/ResumePreview";
-import { BlogList, BlogPost } from "./pages/Blog";
 import WebsiteArchive from "./pages/WebsiteArchive";
 import ProjectExplorer from "./pages/ProjectExplorer";
-import { posts } from "./data/posts";
 import { projects } from "./data/projects";
 import Library from "./library/Library";
 import { useLook } from "./theme/useLook";
@@ -36,12 +34,6 @@ export default function App() {
   const direction = useDirection();
   const isExplorer = path === "/links" || path.startsWith("/links/");
   const isLibrary = path === "/tiles";
-  const postSlug = path.startsWith("/blog/")
-    ? path.slice("/blog/".length)
-    : undefined;
-  const post = postSlug
-    ? posts.find((item) => item.slug === postSlug)
-    : undefined;
   const projectPath =
     path === "/projects/portfolio-v1"
       ? "/projects/portfolio-archive"
@@ -63,7 +55,6 @@ export default function App() {
   ].find((name) => path === `/languages/${name.toLowerCase()}`);
   const title =
     project?.name ??
-    post?.title ??
     (language
       ? `${language} projects`
       : path === "/education"
@@ -71,21 +62,19 @@ export default function App() {
         : undefined) ??
     (isLibrary
       ? "Tile library"
-      : path === "/blog"
-        ? "Blog"
-        : isExplorer
-          ? "Links"
-          : path === "/archive"
-            ? "Website archive"
-            : path === "/about"
-              ? "About"
-              : path === "/projects"
-                ? "Selected work"
-                : path === "/athletics"
-                  ? "Running"
-                  : path === "/resume"
-                    ? "Résumé"
-                    : "Page not found");
+      : isExplorer
+        ? "Links"
+        : path === "/archive"
+          ? "Website archive"
+          : path === "/about"
+            ? "About"
+            : path === "/projects"
+              ? "Selected work"
+              : path === "/athletics"
+                ? "Running"
+                : path === "/resume"
+                  ? "Résumé"
+                  : "Page not found");
   useEffect(() => {
     document.title =
       path === "/" ? "Pierce Seigne" : `${title} — Pierce Seigne`;
@@ -129,10 +118,6 @@ export default function App() {
           >
             {isExplorer ? (
               <ProjectExplorer />
-            ) : path === "/blog" ? (
-              <BlogList />
-            ) : post ? (
-              <BlogPost post={post} />
             ) : path === "/archive" ? (
               <WebsiteArchive />
             ) : path === "/about" ? (

@@ -38,7 +38,7 @@ Build output is saved to `website/docs/`.
 
 The homepage is one board that fills the window, with no menu bar. Visitors can drag, resize and
 hide tiles. The round button on the introduction opens themes, undo, reset and the hidden tiles.
-The blog, all projects (`/links`) and the website archive open in a dialog over the board.
+All projects (`/links`) and the website archive open in a dialog over the board.
 Choices are saved in the visitor's browser. On phones the tiles stay in place.
 
 | To change | Edit |

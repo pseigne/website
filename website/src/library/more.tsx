@@ -235,15 +235,6 @@ const MORE: Record<TileId, More> = {
     line: "Ask me about a project, a job or a race.",
     facts: [["Email", emailAddress]],
   },
-  blog: {
-    hue: "yellow",
-    to: "/blog",
-    line: "How things got made, and what I learned from them.",
-    facts: [
-      ["Coder Cards", "From sketch to live product"],
-      ["This site", "What it is, and who I am"],
-    ],
-  },
 };
 
 /** How much of each side stays with the design. The rest is for the panel. */

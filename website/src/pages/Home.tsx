@@ -73,7 +73,6 @@ const PHONE_ORDER: TileId[] = [
   "education",
   "places",
   "projects",
-  "blog",
   "contact",
 ];
 /** The introduction, the three best tiles, then the résumé, then the rest. */
@@ -373,7 +372,7 @@ export default function Home({ look: state }: { look: LookState }) {
     onVisitor: meet,
   };
   const tiles = homeTiles(controls);
-  const fits = new Set<TileId>(["blog", "photo"]);
+  const fits = new Set<TileId>(["photo"]);
   // The chosen design for each tile, or the one picked in the tile library.
   for (const id of Object.keys(tiles) as TileId[]) {
     const design = designsOf(id).find((d) => d.id === chosenFor(id, picks));

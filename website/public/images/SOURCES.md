@@ -53,11 +53,6 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 - `v2-home-dec-2026.webp`: screenshot of neon.ai/v2/home captured December 29, 2026, cropped to the headline and numbers.
 - `redesign-oct-2026.webp`: live capture of the redesigned Neon.ai homepage captured October 18, 2026, resized to 1200px wide WebP.
 
-## Blog posts (`../blog/`)
-
-- `wireframe-v0.1-sketch.webp`: Pierce Seigne's hand-drawn phone wireframe sketch for Coder Cards from July 2026 (`Desktop/10 Projects/BrainForge Coder Card/`), resized to 1200px wide WebP.
-- `v0.2-aug13.webp`: Coder Cards version 0.2 bento-grid prototype from August 13, 2026 (`Desktop/10 Projects/BrainForge Coder Card/`), resized to 1200px wide WebP.
-
 ## Running photos
 
 - `running-race.webp`, `running-stride.webp`, `running-pack.webp`: stills from `athletics.mp4`.
