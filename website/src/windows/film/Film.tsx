@@ -18,12 +18,22 @@ import SongFilm from "./SongFilm";
 import CardFilm from "./CardFilm";
 import NeonFilm from "./NeonFilm";
 import SchoolFilm from "./SchoolFilm";
+import StudyFilm from "./StudyFilm";
+import BallotFilm from "./BallotFilm";
+import TrackerFilm from "./TrackerFilm";
+import SyllabusFilm from "./SyllabusFilm";
+import RunningFilm from "./RunningFilm";
 
 const PICTURES = {
   songs: SongFilm,
   coder: CardFilm,
   neon: NeonFilm,
   education: SchoolFilm,
+  study: StudyFilm,
+  ballot: BallotFilm,
+  tracker: TrackerFilm,
+  syllabus: SyllabusFilm,
+  athletics: RunningFilm,
 };
 
 export default function Film({ id }: { id: WindowId }) {

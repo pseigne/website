@@ -171,4 +171,122 @@ export const SCENES: Record<WindowId, Scene[]> = {
       text: "These are the classes from my first semester at the Frank Batten School. I’ll be here until 2028, and I also run for UVA.",
     },
   ],
+  study: [
+    {
+      title: "What makes college runners improve?",
+      text: "I run in college, so I wanted to know if things outside of training matter. I looked at the temperature, the altitude and how hard the school is to get into.",
+    },
+    {
+      title: "7,105 records from 151 schools",
+      text: "Each dot is one runner in one event. For each of them, I measured how much their times improved from one year to the next.",
+    },
+    {
+      title: "None of it predicted who improved",
+      text: "Each dot shows how closely one factor follows improvement. A dot at either end would be a perfect link and a dot at 0 is no link, and all six landed next to 0.",
+    },
+    {
+      title: "Runners did get faster",
+      text: "The median 5k runner improved about 7.6 seconds a year. Where they trained just didn’t explain how much.",
+    },
+    {
+      title: "What it can’t tell me",
+      text: "I didn’t have anything about how each runner trained. Some effects could also cancel each other out, so I’d want training data next.",
+    },
+  ],
+  ballot: [
+    {
+      title: "Where should a campaign spend?",
+      text: "Campaigns only have so much time and money. I wanted to know where donations of $200 or less come from, and if the people there vote.",
+    },
+    {
+      title: "Four sets of data, one map",
+      text: "I started with 58 million rows of campaign donations. I matched them with Census, housing and 2024 turnout data for 3,097 counties.",
+    },
+    {
+      title: "Education predicts donations best",
+      text: "I tested eight things about each county. Education was nearly twice as important as household income, which came in second.",
+    },
+    {
+      title: "The two parties are different",
+      text: "For Democrats, education was the strongest driver. For Republicans it was owning a home. Older counties gave more to both.",
+    },
+    {
+      title: "Four kinds of counties",
+      // One group at a time.
+      stops: 3,
+      text: "I sorted every county by how many people vote and how many give. A campaign should ask each group for something different.",
+    },
+  ],
+  tracker: [
+    {
+      title: "Who makes nationals?",
+      text: "Indoors, only the top 16 in the country make it. As a Division I runner, I spent a lot of time refreshing the lists to see where the cutoff was.",
+    },
+    {
+      title: "So I built a page that checks every night",
+      text: "A Python script collects the results each night. The page shows who is in, who is out and the time it takes, which was 3:53.90 for the men’s mile in 2026.",
+    },
+    {
+      title: "Some people drop out",
+      text: "When someone scratches, the next person on the list gets in. In the women’s 200m in 2026, 17th and 18th both made it.",
+    },
+    {
+      title: "Throws land where they landed",
+      text: "Jumps and throws are drawn where they happen. Each dot here is a shot put, and the arc is the distance it took to make nationals.",
+    },
+    {
+      title: "How they did at nationals",
+      text: "Outdoors, runners qualify through the East or the West. This page follows everyone who made it, and in the 2026 women’s 100m, 7 of the top 8 came from the East.",
+    },
+  ],
+  syllabus: [
+    {
+      title: "Every syllabus is different",
+      text: "Each professor writes theirs in their own way, so you never really know where to look for the important information.",
+    },
+    {
+      title: "You upload it and AI reads it",
+      text: "My Python backend turns the file into plain text. Then OpenAI’s GPT-4 fills in the same list of fields for every class.",
+    },
+    {
+      title: "Every class gets the same page",
+      text: "This is one of my own classes at Wisconsin. If a syllabus leaves something out, like a TA, that card just doesn’t show up.",
+    },
+    {
+      title: "Dates and grades in one place",
+      // The calendar, and then the grades.
+      stops: 1,
+      text: "You can add each class to your calendar and look up the grading scale. You can also pick the grade you want and see the score you need to get it.",
+    },
+  ],
+  athletics: [
+    {
+      title: "I run for UVA",
+      text: "I ran cross country and track at Wisconsin for four years. Now I run for UVA as a graduate student.",
+    },
+    {
+      when: "Wisconsin",
+      title: "Three Big Ten titles as a team",
+      text: "I was part of three teams that finished first in the Big Ten, and I earned All-Big Ten honors.",
+    },
+    {
+      when: "2024",
+      title: "NCAA First Round in the 1500m",
+      text: "I qualified in 2024. The First Round is the meet that decides who goes to outdoor nationals.",
+    },
+    {
+      title: "Over 20 hours a week",
+      text: "I trained that much while getting my economics degree. It taught me to plan my time and stick with things.",
+    },
+    {
+      title: "Running gave me ideas too",
+      text: "I made a planner for weekly mileage and a calculator for lap splits. I also made a tracker for NCAA qualifying.",
+      also: {
+        slug: "tfrrs-monitor",
+        image: "/images/tfrrs.webp",
+        name: "NCAA tracker",
+        text: "See how I built it.",
+      },
+    },
+  ],
 };

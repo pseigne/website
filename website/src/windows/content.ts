@@ -2,7 +2,16 @@
 import { coursework } from "../data/coursework";
 import { projects } from "../data/projects";
 
-export type WindowId = "songs" | "coder" | "neon" | "education";
+export type WindowId =
+  | "songs"
+  | "coder"
+  | "neon"
+  | "education"
+  | "study"
+  | "ballot"
+  | "tracker"
+  | "syllabus"
+  | "athletics";
 export const WINDOWS: Record<
   WindowId,
   {
@@ -41,7 +50,67 @@ export const WINDOWS: Record<
     about: "Two schools, and the classes behind my projects",
     actions: [],
   },
+  study: {
+    path: "/projects/ncaa-performance-analysis",
+    name: "Runners",
+    title: "What makes college runners improve?",
+    about: "NCAA Performance Trend Analysis, a statistics project from 2026",
+    actions: [
+      {
+        label: "See the code",
+        url: "https://github.com/pseigne/tffrs-scraper",
+      },
+    ],
+  },
+  ballot: {
+    path: "/projects/resource-allocation-model",
+    name: "Donors",
+    title: "Where should a campaign spend?",
+    about: "Beyond the Ballot Box, an economics paper from 2026",
+    actions: [
+      { label: "Read the paper", url: "/documents/resource-allocation.pdf" },
+    ],
+  },
+  tracker: {
+    path: "/projects/tfrrs-monitor",
+    name: "NCAA tracker",
+    title: "Who makes nationals?",
+    about: "NCAA TF Qualification Monitor, design and development, 2026",
+    actions: [
+      {
+        label: "Open the tracker",
+        url: "https://pierceseigne.com/ncaa-indoor-qualification/",
+      },
+    ],
+  },
+  syllabus: {
+    path: "/projects/syllabus-analyzer",
+    name: "Syllabus",
+    title: "Every syllabus is different",
+    about: "Syllabus Analyzer, full-stack development, 2026",
+    actions: [{ label: "Try the analyzer", url: "/syllabus-analyzer/" }],
+  },
+  athletics: {
+    path: "/athletics",
+    name: "Running",
+    title: "I run for UVA",
+    about: "Cross country and track at Wisconsin and UVA",
+    actions: [
+      {
+        label: "Find me on Strava",
+        url: "https://www.strava.com/athletes/17706858",
+      },
+    ],
+  },
 };
+/** The windows that came after the first scroll version, so they only have the new one. */
+export const NEW_WINDOWS: WindowId[] = [
+  "study",
+  "ballot",
+  "tracker",
+  "syllabus",
+  "athletics",
+];
 export const WINDOW_IDS = Object.keys(WINDOWS) as WindowId[];
 
 const at = "/projects/coder-cards/";

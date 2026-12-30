@@ -42,8 +42,8 @@
   line-height: 1.45;
 }
 .w-sheet[data-window="neon"] {
-  --full: #3a2a82;
-  --hero: #3a2a82;
+  --full: #1a1138;
+  --hero: #1a1138;
   --hero-accent: #bda6f7;
 }
 .w-sheet[data-window="coder"] {
@@ -53,6 +53,31 @@
   --hero: #e7ebfa;
   --hero-ink: #17171a;
   --hero-accent: #3a4db5;
+}
+.w-sheet[data-window="study"] {
+  --hero: #17492f;
+  --hero-ink: #fff;
+  --hero-accent: #b6e38c;
+}
+.w-sheet[data-window="ballot"] {
+  --hero: #1c2442;
+  --hero-ink: #fff;
+  --hero-accent: #ffc14d;
+}
+.w-sheet[data-window="tracker"] {
+  --hero: #bb4a26;
+  --hero-ink: #fff;
+  --hero-accent: #ffdf8f;
+}
+.w-sheet[data-window="syllabus"] {
+  --hero: #0d5e5a;
+  --hero-ink: #fff;
+  --hero-accent: #9fe6d6;
+}
+.w-sheet[data-window="athletics"] {
+  --hero: #17110f;
+  --hero-ink: #fff;
+  --hero-accent: #ff8f7a;
 }
 .w-sheet[data-window="education"] {
   --full: #f6cd97;
@@ -614,11 +639,15 @@
   .w-switch nav {
     border: 0;
     padding: 0;
+    justify-content: flex-start;
+    overflow-x: auto;
+    border-radius: 99px;
+    scrollbar-width: none;
   }
   .w-switch :is(button, a) {
-    flex: 1 1 auto;
+    flex: 1 0 auto;
     justify-content: center;
-    padding: 0 5px;
+    padding: 0 10px;
     text-align: center;
   }
 }

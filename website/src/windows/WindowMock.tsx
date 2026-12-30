@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { X } from "lucide-react";
 import type { CssVars } from "../theme/look";
 import type { TileId } from "../board/tiles";
-import { WINDOW_IDS, WINDOWS, type WindowId } from "./content";
+import { NEW_WINDOWS, WINDOW_IDS, WINDOWS, type WindowId } from "./content";
 import { DIRECTIONS, setDirection, useDirection } from "./direction";
 import Scroll from "./Scroll";
 import Film from "./film/Film";
@@ -34,6 +34,16 @@ export function Switcher({ id }: { id: WindowId }) {
             to={WINDOWS[other].path}
             replace
             aria-current={other === id ? "page" : undefined}
+            ref={(link) => {
+              // On a phone the names are a row that slides sideways.
+              if (other !== id) return;
+              requestAnimationFrame(() => {
+                const row = link?.parentElement;
+                if (row)
+                  row.scrollLeft =
+                    link.offsetLeft - (row.clientWidth - link.offsetWidth) / 2;
+              });
+            }}
           >
             {WINDOWS[other].name}
           </Link>
@@ -90,7 +100,9 @@ export default function WindowMock({
       ?.querySelector<HTMLElement>("#window-title")
       ?.focus({ preventScroll: true });
   }, [id, direction]);
-  const Direction = [Scroll, Scroll, Film][direction];
+  const Direction = NEW_WINDOWS.includes(id)
+    ? Film
+    : [Scroll, Scroll, Film][direction];
   const theme = tiles[id];
   return (
     <dialog
