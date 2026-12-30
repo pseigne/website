@@ -111,6 +111,8 @@ export const SCENES: Record<WindowId, Scene[]> = {
     },
     {
       title: "Deciding which pages it needs",
+      // The products, and then what people build with them.
+      stops: 1,
       text: "The old site had six main pages, and none of them were about a single product. I added a page for each product and for each thing people build with it.",
     },
     {
@@ -119,6 +121,8 @@ export const SCENES: Record<WindowId, Scene[]> = {
     },
     {
       title: "Picking what to back it up with",
+      // The facts, and then the projects.
+      stops: 1,
       text: "The homepage now has facts that people can check, like the number of patents. The site also says which projects you can use today and which ones are still being built.",
     },
     {

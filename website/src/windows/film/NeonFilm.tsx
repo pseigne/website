@@ -1,86 +1,137 @@
-// Deciding what goes on Neon's site. The old headline's products come off the page, the
-// page becomes one of many, and three panels turn from the old words to the new ones to
-// the facts behind them. Then the brand's rules take over the whole window, and the
+// Deciding what goes on Neon's site. The old page becomes one of many, and the pictures of
+// the new ones, the products and the facts behind them float past. Then the brand's rules take over the whole window, and the
 // live pages glide through it.
 import { useRef, type ReactNode, type RefObject } from "react";
-import {
-  Award,
-  House,
-  Mail,
-  Newspaper,
-  Play,
-  ScrollText,
-  Users,
-} from "lucide-react";
-import { clamp, mix, place, seg, useDraw, type Draw } from "./engine";
+import { Award } from "lucide-react";
+import { clamp, mix, place, seg, still, useDraw, type Draw } from "./engine";
 import NeonBackground from "./NeonBackground";
 
 const AT = "/projects/neon-ai/";
-/** The four products in the old headline. */
-const LISTED = ["AI Teams", "Enterprise Agents", "AI Companions", "Avatars"];
-const OLD_PAGES = [
-  ["Home", House],
-  ["About", Users],
-  ["Demos", Play],
-  ["News", Newspaper],
-  ["Patents", ScrollText],
-  ["Contact", Mail],
-] as const;
-/** The two menus that are new, with each page's picture from the site's own menu. */
-const MENUS = [
+const OLD_PAGES = ["Home", "About", "Demos", "News", "Patents", "Contact"];
+/** A picture that floats: its middle and its width, as parts of the area it floats in, and
+ *  its height for its width. One spot for a wide window and one for a phone. */
+type Float = { wide: Place; phone: Place; tilt: number };
+type Place = [x: number, y: number, width: number];
+const art = (name: string) => `${AT}float/${name}.webp`;
+/** The new pages, with each one's picture from the site's own menu. Products come first. */
+const NEW_PAGES: (Float & { name: string; art: string; tall: number })[] = [
   {
-    menu: "Platform",
-    pages: [
-      ["CCAI", "ccai"],
-      ["BrainForge", "brainforge"],
-      ["Private AI", "private-ai"],
-    ],
+    name: "CCAI",
+    art: "ccai",
+    tall: 337 / 346,
+    wide: [0.23, 0.35, 0.36],
+    phone: [0.23, 0.3, 0.36],
+    tilt: -3,
   },
   {
-    menu: "Solutions",
-    pages: [
-      ["Advising and planning", "advising"],
-      ["Custom AI experts", "experts"],
-      ["Document review", "review"],
-      ["Code personalization", "code"],
-    ],
+    name: "BrainForge",
+    art: "brainforge",
+    tall: 337 / 497,
+    wide: [0.74, 0.32, 0.44],
+    phone: [0.74, 0.29, 0.46],
+    tilt: 3,
+  },
+  {
+    name: "Private AI",
+    art: "private-ai",
+    tall: 385 / 561,
+    wide: [0.52, 0.8, 0.46],
+    phone: [0.5, 0.735, 0.5],
+    tilt: -2,
+  },
+  {
+    name: "Advising and planning",
+    art: "advising",
+    tall: 369 / 436,
+    wide: [0.23, 0.27, 0.36],
+    phone: [0.24, 0.23, 0.38],
+    tilt: -2,
+  },
+  {
+    name: "Custom AI experts",
+    art: "experts",
+    tall: 341 / 424,
+    wide: [0.75, 0.24, 0.36],
+    phone: [0.76, 0.23, 0.38],
+    tilt: 2,
+  },
+  {
+    name: "Document review",
+    art: "review",
+    tall: 352 / 409,
+    wide: [0.27, 0.77, 0.29],
+    phone: [0.24, 0.735, 0.33],
+    tilt: 3,
+  },
+  {
+    name: "Code personalization",
+    art: "code",
+    tall: 266 / 414,
+    wide: [0.75, 0.74, 0.42],
+    phone: [0.75, 0.735, 0.44],
+    tilt: -2,
   },
 ];
-/** Each panel: what the old site said, what the new one says and its picture there, and a
- *  fact with a small chart of it. All of it is wording from the two sites. */
-const PANELS = [
+/** Each product: what the old site called it, and the verb, sentence and picture it has now.
+ *  All of it is wording from the two sites. */
+const PRODUCTS = [
   {
     old: "Create AI Personas with BrainForge",
     verb: "Forge",
     art: "forge",
     text: "BrainForge turns your documents into private expert models.",
-    fact: "17",
-    means: "granted patents",
-    Chart: Patents,
   },
   {
     old: "CCAI, Collaborative Conversational Artificial Intelligence",
     verb: "Convene",
     art: "convene",
     text: "CCAI seats several experts in one conversation.",
-    fact: "2000",
-    means: "the year Neon was founded",
-    Chart: Years,
   },
   {
     old: "Local Bare-Metal, Unlimited Runs",
     verb: "Own",
     art: "own",
     text: "It runs on your workstation, rack or private cloud.",
-    fact: "$0",
-    means: "in per-token fees on your own hardware",
-    Chart: Fees,
   },
 ];
-const STATUS = [
-  ["Advising and planning", "Live at CU Boulder", `${AT}art/advising.webp`],
-  ["Coder Cards", "Free and public", "/images/coder-cards/card-v2.webp"],
-  ["Code personalization", "In development", `${AT}art/code.webp`],
+const FACTS = [
+  { fact: "17", means: "granted patents", Chart: Patents },
+  { fact: "2000", means: "the year Neon was founded", Chart: Years },
+  { fact: "$0", means: "in per-token fees on your own hardware", Chart: Fees },
+];
+const STATUS: (Float & {
+  name: string;
+  state: string;
+  src: string;
+  tall: number;
+})[] = [
+  {
+    name: "Coder Cards",
+    state: "Free and public",
+    src: "/images/coder-cards/card-v2.webp",
+    tall: 1400 / 1500,
+    wide: [0.28, 0.28, 0.5],
+    phone: [0.27, 0.24, 0.5],
+    tilt: -4,
+  },
+  {
+    name: "Advising and planning",
+    state: "Live at CU Boulder",
+    src: art("advising"),
+    tall: 369 / 436,
+    wide: [0.77, 0.27, 0.34],
+    phone: [0.77, 0.23, 0.36],
+    tilt: 3,
+  },
+  {
+    name: "Code personalization",
+    state: "In development",
+    src: art("code"),
+    tall: 266 / 414,
+    wide: [0.5, 0.79, 0.4],
+    phone: [0.5, 0.72, 0.36],
+    tilt: -2,
+  },
 ];
 /** One seal for each patent. */
 function Patents() {
@@ -95,19 +146,19 @@ function Patents() {
 /** A mark for every year from 2000 to 2026. */
 function Years() {
   return (
-    <svg viewBox="0 0 200 84" className="f-chart">
+    <svg viewBox="0 0 200 60" className="f-chart">
       {Array.from({ length: 27 }, (_, i) => (
         <path
           key={i}
-          d={`M${10 + i * 6.92} 58v${i % 26 ? -14 : -36}`}
-          stroke={i % 26 ? "#6b3fd6" : "#19c2e6"}
+          d={`M${4 + i * 7.38} 38v${i % 26 ? -14 : -34}`}
+          stroke={i % 26 ? "#a78bfa" : "#19c2e6"}
           strokeWidth={i % 26 ? 2.5 : 4}
         />
       ))}
-      <text x="8" y="78">
+      <text x="2" y="56">
         2000
       </text>
-      <text x="192" y="78" textAnchor="end">
+      <text x="198" y="56" textAnchor="end">
         2026
       </text>
     </svg>
@@ -117,12 +168,12 @@ function Years() {
 function Fees() {
   return (
     <svg viewBox="0 0 200 84" className="f-chart">
-      <path d="M10 68C80 66 140 46 190 12" stroke="#d92d48" strokeWidth="4" />
-      <path d="M10 74H190" stroke="#19c2e6" strokeWidth="4" />
-      <text x="10" y="20">
+      <path d="M4 70C76 68 138 46 194 8" stroke="#ff6b81" strokeWidth="4" />
+      <path d="M4 78H196" stroke="#19c2e6" strokeWidth="4" />
+      <text x="26" y="34">
         Pay per token
       </text>
-      <text x="190" y="66" textAnchor="end">
+      <text x="196" y="68" textAnchor="end">
         Neon
       </text>
     </svg>
@@ -181,7 +232,7 @@ const Browser = ({ url, children }: { url: string; children: ReactNode }) => (
 export default function NeonFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
   const first = useRef<HTMLDivElement>(null);
   const update = useRef<HTMLImageElement>(null);
-  const words = useRef<HTMLDivElement>(null);
+  const facts = useRef<HTMLDivElement>(null);
   const pages = useRef<HTMLDivElement>(null);
   const menus = useRef<HTMLDivElement>(null);
   const panels = useRef<HTMLDivElement>(null);
@@ -195,7 +246,7 @@ export default function NeonFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
   const type = useRef<HTMLDivElement>(null);
   const jobs = useRef<HTMLDivElement>(null);
 
-  useDraw(draws, ({ p: at, w, h, open, stop }) => {
+  useDraw(draws, ({ p: at, w, h, open, stop, time }) => {
     // The logos that didn't match are one extra scene the other pictures wait through.
     const p = at < 4 ? at : Math.max(4, at - 1);
     const spot = place(w, h, 1200 / 860);
@@ -216,7 +267,9 @@ export default function NeonFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
       element.style.visibility = opacity < 0.005 ? "hidden" : "visible";
     };
     /** The same, placed by its top left corner inside the picture's area. */
-    const aw = spot.wide ? Math.min(w * 0.5, h * 1.05) : w * 0.9;
+    const aw = spot.wide
+      ? Math.min(w * 0.5, h * 1.05, (w - 66 - spot.x) * 2)
+      : w * 0.9;
     const ah = spot.wide ? h * 0.76 : h * 0.54;
     const lay = (
       element: HTMLElement,
@@ -234,66 +287,68 @@ export default function NeonFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
     const gap = spot.wide ? 12 : 7;
     const font = spot.wide ? clamp(aw / 42, 13, 19) : 13;
 
-    // Pages: the ones the site had, then two menus of new ones with their pictures
-    const across = spot.wide ? 6 : 3;
-    const pw = (aw - gap * (across - 1)) / across;
-    const ph = spot.wide ? 58 : 32;
+    // Everything in the next three scenes floats: it drifts a little by itself, and what
+    // is nearer moves further as you scroll.
+    const calm = still();
+    const drift = (i: number, size: number) =>
+      calm ? 0 : Math.sin(time * 0.7 + i * 2.1) * size;
+    const float = (
+      element: HTMLElement,
+      i: number,
+      [x, y, wide]: Place,
+      ratio: number,
+      tilt: number,
+      come: number,
+      leave: number,
+    ) => {
+      // A short window makes them smaller, so that each one stays whole.
+      const tallest = ah / 2 - font * 3.4;
+      const ww = Math.min(aw * wide, tallest / ratio, 330);
+      const near = 0.6 + (i % 3) * 0.35;
+      element.style.fontSize = `${font}px`;
+      put(
+        element,
+        ww,
+        ww * ratio,
+        `translate3d(${(x - 0.5) * aw}px, ${(y - 0.5) * ah + (1 - come) * h * 0.5 * near - leave * h * 0.7 * near + drift(i, 7)}px, 0) rotateZ(${tilt + (1 - come) * tilt * 4 + drift(i + 1, 0.8)}deg) scale(${mix(0.7, 1, come)})`,
+        clamp(come * 1.6) * (1 - clamp(leave * 1.5)),
+      );
+    };
+
+    // Pages: the ones the site had, then a picture for each new one. The products come
+    // first, and one more scroll brings what people build with them.
     const clear = seg(p, 2.05, 2.5);
-    const name = spot.wide ? 40 : 24;
-    const title = spot.wide ? 38 : 0;
-    // The pictures are as large as the height that is left allows.
-    let top = (ph + gap) * (6 / across);
-    const room = ah - top - (title + name) * 2 - gap;
-    const wants = MENUS.map(
-      ({ pages: { length: n } }, m) =>
-        ((aw - gap * (n - 1)) / n) * (m ? 392 / 459 : 385 / 620),
-    );
-    const fit = Math.min(1, room / (wants[0] + wants[1]));
-    const above = spot.wide ? (room - (wants[0] + wants[1]) * fit) / 2 : 0;
-    top += above;
+    const swap = stop(2);
+    const row = spot.wide ? 34 : 22;
     [...pages.current!.children].forEach((child, i) => {
       const t = seg(p, 1.28 + i * 0.05, 1.62 + i * 0.05);
       const element = child as HTMLElement;
-      element.style.fontSize = `${Math.min(font, 15)}px`;
+      element.style.fontSize = `${spot.wide ? clamp(aw / 34, 14, 19) : 13}px`;
       lay(
         element,
-        (i % across) * (pw + gap),
-        above + Math.floor(i / across) * (ph + gap),
-        pw,
-        ph,
-        `translate3d(0, ${-clear * h * 0.7}px, ${(1 - t) * -500}px) rotateX(${(1 - t) * 60}deg)`,
-        t * (1 - clear),
+        (i * aw) / 6,
+        0,
+        aw / 6,
+        row,
+        `translate3d(0, ${-clear * h * 0.4 + (1 - t) * 30}px, 0)`,
+        t * (1 - clear) * (1 - clamp(swap * 2.5)),
       );
     });
-    [...menus.current!.children].forEach((menu, m) => {
-      const [head, ...cards] = [...menu.children] as HTMLElement[];
-      const each = (aw - gap * (cards.length - 1)) / cards.length;
-      const tall = wants[m] * fit + (m && !spot.wide ? 36 : name);
-      const show = (element: HTMLElement, wait: number, ...at: number[]) => {
-        const t = seg(p, wait, wait + 0.24);
-        element.style.fontSize = `${Math.min(font, 16)}px`;
-        lay(
-          element,
-          at[0],
-          at[1],
-          at[2],
-          at[3],
-          `translate3d(${(1 - t) * (m ? 1 : -1) * 60}px, ${(1 - t) * 60 + clear * h * 0.8}px, 0) scale(${mix(0.86, 1, t)})`,
-          clamp(t * 2) * (1 - clear) * (at[3] ? 1 : 0),
-        );
-      };
-      show(head, 1.36 + m * 0.14, 0, top, aw, title);
-      cards.forEach((element, i) =>
-        show(
-          element,
-          1.42 + m * 0.14 + i * 0.05,
-          i * (each + gap),
-          top + title,
-          each,
-          tall,
-        ),
+    [...menus.current!.children].forEach((child, i) => {
+      const { wide, phone, tall, tilt } = NEW_PAGES[i];
+      const build = i > 2;
+      const n = build ? i - 3 : i;
+      float(
+        child as HTMLElement,
+        i,
+        spot.wide ? wide : phone,
+        tall,
+        tilt,
+        build
+          ? seg(swap, 0.35 + n * 0.08, 0.76 + n * 0.08)
+          : seg(p, 1.42 + n * 0.08, 1.8 + n * 0.08),
+        build ? clear : seg(swap, n * 0.08, 0.5 + n * 0.08),
       );
-      top += title + tall + gap;
     });
 
     const enter = seg(open, 0, 1);
@@ -301,84 +356,76 @@ export default function NeonFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
     // The homepage shrinks until it is one page of the site.
     const shrink = seg(p, 1.05, 1.6);
     const tall = width / (1200 / 860);
-    const small = pw / width;
     put(
       first.current!,
       width,
       tall,
-      `translate3d(${shrink * (pw / 2 - aw / 2)}px, ${shrink * (above + ph / 2 - ah / 2)}px, 0) rotateY(${mix(mix(-50, -20, enter), 0, flat)}deg) rotateX(${mix(8, 0, flat)}deg) scale(${mix(1, small, shrink)})`,
-      1 - seg(p, 1.5, 1.68),
+      `translate3d(${(shrink * -aw * 5) / 12}px, ${shrink * (row / 2 - ah / 2)}px, 0) rotateY(${mix(mix(-50, -20, enter), 0, flat)}deg) rotateX(${mix(8, 0, flat)}deg) scale(${mix(1, aw / 6 / width, shrink)})`,
+      1 - seg(p, 1.4, 1.62),
     );
     // A diagonal edge, like the before and after tile
     const cut = mix(-30, 130, seg(p, 0.45, 0.98));
     update.current!.style.clipPath = `polygon(0 0, ${cut + 15}% 0, ${cut - 15}% 100%, 0 100%)`;
-    [...words.current!.children].forEach((child, i) => {
-      const rise = seg(p, 0.08 + i * 0.04, 0.32 + i * 0.04);
-      const fall = seg(p, 0.45 + i * 0.05, 0.85 + i * 0.05);
-      const side = i % 2 ? 1 : -1;
-      const line = i < 2 ? -1 : 1;
+
+    // Three products, one under the other and going from side to side. What the old site
+    // called each one floats up first, and what it says now takes its place.
+    const done = seg(p, 3.05, 3.5);
+    [...panels.current!.children].forEach((child, i) => {
+      const come = seg(p, 2.14 + i * 0.05, 2.42 + i * 0.05);
+      const turn = seg(p, 2.52 + i * 0.09, 2.84 + i * 0.09);
       const element = child as HTMLElement;
-      element.style.fontSize = `${width / 24}px`;
-      put(
+      const each = ah / 3;
+      element.style.fontSize = `${font}px`;
+      lay(
         element,
-        width * 0.44,
-        width * 0.13,
-        `translate3d(${side * width * 0.25}px, ${line * width * 0.09 + fall * h}px, ${rise * 160}px) rotateZ(${side * (rise * 3 + fall * 40)}deg) rotateX(${(1 - rise) * 70}deg)`,
-        clamp(rise * 2) * (1 - seg(fall, 0.8, 1)),
+        spot.wide ? (i % 2 ? aw * 0.08 : 0) : 0,
+        i * each,
+        spot.wide ? aw * 0.92 : aw,
+        each,
+        `translate3d(0, ${(1 - come) * h * 0.6 - done * h * (0.5 + i * 0.15) + drift(i, 5)}px, 0)`,
+        clamp(come * 2) * (1 - clamp(done * 1.4)),
       );
+      const [before, picture, after] = [...element.children] as HTMLElement[];
+      before.style.opacity = String(1 - clamp(turn * 2.2));
+      before.style.transform = `translate3d(0, ${-turn * 50}px, 0) rotateZ(${i % 2 ? 2 : -2}deg)`;
+      const side = i % 2 ? 1 : -1;
+      picture.style.opacity = after.style.opacity = String(
+        clamp(turn * 2 - 0.8),
+      );
+      picture.style.transform = `translate3d(${side * (1 - turn) * 90}px, ${drift(i + 4, 4)}px, 0) rotateZ(${side * (2 + (1 - turn) * 10)}deg)`;
+      after.style.transform = `translate3d(${-side * (1 - turn) * 60}px, 0, 0)`;
     });
 
-    // Three panels turn twice: old words, new words with their picture, facts. They sit
-    // side by side like the cards on the site, or in rows on a phone.
-    const facts = seg(p, 3.1, 3.75);
+    // Three facts, then three projects and how far along each one is.
     const gone = seg(at, 4.05, 4.6);
-    const col = (aw - gap * 2) / 3;
-    const tallest = spot.wide
-      ? Math.min(ah * 0.86, col * 1.62)
-      : (ah - gap * 2) / 3;
-    const short = spot.wide ? Math.min(ah * 0.5, 300) : ah * 0.19;
-    const each = mix(tallest, short, facts);
-    const lower = spot.wide ? Math.min(ah * 0.42, 250) : 0;
-    const from = spot.wide
-      ? mix((ah - tallest) / 2, (ah - short - lower - gap) / 2, facts)
-      : 0;
-    [...panels.current!.children].forEach((child, i) => {
-      const come = seg(p, 2.12 + i * 0.06, 2.45 + i * 0.06);
-      const one = seg(p, 2.55 + i * 0.08, 2.8 + i * 0.08);
-      const two = seg(p, 3.12 + i * 0.1, 3.42 + i * 0.1);
-      const turn = two > 0 ? two : one;
-      const face = (one < 0.5 ? 0 : 1) + (two < 0.5 ? 0 : 1);
+    const next = stop(4);
+    [...facts.current!.children].forEach((child, i) => {
+      const come = seg(p, 3.3 + i * 0.1, 3.7 + i * 0.1);
+      const leave = seg(next, i * 0.08, 0.5 + i * 0.08);
       const element = child as HTMLElement;
+      const each = ah / 3;
+      const ww = spot.wide ? Math.min(aw * 0.86, 560) : aw;
       element.style.fontSize = `${font}px`;
-      const angle = turn < 0.5 ? turn * 180 : turn * 180 - 180;
       lay(
         element,
-        spot.wide ? i * (col + gap) : 0,
-        spot.wide ? from : i * (each + gap),
-        spot.wide ? col : aw,
+        spot.wide ? ((aw - ww) * i) / 2 : 0,
+        i * each,
+        ww,
         each,
-        `translate3d(${gone * w * 0.7}px, ${(1 - come) * h}px, ${Math.sin(Math.PI * turn) * 90}px) ${spot.wide ? "rotateY" : "rotateX"}(${angle}deg)`,
-        clamp(come * 3) * (1 - gone),
+        `translate3d(0, ${(1 - come) * h * 0.5 - leave * h * (0.6 + i * 0.1) + drift(i, 5)}px, 0)`,
+        clamp(come * 1.6) * (1 - clamp(leave * 1.5)),
       );
-      [...element.children].forEach((side, n) => {
-        (side as HTMLElement).style.visibility =
-          n === face && come > 0 && gone < 1 ? "visible" : "hidden";
-      });
     });
-    const under = ah * 0.57 + gap * 3;
-    const line = (ah - under - gap * 2) / 3;
     [...status.current!.children].forEach((child, i) => {
-      const t = seg(p, 3.5 + i * 0.08, 3.76 + i * 0.08);
-      const element = child as HTMLElement;
-      element.style.fontSize = `${font}px`;
-      lay(
-        element,
-        spot.wide ? i * (col + gap) : 0,
-        spot.wide ? from + short + gap : under + i * (line + gap),
-        spot.wide ? col : aw,
-        spot.wide ? lower : line,
-        `translate3d(${gone * w * 0.7}px, ${(1 - t) * 90}px, 0)`,
-        t * (1 - gone),
+      const { wide, phone, tall, tilt } = STATUS[i];
+      float(
+        child as HTMLElement,
+        i,
+        spot.wide ? wide : phone,
+        tall,
+        tilt,
+        seg(next, 0.35 + i * 0.1, 0.76 + i * 0.1),
+        gone,
       );
     });
 
@@ -546,6 +593,7 @@ export default function NeonFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
       (part as HTMLElement).style.transform =
         `translate3d(0, ${(i - down) * 100}%, 0)`;
     });
+    return !calm && at > 1.2 && at < 4.7;
   });
   return (
     <div className="f-set" aria-hidden="true">
@@ -553,63 +601,52 @@ export default function NeonFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
         <img src={`${AT}june-2026-hero.webp`} alt="" />
         <img ref={update} src={`${AT}summer-2026-hero.webp`} alt="" />
       </div>
-      <div ref={words}>
-        {LISTED.map((name) => (
-          <div key={name} className="f-prop f-word">
-            {name}
-          </div>
-        ))}
-      </div>
       <div ref={pages}>
-        {OLD_PAGES.map(([name, Icon]) => (
+        {OLD_PAGES.map((name) => (
           <div key={name} className="f-prop f-page">
-            <Icon size={18} />
             {name}
           </div>
         ))}
       </div>
       <div ref={menus}>
-        {MENUS.map(({ menu, pages }) => (
-          <div key={menu}>
-            <div className="f-prop f-menu">{menu}</div>
-            {pages.map(([name, art]) => (
-              <div key={name} className="f-prop f-new">
-                <img src={`${AT}art/${art}.webp`} alt="" />
-                <span>{name}</span>
-              </div>
-            ))}
+        {NEW_PAGES.map(({ name, art: picture }) => (
+          <div key={name} className="f-prop f-float">
+            <img src={art(picture)} alt="" />
+            <b>{name}</b>
           </div>
         ))}
       </div>
       <div ref={panels}>
-        {PANELS.map(({ old, verb, art, text, fact, means, Chart }) => (
-          <div key={verb} className="f-prop f-panel">
+        {PRODUCTS.map(({ old, verb, art: picture, text }) => (
+          <div key={verb} className="f-prop f-product">
             <div>“{old}”</div>
+            <img src={art(picture)} alt="" />
             <div>
-              <img src={`${AT}art/${art}.webp`} alt="" />
-              <div>
-                <b>{verb}</b>
-                <p>{text}</p>
-              </div>
-            </div>
-            <div>
-              <Chart />
-              <div>
-                <b>{fact}</b>
-                <p>{means}</p>
-              </div>
+              <b>{verb}</b>
+              <p>{text}</p>
             </div>
           </div>
         ))}
       </div>
-      <div ref={status}>
-        {STATUS.map(([name, state, picture], i) => (
-          <div key={name} className="f-prop f-status">
-            <img src={picture} alt="" />
+      <div ref={facts}>
+        {FACTS.map(({ fact, means, Chart }) => (
+          <div key={fact} className="f-prop f-fact">
             <div>
-              <b>{name}</b>
-              <span data-building={i === 2 || undefined}>{state}</span>
+              <b>{fact}</b>
+              <p>{means}</p>
             </div>
+            <Chart />
+          </div>
+        ))}
+      </div>
+      <div ref={status}>
+        {STATUS.map(({ name, state, src }, i) => (
+          <div key={name} className="f-prop f-float">
+            <img src={src} alt="" />
+            <b>
+              {name}
+              <span data-building={i === 2 || undefined}>{state}</span>
+            </b>
           </div>
         ))}
       </div>
