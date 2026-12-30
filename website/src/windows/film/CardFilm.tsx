@@ -1,8 +1,10 @@
 // This year's card comes apart, back to the sketch it started from. The card that
-// launched builds itself, redraws into version 2, changes color and joins the others.
+// launched builds itself and redraws into version 2, which turns out to be a few tiles
+// from a wall of every design. Then the 2026 tiles, then all the cards.
 import { useRef, type RefObject } from "react";
 import { vars } from "../../library/kit";
 import { clamp, mix, place, seg, useDraw, type Draw } from "./engine";
+import { EVERY_TILE, TILES_2026, type Sheet } from "./tiles";
 
 const AT = "/projects/coder-cards/";
 const CARDS = "/images/coder-cards/";
@@ -89,12 +91,35 @@ const WALL = [
 const between = (a: Box, b: Box, t: number) =>
   a.map((n, i) => mix(n, b[i], t)) as Box;
 
+/** The tile that comes first in the 2026 scene, with the photo as the zero. */
+const LEAD = 1;
+
+/** A picture cut into its tiles, so each one can move. */
+function Tiles({ sheet }: { sheet: Sheet }) {
+  return sheet.tiles.map(([x, y, tw, th]) => (
+    <i
+      key={`${x} ${y}`}
+      style={{
+        left: `${(x / sheet.w) * 100}%`,
+        top: `${(y / sheet.h) * 100}%`,
+        width: `${(tw / sheet.w) * 100}%`,
+        height: `${(th / sheet.h) * 100}%`,
+        backgroundImage: `url(${sheet.src})`,
+        backgroundSize: `${(sheet.w / tw) * 100}% ${(sheet.h / th) * 100}%`,
+        backgroundPosition: `${tw === sheet.w ? 0 : (x / (sheet.w - tw)) * 100}% ${(y / (sheet.h - th)) * 100}%`,
+      }}
+    />
+  ));
+}
+
 export default function CardFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
   const card = useRef<HTMLDivElement>(null);
   const plate = useRef<HTMLDivElement>(null);
   const pieces = useRef<HTMLDivElement>(null);
   const sketch = useRef<HTMLImageElement>(null);
   const persona = useRef<HTMLImageElement>(null);
+  const every = useRef<HTMLDivElement>(null);
+  const year = useRef<HTMLDivElement>(null);
   const wall = useRef<HTMLDivElement>(null);
   const shade = useRef<HTMLDivElement>(null);
 
@@ -115,34 +140,32 @@ export default function CardFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
       element.style.opacity = String(opacity);
       element.style.visibility = opacity < 0.005 ? "hidden" : "visible";
     };
-    // Which card this is: this year's to begin with, then launch, second, this year's.
+    // Which card this is: this year's to begin with, then launch, then the second.
     const early = p < 1.5;
-    const recolor = p > 4;
-    const from = early ? THIS_YEAR : recolor ? SECOND : LAUNCH;
-    const to = early || recolor ? THIS_YEAR : SECOND;
-    const change = early ? 1 : recolor ? seg(p, 4.04, 4.42) : seg(p, 3.1, 3.95);
-    const start = recolor ? 4.04 : 3.1;
-    const length = recolor ? 0.4 : 0.85;
+    const from = early ? THIS_YEAR : LAUNCH;
+    const to = early ? THIS_YEAR : SECOND;
+    const change = early ? 1 : seg(p, 3.1, 3.95);
     const tall = mix(from.h, to.h, change);
 
     const apart = early ? seg(p, 0.05, 0.85) : 1 - seg(p, 2.05, 3);
     const enter = seg(open, 0, 1);
     const tilt = early ? 1 : 1 - seg(p, 2.4, 3);
     const lean = seg(p, 3, 3.45) * (1 - seg(p, 3.55, 4));
-    const away = p >= 4.44 ? 1 : 0;
+    // The camera pulls back from the card to the wall of tiles around it.
+    const pull = seg(p, 4.08, 4.95);
     put(
       card.current!,
       spot.width,
       (spot.width * tall) / W,
-      `rotateX(${tilt * 9 + lean * 14}deg) rotateY(${mix(-46, -17, enter) * tilt - lean * 24}deg) rotateZ(${tilt * 2}deg) scale(${mix(0.86, 1, enter)})`,
-      1 - away,
+      `rotateX(${tilt * 9 + lean * 14}deg) rotateY(${mix(-46, -17, enter) * tilt - lean * 24}deg) rotateZ(${tilt * 2}deg) scale(${mix(0.86, 1, enter) * mix(1, 0.3, pull)})`,
+      1 - seg(p, 4.2, 4.5),
     );
     const back = plate.current!;
     back.style.opacity = String(
       early ? 1 - seg(p, 0.02, 0.25) : seg(p, 2.75, 2.95),
     );
     (back.firstElementChild as HTMLElement).style.opacity = String(
-      early ? 1 : recolor ? change : 0,
+      early ? 1 : 0,
     );
     [...pieces.current!.children].forEach((child, i) => {
       const element = child as HTMLElement;
@@ -152,7 +175,7 @@ export default function CardFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
       const wait = ((ax + ay * 0.5) / 1700) * 0.55;
       const t = early
         ? 1
-        : seg(p, start + wait * length, start + (wait + 0.45) * length);
+        : seg(p, 3.1 + wait * 0.85, 3.1 + (wait + 0.45) * 0.85);
       const a = from.boxes[i] ?? to.boxes[i];
       const b = to.boxes[i] ?? from.boxes[i];
       const present = to.boxes[i] ? 1 : early || t >= 0.5 ? 0 : 1;
@@ -173,7 +196,7 @@ export default function CardFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
       const go = clamp(apart * 1.5 - lag * 0.5);
       const f = go * go * (3 - 2 * go);
       const reach = spot.width * 1.3;
-      const pop = Math.sin(Math.PI * t) * (recolor ? 50 : 130);
+      const pop = Math.sin(Math.PI * t) * 130;
       const flip = early ? 0 : t < 0.5 ? t * 180 : t * 180 - 180;
       element.style.transform = early
         ? `translate3d(${dx * reach * f}px, ${dy * reach * f}px, ${(420 + lag * 420) * f}px) rotateX(${-dy * 70 * f}deg) rotateY(${dx * 80 * f}deg)`
@@ -203,8 +226,63 @@ export default function CardFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
       clamp(rise * 3) * (1 - seg(p, 2.35, 2.75)),
     );
 
+    // Every tile design. It starts close enough to read and ends with all of them.
+    const sheet = every.current!;
+    const ew = spot.wide
+      ? Math.min(w * 0.53, h * 0.9 * (EVERY_TILE.w / EVERY_TILE.h))
+      : w * 0.94;
+    const past = seg(p, 5.02, 5.5);
+    put(
+      sheet,
+      ew,
+      (ew * EVERY_TILE.h) / EVERY_TILE.w,
+      `translate3d(${(1 - pull) * ew * 0.35}px, ${(1 - pull) * ew * -0.25}px, ${-past * 1600}px) rotateX(${mix(24, 5, pull)}deg) rotateY(${mix(-26, -9, pull)}deg) rotateZ(${mix(7, 1.5, pull)}deg) scale(${mix(3.4, 1, pull)})`,
+      p > 4.05 ? 1 - seg(p, 5.05, 5.4) : 0,
+    );
+    if (p > 4 && p < 5.5)
+      [...sheet.children].forEach((child, i) => {
+        const [x, y, tw, th] = EVERY_TILE.tiles[i];
+        const dx = (x + tw / 2) / EVERY_TILE.w - 0.5;
+        const dy = (y + th / 2) / EVERY_TILE.h - 0.5;
+        const wait = Math.hypot(dx, dy) * 0.45 + ((i * 7) % 11) * 0.012;
+        const t = seg(p, 4.08 + wait, 4.38 + wait);
+        const element = child as HTMLElement;
+        element.style.opacity = String(clamp(t * 2));
+        element.style.transform = `translate3d(0, 0, ${(1 - t) * 260}px) rotateY(${(1 - t) * 90}deg)`;
+      });
+
+    // The 2026 tiles. The blue one arrives alone, then takes its place.
+    const bento = year.current!;
+    const yw = place(w, h, TILES_2026.w / TILES_2026.h).width;
+    const scatter = seg(p, 6.03, 6.5);
+    const settle = seg(p, 5.5, 5.9);
+    put(
+      bento,
+      yw,
+      (yw * TILES_2026.h) / TILES_2026.w,
+      `rotateY(${mix(-16, -7, settle)}deg) rotateX(${mix(8, 3, settle)}deg)`,
+      p > 5.05 ? 1 - seg(p, 6.25, 6.5) : 0,
+    );
+    if (p > 5 && p < 6.55)
+      [...bento.children].forEach((child, i) => {
+        const [x, y, tw, th] = TILES_2026.tiles[i];
+        const dx = ((x + tw / 2) / TILES_2026.w - 0.5) * yw;
+        const dy = ((y + th / 2) / TILES_2026.w - 0.5) * yw;
+        const element = child as HTMLElement;
+        if (i === LEAD) {
+          const come = seg(p, 5.12, 5.5);
+          element.style.transform = `translate3d(${mix(-dx, 0, settle) + dx * scatter * 2}px, ${mix(-dy, 0, settle) + dy * scatter * 2}px, ${(1 - come) * -900 + scatter * 500}px) rotateY(${(1 - come) * 180}deg) scale(${mix(1.9, 1, settle)})`;
+          element.style.opacity = String(come > 0.5 ? 1 : 0);
+          return;
+        }
+        const t = seg(p, 5.45 + i * 0.035, 5.72 + i * 0.035);
+        const go = 1 - t + scatter;
+        element.style.transform = `translate3d(${dx * go * 1.8}px, ${dy * go * 1.8}px, ${go * 520}px) rotateX(${-go * 40}deg) rotateY(${go * 50}deg)`;
+        element.style.opacity = String(clamp(t * 2));
+      });
+
     // Pull back from one card to all of them
-    const out = seg(p, 4.45, 5);
+    const out = seg(p, 6.45, 7);
     const small = spot.width * 0.5;
     const grid = wall.current!;
     grid.style.setProperty("--card", `${small}px`);
@@ -212,7 +290,8 @@ export default function CardFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
     grid.style.left = `${spot.x}px`;
     grid.style.top = `${spot.y}px`;
     grid.style.transform = `translate(-50%, -50%) scale(${scale}) rotateX(${out * 34}deg) rotateZ(${out * -18}deg)`;
-    grid.style.visibility = away ? "visible" : "hidden";
+    grid.style.visibility = p > 6.15 ? "visible" : "hidden";
+    grid.style.opacity = String(seg(p, 6.15, 6.45));
     [...grid.children].forEach((child, i) => {
       if (WALL[i] === THIS_YEAR.src) return;
       const ring = Math.max(
@@ -223,7 +302,11 @@ export default function CardFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
         seg(out, (ring - 1) * 0.1, 0.25 + ring * 0.15),
       );
     });
-    shade.current!.style.opacity = String(out);
+    shade.current!.style.opacity = String(
+      p < 5.5
+        ? seg(p, 4.05, 4.25) * (1 - seg(p, 4.7, 4.95))
+        : seg(p, 6.36, 6.62),
+    );
   });
 
   return (
@@ -265,6 +348,12 @@ export default function CardFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
             </div>
           ))}
         </div>
+      </div>
+      <div ref={every} className="f-prop f-tiles">
+        <Tiles sheet={EVERY_TILE} />
+      </div>
+      <div ref={year} className="f-prop f-tiles">
+        <Tiles sheet={TILES_2026} />
       </div>
       <div ref={wall} className="f-wall" style={vars({ "--card": "200px" })}>
         {WALL.map((src) => (

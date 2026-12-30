@@ -66,7 +66,15 @@ export const SCENES: Record<WindowId, Scene[]> = {
       text: "The numbers are bigger, there is less to read, and more of the tiles have a picture, like the laptop for work and life balance.",
     },
     {
+      title: "Every tile I designed",
+      text: "Each stat has a set of designs to pick from. Commits can be a terminal, an odometer or a bar chart, and work and life balance can be a laptop, a cat in an armchair or a pot of coffee.",
+    },
+    {
       when: "December",
+      title: "Making the 2026 tiles",
+      text: "These only show what you did this year, so I designed new ones with the year in them. Some spell 2026 out of dots, and on the blue one my profile picture is the zero.",
+    },
+    {
       title: "You can make it your own",
       text: "These are all versions of my card. You can drag the tiles where you want them and pick a different theme.",
     },
@@ -79,17 +87,20 @@ export const SCENES: Record<WindowId, Scene[]> = {
     },
     {
       when: "Summer",
-      title: "My first update",
-      text: "This is the homepage after my first round of changes. I still didn’t think it was good enough, so I decided to redesign the whole site.",
+      title: "Deciding what to say first",
+      text: "The old headline listed four products before you knew what Neon does. I changed it to one idea, which is that you own the AI instead of renting it.",
     },
     {
-      title: "Six versions of the homepage",
-      text: "Before building anything, I mocked up the same homepage in six different styles so I could compare them side by side.",
+      title: "Deciding which pages it needs",
+      text: "The old site had six main pages, and none of them were about a single product. I added a page for each product and for each thing people build with it.",
     },
     {
-      when: "October",
-      title: "The one we picked",
-      text: "Neon has 17 patents in conversational AI, so I based this one on patent drawings. That’s where the thin grid lines in the background come from.",
+      title: "Explaining the products",
+      text: "The old site used names like CCAI and “local bare-metal” that a new visitor wouldn’t know. Now each product starts with a verb and a plain sentence about what it does.",
+    },
+    {
+      title: "Picking what to back it up with",
+      text: "The homepage now has facts that people can check, like the number of patents. The site also says which projects you can use today and which ones are still being built.",
     },
     {
       when: "November",
