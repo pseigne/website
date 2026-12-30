@@ -45,7 +45,7 @@ export const projects: Project[] = [
     role: "Product design & frontend development",
     featuredOrder: 1,
     summary:
-      "I came up with Coder Cards, sketched it, built the first prototype, and designed the frontend with a small team at Neon.ai. Developers have made nearly 1,000 unique cards since it launched in early September 2026.",
+      "I came up with Coder Cards, sketched it, built the first prototype, and designed the frontend with a small team at Neon.ai. It launched in early September 2026.",
     stack: [],
     links: [{ label: "Generate your card", url: "https://codercards.ai/" }],
     image: "/images/coder-card.webp",
@@ -130,7 +130,7 @@ export const projects: Project[] = [
       },
       {
         title: "Launch and outcome",
-        text: "Coder Cards launched in early September 2026 at [codercards.ai](https://codercards.ai/). Since then developers have generated nearly 1,000 unique cards. Anyone can sign in with GitHub, make a card, and then copy the image, download it, or post it to X and Reddit.\n\nThe card shown here is an example output; its scores and predictions are product-generated descriptions, not independently verified measures of ability.",
+        text: "Coder Cards launched in early September 2026 at [codercards.ai](https://codercards.ai/). Anyone can sign in with GitHub, make a card, and then copy the image, download it, or post it to X and Reddit.\n\nThe card shown here is an example output; its scores and predictions are product-generated descriptions, not independently verified measures of ability.",
         columns: 2,
         images: [
           {

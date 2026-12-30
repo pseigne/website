@@ -76,7 +76,7 @@ const MORE: Record<TileId, More> = {
     to: "/projects/coder-cards",
     line: "I had the idea, built the prototype and made the frontend. One idea per tile.",
     facts: [
-      ["~1,000", "Cards made so far"],
+      ["September", "Launched at codercards.ai"],
       ["3 interns", "Built it at Neon.ai"],
       ["July", "First sketch, on paper"],
     ],

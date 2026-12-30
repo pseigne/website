@@ -67,8 +67,8 @@ export function homeTiles({
     ),
     design: (
       <>
-        I design and build frontends. Developers have made nearly 1,000 Coder
-        Cards, and I redesigned the website at {neon}.
+        I design and build frontends. I came up with Coder Cards, and I
+        redesigned the website at {neon}.
       </>
     ),
     data: (
@@ -152,7 +152,7 @@ export function homeTiles({
         </div>
         <CoderArtwork />
         <div className="project-caption">
-          <h2>Nearly 1,000 cards made.</h2>
+          <h2>Your GitHub on one card.</h2>
           <p>Product design & frontend</p>
         </div>
       </Link>

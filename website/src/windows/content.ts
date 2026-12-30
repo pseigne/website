@@ -23,7 +23,7 @@ export const WINDOWS: Record<
   coder: {
     path: "/projects/coder-cards",
     name: "Coder Cards",
-    title: "Turning your GitHub into a card",
+    title: "Your GitHub on one card",
     about: "Coder Cards, product design and frontend, 2026",
     actions: [{ label: "Make your card", url: "https://codercards.ai/" }],
   },
@@ -77,7 +77,7 @@ export const VERSIONS = [
   {
     when: "September",
     title: "Launch",
-    text: "Developers have made nearly 1,000 unique cards since it launched at codercards.ai.",
+    text: "This is the card that went live at codercards.ai in early September.",
     src: `${at}final-sep13.webp`,
     alt: "The Coder Card that shipped in September 2026",
   },

@@ -59,7 +59,7 @@
   bottom: auto;
   width: auto;
   right: 100px;
-  max-width: 1040px;
+  max-width: 1240px;
 }
 .w-sheet .f-words :is(h1, h2) {
   font-size: clamp(40px, min(5vw, 9.4vh), 76px);
@@ -67,7 +67,7 @@
   margin-bottom: 18px;
 }
 .w-sheet .f-songs .f-words :is(h1, h2) {
-  font-size: clamp(40px, min(6.4vw, 11vh), 100px);
+  font-size: clamp(40px, min(6vw, 11vh), 88px);
   margin-bottom: 14px;
 }
 .f-words b {
