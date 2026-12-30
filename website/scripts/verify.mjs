@@ -77,7 +77,7 @@ try {
         await page.locator("html").getAttribute("data-theme"),
         theme,
       );
-      assert.equal(await page.locator(".tile").count(), 14);
+      assert.equal(await page.locator(".tile").count(), 13);
       assert.equal(
         await page.evaluate(
           () => document.documentElement.scrollWidth <= innerWidth,

@@ -869,52 +869,7 @@
   }
 }
 
-/* Blog: the newest posts, each a link of its own */
-.board .d-tile.d-blog h2 {
-  position: absolute;
-  top: 18px;
-  left: 18px;
-  font-size: min(20cqh, 17cqw);
-}
-.d-blog ul {
-  position: absolute;
-  /* Above the link that covers the tile */
-  z-index: 4;
-  inset: auto 10px 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  gap: 6px;
-}
-.d-blog li a {
-  display: block;
-  padding: 9px 12px 10px;
-  border-radius: 15px;
-  background: color-mix(in srgb, var(--art-paper) 88%, transparent);
-  color: var(--art-ink);
-  line-height: 1.2;
-  transition: translate 0.2s cubic-bezier(0.3, 1.5, 0.5, 1);
-}
-.d-blog li a:is(:hover, :focus-visible) {
-  translate: 0 -3px;
-}
-.d-blog li b {
-  display: block;
-  font-size: 16px;
-  text-wrap: balance;
-}
-.d-blog li time {
-  font-size: 14px;
-  font-weight: 600;
-}
-
 /* One-cell tiles, four of which make a square on the board */
-.board [data-w="1"][data-h="1"] .d-tile.d-blog h2 {
-  top: 12px;
-  left: 14px;
-  font-size: 26px;
-}
 @container (max-width: 260px) and (max-height: 170px) {
   .board .d-copy > button {
     justify-content: space-between;
@@ -935,12 +890,6 @@
 }
 .free > [data-w="1"] .d-apps a {
   width: min(25cqw, 36cqh);
-}
-/* No room for two posts whose titles wrap */
-@container (max-height: 230px) {
-  .d-blog li + li {
-    display: none;
-  }
 }
 @container (max-height: 250px) and (min-width: 416px) {
   .d-speech {

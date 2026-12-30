@@ -142,25 +142,10 @@ async function themes() {
   await page.getByRole("radio", { name: "Vermont" }).click();
   await page.keyboard.press("Escape");
   const vermont = await canvas();
-  // A post in the tile opens that post. The rest of the tile opens the list.
-  await page
-    .locator('[data-tile="blog"]')
-    .getByRole("link", { name: /How Coder Cards started/ })
-    .click();
-  await page.locator("dialog .blog-post").waitFor();
-  await page.keyboard.press("Escape");
-  await page.waitForFunction(() => !document.querySelector("dialog"));
-  await page
-    .getByRole("link", { name: "Explore the blog" })
-    .click({ position: { x: 60, y: 30 } });
-  await page.locator("dialog .blog-list").waitFor();
-  assert.equal(await canvas(), vermont, "The theme covers every page");
-  await audit(page, "Themed blog");
-  await page
-    .getByRole("link", { name: "Welcome to my website" })
-    .last()
-    .click();
-  await page.locator("dialog .blog-post").waitFor();
+  await page.goto(`${url}/#/links`);
+  await page.locator("dialog .project-explorer").waitFor();
+  assert.equal(await canvas(), vermont, "The theme covers every window");
+  await audit(page, "Themed project list");
   await page.keyboard.press("Escape");
   await page.waitForFunction(() => !document.querySelector("dialog"));
 
@@ -228,10 +213,10 @@ async function visitors() {
   await page.locator('[data-tile="ballot"]').waitFor();
   assert.equal(await page.locator('[data-tile="athletics"]').count(), 0);
   for (const [name, tile, count] of [
-    ["Design", "process", 14],
-    ["Running", "paces", 13],
-    ["Everything", "athletics", 14],
-    ["Data", "methods", 14],
+    ["Design", "process", 13],
+    ["Running", "paces", 12],
+    ["Everything", "athletics", 13],
+    ["Data", "methods", 13],
   ]) {
     await page
       .locator(".visitor-chips")

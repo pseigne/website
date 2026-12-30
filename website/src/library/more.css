@@ -357,9 +357,7 @@
   .d-dated > ol,
   .d-dated > div > span,
   .d-story .d-map,
-  .board .d-tile.d-match dl,
-  .d-blog h2,
-  .d-blog > .detail-indicator {
+  .board .d-tile.d-match dl {
     display: none;
   }
   .board .d-tile.d-pin h2 {

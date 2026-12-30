@@ -33,8 +33,7 @@ export const LAYOUTS: Record<VisitorId, Layout> = {
     photo: [2, 0, 1, 2],
     education: [3, 0, 1, 2],
     neon: [4, 0, 2, 2],
-    tools: [0, 2, 1, 1],
-    contact: [1, 2, 1, 1],
+    tools: [0, 2, 2, 1],
     resume: [0, 3, 1, 1],
     socials: [1, 3, 1, 1],
     intro: [2, 2, 2, 2],
@@ -42,7 +41,7 @@ export const LAYOUTS: Record<VisitorId, Layout> = {
     athletics: [0, 4, 2, 2],
     study: [2, 4, 2, 2],
     projects: [4, 4, 1, 2],
-    blog: [5, 4, 1, 2],
+    contact: [5, 4, 1, 2],
   },
   design: {
     process: [0, 0, 2, 2],
@@ -57,8 +56,7 @@ export const LAYOUTS: Record<VisitorId, Layout> = {
     resume: [2, 5, 1, 1],
     socials: [3, 5, 1, 1],
     education: [4, 4, 1, 2],
-    projects: [5, 4, 1, 1],
-    blog: [5, 5, 1, 1],
+    projects: [5, 4, 1, 2],
   },
   data: {
     songs: [0, 0, 2, 2],
@@ -73,8 +71,7 @@ export const LAYOUTS: Record<VisitorId, Layout> = {
     resume: [2, 5, 1, 1],
     socials: [3, 5, 1, 1],
     education: [4, 4, 1, 2],
-    projects: [5, 4, 1, 1],
-    blog: [5, 5, 1, 1],
+    projects: [5, 4, 1, 2],
   },
   runner: {
     athletics: [0, 0, 4, 2],
@@ -88,7 +85,6 @@ export const LAYOUTS: Record<VisitorId, Layout> = {
     resume: [2, 5, 1, 1],
     socials: [3, 5, 1, 1],
     education: [4, 4, 1, 2],
-    projects: [5, 4, 1, 1],
-    blog: [5, 5, 1, 1],
+    projects: [5, 4, 1, 2],
   },
 };
