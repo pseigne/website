@@ -21,7 +21,9 @@ export const Art = ({
   <svg
     className={`n-art ${className}`}
     viewBox={box}
-    preserveAspectRatio="xMidYMax meet"
+    preserveAspectRatio={
+      className.includes("t-whole") ? "xMidYMid meet" : "xMidYMax meet"
+    }
   >
     {children}
   </svg>

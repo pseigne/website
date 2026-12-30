@@ -1,6 +1,6 @@
 // Every tile in the Neon window: one flat color, a small name, one big thing to look at.
-import "./neon.css";
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties } from "react";
+import type { Faces } from "./Tiles";
 import {
   BrainCircuit,
   Building2,
@@ -44,7 +44,7 @@ const ADVISING = { Icon: GraduationCap, name: "Advising", children: <Cap /> };
 const CODING = { Icon: Code, name: "Code", children: <Typing /> };
 
 /** Every face a tile can show: its color, and what is on it. */
-export const FACES: Record<string, [look: string, face: ReactNode]> = {
+export const FACES: Faces = {
   old: ["black", <OldPage />],
   home: ["black", <NewPage />],
 
@@ -113,33 +113,33 @@ export const FACES: Record<string, [look: string, face: ReactNode]> = {
 
   // What the old site and demos looked like next to each other
   logoSite: [
-    "logo n-l1",
+    "logo l1",
     <>
       <img src={EMBLEM} alt="" />
       Neon.ai
     </>,
   ],
   logoCompare: [
-    "logo n-l2",
+    "logo l2",
     <>
       <img src={EMBLEM} alt="" />
       LLM Comparison Tool
     </>,
   ],
   logoShield: [
-    "logo n-l3",
+    "logo l3",
     <>
       <ShieldCheck />
       Cybersecurity Advisor
     </>,
   ],
-  logoPlain: ["logo n-l4", "neon.ai"],
+  logoPlain: ["logo l4", "neon.ai"],
   mix1: ["mix1", null],
   mix2: ["mix2", null],
   mix3: ["mix3", null],
-  font1: ["font n-f1", "Aa"],
-  font2: ["font n-f2", "Aa"],
-  font3: ["font n-f3", "Aa"],
+  font1: ["font f1", "Aa"],
+  font2: ["font f2", "Aa"],
+  font3: ["font f3", "Aa"],
 
   // The guidelines
   emblem: ["black", null],

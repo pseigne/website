@@ -11,7 +11,11 @@ export type WindowId =
   | "ballot"
   | "tracker"
   | "syllabus"
-  | "athletics";
+  | "athletics"
+  | "paces"
+  | "time"
+  | "history"
+  | "memo";
 export const WINDOWS: Record<
   WindowId,
   {
@@ -102,6 +106,49 @@ export const WINDOWS: Record<
       },
     ],
   },
+  paces: {
+    path: "/projects/running-utilities",
+    name: "Splits",
+    title: "What pace do I need?",
+    about: "Running Utilities, design and development, 2026",
+    actions: [
+      {
+        label: "Open the calculator",
+        url: "/running-utilities/#track-splits",
+      },
+      { label: "Mileage planner", url: "/running-utilities/#weekly-mileage" },
+    ],
+  },
+  time: {
+    path: "/projects/time-progress",
+    name: "Time",
+    title: "How much of this year is over?",
+    about: "Time Progress Visualizer, design and development, 2026",
+    actions: [
+      {
+        label: "Open the visualizer",
+        url: "https://pierceseigne.com/time-progress-visualizer/",
+      },
+    ],
+  },
+  history: {
+    path: "/projects/medieval-history-capstone",
+    name: "History",
+    title: "Was the Inquisition about faith?",
+    about: "A Heresy of Blood, my senior history capstone, 2025",
+    actions: [
+      { label: "Read the paper", url: "/documents/spanish-inquisition.pdf" },
+    ],
+  },
+  memo: {
+    path: "/projects/crypto-key-actors-memo",
+    name: "Crypto memo",
+    title: "Who decides on crypto?",
+    about: "A policy memo from September 2026",
+    actions: [
+      { label: "Read the memo", url: "/documents/crypto-key-actors-memo.pdf" },
+    ],
+  },
 };
 /** The windows that came after the first scroll version, so they only have the new one. */
 export const NEW_WINDOWS: WindowId[] = [
@@ -110,6 +157,10 @@ export const NEW_WINDOWS: WindowId[] = [
   "tracker",
   "syllabus",
   "athletics",
+  "paces",
+  "time",
+  "history",
+  "memo",
 ];
 export const WINDOW_IDS = Object.keys(WINDOWS) as WindowId[];
 

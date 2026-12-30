@@ -289,4 +289,86 @@ export const SCENES: Record<WindowId, Scene[]> = {
       },
     },
   ],
+  paces: [
+    {
+      title: "What pace do I need?",
+      text: "When I have a goal time for a race, I want to know how fast each lap has to be. I made a calculator that works it out.",
+    },
+    {
+      title: "A mile isn’t four laps",
+      text: "On a 400m track, a mile is four laps and about 9 more meters. The calculator runs those 9 meters first, so every split after that is at the finish line.",
+    },
+    {
+      title: "Then it does every lap",
+      text: "This is what the clock should say after each lap of a 4:20 mile. Each lap takes 64.62 seconds.",
+    },
+    {
+      title: "It works on any track",
+      text: "Indoor tracks are usually 200m, so you can switch to that or type in another size. You can change the race too.",
+    },
+    {
+      title: "There’s a planner for the week too",
+      text: "You type in the miles you’ve run and your goal for the week. It spreads the miles you have left over the days that are still empty.",
+    },
+  ],
+  time: [
+    {
+      title: "How much of this year is over?",
+      text: "Each dot is one day of this year, and the red ones are over. I made a small website that shows this, and the dots here are right for today.",
+    },
+    {
+      title: "It does longer stretches too",
+      text: "You can switch it to a month, a decade, a century or even a millennium. These all show where we are today.",
+    },
+    {
+      title: "I made it in about two days",
+      text: "This was one of my first projects when I was getting used to web development. I wanted to practice working with time and updating a page constantly.",
+    },
+  ],
+  history: [
+    {
+      title: "Was the Inquisition about faith?",
+      text: "The Spanish Inquisition is usually remembered as a Catholic monarchy stamping out heresy. For my senior capstone, I wanted to know if that story holds up.",
+    },
+    {
+      title: "The Crown took it from the Church",
+      text: "In 1478, the Pope let Ferdinand and Isabella choose the inquisitors. He tried to limit them in 1482, Ferdinand refused, and the Pope gave in a year later.",
+    },
+    {
+      title: "Almost everyone accused was a converso",
+      text: "Conversos were Jewish families who had converted to Christianity. Each dot stands for one person in every thousand accused, and the gold ones were conversos.",
+    },
+    {
+      title: "It went from belief to blood",
+      text: "Church law treated anyone baptized as a Christian. Laws like Toledo’s in 1449 kept conversos out of office because of who their ancestors were.",
+    },
+    {
+      title: "Why it stuck with me",
+      text: "It’s a reminder of how easily legal institutions can be turned to serve prejudice. That’s a big part of why I’m interested in policy.",
+    },
+  ],
+  memo: [
+    {
+      title: "Who decides on crypto?",
+      text: "I wrote this memo for my master’s at UVA. It’s addressed to Senator Peter Welch of Vermont, and it covers who is shaping the rules and where each of them stands.",
+    },
+    {
+      when: "June 2025",
+      title: "The first bill passed",
+      text: "The GENIUS Act set rules for stablecoins, which are tied to the dollar. It passed the Senate 68 to 30, and 18 Democrats voted for it.",
+    },
+    {
+      when: "September 2026",
+      title: "The next one didn’t",
+      text: "The CLARITY Act would decide which agency is in charge of which crypto. It needed 60 votes to move forward in the Senate and it got 49.",
+    },
+    {
+      title: "Two agencies would share the job",
+      text: "The SEC would keep crypto that works like an investment, and the CFTC would take the rest of the trading. The CFTC has a much smaller budget and staff.",
+    },
+    {
+      title: "Where each side stands",
+      text: "I looked at the leading supporter, Senator Lummis, and the leading opponent, Senator Warren. For each one, I wrote down what they’d want in a bill.",
+    },
+  ],
 };

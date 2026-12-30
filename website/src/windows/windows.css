@@ -79,6 +79,26 @@
   --hero-ink: #fff;
   --hero-accent: #ff8f7a;
 }
+.w-sheet[data-window="paces"] {
+  --hero: #ffd34d;
+  --hero-ink: #17171a;
+  --hero-accent: #8a3a10;
+}
+.w-sheet[data-window="time"] {
+  --hero: #b3141f;
+  --hero-ink: #fff;
+  --hero-accent: #ffc9c4;
+}
+.w-sheet[data-window="history"] {
+  --hero: #3b1420;
+  --hero-ink: #fff;
+  --hero-accent: #efc987;
+}
+.w-sheet[data-window="memo"] {
+  --hero: #d8e4f8;
+  --hero-ink: #14213d;
+  --hero-accent: #2450a8;
+}
 .w-sheet[data-window="education"] {
   --full: #f6cd97;
   --soft: var(--surface);

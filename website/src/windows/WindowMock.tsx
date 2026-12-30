@@ -103,7 +103,8 @@ export default function WindowMock({
   const Direction = NEW_WINDOWS.includes(id)
     ? Film
     : [Scroll, Scroll, Film][direction];
-  const theme = tiles[id];
+  // Not every window has a tile of its own on the homepage.
+  const theme = (tiles as Record<string, CssVars | undefined>)[id];
   return (
     <dialog
       ref={dialog}

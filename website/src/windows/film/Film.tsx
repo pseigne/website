@@ -23,6 +23,7 @@ import BallotFilm from "./BallotFilm";
 import TrackerFilm from "./TrackerFilm";
 import SyllabusFilm from "./SyllabusFilm";
 import RunningFilm from "./RunningFilm";
+import { HistoryFilm, MemoFilm, SplitsFilm, TimeFilm } from "./TileFilms";
 
 const PICTURES = {
   songs: SongFilm,
@@ -34,6 +35,10 @@ const PICTURES = {
   tracker: TrackerFilm,
   syllabus: SyllabusFilm,
   athletics: RunningFilm,
+  paces: SplitsFilm,
+  time: TimeFilm,
+  history: HistoryFilm,
+  memo: MemoFilm,
 };
 
 export default function Film({ id }: { id: WindowId }) {

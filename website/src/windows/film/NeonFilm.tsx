@@ -5,12 +5,12 @@ import { useRef, type RefObject } from "react";
 import { clamp, mix, seg, still, useDraw, type Draw } from "./engine";
 import { areaOf, drift } from "./float";
 import NeonBackground from "./NeonBackground";
+import { boxOf, drawTiles, shownBy, tileArea, type Tile } from "./morph";
 import { FACES } from "./neonTiles";
+import { Tiles } from "./Tiles";
 import { Browser } from "./props";
 
 const AT = "/projects/neon-ai/";
-/** What a tile shows and where it is, in twelfths of the picture's area. */
-type Tile = [face: string, x: number, y: number, w: number, h: number];
 const LOGO: Tile = ["emblem", 0, 0, 6.6, 7.6];
 const TYPE: Tile = ["type", 6.6, 0, 5.4, 7.6];
 /** Each row is one place the tiles come to rest. A gap is a tile that isn't out yet, or has
@@ -96,20 +96,7 @@ const MIXED = 7;
 const BRAND = 8;
 const LIVE = 9;
 const PAGES = 10;
-const COUNT = Math.max(...RESTS.map((rest) => rest.length));
-/** The faces each tile ever shows. */
-const SHOWN = Array.from({ length: COUNT }, (_, i) => [
-  ...new Set(RESTS.flatMap((rest) => (rest[i] ? [rest[i][0]] : []))),
-]);
-/** Where a tile that isn't out waits: behind the nearest place it was or will be. */
-const placeOf = (rest: number, i: number): Tile => {
-  for (let k = 0; k < RESTS.length; k++)
-    for (const near of [rest - k, rest + k]) {
-      const tile = RESTS[near]?.[i];
-      if (tile) return tile;
-    }
-  return LOGO;
-};
+const SHOWN = shownBy(RESTS);
 /** The live homepage, in the three parts it stops at. */
 const HOME = ["home", "forge", "teams"];
 /** A screenshot's height for its width. */
@@ -127,19 +114,10 @@ export default function NeonFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
   useDraw(draws, ({ p, w, h, open, stop, time }) => {
     // Two scenes rest twice, so there are two more rests than scenes.
     const at = Math.min(RESTS.length - 1, p + stop(2) + stop(4));
-    const from = Math.floor(at);
-    const part = at - from;
     const { wide, x, y, aw, ah } = areaOf({ w, h });
-    // Wide and low windows would stretch the tiles, so their area keeps its shape.
-    const tw = Math.min(aw, ah * 1.16);
-    const th = Math.min(ah, tw * 1.2);
-    const x0 = x - tw / 2;
-    const y0 = y - th / 2;
-    const gap = clamp(tw * 0.016, 6, 12);
-    const round = clamp(tw * 0.034, 13, 26);
-    const enter = 1 - (1 - open) ** 3;
     const root = tiles.current!;
-    root.style.setProperty("--n", `${clamp(tw / 44, 11.5, 17)}px`);
+    const area = tileArea(w, h);
+    const { x0, y0, tw, th, gap, round } = area;
     root.style.zIndex = at > LIVE ? "5" : "1";
 
     // The live page, and its place among the others
@@ -150,73 +128,8 @@ export default function NeonFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
       ((5 / 12) * th - gap) / (page * PAGE + FRAME),
     );
 
-    const box = ([, bx, by, bw, bh]: Tile) => [
-      x0 + (bx / 12) * tw + gap / 2,
-      y0 + (by / 12) * th + gap / 2,
-      (bw / 12) * tw - gap,
-      (bh / 12) * th - gap,
-    ];
-    [...root.children].forEach((child, i) => {
-      const element = child as HTMLElement;
-      const a = RESTS[from][i];
-      const b = RESTS[Math.min(from + 1, RESTS.length - 1)][i];
-      // The tiles set off one after another.
-      const wait = Math.min(0.24, i * 0.045);
-      const t = seg(part, wait, wait + 0.76);
-      const shown = a && b ? 1 : a ? 1 - clamp(t * 1.7) : b ? clamp(t * 2) : 0;
-      element.style.visibility = shown < 0.005 ? "hidden" : "visible";
-      if (shown < 0.005) return;
-      const one = box(a ?? placeOf(from, i));
-      const two = box(b ?? placeOf(from, i));
-      const [bx, by, bw, bh] = one.map((n, k) => mix(n, two[k], t));
-      // A new one grows out from behind the others. Mid-move, all of them lift a little.
-      const grown = a && b ? 1 : mix(0.72, 1, a ? 1 - t : t);
-      const lift = Math.sin(t * Math.PI);
-      const { style } = element;
-      style.left = `${bx}px`;
-      style.top = `${by}px`;
-      style.width = `${bw}px`;
-      style.height = `${bh}px`;
-      style.borderRadius = `${round}px`;
-      style.opacity = String(shown);
-      style.transform =
-        i || at > 1
-          ? `scale(${grown * (1 - lift * 0.05)}) rotate(${lift * (i % 2 ? 2.4 : -2.4)}deg)`
-          : `translate3d(0, ${(1 - enter) * h * 0.5}px, 0) rotateX(${(1 - enter) * 34}deg)`;
-      for (const face of element.children as unknown as HTMLElement[]) {
-        const key = face.dataset.face;
-        const was = a?.[0] === key;
-        const will = b?.[0] === key;
-        const there =
-          was && will
-            ? 1
-            : was
-              ? b
-                ? 1 - seg(t, 0.55, 0.75)
-                : 1
-              : will
-                ? a
-                  ? seg(t, 0.26, 0.46)
-                  : 1
-                : 0;
-        face.style.visibility = there < 0.005 ? "hidden" : "inherit";
-        face.style.opacity = String(there);
-        face.style.zIndex = will ? "1" : "0";
-        // Its pieces come in while the tile is still settling.
-        face.style.setProperty(
-          "--in",
-          was ? (from ? "1" : String(enter)) : String(seg(part, 0.36, 1)),
-        );
-        // The new headline wipes over the old one on a diagonal.
-        const wiping = i === 0 && from === 0 && will && !was;
-        const cut = mix(-30, 130, seg(part, 0.1, 0.9));
-        face.style.clipPath = wiping
-          ? `polygon(0 0, ${cut + 15}% 0, ${cut - 15}% 100%, 0 100%)`
-          : "";
-        if (wiping) face.style.opacity = "1";
-        if (wiping) face.style.visibility = "inherit";
-      }
-    });
+    const box = (tile: Tile) => boxOf(tile, area);
+    drawTiles(root, RESTS, at, { h, open, area });
 
     // The logo's tile grows until it is the whole window, and the logo goes to the corner.
     const fold = seg(at, BRAND + 0.06, BRAND + 0.55);
@@ -286,21 +199,7 @@ export default function NeonFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
   });
   return (
     <div className="f-set" aria-hidden="true">
-      <div ref={tiles} className="n-tiles">
-        {SHOWN.map((faces, i) => (
-          <div key={i} className="n-tile">
-            {faces.map((key) => (
-              <div
-                key={key}
-                data-face={key}
-                className={`n-face n-${FACES[key][0].replace(" ", " n-").replace("n-n-", "n-")}`}
-              >
-                {FACES[key][1]}
-              </div>
-            ))}
-          </div>
-        ))}
-      </div>
+      <Tiles ref={tiles} shown={SHOWN} faces={FACES} />
       <div ref={night} className="f-block f-night" />
       <NeonBackground ref={lines} />
       <div ref={live} className="f-live">
