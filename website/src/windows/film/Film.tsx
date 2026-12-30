@@ -3,8 +3,17 @@ import { useRef, type KeyboardEvent, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 import { Actions, ProjectLink } from "../parts";
 import { WINDOWS, type WindowId } from "../content";
-import { clamp, SCENE, still, useDraw, useFilm, type Draw } from "./engine";
-import { BOOK_COLORS, SCENES } from "./scenes";
+import {
+  BEAT,
+  clamp,
+  SCENE,
+  seg,
+  still,
+  useDraw,
+  useFilm,
+  type Draw,
+} from "./engine";
+import { BLOCK_COLORS, SCENES } from "./scenes";
 import SongFilm from "./SongFilm";
 import CardFilm from "./CardFilm";
 import NeonFilm from "./NeonFilm";
@@ -23,14 +32,24 @@ export default function Film({ id }: { id: WindowId }) {
   const dots = useRef<HTMLOListElement>(null);
   const hint = useRef<HTMLDivElement>(null);
   const draws = useRef<Set<Draw>>(new Set());
+  /** When each scene marked `beat` came to rest. */
+  const rested = useRef<Record<number, number>>({});
   const scenes = SCENES[id];
   const Picture = PICTURES[id];
   useFilm(stage, draws);
-  useDraw(draws, ({ p, open }) => {
+  useDraw(draws, ({ p, open, time }) => {
+    let waiting = false;
     [...words.current!.children].forEach((child, i) => {
       const element = child as HTMLElement;
       const d = p - i;
-      const shown = clamp(1.25 - Math.abs(d) * 3.2);
+      let shown = clamp(1.25 - Math.abs(d) * 3.2);
+      if (scenes[i].beat && !still()) {
+        if (Math.abs(d) > 0.3) delete rested.current[i];
+        else if (d > -0.07) rested.current[i] ??= time;
+        const wait = time - (rested.current[i] ?? time);
+        shown *= seg(wait, BEAT, BEAT + 0.7);
+        waiting ||= i in rested.current && wait < BEAT + 0.7;
+      }
       element.style.opacity = String(shown * clamp(open * 2));
       element.style.transform = `translate3d(0, ${-d * 130}px, 0)`;
       element.style.pointerEvents = shown > 0.5 ? "auto" : "none";
@@ -41,6 +60,7 @@ export default function Film({ id }: { id: WindowId }) {
     hint.current!.style.opacity = String(
       clamp(1 - p * 5) * clamp(open * 2 - 1),
     );
+    return waiting;
   });
   const goTo = (i: number) => {
     const sheet = stage.current!.closest(".w-sheet")!;
@@ -94,7 +114,7 @@ export default function Film({ id }: { id: WindowId }) {
                   <ul className="f-projects">
                     {scene.projects.map((slug) => (
                       <li key={slug}>
-                        <i style={{ background: BOOK_COLORS[slug] }} />
+                        <i style={{ background: BLOCK_COLORS[slug][0] }} />
                         <ProjectLink slug={slug} />
                       </li>
                     ))}

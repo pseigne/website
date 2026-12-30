@@ -1,13 +1,13 @@
 // The words of each film, one entry per scene.
 import type { WindowId } from "../content";
 
-/** Each project's book cover. */
-export const BOOK_COLORS: Record<string, string> = {
-  "syllabus-analyzer": "#0f6b66",
-  "tiktok-song-duration": "#2a4a86",
-  "ncaa-performance-analysis": "#c9e265",
-  "resource-allocation-model": "#f4b83f",
-  "medieval-history-capstone": "#5b2a6e",
+/** The color of each project's block, and of the text on it. */
+export const BLOCK_COLORS: Record<string, [color: string, ink: string]> = {
+  "syllabus-analyzer": ["#0f6b66", "#ffffff"],
+  "tiktok-song-duration": ["#2a4a86", "#ffffff"],
+  "ncaa-performance-analysis": ["#c9e265", "#17171a"],
+  "resource-allocation-model": ["#f4b83f", "#17171a"],
+  "medieval-history-capstone": ["#5b2a6e", "#ffffff"],
 };
 type Scene = {
   /** Slugs of the projects to link to. */
@@ -15,6 +15,8 @@ type Scene = {
   title: string;
   text: string;
   when?: string;
+  /** Hold the words back for a moment, so the picture is seen first. */
+  beat?: boolean;
   crest?: string;
 };
 export const SCENES: Record<WindowId, Scene[]> = {
@@ -58,12 +60,12 @@ export const SCENES: Record<WindowId, Scene[]> = {
     {
       when: "August",
       title: "Trying a grid",
-      text: "This is the first version I showed the team. I gave every stat its own tile so you could read it at a glance, even though some of them still said TODO.",
+      text: "This is the first version I showed the team. While a big improvement, it was still hard to read, and frankly a bit boring.",
     },
     {
       when: "September",
       title: "The card we launched",
-      text: "I moved your profile to the middle and arranged the stats around it. I designed the frontend, and I made it with Roger Wiebe and Charlie Bailey at Neon.ai.",
+      text: "I moved your profile to the middle and arranged the stats around it. While not perfect, I think it was a big improvement over the last one, but it still lacked customization and still read as a bit of a wall of text.",
     },
     {
       when: "Version 2",
@@ -72,6 +74,7 @@ export const SCENES: Record<WindowId, Scene[]> = {
     },
     {
       title: "Every tile I designed",
+      beat: true,
       text: "Developers are particularly picky about what things look like. Ask any of them about Mac vs. PC to see what I mean. So I worked hard on making a bunch of different designs, working on a theming engine, and making the tiles resizable so every dev could make the card just how they liked.",
     },
     {
@@ -135,8 +138,8 @@ export const SCENES: Record<WindowId, Scene[]> = {
       crest: "/logos/wisconsin.svg",
       when: "University of Wisconsin–Madison",
       title: "B.S. in economics",
-      text: "Each book is a class I took for my major or for my minors in computer science and history. Five of them led to these projects:",
-      projects: Object.keys(BOOK_COLORS),
+      text: "Each block in this W is a class I took for my major or for my minors in computer science and history. Five of them led to these projects:",
+      projects: Object.keys(BLOCK_COLORS),
     },
     {
       crest: "/logos/uva.ico",

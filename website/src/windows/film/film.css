@@ -237,15 +237,6 @@
 .f-every .f-tiles {
   position: absolute;
   inset: 0;
-  animation: f-drift 26s ease-in-out infinite alternate;
-}
-@keyframes f-drift {
-  from {
-    transform: translate(-1.6%, -1.2%);
-  }
-  to {
-    transform: translate(1.6%, 1.2%);
-  }
 }
 /* Darkens the wall so the words in front of it can be read. */
 .f-dim {
@@ -394,94 +385,150 @@
   box-shadow: 0 30px 70px #00000080;
 }
 .f-page {
-  overflow: hidden;
   display: flex;
-  align-items: flex-end;
-  padding: 0.7em 0.75em;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0 0.8em;
   border-radius: 10px;
-  background: #26262b;
+  background: #ffffff1f;
   color: #fff;
-  font-weight: 700;
+  font-weight: 650;
   line-height: 1.15;
 }
-.f-page::before {
-  content: "";
-  position: absolute;
-  inset: 0.9em 0.75em auto;
-  height: 3px;
-  background: currentColor;
-  opacity: 0.35;
-  box-shadow: 0 8px currentColor;
+.f-page svg {
+  flex: none;
 }
-.f-page[data-new] {
-  align-items: center;
-  background: #fff;
-  color: #0a0a0c;
-}
-.f-page[data-new]::before {
-  content: none;
-}
-.f-page[data-new="menu"] {
-  background: #6b3fd6;
+.f-menu {
+  display: flex;
+  align-items: flex-end;
+  padding: 0 2px 9px;
   color: #fff;
   font-family: "Unbounded", sans-serif;
+  font-weight: 700;
+  line-height: 1;
+}
+/* These follow the cards on Neon's site. */
+.f-new,
+.f-panel > div,
+.f-status {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #171719;
+  color: #fff;
+  box-shadow: inset 0 0 0 1px #3a3a42;
+}
+.f-new img {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  object-fit: contain;
+  background: #0a0a0c;
+}
+.f-new span {
+  display: grid;
+  align-items: center;
+  height: 40px;
+  padding: 0 0.8em;
+  font-weight: 650;
+  line-height: 1.15;
 }
 .f-panel > div {
   position: absolute;
   inset: 0;
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  gap: 1em;
-  padding: 0 1.4em;
-  border-radius: 16px;
-  background: #fff;
-  color: #0a0a0c;
-  line-height: 1.35;
 }
 .f-panel > div:first-child {
-  background: #26262b;
-  color: #fff;
-  font-size: 1.5em;
+  justify-content: center;
+  padding: 1.2em;
+  background: #fff;
+  color: #0a0a0c;
+  font-size: 1.35em;
   font-weight: 700;
-}
-.f-panel b {
-  flex: none;
-  width: 5.4em;
-  font-family: "Unbounded", sans-serif;
-  font-size: 1.7em;
-  font-weight: 800;
-  line-height: 1;
-}
-.f-panel p {
-  font-size: 1.15em;
-}
-.f-panel small {
-  display: block;
-  margin-top: 0.4em;
-  font-size: 0.87em;
-  opacity: 0.7;
-}
-.f-panel > div:last-child b {
-  width: 4em;
-  font-size: 2.3em;
-}
-.f-status {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1em;
-  padding: 0 1.4em;
-  border-radius: 12px;
-  background: #26262b;
-  color: #fff;
   line-height: 1.25;
 }
+.f-panel > div > img {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+.f-panel > div > div:last-child {
+  padding: 0 1.2em 1.3em;
+}
+.f-panel b {
+  display: block;
+  font-family: "Unbounded", sans-serif;
+  font-size: 1.5em;
+  font-weight: 800;
+  line-height: 1.1;
+  margin-bottom: 0.35em;
+}
+.f-panel > div:last-child b {
+  font-size: 2.1em;
+  letter-spacing: -0.04em;
+}
+.f-panel p {
+  color: #d6d6d6;
+  line-height: 1.4;
+}
+.f-seals,
+.f-chart {
+  flex: 1;
+  min-height: 0;
+  margin: 1.2em 1.2em 0.9em;
+}
+.f-seals {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  align-content: center;
+  justify-items: center;
+  gap: 0.5em 0;
+  color: #19c2e6;
+}
+.f-seals svg {
+  width: 24px;
+  height: 24px;
+}
+.f-chart {
+  fill: none;
+  stroke-linecap: round;
+}
+.f-chart text {
+  fill: #d6d6d6;
+  font-size: 15px;
+  font-weight: 600;
+}
+.f-status img {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  object-fit: cover;
+  object-position: top;
+}
+.f-status > div {
+  padding: 0.75em 1.2em 0.9em;
+  line-height: 1.35;
+}
 .f-status b {
-  font-weight: 750;
+  display: block;
+  font-weight: 700;
 }
 .f-status span {
-  text-align: right;
+  color: #d6d6d6;
+}
+.f-status span::before {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 7px;
+  border-radius: 9px;
+  background: #19c2e6;
+  box-shadow: inset 0 0 0 2px #19c2e6;
+}
+.f-status span[data-building]::before {
+  background: none;
 }
 
 /* From the brand guidelines on, the window itself follows them. */
@@ -519,22 +566,14 @@
     background-color 0.3s ease,
     color 0.3s ease;
 }
-.f-lines {
+.f-flow {
   position: absolute;
   z-index: 3;
   inset: 0;
   width: 100%;
   height: 100%;
   fill: none;
-  stroke: #6b3fd6;
-  stroke-width: 5;
-}
-.f-lines g {
-  translate: 150px 0;
-  opacity: 0.32;
-}
-.f-lines g[data-lit] {
-  opacity: 1;
+  stroke-linecap: round;
 }
 .f-live {
   position: absolute;
@@ -557,225 +596,90 @@
   z-index: 5;
 }
 
-/* The bookshelf */
-.f-books {
+/* The W and the V, cut from one block for each class */
+.f-piece {
   position: absolute;
-  inset: 0;
-}
-.f-board {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 8px;
-  background: #7d0308;
-}
-.f-book {
-  --book: #fff;
-  --ink: #17171a;
-  position: absolute;
-  left: 0;
-  top: 0;
-  transform-origin: 0 100%;
-  text-decoration: none;
-  cursor: default;
-}
-a.f-book {
-  cursor: pointer;
-}
-.f-turn {
-  position: absolute;
-  inset: 0;
-  transform-origin: 100% 50%;
-  transform-style: preserve-3d;
-  transform: perspective(1700px) rotateY(0deg);
-  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-.f-book[data-group="1"] {
-  --book: #17171a;
-  --ink: #fff;
-}
-.f-book[data-group="2"] {
-  --book: #8f060b;
-  --ink: #fff;
-}
-.f-book[data-group="3"] {
-  --book: #f3dcb5;
-}
-.f-book span {
-  position: absolute;
-  inset: 0;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
-  padding: 1.1em 0;
-  writing-mode: vertical-rl;
-  white-space: nowrap;
-  border-radius: 4px;
-  background: linear-gradient(90deg, #0002, #0000 22% 78%, #0003), var(--book);
-  color: var(--ink);
+  text-decoration: none;
+}
+.f-piece span {
   font-family: var(--t-head);
   font-stretch: var(--t-stretch);
   font-weight: var(--t-w);
-  line-height: 1;
+  line-height: 1.05;
+  text-wrap: balance;
+  transition: translate 0.2s ease-out;
 }
-.f-cover {
-  position: absolute;
-  left: 100%;
-  top: 0;
-  width: var(--cover);
-  height: 100%;
-  transform-origin: 0 50%;
-  transform: rotateY(90deg);
-  backface-visibility: hidden;
-  container-type: inline-size;
-  display: flex;
-  flex-direction: column;
-  gap: calc(var(--cover) * 0.05);
-  padding: calc(var(--cover) * 0.08);
-  box-sizing: border-box;
-  border-radius: 3px 10px 10px 3px;
-  overflow: hidden;
-  background: linear-gradient(90deg, #0003, #0000 5%), var(--book);
-  color: var(--ink);
+.f-piece i {
+  font-style: normal;
+  white-space: nowrap;
+}
+.f-piece svg {
+  display: inline;
+  width: 0.9em;
+  height: 0.9em;
+  vertical-align: -0.1em;
 }
 @media (hover: hover) {
-  .f-book:hover {
-    z-index: 5;
+  a.f-piece:hover span {
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+    translate: 4px 0;
   }
-  .f-book:hover .f-turn {
-    transform: perspective(1700px) translateX(var(--shift)) rotateY(-68deg);
-  }
-}
-.f-cover h3 {
-  font-family: var(--t-head);
-  font-stretch: var(--t-stretch);
-  font-weight: var(--t-w);
-  font-size: 13.5cqw;
-  line-height: 0.95;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
-}
-.f-cover p {
-  font-size: 5cqw;
-  font-weight: 650;
-}
-.f-cover > :nth-child(2) {
-  flex: 1;
-  min-height: 0;
-}
-.f-set .f-screen {
-  width: 118%;
-  object-fit: cover;
-  object-position: 0 0;
-  border-radius: 10px;
-}
-.f-bars {
-  display: flex;
-  align-items: flex-end;
-  gap: 1cqw;
-}
-.f-bars i {
-  flex: 1;
-  background: #ffffff70;
-}
-.f-bars i[data-after] {
-  background: #8cbcf0;
-}
-.f-links {
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-evenly;
-  font-size: 7cqw;
-  font-weight: 700;
-}
-.f-links dd {
-  margin: 2.5cqw 0 0;
-  height: 1.4cqw;
-  border-radius: 9px;
-  background: currentColor;
-}
-.f-links b {
-  font-weight: 500;
-}
-.f-map {
-  position: relative;
-}
-.f-map i {
-  position: absolute;
-  inset: 0 -5cqw;
-  background: #17171a;
-  mask: center / contain no-repeat;
-}
-.f-map [data-group="neither"] {
-  mask-image: url(/images/counties/neither.svg);
-  background: #fff3d4;
-}
-.f-map [data-group="vote"] {
-  mask-image: url(/images/counties/vote.svg);
-  background: #2c5fc4;
-}
-.f-map [data-group="give"] {
-  mask-image: url(/images/counties/give.svg);
-  background: #c5050c;
-}
-.f-map [data-group="both"] {
-  mask-image: url(/images/counties/both.svg);
-}
-.f-cover svg {
-  width: 100%;
-  fill: #f7e6d0;
-  stroke: #f7e6d060;
-  stroke-width: 3;
-}
-.f-cover svg path {
-  fill: none;
-}
-.f-cover svg circle {
-  stroke: none;
-}
-.f-cover svg [data-marked] {
-  stroke: #e0303c;
-  stroke-width: 6;
-}
-.f-cover svg circle[data-marked] {
-  fill: #e0303c;
 }
 .f-subjects span {
   position: absolute;
   left: 0;
   top: 0;
+  box-sizing: border-box;
+  padding: 0 6px;
+  text-align: center;
   font-size: 18px;
   font-weight: 700;
+}
+.f-picked {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  font-size: 15px;
+  line-height: 1.35;
+}
+.f-tabs {
+  position: absolute;
+  left: 0;
+}
+.f-tabs button {
+  position: absolute;
+  translate: -50% 0;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 20px;
+  background: none;
+  color: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+  cursor: pointer;
+}
+.f-tabs [aria-pressed="true"] {
+  background: #fff;
+  color: #17171a;
+}
+.f-picked a {
+  color: inherit;
+  font-weight: 700;
+  text-underline-offset: 2px;
 }
 .f-next {
   position: absolute;
   inset: 0;
-  overflow: hidden;
   background: #232d4b;
-  color: #fff;
   clip-path: circle(0);
 }
-.f-next .f-board {
-  background: #121a30;
-}
-.f-next .f-book {
-  --book: #e57200;
-  --ink: #17171a;
-  transform-origin: 0 100%;
-}
-.f-next [data-new="1"] {
-  --book: #fff;
-}
-.f-next [data-new="2"] {
-  --book: #8fc1ea;
-}
-.f-next .f-book span {
-  white-space: normal;
-  padding: 1em 0;
-}
 
-/* Links to the projects, each with its book's color */
+/* Links to the projects, each with its block's color */
 .f-projects {
   display: flex;
   flex-wrap: wrap;
@@ -800,7 +704,7 @@ a.f-book {
   color: inherit;
 }
 
-/* The first scene has the whole shelf under it. */
+/* The first scene has the W under it. */
 .f-education .f-words section:first-child {
   top: clamp(28px, 6vh, 64px);
   bottom: auto;
@@ -819,6 +723,17 @@ a.f-book {
 }
 
 @media (max-width: 848px) {
+  .f-blocks .f-piece {
+    transition: filter 0.2s ease;
+  }
+  .f-blocks:not([data-moving])[data-picked="0"] .f-piece:not([data-stroke="0"]),
+  .f-blocks:not([data-moving])[data-picked="1"] .f-piece:not([data-stroke="1"]),
+  .f-blocks:not([data-moving])[data-picked="2"] .f-piece:not([data-stroke="2"]),
+  .f-blocks:not([data-moving])[data-picked="3"]
+    .f-piece:not([data-stroke="3"]) {
+    filter: opacity(0.45);
+  }
+
   .f-words section,
   .f-songs .f-words section,
   .f-education .f-words section:first-child {
@@ -842,7 +757,7 @@ a.f-book {
   .f-neon .f-words section:nth-child(n + 7) {
     width: auto;
   }
-  .f-lines {
+  .f-flow {
     top: 36%;
     height: 64%;
     mask-image: linear-gradient(transparent, #000 34%);
@@ -885,17 +800,78 @@ a.f-book {
   .f-phone {
     border-radius: 16px;
   }
-  .f-panel > div {
-    padding: 0 1.1em;
+  .f-new span {
+    height: auto;
+    min-height: 24px;
+    padding: 2px 6px;
+    font-size: 11.5px;
+    letter-spacing: -0.02em;
+  }
+  .f-page {
+    gap: 6px;
+    padding: 0 8px;
+  }
+  .f-page svg {
+    width: 15px;
+  }
+  .f-stage.f-education .f-hint {
+    display: none;
+  }
+  .f-panel > div,
+  .f-status {
+    flex-direction: row;
+    align-items: center;
+  }
+  .f-panel > div:first-child {
+    font-size: 1.2em;
+  }
+  .f-panel > div > img {
+    flex: none;
+    width: 38%;
+    height: 100%;
+  }
+  .f-panel > div > div:last-child {
+    flex: 1;
+    padding: 0 0.9em 0 0.5em;
+  }
+  .f-panel > div:last-child {
+    flex-direction: row-reverse;
+  }
+  .f-panel > div:last-child > div:last-child {
+    padding: 0 0 0 1.1em;
   }
   .f-panel b {
-    font-size: 1.35em;
-  }
-  .f-panel p {
-    font-size: 1.05em;
+    font-size: 1.3em;
   }
   .f-panel > div:last-child b {
-    font-size: 1.8em;
+    font-size: 1.6em;
+    margin-bottom: 0.15em;
+  }
+  .f-panel p {
+    line-height: 1.3;
+  }
+  .f-seals,
+  .f-chart {
+    flex: none;
+    width: 40%;
+    height: 84%;
+    margin: 0 0.8em 0 0;
+  }
+  .f-seals {
+    gap: 2px 0;
+  }
+  .f-seals svg {
+    width: 15px;
+    height: 15px;
+  }
+  .f-status img {
+    flex: none;
+    width: 22%;
+    height: 100%;
+  }
+  .f-status > div {
+    padding: 0 0.9em;
+    line-height: 1.25;
   }
   .f-job {
     padding: 12px;
@@ -916,8 +892,32 @@ a.f-book {
   }
 }
 
-/* A small phone has no room for the list, and the books are links too. */
+/* A small phone has no room for the list, and the classes under the W are links too. */
+@media (min-width: 849px) and (max-width: 1150px) {
+  .f-page {
+    gap: 4px;
+    padding: 0 6px;
+    font-size: 11.5px !important;
+  }
+  .f-page svg {
+    width: 13px;
+  }
+  .f-seals svg {
+    width: 18px;
+    height: 18px;
+  }
+}
 @media (max-width: 848px) and (max-height: 760px) {
+  .f-coder .f-text {
+    font-size: 15px;
+  }
+  .f-panel p {
+    font-size: 12px;
+    line-height: 1.15;
+  }
+  .f-panel > div:last-child b {
+    font-size: 1.35em;
+  }
   .f-education .f-projects:not(:focus-within) {
     position: absolute;
     width: 1px;
@@ -928,15 +928,7 @@ a.f-book {
   }
 }
 
-/* Nor for the old wording, which the panels show before they turn. */
-@media (max-width: 848px) and (max-height: 760px) {
-  .f-panel small {
-    display: none;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .f-every .f-tiles,
   .f-hint svg {
     animation: none;
   }

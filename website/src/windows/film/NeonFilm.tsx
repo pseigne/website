@@ -3,53 +3,131 @@
 // the facts behind them. Then the brand's rules take over the whole window, and the
 // live pages glide through it.
 import { useRef, type RefObject } from "react";
+import {
+  Award,
+  House,
+  Mail,
+  Newspaper,
+  Play,
+  ScrollText,
+  Users,
+} from "lucide-react";
 import { clamp, mix, place, seg, useDraw, type Draw } from "./engine";
+import NeonBackground from "./NeonBackground";
 
 const AT = "/projects/neon-ai/";
 /** The four products in the old headline. */
 const LISTED = ["AI Teams", "Enterprise Agents", "AI Companions", "Avatars"];
-const OLD_PAGES = ["Home", "About", "Demos", "News", "Patents", "Contact"];
-/** The two menus that are new, and the pages in them. */
+const OLD_PAGES = [
+  ["Home", House],
+  ["About", Users],
+  ["Demos", Play],
+  ["News", Newspaper],
+  ["Patents", ScrollText],
+  ["Contact", Mail],
+] as const;
+/** The two menus that are new, with each page's picture from the site's own menu. */
 const MENUS = [
-  ["Platform", "Private AI", "CCAI", "BrainForge"],
-  [
-    "Solutions",
-    "Advising and planning",
-    "Custom AI experts",
-    "Document review",
-    "Code personalization",
-  ],
+  {
+    menu: "Platform",
+    pages: [
+      ["CCAI", "ccai"],
+      ["BrainForge", "brainforge"],
+      ["Private AI", "private-ai"],
+    ],
+  },
+  {
+    menu: "Solutions",
+    pages: [
+      ["Advising and planning", "advising"],
+      ["Custom AI experts", "experts"],
+      ["Document review", "review"],
+      ["Code personalization", "code"],
+    ],
+  },
 ];
-/** Each panel: what the old site said, what the new one says, and a fact beside it.
- *  All of it is wording from the two sites. */
+/** Each panel: what the old site said, what the new one says and its picture there, and a
+ *  fact with a small chart of it. All of it is wording from the two sites. */
 const PANELS = [
   {
     old: "Create AI Personas with BrainForge",
     verb: "Forge",
-    text: "BrainForge turns your documents, code and conversations into private expert models.",
+    art: "forge",
+    text: "BrainForge turns your documents into private expert models.",
     fact: "17",
-    means: "granted patents in conversational AI",
+    means: "granted patents",
+    Chart: Patents,
   },
   {
     old: "CCAI, Collaborative Conversational Artificial Intelligence",
     verb: "Convene",
-    text: "CCAI seats several experts in one conversation, and you if you want a seat.",
+    art: "convene",
+    text: "CCAI seats several experts in one conversation.",
     fact: "2000",
-    means: "the year Neon was founded, in Bellevue, Washington",
+    means: "the year Neon was founded",
+    Chart: Years,
   },
   {
     old: "Local Bare-Metal, Unlimited Runs",
     verb: "Own",
+    art: "own",
     text: "It runs on your workstation, rack or private cloud.",
     fact: "$0",
     means: "in per-token fees on your own hardware",
+    Chart: Fees,
   },
 ];
 const STATUS = [
-  ["Advising and planning", "Live at CU Boulder"],
-  ["Coder Cards", "Free and public"],
-  ["Code personalization", "In development"],
+  ["Advising and planning", "Live at CU Boulder", `${AT}art/advising.webp`],
+  ["Coder Cards", "Free and public", "/images/coder-cards/card-v2.webp"],
+  ["Code personalization", "In development", `${AT}art/code.webp`],
 ];
+/** One seal for each patent. */
+function Patents() {
+  return (
+    <div className="f-seals">
+      {Array.from({ length: 17 }, (_, i) => (
+        <Award key={i} />
+      ))}
+    </div>
+  );
+}
+/** A mark for every year from 2000 to 2026. */
+function Years() {
+  return (
+    <svg viewBox="0 0 200 84" className="f-chart">
+      {Array.from({ length: 27 }, (_, i) => (
+        <path
+          key={i}
+          d={`M${10 + i * 6.92} 58v${i % 26 ? -14 : -36}`}
+          stroke={i % 26 ? "#6b3fd6" : "#19c2e6"}
+          strokeWidth={i % 26 ? 2.5 : 4}
+        />
+      ))}
+      <text x="8" y="78">
+        2000
+      </text>
+      <text x="192" y="78" textAnchor="end">
+        2026
+      </text>
+    </svg>
+  );
+}
+/** A fee for every question climbs. Your own hardware does not. */
+function Fees() {
+  return (
+    <svg viewBox="0 0 200 84" className="f-chart">
+      <path d="M10 68C80 66 140 46 190 12" stroke="#d92d48" strokeWidth="4" />
+      <path d="M10 74H190" stroke="#19c2e6" strokeWidth="4" />
+      <text x="10" y="20">
+        Pay per token
+      </text>
+      <text x="190" y="66" textAnchor="end">
+        Neon
+      </text>
+    </svg>
+  );
+}
 /** The brand's colors, and the one job each has. */
 const JOBS = [
   ["#6b3fd6", "Purple", "something to press"],
@@ -82,21 +160,6 @@ const SEATS = [
   [2, 2],
 ];
 const PAGE = 1.6;
-/** Lines like the ones on the site, and the ring some of them end in. */
-const LINES = [
-  "M620 -20C760 90 900 150 1460 150",
-  "M560 -20C740 150 860 260 1460 262",
-  "M500 20C700 160 800 330 1090 360",
-  "M440 60C660 210 780 470 1460 480",
-  "M400 150C620 280 760 590 1000 640",
-  "M360 260C580 380 760 690 1460 700",
-  "M320 380C560 500 720 820 1460 815",
-];
-const RINGS: Record<number, [number, number]> = {
-  2: [1107, 364],
-  4: [1017, 645],
-};
-
 export default function NeonFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
   const first = useRef<HTMLDivElement>(null);
   const update = useRef<HTMLImageElement>(null);
@@ -149,46 +212,67 @@ export default function NeonFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
     const gap = spot.wide ? 12 : 7;
     const font = spot.wide ? clamp(aw / 42, 13, 19) : 13;
 
-    // Pages: the ones the site had, then two menus of new ones
+    // Pages: the ones the site had, then two menus of new ones with their pictures
     const across = spot.wide ? 6 : 3;
     const pw = (aw - gap * (across - 1)) / across;
-    const ph = spot.wide ? ah * 0.27 : ah * 0.17;
-    const under = (ph + gap) * (6 / across) + gap;
+    const ph = spot.wide ? 58 : 32;
     const clear = seg(p, 2.05, 2.5);
+    const name = spot.wide ? 40 : 24;
+    const title = spot.wide ? 38 : 0;
+    // The pictures are as large as the height that is left allows.
+    let top = (ph + gap) * (6 / across);
+    const room = ah - top - (title + name) * 2 - gap;
+    const wants = MENUS.map(
+      ({ pages: { length: n } }, m) =>
+        ((aw - gap * (n - 1)) / n) * (m ? 392 / 459 : 385 / 620),
+    );
+    const fit = Math.min(1, room / (wants[0] + wants[1]));
+    const above = spot.wide ? (room - (wants[0] + wants[1]) * fit) / 2 : 0;
+    top += above;
     [...pages.current!.children].forEach((child, i) => {
       const t = seg(p, 1.28 + i * 0.05, 1.62 + i * 0.05);
       const element = child as HTMLElement;
-      element.style.fontSize = `${font}px`;
+      element.style.fontSize = `${Math.min(font, 15)}px`;
       lay(
         element,
         (i % across) * (pw + gap),
-        Math.floor(i / across) * (ph + gap),
+        above + Math.floor(i / across) * (ph + gap),
         pw,
         ph,
         `translate3d(0, ${-clear * h * 0.7}px, ${(1 - t) * -500}px) rotateX(${(1 - t) * 60}deg)`,
         t * (1 - clear),
       );
     });
-    const mw = (aw - gap) / 2;
-    const rows = MENUS[1].length;
-    const mh = (ah - under - gap * (rows - 1)) / rows;
-    [...menus.current!.children].forEach((menu, m) =>
-      [...menu.children].forEach((child, i) => {
-        const wait = 1.36 + i * 0.06 + m * 0.05;
+    [...menus.current!.children].forEach((menu, m) => {
+      const [head, ...cards] = [...menu.children] as HTMLElement[];
+      const each = (aw - gap * (cards.length - 1)) / cards.length;
+      const tall = wants[m] * fit + (m && !spot.wide ? 36 : name);
+      const show = (element: HTMLElement, wait: number, ...at: number[]) => {
         const t = seg(p, wait, wait + 0.24);
-        const element = child as HTMLElement;
-        element.style.fontSize = `${font}px`;
+        element.style.fontSize = `${Math.min(font, 16)}px`;
         lay(
           element,
-          m * (mw + gap),
-          under + i * (mh + gap),
-          mw,
-          mh,
-          `translate3d(${(1 - t) * (m ? 1 : -1) * 60}px, ${(1 - t) * -mh + clear * h * 0.8}px, 0) rotateX(${(1 - t) * -80}deg)`,
-          clamp(t * 2) * (1 - clear),
+          at[0],
+          at[1],
+          at[2],
+          at[3],
+          `translate3d(${(1 - t) * (m ? 1 : -1) * 60}px, ${(1 - t) * 60 + clear * h * 0.8}px, 0) scale(${mix(0.86, 1, t)})`,
+          clamp(t * 2) * (1 - clear) * (at[3] ? 1 : 0),
         );
-      }),
-    );
+      };
+      show(head, 1.36 + m * 0.14, 0, top, aw, title);
+      cards.forEach((element, i) =>
+        show(
+          element,
+          1.42 + m * 0.14 + i * 0.05,
+          i * (each + gap),
+          top + title,
+          each,
+          tall,
+        ),
+      );
+      top += title + tall + gap;
+    });
 
     const enter = seg(open, 0, 1);
     const flat = seg(p, 0, 0.9);
@@ -200,7 +284,7 @@ export default function NeonFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
       first.current!,
       width,
       tall,
-      `translate3d(${shrink * (pw / 2 - aw / 2)}px, ${shrink * (ph / 2 - ah / 2)}px, 0) rotateY(${mix(mix(-50, -20, enter), 0, flat)}deg) rotateX(${mix(8, 0, flat)}deg) scale(${mix(1, small, shrink)})`,
+      `translate3d(${shrink * (pw / 2 - aw / 2)}px, ${shrink * (above + ph / 2 - ah / 2)}px, 0) rotateY(${mix(mix(-50, -20, enter), 0, flat)}deg) rotateX(${mix(8, 0, flat)}deg) scale(${mix(1, small, shrink)})`,
       1 - seg(p, 1.5, 1.68),
     );
     // A diagonal edge, like the before and after tile
@@ -222,11 +306,20 @@ export default function NeonFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
       );
     });
 
-    // Three panels turn twice: old words, new words, facts. They leave for the rules.
+    // Three panels turn twice: old words, new words with their picture, facts. They sit
+    // side by side like the cards on the site, or in rows on a phone.
     const facts = seg(p, 3.1, 3.75);
     const gone = seg(p, 4.05, 4.6);
-    const tallest = (ah - gap * 2) / 3;
-    const each = mix(tallest, ah * 0.19, facts);
+    const col = (aw - gap * 2) / 3;
+    const tallest = spot.wide
+      ? Math.min(ah * 0.86, col * 1.62)
+      : (ah - gap * 2) / 3;
+    const short = spot.wide ? Math.min(ah * 0.5, 300) : ah * 0.19;
+    const each = mix(tallest, short, facts);
+    const lower = spot.wide ? Math.min(ah * 0.42, 250) : 0;
+    const from = spot.wide
+      ? mix((ah - tallest) / 2, (ah - short - lower - gap) / 2, facts)
+      : 0;
     [...panels.current!.children].forEach((child, i) => {
       const come = seg(p, 2.12 + i * 0.06, 2.45 + i * 0.06);
       const one = seg(p, 2.55 + i * 0.08, 2.8 + i * 0.08);
@@ -235,13 +328,14 @@ export default function NeonFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
       const face = (one < 0.5 ? 0 : 1) + (two < 0.5 ? 0 : 1);
       const element = child as HTMLElement;
       element.style.fontSize = `${font}px`;
+      const angle = turn < 0.5 ? turn * 180 : turn * 180 - 180;
       lay(
         element,
-        0,
-        i * (each + gap),
-        aw,
+        spot.wide ? i * (col + gap) : 0,
+        spot.wide ? from : i * (each + gap),
+        spot.wide ? col : aw,
         each,
-        `translate3d(${gone * w * 0.7}px, ${(1 - come) * h}px, ${Math.sin(Math.PI * turn) * 90}px) rotateX(${turn < 0.5 ? turn * 180 : turn * 180 - 180}deg)`,
+        `translate3d(${gone * w * 0.7}px, ${(1 - come) * h}px, ${Math.sin(Math.PI * turn) * 90}px) ${spot.wide ? "rotateY" : "rotateX"}(${angle}deg)`,
         clamp(come * 3) * (1 - gone),
       );
       [...element.children].forEach((side, n) => {
@@ -249,18 +343,18 @@ export default function NeonFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
           n === face && come > 0 && gone < 1 ? "visible" : "hidden";
       });
     });
-    const from = ah * 0.57 + gap * 3;
-    const line = (ah - from - gap * 2) / 3;
+    const under = ah * 0.57 + gap * 3;
+    const line = (ah - under - gap * 2) / 3;
     [...status.current!.children].forEach((child, i) => {
       const t = seg(p, 3.5 + i * 0.08, 3.76 + i * 0.08);
       const element = child as HTMLElement;
       element.style.fontSize = `${font}px`;
       lay(
         element,
-        0,
-        from + i * (line + gap),
-        aw,
-        line,
+        spot.wide ? i * (col + gap) : 0,
+        spot.wide ? from + short + gap : under + i * (line + gap),
+        spot.wide ? col : aw,
+        spot.wide ? lower : line,
         `translate3d(${gone * w * 0.7}px, ${(1 - t) * 90}px, 0)`,
         t * (1 - gone),
       );
@@ -336,20 +430,22 @@ export default function NeonFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
       );
     });
 
-    [...lines.current!.children].forEach((child, i) => {
-      const t = seg(p, 5.3 + i * 0.04, 5.8 + i * 0.04);
-      const element = child as SVGGElement;
-      const path = element.firstElementChild as SVGPathElement;
+    // The site's own background draws itself in.
+    const [, marks, flow] = lines.current!.children;
+    lines.current!.style.visibility = p > 5.2 ? "visible" : "hidden";
+    (marks as SVGGElement).style.opacity = String(seg(p, 5.45, 5.9));
+    [...flow.children].forEach((child, i) => {
+      const t = seg(p, 5.24 + i * 0.02, 5.7 + i * 0.02);
+      const [path, ring] = child.children as unknown as SVGElement[];
       path.style.strokeDashoffset = String(1 - t);
-      element.style.visibility = t > 0 ? "visible" : "hidden";
-      const ring = element.children[1] as SVGCircleElement | undefined;
+      path.style.opacity = t > 0 ? "1" : "0";
       if (ring) ring.style.opacity = String(clamp((t - 0.9) * 10));
     });
 
     // The live pages. The headline fills the window, then the page backs off and
     // scrolls, then every page lines up in rows, then the homepage comes forward.
-    const page = spot.wide ? Math.min(w * 0.55, h * 1.14) : w * 0.9;
-    const middle = spot.wide ? w * 0.71 : w / 2;
+    const page = spot.wide ? Math.min(w * 0.53, h * 1.14) : w * 0.9;
+    const middle = spot.wide ? w * 0.69 : w / 2;
     const level = spot.wide ? h / 2 : h * 0.71;
     const near = seg(p, 5.42, 5.96);
     const scroll = seg(p, 6.06, 6.46);
@@ -406,49 +502,55 @@ export default function NeonFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
         ))}
       </div>
       <div ref={pages}>
-        {OLD_PAGES.map((name) => (
+        {OLD_PAGES.map(([name, Icon]) => (
           <div key={name} className="f-prop f-page">
+            <Icon size={18} />
             {name}
           </div>
         ))}
       </div>
       <div ref={menus}>
-        {MENUS.map(([menu, ...rest]) => (
+        {MENUS.map(({ menu, pages }) => (
           <div key={menu}>
-            <div className="f-prop f-page" data-new="menu">
-              {menu}
-            </div>
-            {rest.map((name) => (
-              <div key={name} className="f-prop f-page" data-new="page">
-                {name}
+            <div className="f-prop f-menu">{menu}</div>
+            {pages.map(([name, art]) => (
+              <div key={name} className="f-prop f-new">
+                <img src={`${AT}art/${art}.webp`} alt="" />
+                <span>{name}</span>
               </div>
             ))}
           </div>
         ))}
       </div>
       <div ref={panels}>
-        {PANELS.map(({ old, verb, text, fact, means }) => (
+        {PANELS.map(({ old, verb, art, text, fact, means, Chart }) => (
           <div key={verb} className="f-prop f-panel">
-            <div>{old}</div>
+            <div>“{old}”</div>
             <div>
-              <b>{verb}</b>
-              <p>
-                {text}
-                <small>Before: “{old}”</small>
-              </p>
+              <img src={`${AT}art/${art}.webp`} alt="" />
+              <div>
+                <b>{verb}</b>
+                <p>{text}</p>
+              </div>
             </div>
             <div>
-              <b>{fact}</b>
-              <p>{means}</p>
+              <Chart />
+              <div>
+                <b>{fact}</b>
+                <p>{means}</p>
+              </div>
             </div>
           </div>
         ))}
       </div>
       <div ref={status}>
-        {STATUS.map(([name, state]) => (
+        {STATUS.map(([name, state, picture], i) => (
           <div key={name} className="f-prop f-status">
-            <b>{name}</b>
-            <span>{state}</span>
+            <img src={picture} alt="" />
+            <div>
+              <b>{name}</b>
+              <span data-building={i === 2 || undefined}>{state}</span>
+            </div>
           </div>
         ))}
       </div>
@@ -469,19 +571,7 @@ export default function NeonFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
         <span>Unbounded</span>
       </div>
       <div ref={night} className="f-block f-night" />
-      <svg
-        ref={lines}
-        className="f-lines"
-        viewBox="0 0 1440 800"
-        preserveAspectRatio="xMidYMid slice"
-      >
-        {LINES.map((d, i) => (
-          <g key={d} data-lit={i in RINGS || undefined}>
-            <path d={d} pathLength={1} strokeDasharray={1} />
-            {RINGS[i] && <circle cx={RINGS[i][0]} cy={RINGS[i][1]} r={17} />}
-          </g>
-        ))}
-      </svg>
+      <NeonBackground ref={lines} />
       <div ref={live} className="f-live">
         {LIVE.map((name) => (
           <img key={name} src={`${AT}live/${name}.webp`} alt="" />

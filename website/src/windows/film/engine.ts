@@ -14,6 +14,8 @@ export type Frame = {
 };
 /** Return true to be drawn again on the next frame, scroll or no scroll. */
 export type Draw = (frame: Frame) => boolean | void;
+/** Seconds a picture is on its own before the words of a scene marked `beat` come in. */
+export const BEAT = 1.3;
 /** Each scene's length, in window heights. */
 export const SCENE = 1.2;
 

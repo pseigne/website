@@ -1,22 +1,18 @@
-// Every Wisconsin class is a book on a shelf, then a new shelf starts at Virginia.
-// A book in color turns to show the project it became.
-import {
-  useRef,
-  type CSSProperties,
-  type ReactNode,
-  type RefObject,
-} from "react";
+// Every Wisconsin class is a block in a W, with one stroke for each subject. Scrolling
+// drops the second half of the W, and the half that is left becomes the V for Virginia.
+import { useRef, useState, type RefObject } from "react";
 import { Link } from "react-router-dom";
-import { SECONDS } from "../../data/songs";
+import { ArrowUpRight } from "lucide-react";
 import { CLASS_PROJECTS, uva, wisconsin } from "../content";
-import { BOOK_COLORS } from "./scenes";
-import { seg, useDraw, type Draw } from "./engine";
+import { BLOCK_COLORS } from "./scenes";
+import { mix, seg, useDraw, type Draw } from "./engine";
 
-/** Spine-sized names, in the order of data/coursework.ts. */
-const SHELF: { group: string; books: string[] }[] = [
+/** Short class names, in the order of data/coursework.ts. */
+const SUBJECTS: { group: string; short: string; names: string[] }[] = [
   {
     group: "Computer science",
-    books: [
+    short: "CS",
+    names: [
       "Programming I",
       "Programming II",
       "Programming III",
@@ -27,7 +23,8 @@ const SHELF: { group: string; books: string[] }[] = [
   },
   {
     group: "Economics and data",
-    books: [
+    short: "Econ",
+    names: [
       "Micro & Macroeconomics",
       "Intermediate Micro & Macro",
       "Statistics in Economics",
@@ -38,10 +35,15 @@ const SHELF: { group: string; books: string[] }[] = [
       "Digital Globe: GIS",
     ],
   },
-  { group: "Math", books: ["Calculus I & II", "Linear Algebra"] },
+  {
+    group: "Math",
+    short: "Math",
+    names: ["Calculus I & II", "Linear Algebra"],
+  },
   {
     group: "History",
-    books: [
+    short: "History",
+    names: [
       "Weimar & the Rise of Nazism",
       "Western Christianity",
       "First World War",
@@ -51,258 +53,300 @@ const SHELF: { group: string; books: string[] }[] = [
   },
 ];
 const CLASSES = wisconsin.groups.flatMap((group) => group.courses);
-const BOOKS = SHELF.flatMap(({ books }, group) =>
-  books.map((name) => ({ name, group })),
-).map((book, i) => ({
-  ...book,
-  /** Which project this class became, or -1. */
-  made: CLASS_PROJECTS.findIndex(({ course }) => course === CLASSES[i]),
-  thick: 1 + (((i * 5) % 7) / 7) * 0.45,
-  tall: 0.86 + (((i * 3) % 5) / 5) * 0.17,
-}));
-
-const Bars = () => (
-  <div className="f-bars">
-    {SECONDS.map((s, i) => (
-      <i
-        key={i}
-        style={{ height: `${(s / 250.4) * 100}%` }}
-        data-after={i > 14 || undefined}
-      />
-    ))}
-  </div>
-);
-/** Four generations. One ancestor marks everyone after them. */
-const Family = () => {
-  const rows = [8, 4, 2, 1];
-  const x = (row: number, i: number) => ((i + 0.5) / rows[row]) * 320;
-  const y = (row: number) => 24 + row * 78;
-  const marked = (row: number, i: number) => i === [5, 2, 1, 0][row];
-  return (
-    <svg viewBox="0 0 320 282">
-      {rows
-        .slice(0, 3)
-        .flatMap((n, row) =>
-          Array.from({ length: n }, (_, i) => (
-            <path
-              key={`${row} ${i}`}
-              d={`M${x(row, i)} ${y(row)}V${y(row) + 39}H${x(row + 1, i >> 1)}V${y(row + 1)}`}
-              data-marked={marked(row, i) || undefined}
-            />
-          )).sort((a, b) =>
-            a.props["data-marked"] ? 1 : b.props["data-marked"] ? -1 : 0,
-          ),
-        )}
-      {rows.flatMap((n, row) =>
-        Array.from({ length: n }, (_, i) => (
-          <circle
-            key={`${row} ${i}`}
-            cx={x(row, i)}
-            cy={y(row)}
-            r={12 + row * 3}
-            data-marked={marked(row, i) || undefined}
-          />
-        )),
-      )}
-    </svg>
-  );
-};
-/** One cover per project, in the order of the classes. */
-const COVERS: { name: string; ink: string; art: ReactNode }[] = [
-  {
-    name: "Syllabus Analyzer",
-    ink: "#fff",
-    art: <img className="f-screen" src="/images/syllabus.webp" alt="" />,
-  },
-  { name: "35 Seconds Shorter", ink: "#fff", art: <Bars /> },
-  {
-    name: "Who Gets Faster?",
-    ink: "#17171a",
-    art: (
-      <dl className="f-links">
-        {["Temperature", "Altitude", "Selectivity"].map((factor) => (
-          <div key={factor}>
-            <dt>{factor}</dt>
-            <dd />
-          </div>
-        ))}
-        <b>Almost no link</b>
-      </dl>
-    ),
-  },
-  {
-    name: "Beyond the Ballot Box",
-    ink: "#17171a",
-    art: (
-      <div className="f-map">
-        {["neither", "vote", "give", "both"].map((group) => (
-          <i key={group} data-group={group} />
-        ))}
-      </div>
-    ),
-  },
-  {
-    name: "A Heresy of Blood",
-    ink: "#f7e6d0",
-    art: <Family />,
-  },
+/** The color of each stroke, and of the text on it. */
+const PAINT = [
+  ["#ffffff", "#17171a"],
+  ["#17171a", "#ffffff"],
+  ["#8a0509", "#ffffff"],
+  ["#f3dcb5", "#17171a"],
 ];
-const paint = (color: string, ink: string) =>
-  ({ "--book": color, "--ink": ink }) as CSSProperties;
+const BLOCKS = SUBJECTS.flatMap(({ names }, stroke) =>
+  names.map((name, row) => ({ name, stroke, row, of: names.length })),
+).map((block, i) => {
+  const made = CLASS_PROJECTS.find(({ course }) => course === CLASSES[i]);
+  const color = made && BLOCK_COLORS[made.project.slug];
+  return {
+    ...block,
+    slug: made?.project.slug,
+    color: color?.[0] ?? PAINT[block.stroke][0],
+    ink: color?.[1] ?? PAINT[block.stroke][1],
+  };
+});
+/** Virginia's four, down the first stroke of the V and then down the second. */
+const FRESH = ["#e57200", "#ffffff", "#8fc1ea", "#e57200"];
+
+/** One stroke of a letter: where its left edge is at the top and at the bottom. */
+type Stroke = {
+  top: number;
+  bottom: number;
+  band: number;
+  y: number;
+  h: number;
+};
+/** How far a stroke leans, as a share of its width. */
+const LEAN = 0.6;
+/** The strokes of a W, or of a V, which is a W's first two. */
+const letter = (
+  count: number,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+): Stroke[] => {
+  const band = w / (count * (1 + LEAN));
+  const lean = band * LEAN;
+  return Array.from({ length: count }, (_, i) => {
+    const at = x + i * (band + lean);
+    return i % 2
+      ? { top: at + lean, bottom: at, band, y, h }
+      : { top: at, bottom: at + lean, band, y, h };
+  });
+};
+/** Cuts an element to the part of a stroke between two heights, 0 to 1. */
+const cut = (
+  element: HTMLElement,
+  { top, bottom, band, y, h }: Stroke,
+  from: number,
+  to: number,
+  gap: number,
+) => {
+  const a = mix(top, bottom, from);
+  const b = mix(top, bottom, to);
+  const left = Math.min(a, b);
+  const tall = (to - from) * h - gap;
+  element.style.left = `${left}px`;
+  element.style.top = `${y + from * h}px`;
+  element.style.width = `${band + Math.abs(a - b)}px`;
+  element.style.height = `${tall}px`;
+  element.style.clipPath = `polygon(${a - left}px 0, ${a - left + band}px 0, ${b - left + band}px 100%, ${b - left}px 100%)`;
+  element.style.padding = `0 ${Math.abs(a - b) / 2 + band * 0.11}px`;
+  return tall;
+};
+
+/** Sets the name in a block as large as it can be and still fit. */
+const fit = (block: HTMLElement, most: number, tall: number) => {
+  const label = block.firstElementChild as HTMLElement;
+  const room =
+    block.offsetWidth - 2 * parseFloat(getComputedStyle(block).paddingLeft);
+  for (let size = most; size >= 9; size -= 0.5) {
+    label.style.fontSize = `${size}px`;
+    if (label.offsetHeight <= tall && label.offsetWidth <= room + 1) return;
+  }
+};
+
 export default function SchoolFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
-  const shelf = useRef<HTMLDivElement>(null);
+  const blocks = useRef<HTMLDivElement>(null);
   const names = useRef<HTMLDivElement>(null);
   const next = useRef<HTMLDivElement>(null);
-  const boards = useRef<HTMLDivElement>(null);
+  const fresh = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLParagraphElement>(null);
+  const tabs = useRef<HTMLDivElement>(null);
+  /** The window size the names were last fitted to. */
+  const fitted = useRef({ blocks: "", fresh: "" });
+  /** The stroke whose classes a phone lists. */
+  const [picked, setPicked] = useState(1);
 
   useDraw(draws, ({ p, w, h, open }) => {
     const wide = w > 820;
-    const left = wide ? 64 : 16;
-    const room = w - left * 2;
-    // A phone needs two shelves. The second starts partway through economics.
-    const rows = wide
-      ? [[0, 21]]
-      : [
-          [0, 11],
-          [11, 21],
-        ];
-    const line1 = h * (wide ? 0.885 : 0.73);
-    // The books use the room left under the words.
-    const words = shelf
+    const left = wide ? 64 : 20;
+    const room = w - left * 2 - (wide ? 24 : 0);
+    // The W uses the height left under the words.
+    const [words, after] = blocks
       .current!.closest(".f-stage")!
-      .querySelector<HTMLElement>(".f-words section")!;
-    const high = Math.min(
-      h * (wide ? 0.44 : 0.2),
-      line1 - words.offsetTop - words.offsetHeight - 14,
-    );
-    const sink = seg(p, 0.05, 0.7) * h * 0.9;
-    const gap = wide ? 26 : 8;
-    // Virginia's shelf
-    const vx = wide ? w * 0.47 : 16;
-    const vw = wide ? w * 0.53 - 64 : w - 32;
-    const vb = h * (wide ? 0.86 : 0.95);
+      .querySelectorAll<HTMLElement>(".f-words section");
+    const top = words.offsetTop + words.offsetHeight + (wide ? 26 : 14);
+    const floor = wide ? h - 74 : h - 136;
+    const old = letter(4, left, top, room, Math.max(80, floor - top));
+    const vw = wide ? Math.min(w * 0.5, h * 0.92) : w - left * 2;
+    const vy = wide
+      ? h * 0.12
+      : Math.max(h * 0.44, after.offsetTop + after.offsetHeight + 16);
+    const vh = wide ? h * 0.76 : h * 0.96 - vy;
+    const vx = wide ? w * 0.47 + (w * 0.5 - vw) / 2 : left;
+    const made = letter(2, vx, vy, vw, vh);
 
-    (boards.current!.children[1] as HTMLElement).style.visibility = wide
-      ? "hidden"
-      : "visible";
-    rows.forEach(([from, to], row) => {
-      const mine = BOOKS.slice(from, to);
-      const gaps = mine.filter((b, i) => i && b.group !== mine[i - 1].group);
-      const total = mine.reduce((sum, b) => sum + b.thick, 0);
-      const unit = (room - gaps.length * gap) / total;
-      const floor = (row ? h * 0.955 : line1) + sink;
-      const board = boards.current!.children[row] as HTMLElement;
-      board.style.transform = `translate3d(0, ${floor}px, 0)`;
-      board.style.opacity = String(seg(open, 0, 0.3));
-      let x = left;
-      mine.forEach((book, n) => {
-        if (n && book.group !== mine[n - 1].group) x += gap;
-        const i = from + n;
-        const element = shelf.current!.children[i] as HTMLElement;
-        const thick = book.thick * unit;
-        const tall = high * book.tall;
-        const cover = high * 0.72;
-        // Books land one after another when the window opens.
-        const land = 1 - seg(open, (i / 21) * 0.5, (i / 21) * 0.5 + 0.5);
-        element.style.width = `${thick}px`;
-        element.style.height = `${tall}px`;
-        element.style.setProperty("--cover", `${cover}px`);
-        // A book near the edge moves left as it turns, so its cover fits.
-        element.style.setProperty(
-          "--shift",
-          `${Math.min(0, w - 50 - (x + thick + cover * 0.95))}px`,
-        );
-        element.style.fontSize = `${Math.min(thick * 0.5, high / 15.5)}px`;
-        element.style.transform = `translate3d(${x}px, ${floor - land * h * 0.7 - tall}px, 0) rotateZ(${land * -10}deg)`;
-        element.style.opacity = String(seg(1 - land, 0, 0.4));
-        element.style.pointerEvents = p < 0.05 && !land ? "auto" : "none";
-        x += thick;
-      });
+    const size = `${w} ${h} ${top} ${document.fonts.status}`;
+    const refit = wide && p < 0.03 && fitted.current.blocks !== size;
+    if (refit) fitted.current.blocks = size;
+    const move = seg(p, 0.3, 0.84);
+    const swap = seg(p, 0.8, 0.94);
+    blocks.current!.toggleAttribute("data-moving", p > 0.03);
+    [...blocks.current!.children].forEach((child, i) => {
+      const { stroke, row, of, color } = BLOCKS[i];
+      const element = child as HTMLElement;
+      const down = stroke % 2 === 0;
+      // The W is written stroke by stroke when the window opens.
+      const turn = down ? row / of : 1 - (row + 1) / of;
+      const wait = stroke * 0.17 + turn * 0.17;
+      const land = seg(open, wait, wait + 0.3);
+      const half = stroke < 2;
+      const a = old[stroke];
+      const b = made[stroke % 2];
+      const t = half ? move : 0;
+      const tall = cut(
+        element,
+        {
+          top: mix(a.top, b.top, t),
+          bottom: mix(a.bottom, b.bottom, t),
+          band: mix(a.band, b.band, t),
+          y: mix(a.y, b.y, t),
+          h: mix(a.h, b.h, t),
+        },
+        row / of,
+        (row + 1) / of,
+        // The blocks close up into Virginia's two for each stroke.
+        half && row + 1 !== of / 2 ? mix(4, -1, t) : 4,
+      );
+      const away = half ? 0 : seg(p, 0.04 + i * 0.007, 0.42 + i * 0.007);
+      const slide = (1 - land) * (down ? -1 : 1) * 70;
+      element.style.transform = `translate3d(${away * w * 0.5 + (down ? 1 : -1) * slide * 0.3}px, ${slide + away * away * h * 1.1}px, 0) rotate(${away * (20 + ((i * 13) % 40))}deg)`;
+      element.style.opacity = String(land * (1 - swap));
+      element.style.visibility =
+        away > 0.99 || swap > 0.99 ? "hidden" : "visible";
+      element.style.pointerEvents = p < 0.05 ? "auto" : "none";
+      if (half)
+        element.style.background = `color-mix(in srgb, ${color}, ${FRESH[stroke * 2 + (row < of / 2 ? 0 : 1)]} ${seg(p, 0.35, 0.75) * 100}%)`;
+      const label = element.firstElementChild as HTMLElement;
+      if (refit) fit(element, Math.min(24, a.band * 0.14), tall - 5);
+      label.style.opacity = wide ? String(1 - seg(p, 0.06, 0.26)) : "0";
     });
-    // The subject under each part of the shelf
-    let at = left;
-    const total = BOOKS.reduce((sum, b) => sum + b.thick, 0);
-    const unit = (room - gap * 3) / total;
-    SHELF.forEach((_, group) => {
-      const element = names.current!.children[group] as HTMLElement;
-      element.style.transform = `translate3d(${at}px, ${line1 + 12 + sink}px, 0)`;
-      element.style.opacity = wide ? String(seg(open, 0.6, 1)) : "0";
-      at +=
-        BOOKS.filter((b) => b.group === group).reduce(
-          (sum, b) => sum + b.thick * unit,
-          0,
-        ) + gap;
+    const quiet = 1 - seg(p, 0.03, 0.2);
+    old.forEach(({ bottom, band }, i) => {
+      const element = names.current!.children[i] as HTMLElement;
+      element.style.transform = `translate3d(${bottom}px, ${floor + 10}px, 0)`;
+      element.style.width = `${band}px`;
+      element.style.opacity = wide ? String(seg(open, 0.7, 1) * quiet) : "0";
+    });
+    // A phone names the strokes with buttons, which list a stroke's classes.
+    old.forEach(({ bottom, band }, i) => {
+      const element = tabs.current!.children[i] as HTMLElement;
+      element.style.left = `${bottom + band / 2}px`;
+    });
+    [tabs.current!, list.current!].forEach((element, i) => {
+      element.style.top = `${floor + (i ? 40 : 4)}px`;
+      element.style.opacity = String(seg(open, 0.7, 1) * quiet);
+      element.style.visibility = wide || quiet < 0.01 ? "hidden" : "visible";
     });
 
     // Virginia opens from the bottom corner
-    const wipe = seg(p, 0.05, 0.75);
+    const wipe = seg(p, 0.12, 0.72);
     next.current!.style.clipPath = `circle(${wipe * Math.hypot(w, h) * 1.02}px at 100% 100%)`;
-    const vh = h * (wide ? 0.68 : 0.42);
-    const [line, ...fresh] = [...next.current!.children] as HTMLElement[];
-    line.style.transform = `translate3d(${wide ? vx - 24 : 0}px, ${vb}px, 0)`;
-    fresh.forEach((element, i) => {
-      const t = seg(p, 0.34 + i * 0.09, 0.64 + i * 0.09);
-      const thick = vw * 0.18;
-      const tall = vh * [0.92, 1, 0.86, 0.96][i];
-      const lean = i === 3 ? 9 : 0;
-      element.style.width = `${thick}px`;
-      element.style.height = `${tall}px`;
-      element.style.fontSize = `${Math.min(thick * 0.36, tall / 11.5)}px`;
-      const x = vx + i * thick * 1.02 + (lean ? vh * 0.86 * 0.158 : 0);
-      element.style.transform = `translate3d(${x}px, ${vb - tall - (1 - t) * h}px, 0) rotateZ(${(1 - t) * 14 - lean}deg)`;
+    const refresh = fitted.current.fresh !== size;
+    fitted.current.fresh = size;
+    [...fresh.current!.children].forEach((child, i) => {
+      const element = child as HTMLElement;
+      const stroke = made[i >> 1];
+      const tall = cut(
+        element,
+        stroke,
+        (i % 2) / 2,
+        (i % 2) / 2 + 0.5,
+        i % 2 ? 0 : 4,
+      );
+      element.style.opacity = String(swap);
+      element.style.visibility = swap < 0.01 ? "hidden" : "visible";
+      if (refresh) fit(element, stroke.band * 0.14, tall * 0.8);
     });
   });
 
+  const { names: shown } = SUBJECTS[picked];
+  const start = BLOCKS.findIndex(({ stroke }) => stroke === picked);
   return (
-    <div className="f-set" aria-hidden="true">
-      <div ref={boards}>
-        <div className="f-board" />
-        <div className="f-board" />
-      </div>
-      <div ref={shelf} className="f-books">
-        {BOOKS.map(({ name, group, made }) => {
-          const cover = COVERS[made];
-          if (!cover)
-            return (
-              <div key={name} className="f-book" data-group={group}>
+    <>
+      <div className="f-set" aria-hidden="true">
+        <div ref={next} className="f-next" />
+        <div ref={blocks} data-picked={picked} className="f-blocks">
+          {BLOCKS.map(({ name, stroke, slug, color, ink }) => {
+            const props = {
+              className: "f-piece",
+              style: { background: color, color: ink },
+              "data-stroke": stroke,
+            };
+            return slug ? (
+              <Link
+                key={name}
+                {...props}
+                to={`/projects/${slug}`}
+                state={{ fromPortfolio: true }}
+                tabIndex={-1}
+                onClick={(event) => {
+                  // On a phone the blocks are too small to aim at, so the stroke is picked.
+                  if (innerWidth > 848) return;
+                  event.preventDefault();
+                  setPicked(stroke);
+                }}
+              >
+                <span>
+                  {name.slice(0, name.lastIndexOf(" ") + 1)}
+                  <i>
+                    {name.slice(name.lastIndexOf(" ") + 1)} <ArrowUpRight />
+                  </i>
+                </span>
+              </Link>
+            ) : (
+              <div key={name} {...props} onClick={() => setPicked(stroke)}>
                 <span>{name}</span>
               </div>
             );
-          const { slug } = CLASS_PROJECTS[made].project;
-          return (
-            <Link
-              key={name}
-              className="f-book"
-              to={`/projects/${slug}`}
-              state={{ fromPortfolio: true }}
-              tabIndex={-1}
-              style={paint(BOOK_COLORS[slug], cover.ink)}
+          })}
+        </div>
+        <div ref={fresh}>
+          {uva.groups[0].courses.map((course, i) => (
+            <div
+              key={course.code}
+              className="f-piece"
+              style={{ background: FRESH[i], color: "#17171a" }}
             >
-              <div className="f-turn">
-                <span>{name}</span>
-                <div className="f-cover">
-                  <h3>{cover.name}</h3>
-                  {cover.art}
-                  <p>Pierce Seigne</p>
-                </div>
-              </div>
-            </Link>
+              <span>{course.title.replace(/ I$/, "\u00a0I")}</span>
+            </div>
+          ))}
+        </div>
+        <div ref={names} className="f-subjects">
+          {SUBJECTS.map(({ group }) => (
+            <span key={group}>{group}</span>
+          ))}
+        </div>
+      </div>
+      <div ref={tabs} className="f-tabs">
+        {SUBJECTS.map(({ group, short }, i) => (
+          <button
+            key={group}
+            aria-label={group}
+            aria-pressed={i === picked}
+            onClick={() => setPicked(i)}
+          >
+            {short}
+          </button>
+        ))}
+      </div>
+      <p ref={list} className="f-picked">
+        {shown.map((name, i) => {
+          const { slug } = BLOCKS[start + i];
+          return (
+            <span key={name}>
+              {i > 0 && ", "}
+              {slug ? (
+                <Link to={`/projects/${slug}`} state={{ fromPortfolio: true }}>
+                  {name}
+                </Link>
+              ) : (
+                name
+              )}
+            </span>
           );
         })}
-      </div>
-      <div ref={names} className="f-subjects">
-        {SHELF.map(({ group }) => (
-          <span key={group}>{group}</span>
+      </p>
+      <div className="sr-only">
+        {SUBJECTS.map(({ group, names }) => (
+          <p key={group}>
+            {group} classes: {names.join(", ")}
+          </p>
         ))}
+        <p>
+          First semester at Virginia:{" "}
+          {uva.groups[0].courses.map(({ title }) => title).join(", ")}
+        </p>
       </div>
-      <div ref={next} className="f-next">
-        <div className="f-board" />
-        {uva.groups[0].courses.map((course, i) => (
-          <div key={course.code} className="f-book" data-new={i}>
-            <span>{course.title}</span>
-          </div>
-        ))}
-      </div>
-    </div>
+    </>
   );
 }
