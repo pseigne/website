@@ -1,13 +1,15 @@
-// Every class is a book on a shelf. Five come down and turn to show the project they
-// became, then a new shelf starts at Virginia.
+// Every class is a book on a shelf. Each subject comes down in turn, then a new shelf
+// starts at Virginia. A book in color turns to show the project it became.
 import {
   useRef,
   type CSSProperties,
   type ReactNode,
   type RefObject,
 } from "react";
+import { Link } from "react-router-dom";
 import { SECONDS } from "../../data/songs";
 import { CLASS_PROJECTS, uva, wisconsin } from "../content";
+import { BOOK_COLORS } from "./scenes";
 import { mix, seg, useDraw, type Draw } from "./engine";
 
 /** Spine-sized names, in the order of data/coursework.ts. */
@@ -106,17 +108,15 @@ const Family = () => {
   );
 };
 /** One cover per project, in the order of the classes. */
-const COVERS: { name: string; color: string; ink: string; art: ReactNode }[] = [
+const COVERS: { name: string; ink: string; art: ReactNode }[] = [
   {
     name: "Syllabus Analyzer",
-    color: "#0f6b66",
     ink: "#fff",
     art: <img className="f-screen" src="/images/syllabus.webp" alt="" />,
   },
-  { name: "35 Seconds Shorter", color: "#1f2f4d", ink: "#fff", art: <Bars /> },
+  { name: "35 Seconds Shorter", ink: "#fff", art: <Bars /> },
   {
     name: "Who Gets Faster?",
-    color: "#c9e265",
     ink: "#17171a",
     art: (
       <dl className="f-links">
@@ -132,7 +132,6 @@ const COVERS: { name: string; color: string; ink: string; art: ReactNode }[] = [
   },
   {
     name: "Beyond the Ballot Box",
-    color: "#f4b83f",
     ink: "#17171a",
     art: (
       <div className="f-map">
@@ -144,16 +143,14 @@ const COVERS: { name: string; color: string; ink: string; art: ReactNode }[] = [
   },
   {
     name: "A Heresy of Blood",
-    color: "#2a0f14",
     ink: "#f7e6d0",
     art: <Family />,
   },
 ];
 const paint = (color: string, ink: string) =>
   ({ "--book": color, "--ink": ink }) as CSSProperties;
-/** How far a book turns to show its cover, leaving a little of the spine in view. */
-const TURN = -68;
-const RAD = (TURN * Math.PI) / 180;
+/** Math comes down with economics, so these are the shelf's groups per scene. */
+const SUBJECTS = [[0], [1, 2], [3]];
 
 export default function SchoolFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
   const shelf = useRef<HTMLDivElement>(null);
@@ -175,22 +172,25 @@ export default function SchoolFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
     const high = h * (wide ? 0.45 : 0.23);
     const big = wide ? Math.min(h * 0.72, w * 0.5) : h * 0.45;
     const s = high / big;
-    const sink = seg(p, 0.05, 0.8);
+    const sink = seg(p, 0.05, 0.7);
     const gap = wide ? 26 : 8;
+    // Where a subject stands once it is down: the same place as Virginia's shelf.
+    const vx = wide ? w * 0.47 : 16;
+    const vw = wide ? w * 0.53 - 64 : w - 32;
+    const vb = h * (wide ? 0.86 : 0.95);
 
-    (boards.current!.lastElementChild as HTMLElement).style.visibility = wide
+    (boards.current!.children[1] as HTMLElement).style.visibility = wide
       ? "hidden"
       : "visible";
+    const stand = boards.current!.children[2] as HTMLElement;
+    stand.style.transform = `translate3d(${(wide ? vx - 24 : 0) + (1 - seg(p, 0.35, 0.8)) * w}px, ${vb}px, 0)`;
     rows.forEach(([from, to], row) => {
       const mine = BOOKS.slice(from, to);
       const gaps = mine.filter((b, i) => i && b.group !== mine[i - 1].group);
       const total = mine.reduce((sum, b) => sum + b.thick, 0);
       const unit = (room - gaps.length * gap) / total;
-      const base = wide ? h * 0.88 : h * (row ? 0.955 : 0.69);
-      const down = wide
-        ? h * 0.93 - (base - high)
-        : h * (row ? 1.3 : 0.95) - (base - high);
-      const floor = base + sink * down;
+      const floor =
+        (wide ? h * 0.88 : h * (row ? 0.955 : 0.69)) + sink * h * 0.9;
       const board = boards.current!.children[row] as HTMLElement;
       board.style.transform = `translate3d(0, ${floor}px, 0)`;
       board.style.opacity = String(seg(open, 0, 0.3));
@@ -200,37 +200,44 @@ export default function SchoolFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
         const i = from + n;
         const element = shelf.current!.children[i] as HTMLElement;
         const slot = book.thick * unit;
-        const thick = slot / s;
         const tall = big * book.tall;
-        const cover = big * 0.72;
-        const j = book.made;
-        const out =
-          j < 0
-            ? 0
-            : seg(p, j + 0.12, j + 0.92) * (1 - seg(p, j + 1.08, j + 1.75));
+
+        const scene = SUBJECTS.findIndex((groups) =>
+          groups.includes(book.group),
+        );
+        const set = BOOKS.filter((b) => SUBJECTS[scene].includes(b.group));
+        const place = set.indexOf(book);
+        const each = Math.min(
+          vw / set.reduce((sum, b) => sum + b.thick, 0),
+          big * 0.17,
+        );
+        const wide1 = book.thick * each;
+        const before = set
+          .slice(0, place)
+          .reduce((sum, b) => sum + b.thick * each, 0);
+        const late = (place / set.length) * 0.28;
+        const down =
+          seg(p, scene + 0.2 + late, scene + 0.67 + late) *
+          (1 - seg(p, scene + 1.03 + late, scene + 1.4 + late));
         // Books land one after another when the window opens.
         const land = 1 - seg(open, (i / 21) * 0.5, (i / 21) * 0.5 + 0.5);
+        const scale = mix(s, 1, down);
+        const thick = mix(slot / s, wide1, down);
+        const px = mix(x, vx + before, down);
+        // From the shelf up into place, and back down past the edge.
+        const py = mix(floor, vb, down) - land * h * 0.7;
         element.style.width = `${thick}px`;
         element.style.height = `${tall}px`;
-        element.style.setProperty("--cover", `${cover}px`);
-        element.style.fontSize = `${Math.min(slot * 0.5, high / 15.5) / s}px`;
-        const scale = mix(s, 1, out);
-        // The right edge of the spine is the hinge everything turns on.
-        const hinge = {
-          x:
-            (wide ? w * 0.7 : w / 2) -
-            (cover * -Math.sin(RAD) - thick * Math.cos(RAD)) / 2,
-          y: wide ? h * 0.47 : h * 0.69,
-        };
-        const px = mix(x + slot, hinge.x, seg(out, 0.1, 1));
-        const py =
-          mix(floor - (tall * s) / 2, hinge.y, seg(out, 0, 0.9)) -
-          land * h * 0.7;
-        element.style.transform = `translate3d(${px - thick}px, ${py - tall / 2}px, 0) scale(${scale}) rotateY(${TURN * seg(out, 0.3, 1)}deg) rotateZ(${land * -10}deg)`;
-        element.style.zIndex = out > 0.02 ? "5" : "1";
+        element.style.setProperty("--cover", `${big * 0.72}px`);
+        // A book near the edge moves left as it turns, so its cover fits.
+        element.style.setProperty(
+          "--shift",
+          `${Math.min(0, w - 70 - (px + thick + big * 0.68))}px`,
+        );
+        element.style.fontSize = `${mix(Math.min(slot * 0.5, high / 15.5) / s, Math.min(wide1 * 0.5, big / 15.5), down)}px`;
+        element.style.transform = `translate3d(${px}px, ${py - tall}px, 0) scale(${scale}) rotateZ(${land * -10 + Math.sin(Math.PI * down) * 5}deg)`;
         element.style.opacity = String(seg(1 - land, 0, 0.4));
-        const face = element.lastElementChild as HTMLElement;
-        if (j >= 0) face.style.visibility = out > 0.05 ? "visible" : "hidden";
+        element.style.pointerEvents = down > 0.98 ? "auto" : "none";
         x += slot;
       });
     });
@@ -240,7 +247,7 @@ export default function SchoolFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
     const unit = (room - gap * 3) / total;
     SHELF.forEach((_, group) => {
       const element = names.current!.children[group] as HTMLElement;
-      element.style.transform = `translate3d(${at}px, ${h * 0.88 + 12 + sink * h * 0.2}px, 0)`;
+      element.style.transform = `translate3d(${at}px, ${h * 0.88 + 12 + sink * h * 0.9}px, 0)`;
       element.style.opacity = wide ? String(seg(open, 0.6, 1)) : "0";
       at +=
         BOOKS.filter((b) => b.group === group).reduce(
@@ -250,17 +257,14 @@ export default function SchoolFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
     });
 
     // Virginia opens from the bottom corner
-    const wipe = seg(p, 5.05, 5.75);
+    const wipe = seg(p, 3.05, 3.75);
     next.current!.style.clipPath = `circle(${wipe * Math.hypot(w, h) * 1.02}px at 100% 100%)`;
-    const vx = wide ? w * 0.5 : 16;
-    const vw = wide ? w * 0.5 - 64 : w - 32;
-    const vb = h * (wide ? 0.86 : 0.95);
     const vh = h * (wide ? 0.68 : 0.42);
     const [line, ...fresh] = [...next.current!.children] as HTMLElement[];
     line.style.transform = `translate3d(${wide ? vx - 24 : 0}px, ${vb}px, 0)`;
     fresh.forEach((element, i) => {
-      const t = seg(p, 5.42 + i * 0.09, 5.72 + i * 0.09);
-      const thick = vw * 0.185;
+      const t = seg(p, 3.42 + i * 0.09, 3.72 + i * 0.09);
+      const thick = vw * 0.18;
       const tall = vh * [0.92, 1, 0.86, 0.96][i];
       const lean = i === 3 ? 9 : 0;
       element.style.width = `${thick}px`;
@@ -276,26 +280,36 @@ export default function SchoolFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
       <div ref={boards}>
         <div className="f-board" />
         <div className="f-board" />
+        <div className="f-board" />
       </div>
       <div ref={shelf} className="f-books">
         {BOOKS.map(({ name, group, made }) => {
           const cover = COVERS[made];
+          if (!cover)
+            return (
+              <div key={name} className="f-book" data-group={group}>
+                <span>{name}</span>
+              </div>
+            );
+          const { slug } = CLASS_PROJECTS[made].project;
           return (
-            <div
+            <Link
               key={name}
               className="f-book"
-              data-group={group}
-              style={cover && paint(cover.color, cover.ink)}
+              to={`/projects/${slug}`}
+              state={{ fromPortfolio: true }}
+              tabIndex={-1}
+              style={paint(BOOK_COLORS[slug], cover.ink)}
             >
-              <span>{name}</span>
-              {cover && (
+              <div className="f-turn">
+                <span>{name}</span>
                 <div className="f-cover">
                   <h3>{cover.name}</h3>
                   {cover.art}
                   <p>Pierce Seigne</p>
                 </div>
-              )}
-            </div>
+              </div>
+            </Link>
           );
         })}
       </div>

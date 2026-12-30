@@ -1,9 +1,17 @@
 // The words of each film, one entry per scene.
 import type { WindowId } from "../content";
 
+/** Each project's book cover. */
+export const BOOK_COLORS: Record<string, string> = {
+  "syllabus-analyzer": "#0f6b66",
+  "tiktok-song-duration": "#2a4a86",
+  "ncaa-performance-analysis": "#c9e265",
+  "resource-allocation-model": "#f4b83f",
+  "medieval-history-capstone": "#5b2a6e",
+};
 type Scene = {
-  /** Slug of a project to link to. */
-  project?: string;
+  /** Slugs of the projects to link to. */
+  projects?: string[];
   title: string;
   text: string;
   when?: string;
@@ -102,34 +110,26 @@ export const SCENES: Record<WindowId, Scene[]> = {
       text: "A B.S. in economics, with minors in computer science and history. Five of these classes turned into projects.",
     },
     {
-      when: "Building User Interfaces",
-      title: "An app that reads your syllabus.",
-      text: "Drop in any syllabus and AI turns it into the same clear page, with every due date and the grade you still need.",
-      project: "syllabus-analyzer",
+      when: "Computer science minor",
+      title: "First, how to build things.",
+      text: "Six classes, from programming in Java to designing and building interfaces.",
+      projects: ["syllabus-analyzer"],
     },
     {
-      when: "Statistics: Measurement in Economics",
-      title: "Songs that keep getting shorter.",
-      text: "I timed 1,978 hits and compared the ones before and after TikTok. The average lost 35 seconds.",
-      project: "tiktok-song-duration",
+      when: "Economics major, with math",
+      title: "Then, how to test an idea.",
+      text: "Ten classes, from the theory to econometrics and big data. Three of them ended in a study of my own.",
+      projects: [
+        "tiktok-song-duration",
+        "ncaa-performance-analysis",
+        "resource-allocation-model",
+      ],
     },
     {
-      when: "Econometrics with AI & Machine Learning",
-      title: "What makes runners improve?",
-      text: "Nothing I tested. Across 7,105 athlete and event records, temperature, altitude and how selective a school is had almost no link to who got faster.",
-      project: "ncaa-performance-analysis",
-    },
-    {
-      when: "Data Analysis and Big Data",
-      title: "Who votes, and who gives?",
-      text: "I sorted 3,097 counties by who turns out and who makes small donations, so a campaign knows what to ask for in each one.",
-      project: "resource-allocation-model",
-    },
-    {
-      when: "Crime & Punishment in the Middle Ages",
-      title: "Heresy, by blood.",
-      text: "My capstone argues that the Spanish Inquisition served the state, and came to judge people by their ancestors instead of their beliefs.",
-      project: "medieval-history-capstone",
+      when: "History minor",
+      title: "And how we got here.",
+      text: "Five classes, from early medieval England to the rise of Nazism, and a capstone on the Spanish Inquisition.",
+      projects: ["medieval-history-capstone"],
     },
     {
       crest: "/logos/uva.ico",

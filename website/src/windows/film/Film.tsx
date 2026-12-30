@@ -1,11 +1,10 @@
 // The cinematic window: one picture that your scrolling plays like a film.
 import { useRef, type KeyboardEvent, type ReactNode } from "react";
-import { Link } from "react-router-dom";
 import { ChevronDown } from "lucide-react";
-import { Actions } from "../parts";
-import { SHORT_NAMES, WINDOWS, type WindowId } from "../content";
+import { Actions, ProjectLink } from "../parts";
+import { WINDOWS, type WindowId } from "../content";
 import { clamp, SCENE, still, useDraw, useFilm, type Draw } from "./engine";
-import { SCENES } from "./scenes";
+import { BOOK_COLORS, SCENES } from "./scenes";
 import SongFilm from "./SongFilm";
 import CardFilm from "./CardFilm";
 import NeonFilm from "./NeonFilm";
@@ -91,17 +90,15 @@ export default function Film({ id }: { id: WindowId }) {
                   {scene.title}
                 </Heading>
                 <Text>{scene.text}</Text>
-                {scene.project && (
-                  <Link
-                    className="w-action"
-                    to={`/projects/${scene.project}`}
-                    state={{ fromPortfolio: true }}
-                  >
-                    See the project
-                    <span className="sr-only">
-                      : {SHORT_NAMES[scene.project]}
-                    </span>
-                  </Link>
+                {scene.projects && (
+                  <ul className="f-projects">
+                    {scene.projects.map((slug) => (
+                      <li key={slug}>
+                        <i style={{ background: BOOK_COLORS[slug] }} />
+                        <ProjectLink slug={slug} />
+                      </li>
+                    ))}
+                  </ul>
                 )}
                 {i === scenes.length - 1 && WINDOWS[id].actions.length > 0 && (
                   <Actions id={id} />

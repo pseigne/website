@@ -53,6 +53,8 @@ export function useFilm(
     };
     now = target();
     const paint = (time: number) => {
+      // The window can close between two frames.
+      if (!element.isConnected) return;
       const goal = target();
       // The picture trails the scroll slightly, which smooths a mouse wheel's jumps.
       now = reduced

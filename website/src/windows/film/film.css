@@ -331,7 +331,6 @@
 .f-books {
   position: absolute;
   inset: 0;
-  perspective: 1700px;
 }
 .f-board {
   position: absolute;
@@ -347,8 +346,20 @@
   position: absolute;
   left: 0;
   top: 0;
+  transform-origin: 0 100%;
+  text-decoration: none;
+  cursor: default;
+}
+a.f-book {
+  cursor: pointer;
+}
+.f-turn {
+  position: absolute;
+  inset: 0;
   transform-origin: 100% 50%;
   transform-style: preserve-3d;
+  transform: perspective(1700px) rotateY(0deg);
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .f-book[data-group="1"] {
   --book: #17171a;
@@ -361,7 +372,7 @@
 .f-book[data-group="3"] {
   --book: #f3dcb5;
 }
-.f-book > span {
+.f-book span {
   position: absolute;
   inset: 0;
   display: flex;
@@ -386,7 +397,6 @@
   transform-origin: 0 50%;
   transform: rotateY(90deg);
   backface-visibility: hidden;
-  visibility: hidden;
   container-type: inline-size;
   display: flex;
   flex-direction: column;
@@ -397,6 +407,14 @@
   overflow: hidden;
   background: linear-gradient(90deg, #0003, #0000 5%), var(--book);
   color: var(--ink);
+}
+@media (hover: hover) {
+  .f-book:hover {
+    z-index: 5;
+  }
+  .f-book:hover .f-turn {
+    transform: perspective(1700px) translateX(var(--shift)) rotateY(-68deg);
+  }
 }
 .f-cover h3 {
   font-family: var(--t-head);
@@ -522,9 +540,29 @@
 .f-next [data-new="2"] {
   --book: #8fc1ea;
 }
-.f-next .f-book > span {
+.f-next .f-book span {
   white-space: normal;
   padding: 1em 0;
+}
+
+/* Links under a subject, each with its book's color */
+.f-projects li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+}
+.f-words section > .f-projects {
+  margin-top: 16px;
+}
+.f-projects i {
+  width: 9px;
+  height: 26px;
+  border-radius: 2px;
+}
+.f-projects .w-project {
+  margin: 0;
+  color: inherit;
 }
 
 /* The first scene has the whole shelf under it. */
