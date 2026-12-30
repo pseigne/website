@@ -53,12 +53,17 @@ export const SCENES: Record<WindowId, Scene[]> = {
     {
       when: "July 22",
       title: "My first prototype",
-      text: "I built this one with Cursor. It told you what type of coder you are, and I got The Mason, but it had almost no numbers from your actual code.",
+      text: "I fed my sketch into Cursor and got this output. It was far from perfect, and certainly nobody would want to share something like this. But worst of all, it didn’t really tell you that much, especially at a glance.",
+    },
+    {
+      when: "August",
+      title: "Trying a grid",
+      text: "This is the first version I showed the team. I gave every stat its own tile so you could read it at a glance, even though some of them still said TODO.",
     },
     {
       when: "September",
       title: "The card we launched",
-      text: "I switched to a grid so that every stat has its own tile. I designed the frontend, and I made it with Roger Wiebe and Charlie Bailey at Neon.ai.",
+      text: "I moved your profile to the middle and arranged the stats around it. I designed the frontend, and I made it with Roger Wiebe and Charlie Bailey at Neon.ai.",
     },
     {
       when: "Version 2",
@@ -67,16 +72,20 @@ export const SCENES: Record<WindowId, Scene[]> = {
     },
     {
       title: "Every tile I designed",
-      text: "Each stat has a set of designs to pick from. Commits can be a terminal, an odometer or a bar chart, and work and life balance can be a laptop, a cat in an armchair or a pot of coffee.",
+      text: "Developers are particularly picky about what things look like. Ask any of them about Mac vs. PC to see what I mean. So I worked hard on making a bunch of different designs, working on a theming engine, and making the tiles resizable so every dev could make the card just how they liked.",
+    },
+    {
+      title: "You can resize any tile",
+      text: "Drag the corner and the tile redraws itself to fit. A small one shows the hour you code most, and a big one shows your whole day.",
+    },
+    {
+      title: "You can change the theme",
+      text: "Every tile on the card changes with it. Some of the themes come from code editors, like VS Code, and one looks like a terminal.",
     },
     {
       when: "December",
-      title: "Making the 2026 tiles",
-      text: "These only show what you did this year, so I designed new ones with the year in them. Some spell 2026 out of dots, and on the blue one my profile picture is the zero.",
-    },
-    {
-      title: "You can make it your own",
-      text: "These are all versions of my card. You can drag the tiles where you want them and pick a different theme.",
+      title: "A card for 2026",
+      text: "Inspired by the end of year Wrapped from various applications, we also launched a quick 2026 version of the card, along with a video recap.",
     },
   ],
   neon: [
@@ -110,7 +119,15 @@ export const SCENES: Record<WindowId, Scene[]> = {
     {
       when: "December",
       title: "The new homepage",
-      text: "This is the design now. Some visitors see this page and others see the old one, so we can tell which gets more people to contact the team.",
+      text: "This is the live site in the new style. Below the headline, three cards explain the products, and the next section shows what teams build with them.",
+    },
+    {
+      title: "The rest of the site",
+      text: "I used the same style on every page, so the products, the solutions and the research all look like they belong to one company.",
+    },
+    {
+      title: "It’s live now",
+      text: "Some visitors see this homepage and others see the old one, so we can tell which gets more people to contact the team.",
     },
   ],
   education: [

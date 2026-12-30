@@ -9,8 +9,11 @@ export type Frame = {
   h: number;
   /** 0 to 1 while the window opens, then 1. */
   open: number;
+  /** Seconds, for the few things that play by themselves. */
+  time: number;
 };
-export type Draw = (frame: Frame) => void;
+/** Return true to be drawn again on the next frame, scroll or no scroll. */
+export type Draw = (frame: Frame) => boolean | void;
 /** Each scene's length, in window heights. */
 export const SCENE = 1.2;
 
@@ -68,9 +71,14 @@ export function useFilm(
         w: element.clientWidth,
         h: element.clientHeight,
         open,
+        time: time / 1000,
       };
-      draws.current.forEach((draw) => draw(next));
-      frame = now !== goal || open < 1 ? requestAnimationFrame(paint) : 0;
+      let playing = false;
+      draws.current.forEach((draw) => {
+        if (draw(next)) playing = true;
+      });
+      frame =
+        now !== goal || open < 1 || playing ? requestAnimationFrame(paint) : 0;
     };
     const wake = () => {
       if (frame) return;

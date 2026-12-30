@@ -1,6 +1,7 @@
 // Deciding what goes on Neon's site. The old headline's products come off the page, the
 // page becomes one of many, and three panels turn from the old words to the new ones to
-// the facts behind them. Then the brand's rules fold into the new homepage.
+// the facts behind them. Then the brand's rules take over the whole window, and the
+// live pages glide through it.
 import { useRef, type RefObject } from "react";
 import { clamp, mix, place, seg, useDraw, type Draw } from "./engine";
 
@@ -55,7 +56,46 @@ const JOBS = [
   ["#19c2e6", "Cyan", "data"],
   ["#d92d48", "Red", "an error"],
 ];
-const HOME = 1101 / 908;
+/** Screenshots of the live site. The first three are one long homepage. The rest join
+ *  them in rows of three. */
+const LIVE = [
+  "home",
+  "forge",
+  "teams",
+  "brainforge",
+  "ccai",
+  "solutions",
+  "research",
+  "platform",
+  "about",
+];
+/** Where each page sits in the rows: column, then row. The homepage is in the first column, beside the words. */
+const SEATS = [
+  [0, 1],
+  [0, 0],
+  [2, 0],
+  [1, 0],
+  [1, 1],
+  [2, 1],
+  [1, 2],
+  [0, 2],
+  [2, 2],
+];
+const PAGE = 1.6;
+/** Lines like the ones on the site, and the ring some of them end in. */
+const LINES = [
+  "M620 -20C760 90 900 150 1460 150",
+  "M560 -20C740 150 860 260 1460 262",
+  "M500 20C700 160 800 330 1090 360",
+  "M440 60C660 210 780 470 1460 480",
+  "M400 150C620 280 760 590 1000 640",
+  "M360 260C580 380 760 690 1460 700",
+  "M320 380C560 500 720 820 1460 815",
+];
+const RINGS: Record<number, [number, number]> = {
+  2: [1107, 364],
+  4: [1017, 645],
+};
 
 export default function NeonFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
   const first = useRef<HTMLDivElement>(null);
@@ -66,7 +106,8 @@ export default function NeonFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
   const panels = useRef<HTMLDivElement>(null);
   const status = useRef<HTMLDivElement>(null);
   const night = useRef<HTMLDivElement>(null);
-  const home = useRef<HTMLImageElement>(null);
+  const lines = useRef<SVGSVGElement>(null);
+  const live = useRef<HTMLDivElement>(null);
   const emblem = useRef<HTMLImageElement>(null);
   const type = useRef<HTMLDivElement>(null);
   const jobs = useRef<HTMLDivElement>(null);
@@ -232,7 +273,7 @@ export default function NeonFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
     const rh = h - y0;
     const upper = rh * 0.56;
     const half = rw / 2;
-    const fold = seg(p, 5.05, 5.9);
+    const fold = seg(p, 5.04, 5.5);
     const box = (
       element: HTMLElement,
       x: number,
@@ -249,23 +290,20 @@ export default function NeonFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
       element.style.visibility = p > 4.05 ? "visible" : "hidden";
     };
     const slide = (i: number) => 1 - seg(p, 4.08 + i * 0.09, 4.6 + i * 0.09);
-    // The dark block grows into the homepage, and its logo goes where logos go.
-    const hw = spot.wide ? Math.min(w * 0.5, h * 0.86 * HOME) : spot.width;
-    const hh = hw / HOME;
-    const nx = mix(x0, spot.x - hw / 2, fold);
-    const ny = mix(y0, spot.y - hh / 2, fold);
-    const nw = mix(half, hw, fold);
-    const nh = mix(upper, hh, fold);
+    // The dark block grows until it is the whole window, and its logo goes to the corner.
     const lift = `translateY(${-slide(0) * h * 1.05}px)`;
-    box(night.current!, nx, ny, nw, nh, lift);
-    night.current!.style.borderRadius = `${fold * 18}px`;
-    night.current!.style.boxShadow =
-      fold > 0 ? `0 50px 120px rgb(0 0 0 / ${fold * 0.5})` : "none";
-    home.current!.style.opacity = String(seg(p, 5.55, 5.95));
-    const k = hw / 1101;
-    const size = mix(Math.min(half, upper) * 0.56, 43 * k, fold);
-    const cx = mix(x0 + half / 2, spot.x - hw / 2 + 100 * k, fold);
-    const cy = mix(y0 + upper / 2, spot.y - hh / 2 + 29.5 * k, fold);
+    box(
+      night.current!,
+      mix(x0, 0, fold),
+      mix(y0, 0, fold),
+      mix(half, w, fold),
+      mix(upper, h, fold),
+      lift,
+    );
+    night.current!.closest(".f-stage")!.toggleAttribute("data-brand", p > 5.4);
+    const size = mix(Math.min(half, upper) * 0.56, 46, fold);
+    const cx = mix(x0 + half / 2, 64 + 23, fold);
+    const cy = mix(y0 + upper / 2, 56, fold);
     const spin = slide(0) * -120;
     box(
       emblem.current!,
@@ -275,6 +313,8 @@ export default function NeonFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
       size,
       `${lift} rotate(${spin}deg)`,
     );
+    // A phone's corner belongs to the title.
+    emblem.current!.style.opacity = String(spot.wide ? 1 : 1 - fold);
     box(
       type.current!,
       x0 + half,
@@ -285,7 +325,7 @@ export default function NeonFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
     );
     type.current!.style.fontSize = `${Math.min(half, upper * 1.2) / 10}px`;
     [...jobs.current!.children].forEach((child, i) => {
-      const away = seg(p, 5.05 + i * 0.05, 5.6 + i * 0.05);
+      const away = seg(p, 5.04 + i * 0.04, 5.4 + i * 0.04);
       box(
         child as HTMLElement,
         x0 + Math.round((rw / 3) * i),
@@ -294,6 +334,62 @@ export default function NeonFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
         rh - upper + 1,
         `translateY(${(slide(2 + i) + away) * (rh - upper) * 1.05}px)`,
       );
+    });
+
+    [...lines.current!.children].forEach((child, i) => {
+      const t = seg(p, 5.3 + i * 0.04, 5.8 + i * 0.04);
+      const element = child as SVGGElement;
+      const path = element.firstElementChild as SVGPathElement;
+      path.style.strokeDashoffset = String(1 - t);
+      element.style.visibility = t > 0 ? "visible" : "hidden";
+      const ring = element.children[1] as SVGCircleElement | undefined;
+      if (ring) ring.style.opacity = String(clamp((t - 0.9) * 10));
+    });
+
+    // The live pages. The headline fills the window, then the page backs off and
+    // scrolls, then every page lines up in rows, then the homepage comes forward.
+    const page = spot.wide ? Math.min(w * 0.55, h * 1.14) : w * 0.9;
+    const middle = spot.wide ? w * 0.71 : w / 2;
+    const level = spot.wide ? h / 2 : h * 0.71;
+    const near = seg(p, 5.42, 5.96);
+    const scroll = seg(p, 6.06, 6.46);
+    const line3 = seg(p, 6.44, 6.94);
+    const forth = seg(p, 7.08, 7.8);
+    const pt = page / PAGE;
+    const seat = spot.wide ? 0.66 : 0.6;
+    const pitch = 14;
+    [...live.current!.children].forEach((child, i) => {
+      const element = child as HTMLElement;
+      element.style.width = `${page}px`;
+      element.style.height = `${pt}px`;
+      element.style.left = `${middle - page / 2}px`;
+      element.style.top = `${level - pt / 2}px`;
+      const [col, row] = SEATS[i];
+      // On the long homepage
+      const stack = i < 3 ? i * (pt + pitch) - scroll * 2 * (pt + pitch) : 0;
+      const big = mix(2.1, 1, near);
+      const fromX = i < 3 ? (1 - near) * page * 0.5 : (col - 1) * page * 1.5;
+      const fromY =
+        i < 3 ? stack * big + (1 - near) * pt * 0.35 : (row - 1) * pt * 1.9;
+      // In the rows, each column a little lower than the last
+      const rowX =
+        (col - (spot.wide ? 0 : 0.5)) * (page * seat + pitch) +
+        (spot.wide ? w * 0.67 - middle : 0);
+      const rowY = (row - 1) * (pt * seat + pitch) + col * pt * 0.12;
+      const back = i === 0 ? 0 : forth;
+      const x = mix(mix(fromX, rowX, line3), i === 0 ? 0 : rowX * 1.5, forth);
+      const y = mix(mix(fromY, rowY, line3), i === 0 ? 0 : rowY * 1.5, forth);
+      const scale = mix(mix(big, seat, line3), i === 0 ? 1 : seat, forth);
+      const lean = line3 * (1 - forth);
+      const seen =
+        i < 3
+          ? seg(p, 5.42, 5.6)
+          : seg(p, 6.5 + (i - 3) * 0.03, 6.72 + (i - 3) * 0.03);
+      element.style.transform = `translate3d(${x}px, ${y}px, ${-back * 500}px) rotateY(${lean * -16}deg) rotateX(${lean * 7}deg) scale(${scale})`;
+      element.style.zIndex = i === 0 ? "2" : "1";
+      const opacity = seen * (1 - seg(p, 7.1, 7.55) * (i === 0 ? 0 : 1));
+      element.style.opacity = String(opacity);
+      element.style.visibility = opacity < 0.005 ? "hidden" : "visible";
     });
   });
   return (
@@ -372,8 +468,24 @@ export default function NeonFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
         <b>Aa</b>
         <span>Unbounded</span>
       </div>
-      <div ref={night} className="f-block f-night">
-        <img ref={home} src={`${AT}v2-home-dec-2026.webp`} alt="" />
+      <div ref={night} className="f-block f-night" />
+      <svg
+        ref={lines}
+        className="f-lines"
+        viewBox="0 0 1440 800"
+        preserveAspectRatio="xMidYMid slice"
+      >
+        {LINES.map((d, i) => (
+          <g key={d} data-lit={i in RINGS || undefined}>
+            <path d={d} pathLength={1} strokeDasharray={1} />
+            {RINGS[i] && <circle cx={RINGS[i][0]} cy={RINGS[i][1]} r={17} />}
+          </g>
+        ))}
+      </svg>
+      <div ref={live} className="f-live">
+        {LIVE.map((name) => (
+          <img key={name} src={`${AT}live/${name}.webp`} alt="" />
+        ))}
       </div>
       <img
         ref={emblem}
