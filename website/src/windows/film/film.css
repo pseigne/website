@@ -545,7 +545,12 @@ a.f-book {
   padding: 1em 0;
 }
 
-/* Links under a subject, each with its book's color */
+/* Links to the projects, each with its book's color */
+.f-projects {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 20px;
+}
 .f-projects li {
   display: flex;
   align-items: center;
@@ -553,7 +558,7 @@ a.f-book {
   min-height: 40px;
 }
 .f-words section > .f-projects {
-  margin-top: 16px;
+  margin-top: 10px;
 }
 .f-projects i {
   width: 9px;
@@ -570,12 +575,12 @@ a.f-book {
   top: clamp(28px, 6vh, 64px);
   bottom: auto;
   width: auto;
-  right: 100px;
+  right: 64px;
 }
 .f-education .f-words section:first-child > img {
   position: absolute;
   top: 0;
-  right: 24px;
+  right: 60px;
   height: clamp(72px, 13vh, 116px);
   margin: 0;
 }
@@ -599,6 +604,13 @@ a.f-book {
     font-size: clamp(34px, 10.4vw, 60px);
     margin-bottom: 10px;
     padding-right: 48px;
+  }
+  .w-sheet .f-education .f-words h1 {
+    font-size: clamp(30px, 9vw, 60px);
+    padding-right: 0;
+  }
+  .f-projects li {
+    min-height: 34px;
   }
   .f-words b {
     font-size: 17px;
@@ -649,5 +661,17 @@ a.f-book {
   .w-sheet:has(.f-track) > .w-close {
     top: 14px;
     right: 14px;
+  }
+}
+
+/* A small phone has no room for the list, and the books are links too. */
+@media (max-width: 848px) and (max-height: 760px) {
+  .f-education .f-projects:not(:focus-within) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }

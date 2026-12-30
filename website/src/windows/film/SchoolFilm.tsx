@@ -1,5 +1,5 @@
-// Every class is a book on a shelf. Each subject comes down in turn, then a new shelf
-// starts at Virginia. A book in color turns to show the project it became.
+// Every Wisconsin class is a book on a shelf, then a new shelf starts at Virginia.
+// A book in color turns to show the project it became.
 import {
   useRef,
   type CSSProperties,
@@ -10,7 +10,7 @@ import { Link } from "react-router-dom";
 import { SECONDS } from "../../data/songs";
 import { CLASS_PROJECTS, uva, wisconsin } from "../content";
 import { BOOK_COLORS } from "./scenes";
-import { mix, seg, useDraw, type Draw } from "./engine";
+import { seg, useDraw, type Draw } from "./engine";
 
 /** Spine-sized names, in the order of data/coursework.ts. */
 const SHELF: { group: string; books: string[] }[] = [
@@ -149,9 +149,6 @@ const COVERS: { name: string; ink: string; art: ReactNode }[] = [
 ];
 const paint = (color: string, ink: string) =>
   ({ "--book": color, "--ink": ink }) as CSSProperties;
-/** Math comes down with economics, so these are the shelf's groups per scene. */
-const SUBJECTS = [[0], [1, 2], [3]];
-
 export default function SchoolFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
   const shelf = useRef<HTMLDivElement>(null);
   const names = useRef<HTMLDivElement>(null);
@@ -169,12 +166,18 @@ export default function SchoolFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
           [0, 11],
           [11, 21],
         ];
-    const high = h * (wide ? 0.45 : 0.23);
-    const big = wide ? Math.min(h * 0.72, w * 0.5) : h * 0.45;
-    const s = high / big;
-    const sink = seg(p, 0.05, 0.7);
+    const line1 = h * (wide ? 0.885 : 0.73);
+    // The books use the room left under the words.
+    const words = shelf
+      .current!.closest(".f-stage")!
+      .querySelector<HTMLElement>(".f-words section")!;
+    const high = Math.min(
+      h * (wide ? 0.44 : 0.2),
+      line1 - words.offsetTop - words.offsetHeight - 14,
+    );
+    const sink = seg(p, 0.05, 0.7) * h * 0.9;
     const gap = wide ? 26 : 8;
-    // Where a subject stands once it is down: the same place as Virginia's shelf.
+    // Virginia's shelf
     const vx = wide ? w * 0.47 : 16;
     const vw = wide ? w * 0.53 - 64 : w - 32;
     const vb = h * (wide ? 0.86 : 0.95);
@@ -182,15 +185,12 @@ export default function SchoolFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
     (boards.current!.children[1] as HTMLElement).style.visibility = wide
       ? "hidden"
       : "visible";
-    const stand = boards.current!.children[2] as HTMLElement;
-    stand.style.transform = `translate3d(${(wide ? vx - 24 : 0) + (1 - seg(p, 0.35, 0.8)) * w}px, ${vb}px, 0)`;
     rows.forEach(([from, to], row) => {
       const mine = BOOKS.slice(from, to);
       const gaps = mine.filter((b, i) => i && b.group !== mine[i - 1].group);
       const total = mine.reduce((sum, b) => sum + b.thick, 0);
       const unit = (room - gaps.length * gap) / total;
-      const floor =
-        (wide ? h * 0.88 : h * (row ? 0.955 : 0.69)) + sink * h * 0.9;
+      const floor = (row ? h * 0.955 : line1) + sink;
       const board = boards.current!.children[row] as HTMLElement;
       board.style.transform = `translate3d(0, ${floor}px, 0)`;
       board.style.opacity = String(seg(open, 0, 0.3));
@@ -199,46 +199,24 @@ export default function SchoolFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
         if (n && book.group !== mine[n - 1].group) x += gap;
         const i = from + n;
         const element = shelf.current!.children[i] as HTMLElement;
-        const slot = book.thick * unit;
-        const tall = big * book.tall;
-
-        const scene = SUBJECTS.findIndex((groups) =>
-          groups.includes(book.group),
-        );
-        const set = BOOKS.filter((b) => SUBJECTS[scene].includes(b.group));
-        const place = set.indexOf(book);
-        const each = Math.min(
-          vw / set.reduce((sum, b) => sum + b.thick, 0),
-          big * 0.17,
-        );
-        const wide1 = book.thick * each;
-        const before = set
-          .slice(0, place)
-          .reduce((sum, b) => sum + b.thick * each, 0);
-        const late = (place / set.length) * 0.28;
-        const down =
-          seg(p, scene + 0.2 + late, scene + 0.67 + late) *
-          (1 - seg(p, scene + 1.03 + late, scene + 1.4 + late));
+        const thick = book.thick * unit;
+        const tall = high * book.tall;
+        const cover = high * 0.72;
         // Books land one after another when the window opens.
         const land = 1 - seg(open, (i / 21) * 0.5, (i / 21) * 0.5 + 0.5);
-        const scale = mix(s, 1, down);
-        const thick = mix(slot / s, wide1, down);
-        const px = mix(x, vx + before, down);
-        // From the shelf up into place, and back down past the edge.
-        const py = mix(floor, vb, down) - land * h * 0.7;
         element.style.width = `${thick}px`;
         element.style.height = `${tall}px`;
-        element.style.setProperty("--cover", `${big * 0.72}px`);
+        element.style.setProperty("--cover", `${cover}px`);
         // A book near the edge moves left as it turns, so its cover fits.
         element.style.setProperty(
           "--shift",
-          `${Math.min(0, w - 70 - (px + thick + big * 0.68))}px`,
+          `${Math.min(0, w - 50 - (x + thick + cover * 0.95))}px`,
         );
-        element.style.fontSize = `${mix(Math.min(slot * 0.5, high / 15.5) / s, Math.min(wide1 * 0.5, big / 15.5), down)}px`;
-        element.style.transform = `translate3d(${px}px, ${py - tall}px, 0) scale(${scale}) rotateZ(${land * -10 + Math.sin(Math.PI * down) * 5}deg)`;
+        element.style.fontSize = `${Math.min(thick * 0.5, high / 15.5)}px`;
+        element.style.transform = `translate3d(${x}px, ${floor - land * h * 0.7 - tall}px, 0) rotateZ(${land * -10}deg)`;
         element.style.opacity = String(seg(1 - land, 0, 0.4));
-        element.style.pointerEvents = down > 0.98 ? "auto" : "none";
-        x += slot;
+        element.style.pointerEvents = p < 0.05 && !land ? "auto" : "none";
+        x += thick;
       });
     });
     // The subject under each part of the shelf
@@ -247,7 +225,7 @@ export default function SchoolFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
     const unit = (room - gap * 3) / total;
     SHELF.forEach((_, group) => {
       const element = names.current!.children[group] as HTMLElement;
-      element.style.transform = `translate3d(${at}px, ${h * 0.88 + 12 + sink * h * 0.9}px, 0)`;
+      element.style.transform = `translate3d(${at}px, ${line1 + 12 + sink}px, 0)`;
       element.style.opacity = wide ? String(seg(open, 0.6, 1)) : "0";
       at +=
         BOOKS.filter((b) => b.group === group).reduce(
@@ -257,13 +235,13 @@ export default function SchoolFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
     });
 
     // Virginia opens from the bottom corner
-    const wipe = seg(p, 3.05, 3.75);
+    const wipe = seg(p, 0.05, 0.75);
     next.current!.style.clipPath = `circle(${wipe * Math.hypot(w, h) * 1.02}px at 100% 100%)`;
     const vh = h * (wide ? 0.68 : 0.42);
     const [line, ...fresh] = [...next.current!.children] as HTMLElement[];
     line.style.transform = `translate3d(${wide ? vx - 24 : 0}px, ${vb}px, 0)`;
     fresh.forEach((element, i) => {
-      const t = seg(p, 3.42 + i * 0.09, 3.72 + i * 0.09);
+      const t = seg(p, 0.34 + i * 0.09, 0.64 + i * 0.09);
       const thick = vw * 0.18;
       const tall = vh * [0.92, 1, 0.86, 0.96][i];
       const lean = i === 3 ? 9 : 0;
@@ -278,7 +256,6 @@ export default function SchoolFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
   return (
     <div className="f-set" aria-hidden="true">
       <div ref={boards}>
-        <div className="f-board" />
         <div className="f-board" />
         <div className="f-board" />
       </div>
