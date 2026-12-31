@@ -57,8 +57,9 @@ export const WINDOWS: Record<
   study: {
     path: "/projects/ncaa-performance-analysis",
     name: "Runners",
-    title: "What makes college runners improve?",
-    about: "NCAA Performance Trend Analysis, a statistics project from 2026",
+    title: "Can you predict who gets faster?",
+    about:
+      "NCAA Performance Trend Analysis, a machine learning project from 2026",
     actions: [
       {
         label: "See the code",
