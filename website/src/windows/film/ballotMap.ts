@@ -297,7 +297,10 @@ export const flight = (
   g.lineWidth = line;
   g.stroke();
 };
-/** Adds a county at its place on the map to the path, at `size` of its full size. */
+/**
+ * Adds a county at its place on the map to the path, at `size` of its full size.
+ * Outlines end with a line to their start, since closePath is slow on long paths.
+ */
 export const trace = (
   g: CanvasPath,
   all: Counties,
@@ -313,13 +316,15 @@ export const trace = (
   const c = m[2] * size;
   const d = m[3] * size;
   for (let ring = first[id]; ring < first[id + 1]; ring++) {
+    let startX = 0;
+    let startY = 0;
     for (let i = rings[ring]; i < rings[ring + 1]; i += 2) {
       const px = x + a * points[i] + c * points[i + 1];
       const py = y + b * points[i] + d * points[i + 1];
-      if (i === rings[ring]) g.moveTo(px, py);
+      if (i === rings[ring]) g.moveTo((startX = px), (startY = py));
       else g.lineTo(px, py);
     }
-    g.closePath();
+    g.lineTo(startX, startY);
   }
 };
 
@@ -335,13 +340,15 @@ const sketch = (
   const { shape, steps } = all;
   const x = m[0] * all.x[id] + m[2] * all.y[id] + m[4];
   const y = m[1] * all.x[id] + m[3] * all.y[id] + m[5] + dy;
+  let startX = 0;
+  let startY = 0;
   for (let i = steps[id]; i < steps[id + 1]; i += 2) {
     const px = x + (m[0] * shape[i] + m[2] * shape[i + 1]) * size;
     const py = y + (m[1] * shape[i] + m[3] * shape[i + 1]) * size;
-    if (i === steps[id]) g.moveTo(px, py);
+    if (i === steps[id]) g.moveTo((startX = px), (startY = py));
     else g.lineTo(px, py);
   }
-  g.closePath();
+  g.lineTo(startX, startY);
 };
 
 /** How much of a flight is spent on counties leaving one after another. */
@@ -396,6 +403,8 @@ const fly = (
   const b = m[1] * (1 - s);
   const c = m[2] * (1 - s);
   const d = m[3] * (1 - s);
+  let startX = 0;
+  let startY = 0;
   for (let i = steps[id]; i < steps[id + 1]; i += 2) {
     const ux = round[i];
     const uy = round[i + 1];
@@ -403,10 +412,10 @@ const fly = (
       s * r * (square ? 1 / Math.max(Math.abs(ux), Math.abs(uy)) : 1);
     const px = x + a * shape[i] + c * shape[i + 1] + ux * reach;
     const py = y + b * shape[i] + d * shape[i + 1] + uy * reach;
-    if (i === steps[id]) g.moveTo(px, py);
+    if (i === steps[id]) g.moveTo((startX = px), (startY = py));
     else g.lineTo(px, py);
   }
-  g.closePath();
+  g.lineTo(startX, startY);
 };
 
 /** Two bars built from every county, the second 0.53 as tall as the first. */
