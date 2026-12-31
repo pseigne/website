@@ -330,15 +330,25 @@ export const SCENES: Record<WindowId, Scene[]> = {
     },
     {
       title: "Then it does every lap",
-      text: "This is what the clock should say after each lap of a 4:20 mile. Each lap takes 64.62 seconds.",
+      text: "This is what the clock should say after each lap of a 4:20 mile.",
+      stops: 3,
+    },
+    {
+      title: "Those are the splits",
+      text: "These are the same four laps, pulled out straight. To run 4:20, each one has to take 64.62 seconds.",
     },
     {
       title: "It works on any track",
-      text: "Indoor tracks are usually 200m, so you can switch to that or type in another size. You can change the race too.",
+      text: "Indoor tracks are usually 200m, so the same mile is eight laps of 32.31 seconds. You can type in another size, and you can change the race too.",
     },
     {
       title: "There’s a planner for the week too",
-      text: "You type in the miles you’ve run and your goal for the week. It spreads the miles you have left over the days that are still empty.",
+      text: "Each track here is one mile. You type in the miles you’ve run and your goal for the week, and it spreads the miles you have left, in black here, over the days that are still empty.",
+      stops: 1,
+    },
+    {
+      title: "Both are on one page",
+      text: "They started as two separate projects, and now each one has its own tab.",
     },
   ],
   time: [
