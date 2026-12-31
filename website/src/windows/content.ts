@@ -123,7 +123,7 @@ export const WINDOWS: Record<
     path: "/projects/time-progress",
     name: "Time",
     title: "How much of this year is over?",
-    about: "Time Progress Visualizer, design and development, 2025",
+    about: "Time Progress Visualizer, design and development, 2026",
     actions: [
       {
         label: "Open the visualizer",

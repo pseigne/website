@@ -118,9 +118,9 @@ export const SUMMARIES: Record<WindowId, Summary> = {
     ],
   },
   time: {
-    kind: "Design and development, 2025",
+    kind: "Design and development, 2026",
     title: "Time Progress Visualizer",
-    text: "This is a quick project I made at the beginning of 2025 to learn how to work in web development, without any AI agents. It shows how much of the day, the year or even the millennium is over.",
+    text: "This is a quick project I made at the beginning of 2026 to learn how to work in web development, without any AI agents. It shows how much of the day, the year or even the millennium is over.",
     facts: [
       ["365 dots", "One for each day"],
       ["2 days", "To make it"],
