@@ -313,12 +313,24 @@ export const SCENES: Record<WindowId, Scene[]> = {
   ],
   time: [
     {
-      title: "How much of this year is over?",
-      text: "Each dot is one day of this year, and the red ones are over. I made a small website that shows this, and the dots here are right for today.",
+      title: "How much of today is over?",
+      text: "Each dot is one minute of today. The dark ones are over, and the white one is happening right now.",
+    },
+    {
+      title: "How much of this year?",
+      // This month, then the year.
+      stops: 1,
+      text: "Now each dot is a day and the white one is today. I made a small website that shows this, and the dots here are right for today.",
     },
     {
       title: "It does longer stretches too",
-      text: "You can switch it to a month, a decade, a century or even a millennium. These all show where we are today.",
+      // The decade, then the century.
+      stops: 1,
+      text: "You can switch the site to a decade or a century. Every dot here is still one day, so today gets hard to find.",
+    },
+    {
+      title: "This millennium just started",
+      text: "It goes all the way up to a thousand years. Every day until 2999 is in here, and only the dark corner is over.",
     },
     {
       title: "I made it in about two days",

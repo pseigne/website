@@ -1,0 +1,75 @@
+/* The time window */
+.f-time .f-canvas {
+  pointer-events: none;
+}
+/* The site brings its own perspective, so that the dots can follow it. */
+.f-time .f-set {
+  perspective: none;
+}
+/* Keeps the days clear of the words. */
+.t-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    var(--hero) min(37% + 56px, 576px),
+    transparent min(37% + 94px, 614px)
+  );
+}
+.t-site {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #000;
+  box-shadow: 0 50px 100px #2b000699;
+  visibility: hidden;
+  will-change: transform;
+}
+.t-site .f-bar {
+  height: 28px;
+}
+.t-site .f-bar span {
+  line-height: 28px;
+  font-size: 14px;
+}
+.t-view {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.t-view img {
+  width: 100%;
+}
+.t-view i {
+  position: absolute;
+  inset: 17% 0 auto;
+  height: 46%;
+  background: #000;
+}
+/* The millennium takes the whole width, so its words go on top. */
+@media (min-width: 849px) {
+  .f-stage.f-time .f-words section:nth-child(4) {
+    top: clamp(24px, 5vh, 48px);
+    bottom: auto;
+    width: 66%;
+    max-width: none;
+  }
+  .f-time .f-words section:nth-child(4) .f-text {
+    max-width: min(30em, 76%);
+  }
+}
+@media (max-width: 848px) {
+  .t-shade {
+    background: linear-gradient(
+      var(--hero) calc(var(--under) + 2px),
+      transparent calc(var(--under) + 14px),
+      transparent calc(100% - 104px),
+      var(--hero) calc(100% - 96px)
+    );
+  }
+}
