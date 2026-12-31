@@ -200,21 +200,43 @@ export const SCENES: Record<WindowId, Scene[]> = {
     },
     {
       title: "Four sets of data, one map",
-      text: "I started with 58 million rows of campaign donations. I matched them with Census, housing and 2024 turnout data for 3,097 counties.",
+      text: "I started with 58 million rows of campaign donations. I added Census and 2024 turnout data, and used a federal housing file to match ZIP codes to 3,097 counties.",
     },
     {
       title: "Education predicts donations best",
-      text: "I tested eight things about each county. Education was nearly twice as important as household income, which came in second.",
+      text: "I tested eight things about each county, and education was nearly twice as important as household income, which came second. I stacked the counties into two bars to show the difference.",
     },
     {
       title: "The two parties are different",
-      text: "For Democrats, education was the strongest driver. For Republicans it was owning a home. Older counties gave more to both.",
+      // One party at a time.
+      stops: 1,
+      text: "The taller the spike, the more a county gives per person. For Democrats, education was the strongest driver. For Republicans it was owning a home. Older counties gave more to both.",
     },
     {
-      title: "Four kinds of counties",
-      // One group at a time.
-      stops: 3,
-      text: "I sorted every county by how many people vote and how many give. A campaign should ask each group for something different.",
+      title: "Who votes and who gives",
+      // All of them, then the four groups.
+      stops: 1,
+      text: "Each circle is a county, and bigger ones have more people. In the paper I sorted them into four groups with k-means. This chart is rebuilt from public records and split down the middle.",
+    },
+    {
+      title: "Some vote but don’t give",
+      text: "These are mostly older homeowners. I’d build trust with local issues like property tax and senior services first, and ask for money after that.",
+    },
+    {
+      title: "Some give but don’t vote",
+      text: "They already care enough to send money, so a campaign doesn’t have to win them over. It has to get them to the polls.",
+    },
+    {
+      title: "Some do both",
+      text: "These counties turn out and they donate. I’d keep asking for small donations, and talk about them as a way of having a voice.",
+    },
+    {
+      title: "Some do neither",
+      text: "People here need a reason to think it’s worth their time. I’d show them a professional campaign with clear policies and a path to win.",
+    },
+    {
+      title: "What a campaign should do",
+      text: "The same plan won’t work everywhere, so I’d check a county’s color before spending there. If people already vote, work on donations. If they already give, spend the time on turnout.",
     },
   ],
   tracker: [

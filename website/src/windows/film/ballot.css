@@ -1,0 +1,12 @@
+/* The map takes most of the window, so the words get a narrow column. */
+@media (min-width: 849px) {
+  .f-ballot .f-words section {
+    width: min(25%, 350px);
+  }
+  .w-sheet .f-ballot .f-words :is(h1, h2) {
+    font-size: clamp(36px, min(3.9vw, 8.6vh), 56px);
+  }
+  .f-ballot .f-text {
+    font-size: clamp(17px, 1.4vw, 20px);
+  }
+}
