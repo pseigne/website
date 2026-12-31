@@ -1,11 +1,12 @@
-// This year's card comes apart, back to the sketch it started from. The prototypes become
-// the card that launched, which morphs into version 2, whose tiles fly out to a wall of
-// every design. One tile from the wall resizes as you scroll, the rest join it, they all change
+// This year's card comes apart, back to the sketch it started from. Every version after it
+// joins a trail with arrows (trail.ts), up to the card that launched. That one morphs into
+// version 2, whose tiles fly out to a wall of every design. One tile from the wall resizes as you scroll, the rest join it, they all change
 // theme, and then they morph into the finished 2026 card.
 import { useRef, useState, type CSSProperties, type RefObject } from "react";
 import { Pause, Play } from "lucide-react";
 import { clamp, mix, place, seg, still, useDraw, type Draw } from "./engine";
 import { BENTO, CELLS, FROM_CARD, SIZES, WALL, type Spot } from "./tiles";
+import { HOPS, TRAIL, drawTrail, layTrail, type Rect } from "./trail";
 
 const AT = "/projects/coder-cards/";
 const CARDS = "/images/coder-cards/";
@@ -37,8 +38,33 @@ const LAUNCH: Card = {
     [852, 831, 336, 57],
   ],
 };
-/** The released version 2 card, drawn from its own layout. */
+/** My own version 2 card. */
 const SECOND: Card = {
+  src: `${AT}v2-card.webp`,
+  h: 922.5,
+  boxes: (
+    [
+      [0, 0, 1920, 73],
+      [25, 818, 534, 544],
+      [575, 1058, 770, 304],
+      [25, 578, 534, 224],
+      [575, 98, 770, 544],
+      [1361, 578, 534, 304],
+      [1361, 898, 534, 224],
+      // It has no tests tile and no tech stack tile.
+      null,
+      [25, 98, 534, 224],
+      [1361, 98, 534, 464],
+      [575, 658, 770, 384],
+      null,
+      [1361, 1138, 534, 224],
+      [25, 338, 534, 224],
+      [16, 1386, 1888, 73],
+    ] as (Box | null)[]
+  ).map((box) => box && (box.map((n) => n / 1.6) as Box)),
+};
+/** The same card in version 2's own colors, which is how its tiles look in the wall. */
+const CLASSIC: Card = {
   src: `${CARDS}card-v2.webp`,
   h: 1120,
   boxes: [
@@ -59,6 +85,35 @@ const SECOND: Card = {
     [12, 1064, 1176, 45],
   ],
 };
+/** The boxes I drew in the second sketch, 902 by 566, in the order of the tiles above. */
+const DRAWN: (Box | null)[] = (
+  [
+    null,
+    [37, 33, 227, 257],
+    [276, 33, 343, 133],
+    [625, 105, 113, 64],
+    [281, 171, 333, 168],
+    [625, 33, 112, 64],
+    [744, 105, 128, 64],
+    [626, 177, 244, 89],
+    [282, 344, 332, 82],
+    [282, 432, 332, 98],
+    [37, 290, 238, 117],
+    [624, 272, 248, 191],
+    [32, 421, 237, 116],
+    [742, 33, 127, 63],
+    [629, 469, 237, 59],
+  ] as (Box | null)[]
+).map(
+  (box) =>
+    box &&
+    ([
+      box[0] * (W / 902),
+      box[1] * (LAUNCH.h / 566),
+      box[2] * (W / 902),
+      box[3] * (LAUNCH.h / 566),
+    ] as Box),
+);
 const THIS_YEAR: Card = {
   src: "/images/coder-card-2026.webp",
   h: 1120,
@@ -83,6 +138,11 @@ const THIS_YEAR: Card = {
 };
 /** Rows of the cards above, in the order FROM_CARD lists their places in the wall. */
 const IN_WALL = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13];
+/** Which of those rows each tile in the wall flies in from, or -1. */
+const IN_FLIGHT = WALL.tiles.map((_, i) => {
+  const seat = FROM_CARD.indexOf(i);
+  return SECOND.boxes[IN_WALL[seat]] ? seat : -1;
+});
 /** The same rows, in BENTO's order. */
 const IN_BENTO = [10, 1, 4, 3, 5, 6, 7, 8, 9, 11, 2, 12, 13];
 /** The wall's Peak Hour tile, which is the one that gets resized. */
@@ -121,11 +181,10 @@ export default function CardFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
   const card = useRef<HTMLDivElement>(null);
   const plate = useRef<HTMLDivElement>(null);
   const pieces = useRef<HTMLDivElement>(null);
-  const sketch = useRef<HTMLImageElement>(null);
-  const persona = useRef<HTMLImageElement>(null);
+  const trail = useRef<HTMLDivElement>(null);
+  const arrows = useRef<SVGSVGElement>(null);
   const every = useRef<HTMLDivElement>(null);
   const year = useRef<HTMLImageElement>(null);
-  const grid = useRef<HTMLImageElement>(null);
   const dim = useRef<HTMLDivElement>(null);
   const bento = useRef<HTMLDivElement>(null);
   const solo = useRef<HTMLDivElement>(null);
@@ -136,8 +195,8 @@ export default function CardFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
   const [stopped, setStopped] = useState(still);
 
   useDraw(draws, ({ p: at, w, h, open, hero, time, stop, words }) => {
-    // The prototype on a grid is one extra scene the card itself waits through.
-    const p = at < 2 ? at : Math.max(2, at - 1);
+    // The card itself waits while the versions before it go by.
+    const p = at < 2 ? at : Math.max(2, at - HOPS);
     const spot = place(w, h, W / 1120);
     const put = (
       element: HTMLElement,
@@ -160,26 +219,38 @@ export default function CardFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
     const to = early ? THIS_YEAR : SECOND;
     const change = early ? 1 : seg(p, 3.1, 3.95);
     const tall = mix(from.h, to.h, change);
+    // The launched card is built where the second sketch was, then takes the last place
+    // on the trail, and then has the window to itself.
+    const steps = layTrail(w, h, spot.wide);
+    const { length } = steps;
+    const slot = (step: number) => steps[step][step];
+    const built = seg(p, 2.4, 2.85);
+    const alone = early ? 1 : seg(p, 3.04, 3.5);
+    const seat = slot(length - 2).map((n, i) =>
+      mix(
+        mix(n, slot(length - 1)[i], built),
+        [spot.x, spot.y, spot.width, (spot.width * tall) / W][i],
+        alone,
+      ),
+    ) as Rect;
 
-    const apart = early
-      ? Math.max(seg(p, 0.05, 0.85), hero * 0.27)
-      : 1 - seg(p, 2.05, 3);
+    const apart = early ? Math.max(seg(p, 0.05, 0.85), hero * 0.27) : 0;
     const enter = seg(open, 0, 1);
-    const tilt = early ? 1 : 1 - seg(p, 2.4, 3);
+    const tilt = Number(early);
     const lean = seg(p, 3, 3.45) * (1 - seg(p, 3.55, 4));
     put(
       card.current!,
-      spot.width,
-      (spot.width * tall) / W,
-      `rotateX(${tilt * 9 + lean * 14}deg) rotateY(${mix(-46, -17, enter) * tilt - lean * 24}deg) rotateZ(${tilt * 2}deg) scale(${mix(0.86, 1, enter) * mix(1, 0.74, hero)})`,
+      seat[2],
+      seat[3],
+      `translate(${seat[0] - spot.x}px, ${seat[1] - spot.y}px) rotateX(${tilt * 9 + lean * 14}deg) rotateY(${mix(-46, -17, enter) * tilt - lean * 24}deg) rotateZ(${tilt * 2}deg) scale(${mix(0.86, 1, enter) * mix(1, 0.74, hero)})`,
       1 - seg(p, 4.04, 4.24),
     );
     const back = plate.current!;
     back.style.opacity = String(
-      early ? 1 - seg(p, 0.02, 0.25) : seg(p, 2.75, 2.95),
+      early ? 1 - seg(p, 0.02, 0.25) : seg(p, 2.62, 2.85),
     );
     (back.firstElementChild as HTMLElement).style.opacity = String(
-      early ? 1 : 0,
+      early ? 1 : change,
     );
     [...pieces.current!.children].forEach((child, i) => {
       const element = child as HTMLElement;
@@ -188,15 +259,25 @@ export default function CardFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
       // From version 2 on, the wall draws these tiles.
       const flown = p > 4 && i > 0 && i < 14;
       // Tiles change one after another, left to right.
-      const [ax, ay] = from.boxes[i] ?? SECOND.boxes[i]!;
+      const [ax, ay] = LAUNCH.boxes[i]!;
       const wait = ((ax + ay * 0.5) / 1700) * 0.55;
       const t = early
         ? 1
         : seg(p, 3.1 + wait * 0.85, 3.1 + (wait + 0.45) * 0.85);
-      const a = from.boxes[i] ?? to.boxes[i];
-      const b = to.boxes[i] ?? from.boxes[i];
-      const present = to.boxes[i] && !flown ? 1 : 0;
-      const box = between(a ?? SECOND.boxes[i]!, b ?? SECOND.boxes[i]!, t);
+      const a = from.boxes[i] ?? LAUNCH.boxes[i]!;
+      const b = to.boxes[i] ?? a;
+      // A tile the next card doesn't have fades away.
+      const stays = to.boxes[i] ? 1 : early ? 0 : 1 - seg(t, 0, 0.5);
+      // At first each tile covers its own box in the sketch.
+      const wake = early
+        ? 1
+        : seg(p, 2.04 + wait * 0.4, 2.2 + wait * 0.4) *
+          (DRAWN[i] ? 1 : seg(p, 2.6, 2.8));
+      const present = flown ? 0 : stays * wake;
+      const box =
+        early || built === 1
+          ? between(a, b, t)
+          : between(DRAWN[i] ?? a, a, built);
       const [x, y, pw, ph] = box;
       element.style.left = `${(x / W) * 100}%`;
       element.style.top = `${(y / tall) * 100}%`;
@@ -205,7 +286,9 @@ export default function CardFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
       [...element.children].forEach((face, n) => {
         // The new design fades in over the old one while the tile takes its new shape.
         const shown =
-          ALL[n] === to ? (early ? 1 : seg(t, 0.25, 0.8)) : ALL[n] === from;
+          ALL[n] === to
+            ? early || (to.boxes[i] ? seg(t, 0.25, 0.8) : 0)
+            : ALL[n] === from;
         (face as HTMLElement).style.opacity = String(Number(shown));
       });
       // Pieces further from the middle travel further.
@@ -214,45 +297,14 @@ export default function CardFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
       const go = clamp(apart * 1.5 - lag * 0.5);
       const f = go * go * (3 - 2 * go);
       const reach = spot.width * 1.3;
-      const pop = Math.sin(Math.PI * t) * 70;
+      const pop = Math.sin(Math.PI * t) * 70 + Math.sin(Math.PI * built) * 50;
       element.style.transform = early
         ? `translate3d(${dx * reach * f}px, ${dy * reach * f}px, ${(420 + lag * 420) * f}px) rotateX(${-dy * 70 * f}deg) rotateY(${dx * 80 * f}deg)`
         : `translate3d(${dx * reach * f}px, ${dy * reach * f}px, ${(300 - lag * 700) * f + pop}px) rotateX(${(lag - 0.5) * 160 * f}deg) rotateY(${dx * 150 * f}deg)`;
       element.style.opacity = String(clamp((1 - f) * 4) * present);
     });
 
-    const drawn = seg(p, 0.35, 1);
-    const gone = seg(p, 1.05, 1.7);
-    const side = Math.min(spot.width, spot.height * 0.98);
-    put(
-      sketch.current!,
-      side,
-      side * (1228 / 1200),
-      `translate3d(${-gone * w * 0.12}px, ${-gone * h * 0.25}px, ${mix(-700, 0, drawn) - gone * 700}px) rotateZ(${mix(10, -2.5, drawn) - gone * 10}deg)`,
-      clamp(drawn * 1.6) * (1 - gone),
-    );
-    const rise = seg(p, 1.25, 2);
-    const leave = seg(at, 2.05, 2.7);
-    const high = spot.height * 1.04;
-    put(
-      persona.current!,
-      high * (820 / 1630),
-      high,
-      // It arrives from below, then drops back behind the tiles.
-      `translate3d(0, ${(1 - rise) * h * 0.9}px, ${-leave * 1500}px) rotateY(${mix(70, -8, rise) - leave * 60}deg) rotateZ(${leave * 6}deg)`,
-      clamp(rise * 3) * (1 - seg(at, 2.35, 2.7)),
-    );
-    // The grid swings in as the persona leaves, and its tiles become the real card's.
-    const swing = seg(at, 2.3, 2.95);
-    const drop = seg(at, 3.05, 3.8);
-    const gw = Math.min(spot.width, spot.height * 1.2);
-    put(
-      grid.current!,
-      gw,
-      gw * (848 / 1108),
-      `translate3d(${(1 - swing) * w * 0.6}px, 0, ${-drop * 1300}px) rotateY(${mix(-60, -7, swing) + drop * 40}deg) rotateX(${mix(20, 3, swing)}deg)`,
-      clamp(swing * 3) * (1 - seg(at, 3.3, 3.75)),
-    );
+    drawTrail(trail.current!, arrows.current!, steps, at, w, h);
 
     // Version 2's tiles fly out to their places in a wall of every design, and the
     // other designs turn up around them.
@@ -269,7 +321,7 @@ export default function CardFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
       p > 4 && p < 5.75 ? 1 : 0,
     );
     // The wall has a moment to itself before the words come in over it.
-    const dark = words(6) * seg(p, 4.6, 4.85) * (1 - seg(p, 5.08, 5.36));
+    const dark = words(5 + HOPS) * seg(p, 4.6, 4.85) * (1 - seg(p, 5.08, 5.36));
     dim.current!.style.opacity = String(dark);
     if (p > 4 && p < 5.75)
       [...sheet.firstElementChild!.children].forEach((child, i) => {
@@ -279,7 +331,7 @@ export default function CardFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
         const dy = (y + th / 2 - WALL.h / 2) * per;
         const far = Math.hypot(dx, dy) / cover;
         const leave = seg(p, 5.14 + far * 0.2, 5.4 + far * 0.2);
-        const seat = FROM_CARD.indexOf(i);
+        const seat = IN_FLIGHT[i];
         if (seat < 0) {
           const wait = far * 0.36 + ((i * 7) % 11) * 0.012;
           const t = seg(p, 4.28 + wait, 4.46 + wait);
@@ -291,13 +343,17 @@ export default function CardFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
           return;
         }
         const [bx, by, bw, bh] = SECOND.boxes[IN_WALL[seat]]!;
+        const old = element.firstElementChild as HTMLElement;
+        old.style.opacity = String(1 - seg(p, 4.14, 4.42));
         const wait = ((seat * 5) % 13) * 0.011;
         const t = seg(p, 4.05 + wait, 4.5 + wait);
         const unit = spot.width / W;
         const sx = (bx + bw / 2 - W / 2) * unit - across;
         const sy = (by + bh / 2 - SECOND.h / 2) * unit - down;
-        const scale = mix((bw * unit) / (tw * per), 1, t);
-        element.style.transform = `translate(${(sx - dx) * (1 - t)}px, ${(sy - dy) * (1 - t)}px) scale(${scale * mix(1, 0.8, leave)})`;
+        const wide = mix((bw * unit) / (tw * per), 1, t);
+        const high = mix((bh * unit) / (th * per), 1, t);
+        const size = mix(1, 0.8, leave);
+        element.style.transform = `translate(${(sx - dx) * (1 - t)}px, ${(sy - dy) * (1 - t)}px) scale(${wide * size}, ${high * size})`;
         element.style.zIndex = t < 1 ? "1" : "0";
         element.style.opacity = String(
           i === PEAK ? (p < 5.1 ? 1 : 0) : 1 - leave,
@@ -306,7 +362,7 @@ export default function CardFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
 
     // One tile comes out of the wall to the middle. Scrolling takes it
     // from one size to the next, with a stop at each.
-    const leg = stop(7);
+    const leg = stop(6 + HOPS);
     const whole = Math.min(3, Math.floor(leg));
     const step = ease(leg - whole);
     const along = mix(STOPS[whole], STOPS[whole + 1], step);
@@ -474,19 +530,26 @@ export default function CardFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
 
   return (
     <div className="f-set">
-      <img
-        ref={sketch}
-        className="f-prop"
-        src={`${AT}wireframe-v0.1-sketch.webp`}
-        alt=""
-      />
-      <img
-        ref={persona}
-        className="f-prop f-persona"
-        src={`${AT}card01-jul22.webp`}
-        alt=""
-      />
-      <img ref={grid} className="f-prop" src={`${AT}grid-aug13.webp`} alt="" />
+      <div ref={trail} className="f-trail">
+        {TRAIL.map(([src, width, height]) => (
+          <img
+            key={src}
+            className="f-prop"
+            src={`${AT}${src}`}
+            width={width}
+            height={height}
+            alt=""
+          />
+        ))}
+      </div>
+      <svg ref={arrows} className="f-arrows" aria-hidden="true">
+        {TRAIL.map(([src]) => (
+          <g key={src}>
+            <path pathLength={1} />
+            <path />
+          </g>
+        ))}
+      </svg>
       <div ref={card} className="f-prop f-card">
         <div ref={plate} className="f-plate">
           <div />
@@ -517,7 +580,8 @@ export default function CardFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
         <div className="f-tiles">
           {WALL.tiles.map((spot, i) => {
             const seat = FROM_CARD.indexOf(i);
-            const box = seat < 0 ? null : SECOND.boxes[IN_WALL[seat]]!;
+            const box = CLASSIC.boxes[IN_WALL[seat]];
+            const start = SECOND.boxes[IN_WALL[seat]];
             const [x, y, tw, th] = spot;
             return (
               <i
@@ -530,12 +594,14 @@ export default function CardFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
                   // Version 2's tiles start out large, so they come from the card itself.
                   ...(box
                     ? {
-                        ...crop(SECOND.src, box, W, SECOND.h),
+                        ...crop(CLASSIC.src, box, W, CLASSIC.h),
                         borderRadius: `${(ROUND / box[2]) * 100}% / ${(ROUND / box[3]) * 100}%`,
                       }
                     : crop(WALL.src, spot, WALL.w, WALL.h)),
                 }}
-              />
+              >
+                {start && <i style={crop(SECOND.src, start, W, SECOND.h)} />}
+              </i>
             );
           })}
         </div>

@@ -125,3 +125,8 @@
     background: var(--hero);
   }
 }
+@media (min-width: 849px) and (max-width: 1100px) {
+  .f-syllabus .f-summary {
+    width: 35%;
+  }
+}

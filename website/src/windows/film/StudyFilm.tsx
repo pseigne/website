@@ -252,12 +252,7 @@ export default function StudyFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
       text(huge, 800);
       write("95%", left - huge * 0.03, y, straight);
       text(wide ? 26 : 16, 700);
-      write(
-        "Running, eating and sleeping",
-        left,
-        y + (wide ? 44 : 28),
-        straight,
-      );
+      write("Training, diet and sleep", left, y + (wide ? 44 : 28), straight);
       text(large * 1.5, 800);
       write("5%", finish - five - 40, y, straight, "right", accent);
       text(wide ? 26 : 16, 700);

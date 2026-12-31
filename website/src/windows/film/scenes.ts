@@ -71,9 +71,21 @@ export const SCENES: Record<WindowId, Scene[]> = {
       text: "I fed my sketch into Cursor and got this output. It was far from perfect, and certainly nobody would want to share something like this. But worst of all, it didn’t really tell you that much, especially at a glance.",
     },
     {
+      title: "Getting closer to the sketch",
+      text: "The next one had almost everything from my sketch, like your busiest day, your languages and a warning if you never test your code. It told you a lot more, but it was still a list you had to read.",
+    },
+    {
+      title: "Splitting it into tiles",
+      text: "Then I put each stat in its own color and drew charts for things like the hours and days you code. It was easier to look through, but the card got really tall.",
+    },
+    {
       when: "August",
       title: "Trying a grid",
       text: "This is the first version I showed the team. While a big improvement, it was still hard to read, and frankly a bit boring.",
+    },
+    {
+      title: "Sketching the tiles again",
+      text: "Before building the next one, I drew where every tile should go. This is where I decided to put your profile in the middle.",
     },
     {
       when: "September",
@@ -83,7 +95,7 @@ export const SCENES: Record<WindowId, Scene[]> = {
     {
       when: "Version 2",
       title: "I redesigned the tiles",
-      text: "The numbers are bigger, there is less to read, and more of the tiles have a picture, like the laptop for work and life balance.",
+      text: "The numbers are bigger, there is less to read, and more of the tiles have a picture, like the seesaw for work and life balance.",
     },
     {
       title: "Every tile I designed",
@@ -191,7 +203,7 @@ export const SCENES: Record<WindowId, Scene[]> = {
     },
     {
       title: "Everyone has a theory",
-      text: "About 95% of getting better is running, eating and sleeping. The rest is theories, like the weather, the altitude or how hard your school is.",
+      text: "I believe that 95% of improvement in running, maybe even more, comes from training, diet and sleep. But people also have theories about how the climate or the rigor of your school might affect it, along with factors that are well studied and widely accepted, like altitude.",
     },
     {
       title: "My coach had a theory too",
