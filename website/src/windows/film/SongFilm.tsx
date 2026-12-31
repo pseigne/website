@@ -77,7 +77,7 @@ export default function SongFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
     };
   }, []);
 
-  useDraw(draws, ({ p, w, h, open }) => {
+  useDraw(draws, ({ p, w, h, open, hero }) => {
     const element = canvas.current!;
     if (!colors.current || !w) return;
     const { bg, ink, accent } = colors.current;
@@ -95,7 +95,9 @@ export default function SongFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
     const wide = w > 820;
     const left = wide ? 64 : 18;
     const right = wide ? w - 64 : w - 18;
-    const top = h * (wide && h > 680 ? 0.4 : wide ? 0.48 : 0.42);
+    const top =
+      h *
+      mix(wide && h > 680 ? 0.4 : wide ? 0.48 : 0.42, wide ? 0.5 : 0.56, hero);
     const base = h - (wide ? 64 : 60);
     const tall = base - top;
     const text = (size: number, weight = 700) => {

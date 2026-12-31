@@ -111,7 +111,7 @@ export default function NeonFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
   const home = useRef<HTMLDivElement>(null);
   const emblem = useRef<HTMLImageElement>(null);
 
-  useDraw(draws, ({ p, w, h, open, stop, time }) => {
+  useDraw(draws, ({ p, w, h, open, stop, time, hero }) => {
     // Two scenes rest twice, so there are two more rests than scenes.
     const at = Math.min(RESTS.length - 1, p + stop(2) + stop(4));
     const { wide, x, y, aw, ah } = areaOf({ w, h });
@@ -188,13 +188,21 @@ export default function NeonFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
     frame.style.left = `${mix(x, x0 + gap / 2 + small / 2, join) - page / 2}px`;
     frame.style.top = `${mix(y, y0 + (2.4 / 12) * th, join) - whole / 2}px`;
     frame.style.transform = `translate3d(0, ${(1 - near) * h * 0.9 + dip}px, 0) scale(${scale})`;
-    frame.style.visibility = near > 0 ? "visible" : "hidden";
+    frame.style.visibility = near > 0 || hero > 0 ? "visible" : "hidden";
+    // On the summary it stands in front of the old homepage, and scrolling takes it away.
+    if (hero > 0) {
+      const come = 1 - (1 - clamp(open * 1.6 - 0.6)) ** 3;
+      const off = 1 - hero;
+      const size = wide ? 0.96 : 0.86;
+      frame.style.transform = `translate3d(${aw * (wide ? 0.03 : 0.05) + off * w * 0.5}px, ${ah * (wide ? 0.19 : 0.2) + off * h * 0.5 + (1 - come) * h * 0.6 + drift(time, 1, 4)}px, ${off * 260}px) rotateY(${-9 - off * 24}deg) rotateX(3deg) scale(${size})`;
+    }
     const down = stop(7) * (1 - seg(at, LIVE + 0.05, LIVE + 0.5));
     [...home.current!.children].forEach((shot, i) => {
       (shot as HTMLElement).style.transform =
         `translate3d(0, ${(i - down) * 100}%, 0)`;
     });
-    root.style.transform = `translate3d(0, ${at < LIVE && !still() ? drift(time, 0, 3) : 0}px, 0)`;
+    root.style.transformOrigin = `${x}px ${y}px`;
+    root.style.transform = `translate3d(${-aw * 0.07 * hero}px, ${(at < LIVE && !still() ? drift(time, 0, 3) : 0) - ah * (wide ? 0.2 : 0.22) * hero}px, ${-120 * hero}px) rotateY(${-9 * hero}deg) scale(${mix(1, 0.88, hero)})`;
     return !still() && at < BRAND;
   });
   return (

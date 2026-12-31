@@ -31,7 +31,7 @@ export default function StudyPhotos({
   draws: RefObject<Set<Draw>>;
 }) {
   const root = useRef<HTMLDivElement>(null);
-  useDraw(draws, ({ p, stop, w, h, open }) => {
+  useDraw(draws, ({ p, stop, w, h, open, hero }) => {
     const u = restAt(p, stop);
     const [race, sheet, tape, print, edge] = [
       ...root.current!.children,
@@ -42,9 +42,14 @@ export default function StudyPhotos({
     };
     const area = areaOf(w, h);
     const { wide } = area;
-    const place = (element: HTMLElement, photo: typeof RACE, along: number) => {
+    const place = (
+      element: HTMLElement,
+      photo: typeof RACE,
+      along: number,
+      size = 1,
+    ) => {
       const { ratio, from, to } = photo;
-      const across = Math.min(h * photo.tall * ratio, w / (to - from));
+      const across = Math.min(h * photo.tall * ratio, w / (to - from)) * size;
       const image = element.firstElementChild as HTMLElement;
       const centered = w / 2 - (across * (from + to)) / 2;
       const x = clamp(centered, w - across, Math.max(0, w - across));
@@ -57,7 +62,13 @@ export default function StudyPhotos({
     const leave = seg(u, 1.12, 1.72);
     const enter = seg(u, 2.12, 2.85);
     const listed = seg(u, 0.1, 0.9);
-    place(race, RACE, wide ? listed * w * 0.2 : 0);
+    // Smaller on the summary, so everyone in it is beside the words.
+    place(
+      race,
+      RACE,
+      wide ? listed * w * 0.2 : 0,
+      mix(1, wide ? (w < 1100 && w > h ? 0.66 : 0.84) : 0.9, hero),
+    );
     show(race, u < 1.75 ? clamp(open * 2.5) : 0);
     race.style.clipPath = `inset(0 0 0 ${leave * 100}%)`;
     race.style.setProperty("--dim", String(listed * (wide ? 0.1 : 0.55)));

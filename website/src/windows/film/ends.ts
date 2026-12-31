@@ -100,11 +100,11 @@ export const SUMMARIES: Record<WindowId, Summary> = {
   athletics: {
     kind: "Cross country and track",
     title: "Running",
-    text: "I ran for Wisconsin for four years, and now I run for UVA while I get my master’s. I was part of three Big Ten team titles, and I qualified for the NCAA First Round in the 1500m.",
+    text: "I ran for Wisconsin for four years, and now I run for UVA while I get my master’s. I was All-Big Ten, and I was part of three Big Ten championship teams.",
     facts: [
-      ["3 titles", "Big Ten, as a team"],
+      ["4:00.93", "My best mile"],
+      ["3 teams", "That won the Big Ten"],
       ["1500m", "NCAA First Round, 2024"],
-      ["20+ hours", "Training every week"],
     ],
   },
   paces: {
@@ -231,6 +231,15 @@ export const CONCLUSIONS: Partial<Record<WindowId, Conclusion>> = {
   },
 };
 
+/** The rest of its film a summary shows, for the ones that show a later one. Scrolling
+ *  rewinds it to the first scene. The others open on a picture of their own. */
+export const SHOWS: Partial<Record<WindowId, number>> = {
+  songs: 3,
+  education: 3,
+  time: 2,
+  history: 3,
+};
+
 type Chapter = { name: string; stops?: number; beat?: boolean };
 /** Everything a window scrolls through: the summary, its film, and the conclusion. */
 export const CHAPTERS = Object.fromEntries(
@@ -238,8 +247,8 @@ export const CHAPTERS = Object.fromEntries(
     id,
     [
       { name: "Summary" },
-      ...SCENES[id].map(({ title, stops, beat }) => ({
-        name: title,
+      ...SCENES[id].map(({ title, name = title, stops, beat }) => ({
+        name,
         stops,
         beat,
       })),

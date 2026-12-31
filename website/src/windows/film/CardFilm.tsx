@@ -135,7 +135,7 @@ export default function CardFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
   const began = useRef<number | null>(null);
   const [stopped, setStopped] = useState(still);
 
-  useDraw(draws, ({ p: at, w, h, open, time, stop, words }) => {
+  useDraw(draws, ({ p: at, w, h, open, hero, time, stop, words }) => {
     // The prototype on a grid is one extra scene the card itself waits through.
     const p = at < 2 ? at : Math.max(2, at - 1);
     const spot = place(w, h, W / 1120);
@@ -161,7 +161,9 @@ export default function CardFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
     const change = early ? 1 : seg(p, 3.1, 3.95);
     const tall = mix(from.h, to.h, change);
 
-    const apart = early ? seg(p, 0.05, 0.85) : 1 - seg(p, 2.05, 3);
+    const apart = early
+      ? Math.max(seg(p, 0.05, 0.85), hero * 0.27)
+      : 1 - seg(p, 2.05, 3);
     const enter = seg(open, 0, 1);
     const tilt = early ? 1 : 1 - seg(p, 2.4, 3);
     const lean = seg(p, 3, 3.45) * (1 - seg(p, 3.55, 4));
@@ -169,7 +171,7 @@ export default function CardFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
       card.current!,
       spot.width,
       (spot.width * tall) / W,
-      `rotateX(${tilt * 9 + lean * 14}deg) rotateY(${mix(-46, -17, enter) * tilt - lean * 24}deg) rotateZ(${tilt * 2}deg) scale(${mix(0.86, 1, enter)})`,
+      `rotateX(${tilt * 9 + lean * 14}deg) rotateY(${mix(-46, -17, enter) * tilt - lean * 24}deg) rotateZ(${tilt * 2}deg) scale(${mix(0.86, 1, enter) * mix(1, 0.74, hero)})`,
       1 - seg(p, 4.04, 4.24),
     );
     const back = plate.current!;
@@ -181,7 +183,8 @@ export default function CardFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
     );
     [...pieces.current!.children].forEach((child, i) => {
       const element = child as HTMLElement;
-      const lag = ((i * 7) % 15) / 15;
+      // On the summary they only come a little way apart, and all the same amount.
+      const lag = mix(((i * 7) % 15) / 15, 0.35, early ? hero : 0);
       // From version 2 on, the wall draws these tiles.
       const flown = p > 4 && i > 0 && i < 14;
       // Tiles change one after another, left to right.

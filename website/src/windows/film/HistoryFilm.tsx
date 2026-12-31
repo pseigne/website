@@ -257,6 +257,8 @@ export default function HistoryFilm({
     y: new Float32Array(ALL),
     order: Array.from({ length: ALL }, (_, i) => i),
   });
+  /** Where the words of the summary end. */
+  const summary = useRef(0);
   useEffect(() => {
     const again = () => {
       places.current = null;
@@ -277,7 +279,7 @@ export default function HistoryFilm({
     };
   }, []);
 
-  useDraw(draws, ({ p, stop, w, h, open }) => {
+  useDraw(draws, ({ p, stop, w, h, open, hero }) => {
     const element = canvas.current!;
     if (!w || !stamps.current.length) return;
     const dpr = Math.min(2, devicePixelRatio);
@@ -285,9 +287,15 @@ export default function HistoryFilm({
     if (element.width !== cw || element.height !== ch || !places.current) {
       element.width = cw;
       element.height = ch;
-      const words = element
-        .closest(".f-stage")!
-        .querySelectorAll<HTMLElement>(".f-words section");
+      const stage = element.closest(".f-stage")!;
+      const words = stage.querySelectorAll<HTMLElement>(".f-words section");
+      const intro = stage.querySelector<HTMLElement>(".f-summary")!;
+      summary.current = Math.max(
+        ...[...intro.children].map((child) => {
+          const { offsetTop, offsetHeight } = child as HTMLElement;
+          return intro.offsetTop + offsetTop + offsetHeight + 20;
+        }),
+      );
       places.current = placesOf(
         w,
         h,
@@ -299,6 +307,9 @@ export default function HistoryFilm({
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, w, h);
     const wide = w > 820;
+    // The summary is longer than the words of a scene, so everyone stands lower.
+    const lower = Math.max(0, summary.current - at.top) * hero;
+    g.translate(0, lower);
     const marked = stop(2);
     const sorted = stop(4);
     const left = stop(5);
@@ -456,15 +467,16 @@ export default function HistoryFilm({
       g.textAlign = "left";
       g.textBaseline = "alphabetic";
       g.globalAlpha = names;
-      GENERATIONS.forEach((name, i) =>
+      GENERATIONS.forEach((name, i) => {
+        if (roots.levels[i] + lower > h - 40) return;
         plate(
           g,
           name,
           wide ? 64 : 20,
           roots.levels[i] - roots.tall * 0.3,
           wide ? 18 : 14,
-        ),
-      );
+        );
+      });
       g.globalAlpha = 1;
     }
 

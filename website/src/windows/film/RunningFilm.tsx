@@ -1,19 +1,11 @@
-// The race videos play by themselves. Scrolling moves what is drawn over them, which is one
-// running track that the camera goes around: first its bend, then all of it, then its lanes.
+// The race videos fill the window and play by themselves. Scrolling slides the next one in.
 import { useEffect, useRef, type RefObject } from "react";
 import { clamp, mix, seg, still, useDraw, type Draw } from "./engine";
 import { setAt } from "./float";
 import { Footage, type Clip } from "./RunningFootage";
-import { addLine, between, pointOn, type Track } from "./RunningTrack";
 import "./athletics.css";
 
 const GROUND = "23,17,15";
-const BRICK = "#a2443a";
-const HOURS = 24;
-const DAYS = 7;
-const TRAINED = 20;
-/** The first of the lit hours in a day. Only chosen so that I am in them. */
-const FIRST = 12;
 /** The planner, the qualifying table and the calculator, with their shapes. */
 const MADE = [
   ["/images/running.webp", 1600 / 925],
@@ -43,6 +35,17 @@ type View = {
 };
 
 const line = (x: number, a: number, b: number) => clamp((x - a) / (b - a));
+/** The video of each scene, and where whoever it follows should be: across and down as
+ *  parts of the picture, then how much bigger than the window it is. */
+const SCREENS: [clip: Clip, x: number, y: number, zoom: number][] = [
+  ["start", 0.5, 0.4, 1],
+  ["teams", 0.64, 0.44, 1],
+  ["race", 0.68, 0.42, 1.12],
+  ["mile", 0.68, 0.42, 1.12],
+  ["woods", 0.68, 0.45, 1.08],
+];
+/** What I made stands in front of the last one. */
+const LAST = SCREENS.length - 1;
 
 export default function RunningFilm({
   draws,
@@ -77,7 +80,7 @@ export default function RunningFilm({
     return () => film.close();
   }, []);
 
-  useDraw(draws, ({ p, stop, w, h, open }) => {
+  useDraw(draws, ({ p, w, h, open, hero }) => {
     const element = canvas.current!;
     const film = footage.current;
     if (!film || !w) return;
@@ -125,427 +128,118 @@ export default function RunningFilm({
       g.fillRect(0, 0, w, h);
     };
 
-    // The same track, from three distances
-    const words = wide ? (h > 680 ? 258 : 246) : h * 0.4;
-    const lane1 = h > 680 && wide ? 30 : 21;
-    const round = h * 1.1;
-    const bendAt = wide ? h - words - lane1 * 3 : words + lane1 * 3;
-    const bend: Track = {
-      l: -w * 2,
-      r: w * 0.6 + round,
-      t: wide ? bendAt - h * 3 : bendAt,
-      b: wide ? bendAt : bendAt + h * 3,
-      bend: round,
-      lane: lane1,
-      lanes: 3,
+    // On a phone the picture is under the words.
+    const listed = clamp(1 - Math.abs(p - 1) * 1.6);
+    const top = wide
+      ? 0
+      : h * mix(mix(0.36, h < 640 ? 0.54 : 0.46, listed), 0.46, hero);
+    const box: Box = { x: 0, y: top, w, h: h - top };
+    const at = Math.min(p, LAST);
+    const from = Math.floor(at);
+    const slide = seg(at - from, 0.12, 0.88);
+    const screen = (i: number, zoom = 1) => {
+      const [clip, x, y, close] = SCREENS[i];
+      return show(clip, box, {
+        x: w * (wide ? (i ? x : mix(x, 0.7, hero)) : 0.5),
+        y: box.y + box.h * y,
+        zoom: close * zoom,
+        slack: wide ? w * 0.26 * (i ? 1 : hero) : 0,
+      });
     };
-    const away = wide ? -(h - words + 30) : h - words + 30;
-    const lane2 = wide ? Math.min(20, h * 0.024) : h > 640 ? 11 : 9;
-    const edge = lane2 * 4;
-    // On a phone it stands on end, under the words.
-    const under = Math.max(h * 0.385, 248);
-    const slim = Math.min(w - 32, (h - 14 - under) * 0.84);
-    const oval: Track = wide
-      ? {
-          l: 34 + edge,
-          r: w - 58 - edge,
-          t: 20 + edge,
-          b: h - 20 - edge,
-          bend: h / 2 - 20 - edge,
-          lane: lane2,
-          lanes: 4,
-        }
-      : {
-          l: (w - slim) / 2 + edge,
-          r: (w + slim) / 2 - edge,
-          t: under + edge,
-          b: h - 14 - edge,
-          bend: slim / 2 - edge,
-          lane: lane2,
-          lanes: 4,
-        };
-    // Its lanes fill the window: across on a wide one, down on a phone.
-    const week: Track = wide
-      ? {
-          l: -w * 2,
-          r: w * 3,
-          t: -h * 2,
-          b: 0,
-          bend: h,
-          lane: h / DAYS,
-          lanes: DAYS,
-        }
-      : {
-          l: -w * 3,
-          r: 0,
-          t: -h * 2,
-          b: h * 3,
-          bend: w,
-          lane: w / DAYS,
-          lanes: DAYS,
-        };
-    const wipe = seg(p, 0.25, 0.97);
-    const pull = seg(p, 1.05, 1.9);
-    const push = seg(p, 2.08, 2.8);
-    const track =
-      p < 1
-        ? {
-            ...bend,
-            t: bend.t + away * (1 - wipe),
-            b: bend.b + away * (1 - wipe),
-          }
-        : p < 2
-          ? between(bend, oval, pull)
-          : between(oval, week, push);
-    const fan = seg(p, 3.06, 3.62);
-
-    // The start of the race
-    if (p < 1) {
-      const top = wide ? 0 : Math.max(h * 0.24, 176);
-      const shown =
-        open > 0 &&
-        show(
-          "start",
-          { x: 0, y: top, w, h: h - top },
-          {
-            x: wide ? w * 0.5 : w * 0.45,
-            y: wide ? h * 0.4 : h * 0.6,
-            zoom: 1 + p * 0.1,
-          },
-        );
-      if (wide)
-        shade(
-          [0, h],
-          [0, h * 0.4],
-          [
-            [0, 0.96],
-            [0.42, 0.86],
-            [0.66, 0.5],
-            [1, 0],
-          ],
-          1,
-        );
-      else
-        shade(
-          [0, top],
-          [0, top + h * 0.26],
-          [
-            [0, 1],
-            [0.3, 0.75],
-            [1, 0],
-          ],
-          1,
-        );
-      // Which one is me
-      const tag =
-        shown && shown.shot === 0
-          ? clamp(open * 4 - 3) *
-            (1 - line(p, 0, 0.1)) *
-            (1 - line(shown.second, 1.15, 1.35))
-          : 0;
-      if (shown && tag > 0) {
-        const x = shown.x + 0.166 * 960 * shown.scale;
-        const y = shown.y + 0.285 * 540 * shown.scale;
-        g.globalAlpha = tag;
-        g.fillStyle = "#fff";
-        g.fillRect(x - 1.5, y - 34, 3, 26);
-        g.beginPath();
-        g.roundRect(x - 24, y - 62, 48, 30, 15);
-        g.fill();
-        g.fillStyle = `rgb(${GROUND})`;
-        g.font = "750 17px Gabarito, sans-serif";
-        g.textAlign = "center";
-        g.textBaseline = "middle";
-        g.fillText("Me", x, y - 46.5);
-        g.globalAlpha = 1;
-      }
-      const dark = seg(p, 0.62, 0.92);
-      if (dark > 0) {
-        g.fillStyle = `rgba(${GROUND},${dark})`;
-        g.fillRect(0, 0, w, h);
-      }
-    }
-
-    // Inside the track: the teams, then the 1500m
-    if (p > 0.25 && p < 2.8) {
-      const x0 = Math.max(0, track.l);
-      const y0 = Math.max(0, track.t);
-      const box = {
-        x: x0,
-        y: y0,
-        w: Math.max(1, Math.min(w, track.r) - x0),
-        h: Math.max(1, Math.min(h, track.b) - y0),
-      };
-      const cut = seg(p, 1.46, 1.54);
+    // The next video slides over this one, and both keep moving a little underneath.
+    g.save();
+    g.translate(-w * 0.3 * slide, 0);
+    const shown = open > 0 && screen(from, 1 + 0.12 * hero);
+    g.restore();
+    if (slide > 0) {
+      const edge = w * (1 - slide);
       g.save();
       g.beginPath();
-      addLine(g, track, 0);
+      g.rect(edge, box.y, w - edge, box.h);
       g.clip();
-      if (cut < 1)
-        show("teams", box, { x: w / 2, y: box.y + box.h / 2, zoom: 1 });
-      if (cut > 0) {
-        g.globalAlpha = cut;
-        g.fillStyle = `rgb(${GROUND})`;
-        g.fillRect(box.x, box.y, box.w, box.h);
-        show("race", box, {
-          x: wide ? w * 0.68 : w * 0.5,
-          y: box.y + box.h * 0.45,
-          zoom: wide ? 1.2 : 1.05,
-          slack: wide ? w * 0.24 : 0,
-        });
-        g.globalAlpha = 1;
-        if (wide)
-          shade(
-            [0, 0],
-            [w * 0.72, 0],
-            [
-              [0, 1],
-              [0.36, 1],
-              [0.64, 0.8],
-              [1, 0],
-            ],
-            cut,
-          );
-      }
+      g.translate(edge * 0.4, 0);
+      // Keeps the part of the picture that shows from running out on the left.
+      g.fillStyle = `rgb(${GROUND})`;
+      g.fillRect(-w, 0, w * 3, h);
+      screen(from + 1);
       g.restore();
     }
 
-    // The track itself, and the woods that show through it
-    const lanes = track.lanes;
-    if (p > 0.25 && p < 3.6) {
-      const ring = () => {
-        g.beginPath();
-        addLine(g, track, 0);
-        addLine(g, track, lanes);
-      };
-      const clear = seg(p, 2.3, 2.75);
-      if (clear > 0) {
-        const strip = wide ? 13.5 / HOURS : 13.5 / HOURS;
-        const run = stop(3);
-        const low = 0.3 * seg(p, 2.5, 2.95);
-        g.save();
-        ring();
-        g.clip("evenodd");
-        show(
-          "woods",
-          wide
-            ? { x: 0, y: 0, w, h }
-            : { x: 0, y: h * low, w, h: h * (1 - low) },
-          {
-            x: wide ? w * mix(0.7, strip, run) : w / 2,
-            y: wide ? h * 0.52 : h * strip,
-            zoom: wide ? 1.24 : 1.2,
-          },
-        );
-        g.restore();
-      }
-      if (clear < 1) {
-        ring();
-        g.globalAlpha = 1 - clear;
-        g.fillStyle = BRICK;
-        g.fill("evenodd");
-        g.globalAlpha = 1;
-      }
+    // Which one is me
+    const tag =
+      shown && from === 0 && shown.shot === 0
+        ? (1 - seg(hero, 0, 0.2)) *
+          (1 - line(p, 0, 0.1)) *
+          (1 - line(shown.second, 2.2, 2.5))
+        : 0;
+    if (shown && tag > 0) {
+      const x = shown.x + 0.166 * 960 * shown.scale;
+      const y = shown.y + 0.285 * 540 * shown.scale;
+      g.globalAlpha = tag;
+      g.fillStyle = "#fff";
+      g.fillRect(x - 1.5, y - 34, 3, 26);
+      g.beginPath();
+      g.roundRect(x - 24, y - 62, 48, 30, 15);
+      g.fill();
+      g.fillStyle = `rgb(${GROUND})`;
+      g.font = "750 17px Gabarito, sans-serif";
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      g.fillText("Me", x, y - 46.5);
+      g.globalAlpha = 1;
     }
 
-    // 168 hours, and the 20 that stay lit
-    const grid = seg(p, 2.72, 3) * (1 - seg(p, 3.02, 3.3));
-    const night = stop(3);
-    if (p > 2.6 && p < 3.6) {
-      const cw = wide ? w / HOURS : w / DAYS;
-      const ch = wide ? h / DAYS : h / HOURS;
-      if (night > 0)
-        for (let hour = 0; hour < HOURS; hour++)
-          for (let day = 0; day < DAYS; day++) {
-            const n = hour - FIRST;
-            const lit = n >= 0 && n < 3 && n * DAYS + day < TRAINED;
-            const wait = Math.abs(n - 1) * 0.036 + ((day * 37) % 7) * 0.02;
-            const dark = lit
-              ? seg(p, 3.08, 3.4)
-              : seg(night, 0.42 - wait * 0.6, 0.98 - wait * 0.6);
-            if (dark <= 0) continue;
-            g.fillStyle = `rgba(${GROUND},${dark * mix(0.93, 1, seg(p, 3, 3.3))})`;
-            g.fillRect(
-              (wide ? hour : day) * cw - 0.3,
-              (wide ? day : hour) * ch - 0.3,
-              cw + 0.6,
-              ch + 0.6,
-            );
-          }
-      if (grid > 0) {
-        g.fillStyle = `rgba(255,255,255,${grid * mix(0.42, 0.16, night)})`;
-        for (let i = 1; i < HOURS; i++)
-          if (wide) g.fillRect(i * cw - 0.5, 0, 1, h);
-          else g.fillRect(0, i * ch - 0.5, w, 1);
-      }
+    // Dark behind the words
+    if (wide) {
+      const beside = Math.max(hero, seg(p, 0.05, 0.5));
+      shade(
+        [0, 0],
+        [w * 0.72, 0],
+        [
+          [0, 1],
+          [0.37, 1],
+          [0.62, 0.62],
+          [1, 0],
+        ],
+        beside,
+      );
+      shade(
+        [0, h],
+        [0, h * 0.35],
+        [
+          [0, 0.92],
+          [0.42, 0.74],
+          [1, 0],
+        ],
+        1 - beside,
+      );
+    } else
+      shade(
+        [0, top],
+        [0, top + h * 0.2],
+        [
+          [0, 1],
+          [0.3, 0.7],
+          [1, 0],
+        ],
+        1,
+      );
+    // The last video goes dark behind what I made.
+    const night = seg(p, 4.1, 4.7);
+    if (night > 0) {
+      g.fillStyle = `rgba(${GROUND},${night * 0.82})`;
+      g.fillRect(0, 0, w, h);
     }
 
     // A little grain, since the video is smaller than the window
-    if (p < 3.6 && grain.current) {
+    if (grain.current) {
       g.fillStyle = g.createPattern(grain.current, "repeat")!;
       g.fillRect(0, 0, w, h);
     }
 
-    // The lines between the lanes
-    if (p > 0.25 && p < 3.02) {
-      g.strokeStyle = "#fff";
-      const laps = seg(p, 1.7, 2) * (1 - seg(p, 2.05, 2.4));
-      const dim = seg(p, 2.75, 3);
-      for (let i = 0; i <= Math.ceil(lanes); i++) {
-        const outer = i === 0 || i >= lanes;
-        g.globalAlpha =
-          mix(1, outer ? 0.9 : 0, laps) * mix(1, mix(0.9, 0.3, night), dim);
-        g.lineWidth = mix(wide ? 4 : 3, 2, clamp(laps + dim));
-        g.beginPath();
-        addLine(g, track, Math.min(i, lanes));
-        g.stroke();
-      }
-      g.globalAlpha = 1;
-    }
-    // Keeps the words over the week easy to read
-    if (p > 2.5 && p < 3.6)
-      if (wide)
-        shade(
-          [0, 0],
-          [w * 0.62, 0],
-          [
-            [0, 0.92],
-            [0.62, 0.8],
-            [1, 0],
-          ],
-          seg(p, 2.5, 2.8),
-        );
-      else
-        shade(
-          [0, 0],
-          [0, h * 0.6],
-          [
-            [0, 0.94],
-            [0.6, 0.82],
-            [1, 0],
-          ],
-          seg(p, 2.5, 2.8),
-        );
-    // One lane for each title, with its number painted on it
-    const count = seg(p, 0.7, 1) * (1 - seg(p, 1.05, 1.25));
-    if (count > 0) {
-      g.globalAlpha = count;
-      g.fillStyle = "#fff";
-      g.font = `800 ${lane1 * 0.78}px Gabarito, sans-serif`;
-      g.textAlign = "left";
-      g.textBaseline = "middle";
-      for (let i = 0; i < 3; i++)
-        g.fillText(
-          String(i + 1),
-          wide ? 64 : 20,
-          wide
-            ? track.b + (i + 0.54) * lane1
-            : track.t - (2 - i + 0.46) * lane1,
-        );
-      g.globalAlpha = 1;
-    }
-
-    // Three and three quarter laps
-    const racing = seg(p, 1.75, 1.88) * (1 - seg(p, 2.04, 2.2));
-    if (racing > 0) {
-      const ran = 300 * seg(p, 1.8, 2) + 1200 * stop(2);
-      const spot = (meters: number) => {
-        const lap = Math.floor((meters + 100) / 400);
-        const over = (meters + 100) % 400;
-        return pointOn(
-          track,
-          meters + 100,
-          Math.max(0, lap - 1 + (lap ? seg(over, 0, 24) : 1)) + 0.5,
-        );
-      };
-      g.globalAlpha = racing;
-      const [ax, ay] = pointOn(track, 0, 0);
-      const [bx, by] = pointOn(track, 0, 4);
-      g.strokeStyle = "#fff";
-      g.lineWidth = wide ? 7 : 4;
-      g.beginPath();
-      g.moveTo(ax, ay);
-      g.lineTo(bx, by);
-      g.stroke();
-      g.lineWidth = lane2 * 0.46;
-      g.lineJoin = g.lineCap = "round";
-      g.beginPath();
-      for (let m = 0; m < ran; m += 2) g.lineTo(...spot(m));
-      const head = spot(ran);
-      g.lineTo(...head);
-      g.stroke();
-      g.fillStyle = "#fff";
-      g.beginPath();
-      g.arc(...head, lane2 * 0.62, 0, 7);
-      g.fill();
-      g.font = `800 ${wide ? 40 : 28}px Gabarito, sans-serif`;
-      g.textAlign = wide ? "right" : "center";
-      g.textBaseline = "alphabetic";
-      g.shadowColor = `rgba(${GROUND},0.9)`;
-      g.shadowBlur = 18;
-      g.fillText(
-        `${Math.round(ran).toLocaleString("en-US")} m`,
-        wide ? ax - 4 : w / 2,
-        track.b - (wide ? 24 : 34),
-      );
-      g.shadowBlur = 0;
-      g.globalAlpha = 1;
-    }
-
     const room = h * (h > 640 ? 0.455 : 0.63);
-    // The lanes tip over and run to what I made
-    if (p > 3.02) {
-      const vx = wide ? w * 0.71 : w * 0.5;
-      const horizon = wide ? h * 0.2 : room;
-      const ends = (i: number) => {
-        const k = i - DAYS / 2;
-        const at = (i / DAYS) * (wide ? h : w);
-        const near = [vx + k * w * (wide ? 0.17 : 0.47), h * 1.4];
-        const far = [vx + k * w * (wide ? 0.016 : 0.03), horizon];
-        const [a, b] = wide
-          ? [
-              [-w * 0.6, at],
-              [w * 1.6, at],
-            ]
-          : [
-              [at, h * 1.6],
-              [at, -h * 0.6],
-            ];
-        return [
-          mix(a[0], near[0], fan),
-          mix(a[1], near[1], fan),
-          mix(b[0], far[0], fan),
-          mix(b[1], far[1], fan),
-        ] as const;
-      };
-      const [x0, y0, x1, y1] = ends(0);
-      const [x2, y2, x3, y3] = ends(DAYS);
-      const floor = g.createLinearGradient(0, horizon, 0, h);
-      floor.addColorStop(0, `rgba(162,68,58,0)`);
-      floor.addColorStop(0.45, `rgba(162,68,58,${0.8 * fan})`);
-      floor.addColorStop(1, `rgba(162,68,58,${fan})`);
-      g.fillStyle = floor;
-      g.beginPath();
-      g.moveTo(x0, y0);
-      g.lineTo(x1, y1);
-      g.lineTo(x3, y3);
-      g.lineTo(x2, y2);
-      g.fill();
-      const white = g.createLinearGradient(0, horizon, 0, h * 0.75);
-      white.addColorStop(0, `rgba(255,255,255,${mix(0.3, 0, fan)})`);
-      white.addColorStop(1, `rgba(255,255,255,${mix(0.3, 1, fan)})`);
-      g.strokeStyle = white;
-      for (let i = 0; i <= DAYS; i++) {
-        const [ax, ay, bx, by] = ends(i);
-        g.lineWidth = mix(2, 4, fan);
-        g.beginPath();
-        g.moveTo(ax, ay);
-        g.lineTo(bx, by);
-        g.stroke();
-      }
-    }
     [...made.current!.children].forEach((child, i) => {
-      const t = seg(p, 3.4 + i * 0.08, 3.82 + i * 0.08);
+      const t = seg(p, 4.3 + i * 0.1, 4.8 + i * 0.1);
       const [x, y, part] = (wide ? WIDE : TALL)[i];
       const ratio = MADE[i][1];
       const unit = wide ? Math.min(w, h * 1.75) : Math.min(w, (h - room) * 1.3);
@@ -553,15 +247,13 @@ export default function RunningFilm({
       const top = wide
         ? y * h
         : Math.min(mix(room, h, y), h - 12 - mw / ratio / 2);
-      // They come up the lanes from far away.
-      const vx = wide ? w * 0.71 : w * 0.5;
-      const vy = wide ? h * 0.2 : room;
-      const size = 1 / mix(14, 1, t);
+      // They come up from below, one after another.
+      const size = mix(0.86, 1, t);
       setAt(
         child,
-        [mix(vx, x * w, size), mix(vy, top, size), mw, mw / ratio],
-        `scale(${size})`,
-        clamp(t * 5),
+        [x * w, top + (1 - t) * h * 0.6, mw, mw / ratio],
+        `scale(${size}) rotate(${(1 - t) * (i % 2 ? 7 : -7)}deg)`,
+        clamp(t * 4),
       );
     });
     return film.rest();
@@ -573,7 +265,7 @@ export default function RunningFilm({
         ref={canvas}
         className="f-canvas"
         role="img"
-        aria-label="Videos of me racing for Wisconsin. A running track is drawn over it. It frames the team with a trophy, then a line runs 1,500 meters around it, and then its lanes become a week with 20 of its 168 hours lit."
+        aria-label="Videos of me racing for Wisconsin on the track and in cross country, and of two teams after a race. One of them has the Big Ten trophy and shirts that say 2024 men’s cross country champions."
       />
       <div ref={made} aria-hidden="true">
         {MADE.map(([src]) => (

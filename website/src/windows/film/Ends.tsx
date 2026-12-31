@@ -2,7 +2,6 @@
 import type { Ref } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
-import { TILES, type TileId } from "../../board/tiles";
 import type { CssVars } from "../../theme/look";
 import { WINDOWS, type WindowId } from "../content";
 import { Actions } from "../parts";
@@ -11,39 +10,25 @@ import { CONCLUSIONS, SUMMARIES } from "./ends";
 
 type Tiles = Record<string, CssVars | undefined>;
 
-export function Summary({
-  id,
-  tiles,
-  ref,
-}: {
-  id: WindowId;
-  tiles: Tiles;
-  ref: Ref<HTMLElement>;
-}) {
+export function Summary({ id, ref }: { id: WindowId; ref: Ref<HTMLElement> }) {
   const { kind, title, text, facts } = SUMMARIES[id];
-  const [, , w, h] = id in TILES ? TILES[id as TileId].home : [0, 0, 5, 4];
   return (
-    <section
-      className="f-summary"
-      ref={ref}
-      style={{ "--ratio": `${Math.min(1.7, Math.max(0.9, w / h))}` } as CssVars}
-    >
-      <div>
-        <b>{kind}</b>
-        <h1 id="window-title" tabIndex={-1}>
-          {title}
-        </h1>
+    <section className="f-summary" ref={ref}>
+      <h1 id="window-title" tabIndex={-1}>
+        {title}
+      </h1>
+      <div className="f-about">
         <p>{text}</p>
-        <dl>
-          {facts.map(([big, label]) => (
-            <div key={big}>
-              <dt>{label}</dt>
-              <dd>{big}</dd>
-            </div>
-          ))}
-        </dl>
+        <b>{kind}</b>
       </div>
-      <Cover id={id} tiles={tiles} />
+      <dl>
+        {facts.map(([big, label]) => (
+          <div key={big}>
+            <dt>{label}</dt>
+            <dd>{big}</dd>
+          </div>
+        ))}
+      </dl>
     </section>
   );
 }

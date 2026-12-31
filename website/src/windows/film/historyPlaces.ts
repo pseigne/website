@@ -508,6 +508,8 @@ export const placesOf = (w: number, h: number, tops: number[]) => {
   const map = mapOf(w, h, tops[3] + air, roots.people);
   const ranks = ranksOf(w, h, tops[4] + (wide ? 20 : 14), map.people);
   return {
+    /** Where the words over the ancestry end. */
+    top: tops[2] + air,
     poses: [
       apart,
       joined,

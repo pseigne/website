@@ -6,6 +6,7 @@ import { ProjectLink } from "../parts";
 import type { WindowId } from "../content";
 import {
   clamp,
+  out,
   SCENE,
   seg,
   still,
@@ -13,7 +14,7 @@ import {
   useFilm,
   type Draw,
 } from "./engine";
-import { CHAPTERS, CONCLUSIONS, restsIn } from "./ends";
+import { CHAPTERS, CONCLUSIONS, restsIn, SHOWS } from "./ends";
 import { Conclusion, Summary } from "./Ends";
 import { BLOCK_COLORS, SCENES } from "./scenes";
 import SongFilm from "./SongFilm";
@@ -64,8 +65,8 @@ export default function Film({
   const chapters = CHAPTERS[id];
   const ending = scenes.length + 1;
   const Picture = PICTURES[id];
-  useFilm(stage, draws, chapters, scenes.length);
-  useDraw(draws, ({ whole: { p, open }, words: said }) => {
+  useFilm(stage, draws, chapters, scenes.length, SHOWS[id]);
+  useDraw(draws, ({ whole: { p }, open, words: said }) => {
     const show = (element: HTMLElement, i: number, amount = 1) => {
       const d = p - i;
       const shown = clamp(1.25 - Math.abs(d) * 3.2) * amount;
@@ -74,14 +75,21 @@ export default function Film({
       element.style.pointerEvents = shown > 0.5 ? "auto" : "none";
       return shown;
     };
-    show(summary.current!, 0, clamp(open * 2));
-    // The tile grows toward you as the film takes its place.
-    summary.current!.style.setProperty("--leave", String(seg(p, 0, 0.45)));
+    // Its lines come in one after another, and go the same way.
+    const front = summary.current!;
+    front.style.visibility = p < 0.6 ? "visible" : "hidden";
+    [...front.children].forEach((child, i) => {
+      const come = out(open, 0.25 + i * 0.1, 0.7 + i * 0.1);
+      const go = clamp((p - i * 0.035) / 0.3);
+      const { style } = child as HTMLElement;
+      style.opacity = String(come * (1 - go));
+      style.transform = `translate3d(0, ${(1 - come) * 36 - go * go * 90}px, 0)`;
+    });
     [...words.current!.children].forEach((child, i) =>
       show(child as HTMLElement, i + 1, said(i)),
     );
     if (conclusion.current) show(conclusion.current, ending);
-    const seen = seg(p, 0.3, 0.75) * (1 - seg(p, ending - 0.8, ending - 0.3));
+    const seen = 1 - seg(p, ending - 0.8, ending - 0.3);
     picture.current!.style.opacity = String(seen);
     picture.current!.style.visibility = seen ? "visible" : "hidden";
     [...dots.current!.children].forEach((child, i) => {
@@ -136,7 +144,7 @@ export default function Film({
         <div className="f-picture" ref={picture}>
           <Picture draws={draws} />
         </div>
-        <Summary id={id} tiles={tiles} ref={summary} />
+        <Summary id={id} ref={summary} />
         <div className="f-words" ref={words}>
           {scenes.map((scene, i) => {
             return (
@@ -151,6 +159,16 @@ export default function Film({
                 {scene.when && <b>{scene.when}</b>}
                 <h2>{scene.title}</h2>
                 <Text>{scene.text}</Text>
+                {scene.list && (
+                  <dl className="f-list">
+                    {scene.list.map(([big, small]) => (
+                      <div key={big + small}>
+                        <dt>{big}</dt>
+                        <dd>{small}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
                 {scene.sources && (
                   <p className="f-sources">
                     {scene.sources.length > 1 ? "Sources" : "Source"}:{" "}

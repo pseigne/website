@@ -45,7 +45,7 @@ export default function TrackerFilm({
   const page = useRef<HTMLDivElement>(null);
   const pointer = useRef<number | null>(null);
 
-  useDraw(draws, ({ p, w, h, open, stop }) => {
+  useDraw(draws, ({ p, w, h, open, stop, hero, time }) => {
     const element = canvas.current!;
     if (!w) return;
     const dpr = Math.min(2, devicePixelRatio);
@@ -62,6 +62,7 @@ export default function TrackerFilm({
     const { wide, race, close, onPage, history, chart, view, front } = cameras(
       w,
       h,
+      hero,
     );
 
     // Where the camera is
@@ -121,7 +122,7 @@ export default function TrackerFilm({
     const shown = p < 2 ? seg(p, 1.3, 1.66) : 1 - seg(p, 2.28, 2.5);
     const landed = p < 2 ? seg(p, 1.76, 1.84) : 1 - seg(p, 2.12, 2.19);
     const split = seg(p, 2.38, 2.66);
-    const run = p < 2 ? open : clamp((p - 2.52) / 0.44);
+    const run = p < 2 ? open * mix(1, 0.36, hero) : clamp((p - 2.52) / 0.44);
     const q = still() ? 1 : 1 - (1 - run) ** 3;
     const speed = still() ? 0 : (1 - run) ** 2;
     const bars = seg(p, 2.72, 3);
@@ -147,7 +148,8 @@ export default function TrackerFilm({
       g.fill();
       // Everything past the line is in, and then as far back as the dashed one.
       if (p < 2.5) {
-        const zone = (1 - shown) * clamp(open * 3 - 2) * (1 - split);
+        const zone =
+          (1 - hero) * (1 - shown) * clamp(open * 3 - 2) * (1 - split);
         const area = (from: number, to: number, color: string) => {
           g.fillStyle = color;
           g.beginPath();
@@ -181,7 +183,8 @@ export default function TrackerFilm({
       const marks = (1 - shown) * (1 - seg(p, 3.05, 3.3));
       if (marks > 0) {
         const from = p < 2 ? 60 : 1609;
-        const moved = (from * (1 - q)) % 5;
+        // Before the finish, they keep going past.
+        const moved = (from * (1 - q) + (still() ? 0 : -time * 9 * hero)) % 5;
         for (let m = -45; m <= 25; m += 5) {
           const y = LINE - (m + moved) * METER;
           if (y > top && y < end)
@@ -335,7 +338,8 @@ export default function TrackerFilm({
 
     // Labels of the first two scenes
     const drawFirst = () => {
-      const a = clamp(open * 3 - 2) * (1 - seg(p, 1.08, 1.3));
+      const a =
+        clamp(open * 3 - 2) * (1 - seg(hero, 0, 0.3)) * (1 - seg(p, 1.08, 1.3));
       if (a <= 0 || !line) return;
       const [x, y] = at(TRACK.middle, LINE);
       if (wide) {
@@ -632,6 +636,7 @@ export default function TrackerFilm({
     style.transform = lean
       ? `translate(${mx}px, ${my}px) perspective(1500px) rotateY(${lean * (wide ? -9 : -5)}deg) rotateX(${lean * 4}deg) translate(${-mx}px, ${-my}px) matrix(${flat.join()})`
       : `matrix(${flat.join()})`;
+    return hero > 0 && !still();
   });
   const point = (x: number | null) => {
     pointer.current = x;

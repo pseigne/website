@@ -61,10 +61,15 @@ export const look = ({ cx, cy, sx, sy, turn }: Camera) => {
   };
 };
 
-export const cameras = (w: number, h: number) => {
+/** `low` moves the track down, to leave the summary its room. */
+export const cameras = (w: number, h: number, low = 0) => {
   const wide = w > 820;
   const short = h < 680;
-  const top = wide ? h * (short ? 0.4 : 0.31) : Math.max(252, h * 0.36);
+  const top = mix(
+    wide ? h * (short ? 0.4 : 0.31) : Math.max(252, h * 0.36),
+    h * (wide ? (short ? 0.5 : 0.42) : 0.48),
+    low,
+  );
   const foot = h - (wide ? 58 : 0);
   const quarter = Math.PI / 2;
   const open = { top: LINE - 700, end: LINE + 900 };

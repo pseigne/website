@@ -35,6 +35,15 @@ const PILE = [
   [0.505, 0.93, -160, 0.62, 22, 2, 17],
   [1.2, 0.45, -380, 0.9, 16, -26, 4],
 ];
+/** On the summary the same papers stand in a row, one behind the other. */
+const rowOf = (i: number, wide: boolean) => {
+  // The later ones are drawn over the others, so the first one is the farthest.
+  const back = PILE.length - i;
+  const size = 1 - back * 0.05;
+  return wide
+    ? [0.59 + back * 0.045, 0.53 - back * 0.012, 0, 0.74 * size, 4, -30, 0]
+    : [0.4 + back * 0.055, 0.77 - back * 0.006, 0, 0.44 * size, 4, -30, 0];
+};
 const PILE_PHONE = [
   [1.02, 0.5, -420, 0.62, 26, -14, 16],
   [0.02, 0.52, -330, 0.6, 30, 10, -18],
@@ -155,7 +164,7 @@ export default function SyllabusFilm({
     });
   }, []);
 
-  useDraw(draws, ({ p, stop, w, h, open }) => {
+  useDraw(draws, ({ p, stop, w, h, open, hero }) => {
     const element = canvas.current!;
     if (!w) return;
     const g = element.getContext("2d")!;
@@ -193,18 +202,27 @@ export default function SyllabusFilm({
     const start = area.y + (wide ? 44 : 10) + long / 2;
     const finish = Math.min(start, h - (wide ? 44 : 20) - long / 2);
     const enter = out(open, 0.1, 0.9);
+    const rowTall = (wide ? Math.min(h, w * 0.6) * 0.74 : h * 0.44) * 1;
     const held = pose(
       [
-        mix(wide ? w * 0.745 : w * 0.52, area.x + area.w / 2, face),
-        mix(wide ? h * 0.98 : h * 1.02, mix(start, finish, seg(stop(1), 0, 1)), face) + (1 - enter) * h * 0.9, // prettier-ignore
-        mix(wide ? 60 : 0, 0, face),
+        mix(
+          mix(wide ? w * 0.745 : w * 0.52, w * (wide ? 0.575 : 0.38), hero),
+          area.x + area.w / 2,
+          face,
+        ),
+        mix(mix(wide ? h * 0.98 : h * 1.02, h * (wide ? 0.53 : 0.77), hero), mix(start, finish, seg(stop(1), 0, 1)), face) + (1 - enter) * h * 0.9, // prettier-ignore
+        mix(wide ? mix(60, 0, hero) : 0, 0, face),
       ],
       [
-        mix(26, 0, face) + (1 - enter) * 30,
-        mix(-15, wide ? -5 : 0, face),
-        mix(-7, 0, face),
+        mix(mix(26, 4, hero), 0, face) + (1 - enter) * 30,
+        mix(mix(-15, -30, hero), wide ? -5 : 0, face),
+        mix(-7 * (1 - hero), 0, face),
       ],
-      size * mix(wide ? 0.86 : 0.8, 1, face),
+      mix(
+        mix(size * (wide ? 0.86 : 0.8), rowTall / all.paper.h, hero),
+        size,
+        face,
+      ),
       all.paper.w,
       all.paper.h,
     );
@@ -223,7 +241,10 @@ export default function SyllabusFilm({
     // On a squarer window the papers keep off the words.
     const narrow = wide ? Math.max(0, 1.74 - w / h) : 0;
     [...pile.current!.children].forEach((child, i) => {
-      const [x, y, z, part, rx, ry, rz] = (wide ? PILE : PILE_PHONE)[i];
+      const row = rowOf(i, wide);
+      const [x, y, z, part, rx, ry, rz] = (wide ? PILE : PILE_PHONE)[i].map(
+        (n, k) => mix(n, row[k], hero),
+      );
       const come = out(open, i * 0.07, 0.6 + i * 0.07);
       const side = x > 0.7 ? 1 : -1;
       const tall = (wide ? Math.min(h, w * 0.6) : h * 0.85) * part;
@@ -231,7 +252,7 @@ export default function SyllabusFilm({
         child,
         pose(
           [
-            (x + narrow * (x < 0.6 ? 0.34 : 0)) * w +
+            (x + narrow * (x < 0.6 ? 0.34 : 0) * (1 - hero)) * w +
               (away * side + (1 - come) * 0.4) * w * 0.7,
             y * h + (away * (y > 0.5 ? 1 : -1) + (1 - come)) * h * 0.9,
             z + away * 500,

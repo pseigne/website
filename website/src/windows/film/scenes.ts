@@ -13,7 +13,11 @@ type Scene = {
   /** Slugs of the projects to link to. */
   projects?: string[];
   title: string;
+  /** What the side dots call it, if the title is too long for them. */
+  name?: string;
   text: string;
+  /** Rows of a big word and a small one, after the text. */
+  list?: [big: string, small: string][];
   when?: string;
   /** Hold the words back for a moment, so the picture is seen first. */
   beat?: boolean;
@@ -340,25 +344,31 @@ export const SCENES: Record<WindowId, Scene[]> = {
   athletics: [
     {
       title: "From Wisconsin to UVA",
-      text: "These are clips from my races at Wisconsin, where I ran cross country and track for four years. Now I run for UVA as a graduate student.",
+      text: "I ran cross country and track for Wisconsin for four years. Now I run for UVA as a graduate student.",
     },
     {
-      when: "Wisconsin",
-      title: "Three Big Ten titles as a team",
-      text: "There’s a lane here for each one. I was part of three teams that finished first in the Big Ten, and I earned All-Big Ten honors.",
+      title: "Three Big Ten championship teams",
+      text: "I was part of three Wisconsin teams that won the Big Ten.",
+      list: [
+        ["2023", "Indoor track"],
+        ["2024", "Indoor track"],
+        ["2024", "Cross country"],
+      ],
     },
     {
-      when: "2024",
-      title: "NCAA First Round in the 1500m",
-      // The first 300m, and then three more laps.
-      stops: 1,
-      text: "I qualified for the meet that decides who goes to outdoor nationals. The line around the picture is a 1500, which is three and three quarter laps.",
+      title: "I was All-Big Ten",
+      text: "I also qualified for the NCAA First Round in the 1500m in 2024. That’s the meet that decides who goes to outdoor nationals.",
     },
     {
-      title: "Over 20 hours a week",
-      // The whole week, and then the hours I trained.
-      stops: 1,
-      text: "Each block is one hour of the week, and 20 of them stay lit. I trained at least that much while getting my economics degree, which taught me to plan my time and stick with things.",
+      title: "4:00.93",
+      name: "4:00.93 in the mile",
+      text: "This is my personal best in the mile, from the 2023 indoor season.",
+    },
+    {
+      title:
+        "Running has taught me discipline and patience, and most of all, to enjoy the journey",
+      name: "What running taught me",
+      text: "I trained more than 20 hours a week while I was getting my economics degree.",
     },
     {
       title: "Running gave me ideas too",

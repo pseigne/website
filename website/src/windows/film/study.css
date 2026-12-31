@@ -13,6 +13,33 @@
 .f-study .f-text {
   max-width: 48em;
 }
+@media (min-width: 849px) {
+  .w-sheet .f-study .f-summary > h1 {
+    width: max-content;
+    max-width: 84vw;
+    font-size: clamp(44px, min(5.8vw, 11vh), 88px);
+  }
+  .f-study .f-summary {
+    width: min(33%, 480px);
+  }
+}
+/* A window taller than it is wide has the photo under the words. */
+@media (min-width: 849px) and (max-aspect-ratio: 1/1) {
+  .f-study .f-summary {
+    display: block;
+    right: 100px;
+    bottom: auto;
+    width: auto;
+  }
+  .w-sheet .f-study .f-about > p {
+    max-width: 44em;
+  }
+  .f-study .f-summary > dl {
+    display: flex;
+    gap: 40px;
+    margin-top: 18px;
+  }
+}
 @media (max-width: 848px) {
   .f-study .f-words section {
     right: 20px;

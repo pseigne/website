@@ -18,25 +18,67 @@
 .f-athletics .f-chapters:not(:hover, :has(:focus-visible)) {
   background: none;
 }
+.f-athletics .f-list {
+  display: grid;
+  gap: clamp(4px, 1vh, 10px);
+  margin-top: clamp(12px, 2.6vh, 24px);
+}
+.f-athletics .f-list > div {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+}
+.f-athletics .f-list dt {
+  font: var(--t-w) clamp(30px, min(3.4vw, 6.4vh), 52px) / 1 var(--t-head);
+  font-stretch: var(--t-stretch);
+  letter-spacing: -0.015em;
+}
+.f-athletics .f-list dd {
+  margin: 0;
+  font-size: clamp(18px, 2.8vh, 24px);
+  font-weight: 650;
+}
+/* The mile time, as big as it can be */
+.w-sheet .f-athletics .f-words section:nth-child(4) h2 {
+  font-size: clamp(96px, min(15.5vw, 32vh), 240px);
+  line-height: 0.85;
+  letter-spacing: -0.03em;
+}
+.w-sheet .f-athletics .f-words section:nth-child(5) h2 {
+  font-size: clamp(32px, min(3.9vw, 7.4vh), 60px);
+  line-height: 1.02;
+}
 @media (min-width: 849px) {
-  .w-sheet .f-athletics .f-words section:nth-child(-n + 2) {
+  .f-athletics .f-words section {
+    width: min(42%, 600px);
+  }
+  .f-athletics .f-words section:first-child {
     width: auto;
     right: 100px;
-    bottom: clamp(26px, 6vh, 52px);
+    bottom: 60px;
     justify-content: flex-end;
   }
-  /* Leaves room for the scroll hint */
-  .w-sheet .f-athletics .f-words section:first-child {
-    bottom: 52px;
-  }
-  .f-athletics .f-words section:nth-child(-n + 2) .f-text {
+  .f-athletics .f-words section:first-child .f-text {
     max-width: 46em;
   }
-  .w-sheet .f-athletics .f-words section:nth-child(3) {
-    left: max(13vw, 156px);
-    width: min(36%, 470px);
+  .f-athletics .f-words section:nth-child(4) {
+    width: auto;
   }
-  .w-sheet .f-athletics .f-words section:nth-child(3) h2 {
-    font-size: clamp(35px, min(3.9vw, 7.4vh), 60px);
+}
+@media (max-width: 848px) {
+  .w-sheet .f-athletics .f-words section:nth-child(2) h2 {
+    padding-right: 0;
+    font-size: clamp(29px, 8.5vw, 52px);
+  }
+  .f-athletics .f-list {
+    margin-top: 10px;
+  }
+  .w-sheet .f-athletics .f-words section:nth-child(4) h2 {
+    padding-right: 0;
+    margin-top: 34px;
+    font-size: 24vw;
+  }
+  .w-sheet .f-athletics .f-words section:nth-child(5) h2 {
+    font-size: clamp(27px, 7.8vw, 48px);
   }
 }

@@ -11,12 +11,14 @@ export type Frame = {
   words: (scene: number) => number;
   w: number;
   h: number;
-  /** 0 to 1 while the summary gives way to the film, then 1. */
+  /** 0 to 1 as the window opens, then 1. */
   open: number;
+  /** 1 on the summary, and down to 0 as the picture becomes the first scene's. */
+  hero: number;
   /** Seconds, for the few things that play by themselves. */
   time: number;
   /** The same for the whole window, where 0 is the summary and 1 the first scene. */
-  whole: { p: number; open: number };
+  whole: { p: number };
 };
 /** Return true to be drawn again on the next frame, scroll or no scroll. */
 export type Draw = (frame: Frame) => boolean | void;
@@ -62,7 +64,10 @@ const holdAt = (rests: Rest[], s: number) => {
 };
 export const still = () =>
   matchMedia("(prefers-reduced-motion: reduce)").matches;
-const OPENING = 1300;
+/** How long the picture takes to arrive when a window opens. */
+const OPENING = 1200;
+/** And then to get from one rest to the next, for a summary that shows a later one. */
+const TRAILER = 1000;
 
 export function useFilm(
   stage: RefObject<HTMLElement | null>,
@@ -71,10 +76,13 @@ export function useFilm(
   chapters: { stops?: number; beat?: boolean }[],
   /** How many of them are the film's. */
   length: number,
+  /** The rest of the film the summary shows. Scrolling on rewinds it to the first scene. */
+  shows = 0,
 ) {
   useEffect(() => {
     const scenes = chapters;
     const rests = restsOf(scenes);
+    const own = restsOf(scenes.slice(1, length + 1));
     /** When the picture of each scene marked `beat` came to rest. */
     const rested = new Map<number, number>();
     const element = stage.current!;
@@ -102,7 +110,11 @@ export function useFilm(
         : mix(now, goal, 1 - Math.exp(-clamp(time - last, 0, 64) / 85));
       if (Math.abs(goal - now) < 0.0004) now = goal;
       last = time;
-      const open = reduced ? 1 : clamp((time - born) / OPENING);
+      const age = reduced ? Infinity : time - born;
+      const open = clamp(age / OPENING);
+      const played = shows
+        ? seg(age, OPENING * 0.7, OPENING * 0.7 + shows * TRAILER)
+        : 1;
       const { scene, stop } = rests[Math.floor(now)];
       const part = now % 1;
       const staying = rests[Math.floor(now) + 1]?.scene === scene;
@@ -129,9 +141,25 @@ export function useFilm(
           playing = true;
         }
       });
+      // Before the first scene, the film is wherever its summary has it.
+      const hero = 1 - seg(p, 0.06, 0.96);
+      const back = p < 1 ? shows * played * hero : 0;
+      const shown = own[Math.floor(back)];
+      const over = back % 1;
+      const holds = own[Math.floor(back) + 1]?.scene === shown.scene;
       const next = {
-        p: clamp(p - 1, 0, length - 1),
-        stop: (i: number) => stopOf(i + 1),
+        p:
+          p < 1
+            ? shown.scene + (holds ? 0 : over)
+            : clamp(p - 1, 0, length - 1),
+        stop: (i: number) =>
+          p >= 1
+            ? stopOf(i + 1)
+            : i < shown.scene
+              ? (scenes[i + 1].stops ?? 0)
+              : i > shown.scene
+                ? 0
+                : shown.stop + (holds ? over : 0),
         words: (film: number) => {
           const i = film + 1;
           if (!scenes[i].beat || reduced) return 1;
@@ -141,15 +169,18 @@ export function useFilm(
         },
         w: element.clientWidth,
         h: element.clientHeight,
-        open: reduced ? Number(p >= 1) : clamp((p - 0.3) / 0.7),
+        open,
+        hero,
         time: time / 1000,
-        whole: { p, open },
+        whole: { p },
       };
       draws.current.forEach((draw) => {
         if (draw(next)) playing = true;
       });
       frame =
-        now !== goal || open < 1 || playing ? requestAnimationFrame(paint) : 0;
+        now !== goal || open < 1 || played < 1 || playing
+          ? requestAnimationFrame(paint)
+          : 0;
     };
     const wake = () => {
       if (frame) return;
@@ -166,7 +197,7 @@ export function useFilm(
       scroller.removeEventListener("scroll", wake);
       element.removeEventListener("film-wake", wake);
     };
-  }, [stage, draws, chapters, length]);
+  }, [stage, draws, chapters, length, shows]);
 }
 /** Runs `draw` on every frame of the film. */
 export function useDraw(draws: RefObject<Set<Draw>>, draw: Draw) {

@@ -211,7 +211,7 @@ export default function BallotFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
     return () => void (here = false);
   }, []);
 
-  useDraw(draws, ({ p, w, h, stop, time }) => {
+  useDraw(draws, ({ p, w, h, stop, time, hero, whole }) => {
     const all = counties.current;
     const element = canvas.current!;
     if (!all || !w) return;
@@ -279,8 +279,8 @@ export default function BallotFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
     // Opening: the counties drop in one by one, from the East to the West.
     const came = still()
       ? 1
-      : Math.max(clamp((time - began.current) / 2.1), clamp(p * 6));
-    const first = flat(wide ? 54 : 40);
+      : Math.max(clamp((time - began.current) / 2.1), clamp(whole.p * 6));
+    const first = between(flat(wide ? 54 : 40), flat(legend), hero);
     if (came < 1) {
       const sizeOf = (wait: number) => out(came, wait, wait + 0.35);
       for (const batch of s.arriving) {
@@ -290,6 +290,9 @@ export default function BallotFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
     }
 
     // Four sheets, one for each set of data
+    const colored = still()
+      ? 1
+      : Math.max(clamp((time - began.current - 1.7) / 1.8), 1 - hero);
     const tilt = seg(p, 0.05, 0.75) * (1 - seg(p, 1.12, 1.5));
     const open = seg(p, 0.25, 0.95) * (1 - seg(p, 1.03, 1.42));
     const full = Math.min(box.w / 1085, (box.h - 30) / 900);
@@ -308,6 +311,17 @@ export default function BallotFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
       for (let i = 3; i >= 0; i--) {
         if (i && open < 0.002) continue;
         sheet(i, sheetAt(i));
+      }
+      // The summary shows where it ends up: the four groups, over the first map.
+      if (hero > 0.001 && colored > 0) {
+        const size = (wait: number) =>
+          out(colored, wait, wait + 0.35) *
+          (1 - seg(1 - hero, wait * 0.8, wait * 0.8 + 0.45));
+        for (const batch of s.groups) {
+          g.fillStyle = css(GROUPS[batch.to].color);
+          grow(g, all, batch, first, s.light, size);
+        }
+        key(first, seg(colored, 0.6, 1) * seg(hero, 0.6, 1));
       }
       if (said > 0) {
         // One county, found in all four
@@ -585,7 +599,8 @@ export default function BallotFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
       );
 
     // What the shades of the first map mean
-    const start = seg(came, 0.7, 1) * (1 - seg(p, 0.05, 0.25));
+    const start =
+      seg(came, 0.7, 1) * (1 - seg(p, 0.05, 0.25)) * (1 - seg(hero, 0, 0.4));
     if (start > 0) {
       const each = wide ? Math.min(34, box.w / 24) : 18;
       const x = middle[0] - each * 4;
@@ -633,7 +648,7 @@ export default function BallotFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
     }
     // While nothing moves, paint the next sheets, one a frame.
     if (came === 1 && s.ready < 5) s.sheet(s.ready++);
-    return came < 1 || s.ready < 5;
+    return came < 1 || colored < 1 || s.ready < 5;
   });
   const point = (to: [number, number] | null) => {
     pointer.current = to;

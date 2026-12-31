@@ -25,6 +25,12 @@ const REELS = {
     { long: 1.1, fx: [0.48, 0.46], fy: 0.45 },
     { long: 1.6, fx: [0.45, 0.62], fy: 0.36 },
   ],
+  // Me before a race and in two of them
+  mile: [
+    { long: 1.5, fx: [0.52, 0.5], fy: 0.36 },
+    { long: 1.5, fx: [0.5, 0.56], fy: 0.4 },
+    { long: 1.6, fx: [0.25, 0.35], fy: 0.42 },
+  ],
   // Three cross country races
   woods: [
     { long: 3.5, fx: [0.62, 0.68], fy: 0.4 },

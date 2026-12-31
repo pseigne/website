@@ -73,3 +73,8 @@
     );
   }
 }
+@media (min-width: 849px) {
+  .f-time .f-summary {
+    width: min(34.5%, 520px);
+  }
+}

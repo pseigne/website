@@ -169,7 +169,7 @@ export default function TimeFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
     return () => void (gone = true);
   }, []);
 
-  useDraw(draws, ({ p, stop, w, h, open }) => {
+  useDraw(draws, ({ p, stop, w, h, open, hero }) => {
     if (!w || !dots.current[NOW]) return;
     if (kit.current?.size !== `${w} ${h}`) {
       kit.current = kitOf(canvas.current!, w, h);
@@ -196,6 +196,10 @@ export default function TimeFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
     }
     const ticking = q < 0.4;
     drawLive();
+    // On a phone the summary needs more room over the calendar.
+    canvas.current!.style.transform = shade.current!.style.transform = wide
+      ? ""
+      : `translate3d(0, ${hero * Math.min(80, h * 0.13)}px, 0)`;
     return ticking && !still();
 
     function drawDays() {
@@ -517,7 +521,8 @@ export default function TimeFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
     /** The percentage and the ring around today, which never stop. */
     function drawLive() {
       const g = fit(live.current!, w, h, dpr);
-      const alpha = clamp(open * 2 - 1) * (1 - seg(q, 0, 0.25));
+      const alpha =
+        clamp(open * 2 - 1) * (1 - seg(q, 0, 0.25)) * (1 - seg(hero, 0, 0.5));
       if (alpha <= 0) return;
       const stretches = stretchesOf(now);
       const from = Math.min(4, Math.floor(z));

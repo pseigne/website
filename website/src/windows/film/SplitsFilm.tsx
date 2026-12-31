@@ -64,7 +64,7 @@ export default function SplitsFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
   const painter = useRef<Painter>(null);
   const sized = useRef(0);
 
-  useDraw(draws, ({ p, stop, w, h, open, time }) => {
+  useDraw(draws, ({ p, stop, w, h, open, time, hero }) => {
     const element = canvas.current!;
     if (!w) return;
     let playing = false;
@@ -280,6 +280,20 @@ export default function SplitsFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
           yaw: 0,
         };
         cam = between(low, line, seg(p, 0.06, 0.7));
+        // The summary has the whole track, from the stands.
+        if (hero > 0) {
+          const all = paint.fit(
+            EDGE,
+            OUTER,
+            wide ? -24 : -62,
+            wide
+              ? { x: w * 0.42, y: h * 0.1, w: w * 0.52, h: h * 0.84 }
+              : { x: 6, y: h * 0.42, w: w - 12, h: h * 0.54 },
+          );
+          all.pitch = 52;
+          all.scale *= 1.04;
+          cam = between(cam, all, hero);
+        }
         if (p > 1) {
           const lap = clamp(laps);
           track.at(lap * 400, 0, here);
@@ -312,7 +326,7 @@ export default function SplitsFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
         }
       }
       // The sign that counts the laps of a 5k
-      const sign = 1 - seg(p, 0.04, 0.4);
+      const sign = (1 - seg(p, 0.04, 0.4)) * (1 - seg(hero, 0, 0.55));
       if (sign > 0) {
         const lap = Math.min(FIVE.laps, 1 + Math.floor(stop(0) * 12));
         const sw = wide ? Math.min(w * 0.34, 520) : w * 0.62;
@@ -369,7 +383,15 @@ export default function SplitsFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
         paint.strip(nOf(lap) - half, nOf(lap) + half, 0, long, INK);
       }
       const gone = 1 - seg(p, 2.02, 2.3);
-      if (gone > 0)
+      // On the summary they run laps, and end the last one at the start.
+      if (hero > 0) {
+        const lap = still() ? 90 : (time * 34) % 400;
+        const s = mix(400 - EXTRA, lap, hero);
+        const tail = Math.max(0, s - 70 * hero);
+        paint.strip(LAP.n - LAP.wide / 2, LAP.n + LAP.wide / 2, tail, s, INK);
+        runner(s, LAP.n, mix(1, 1.5, hero));
+        if (!still()) playing = true;
+      } else if (gone > 0)
         runner(
           laps > 0 ? (part >= 0.9999 ? 400 : part * 400) : run - EXTRA,
           LAP.n,

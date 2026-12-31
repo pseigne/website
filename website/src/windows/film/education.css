@@ -49,3 +49,8 @@
     min-height: 32px;
   }
 }
+@media (min-width: 849px) {
+  .w-sheet .f-education .f-summary > h1 {
+    font-size: clamp(38px, min(5vw, 9.6vh), 76px);
+  }
+}
