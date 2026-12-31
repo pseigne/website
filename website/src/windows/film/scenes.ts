@@ -313,26 +313,34 @@ export const SCENES: Record<WindowId, Scene[]> = {
   ],
   athletics: [
     {
-      title: "I run for UVA",
-      text: "I ran cross country and track at Wisconsin for four years. Now I run for UVA as a graduate student.",
+      title: "From Wisconsin to UVA",
+      // The start, and then the first steps.
+      stops: 1,
+      text: "This is the start of a race at the NCAA outdoor meet. I ran cross country and track for Wisconsin for four years, and now I run for UVA as a graduate student.",
     },
     {
       when: "Wisconsin",
       title: "Three Big Ten titles as a team",
-      text: "I was part of three teams that finished first in the Big Ten, and I earned All-Big Ten honors.",
+      // Two pictures of the team.
+      stops: 1,
+      text: "There’s a lane here for each one. I was part of three teams that finished first in the Big Ten, and I earned All-Big Ten honors.",
     },
     {
       when: "2024",
       title: "NCAA First Round in the 1500m",
-      text: "I qualified in 2024. The First Round is the meet that decides who goes to outdoor nationals.",
+      // The first 300m, and then three more laps.
+      stops: 1,
+      text: "I qualified for the meet that decides who goes to outdoor nationals. The line around the picture is a 1500, which is three and three quarter laps.",
     },
     {
       title: "Over 20 hours a week",
-      text: "I trained that much while getting my economics degree. It taught me to plan my time and stick with things.",
+      // The whole week, and then the hours I trained.
+      stops: 1,
+      text: "Each block is one hour of the week, and 20 of them stay lit. I trained at least that much while getting my economics degree, which taught me to plan my time and stick with things.",
     },
     {
       title: "Running gave me ideas too",
-      text: "I made a planner for weekly mileage and a calculator for lap splits. I also made a tracker for NCAA qualifying.",
+      text: "I made a planner for weekly mileage and a calculator for lap splits. I also made a tracker for NCAA qualifying, which is now an archive.",
       also: {
         slug: "tfrrs-monitor",
         image: "/images/tfrrs.webp",
