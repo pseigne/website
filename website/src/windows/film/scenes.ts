@@ -331,20 +331,36 @@ export const SCENES: Record<WindowId, Scene[]> = {
       text: "The Spanish Inquisition is usually remembered as a Catholic monarchy stamping out heresy. For my senior capstone, I wanted to know if that story holds up.",
     },
     {
+      when: "1391",
+      title: "Many Jews were baptized",
+      text: "The people who just joined the crowd are Jews who converted after the massacres of 1391. They were called conversos, and the Church saw them as Christians, so here they look like everyone else.",
+    },
+    {
+      when: "1449",
+      title: "It went from belief to blood",
+      text: "The lines go back to everyone’s ancestors. A law in Toledo kept conversos, in red, out of office because of their Jewish ancestry, even though they were baptized. The Pope condemned it, but laws like it spread across Spain.",
+      stops: 1,
+    },
+    {
+      when: "1478 to 1483",
       title: "The Crown took it from the Church",
-      text: "In 1478, the Pope let Ferdinand and Isabella choose the inquisitors. He tried to limit them in 1482, Ferdinand refused, and the Pope gave in a year later.",
+      text: "Ferdinand and Isabella asked for an Inquisition they could run themselves. The red seal is control over it, and the Pope and the Crown each held one end of the line.",
+      stops: 2,
     },
     {
       title: "Almost everyone accused was a converso",
-      text: "Conversos were Jewish families who had converted to Christianity. Each dot stands for one person in every thousand accused, and the gold ones were conversos.",
+      text: "Each person here stands for one in every thousand accused, and the red ones were conversos. If it had been about heresy in general, I’d expect a lot more people from old Christian families.",
+      stops: 1,
     },
     {
-      title: "It went from belief to blood",
-      text: "Church law treated anyone baptized as a Christian. Laws like Toledo’s in 1449 kept conversos out of office because of who their ancestors were.",
+      when: "1492",
+      title: "Then the Jews were expelled",
+      text: "The Inquisition could only try people who were baptized. In March 1492, the Crown expelled the Jews who hadn’t converted, with a decree that relied on neither Church law nor the Pope.",
+      stops: 1,
     },
     {
       title: "Why it stuck with me",
-      text: "It’s a reminder of how easily legal institutions can be turned to serve prejudice. That’s a big part of why I’m interested in policy.",
+      text: "These are the same people as at the start, without the red. It’s a reminder of how easily legal institutions can be turned to serve prejudice, and that’s a big part of why I’m interested in policy.",
     },
   ],
   memo: [

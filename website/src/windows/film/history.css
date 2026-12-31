@@ -1,0 +1,32 @@
+/* The words of the history window run across the top, so the crowd gets the full width. */
+.f-history .f-words section {
+  top: clamp(26px, 5vh, 54px);
+  bottom: auto;
+  width: auto;
+  right: 100px;
+  max-width: 1240px;
+}
+.w-sheet .f-history .f-words :is(h1, h2) {
+  font-size: clamp(38px, min(5.2vw, 9.4vh), 78px);
+  margin-bottom: 12px;
+}
+.f-history .f-words b {
+  margin-bottom: 4px;
+}
+.f-history .f-text {
+  max-width: 50em;
+}
+.w-sheet .f-history .f-words .w-action {
+  margin-top: 16px;
+}
+@media (max-width: 848px) {
+  .f-history .f-words section {
+    left: 20px;
+    right: 20px;
+    top: 22px;
+  }
+  .w-sheet .f-history .f-words :is(h1, h2) {
+    font-size: clamp(32px, 9.4vw, 56px);
+    margin-bottom: 8px;
+  }
+}
