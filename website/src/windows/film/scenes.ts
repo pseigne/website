@@ -20,9 +20,14 @@ type Scene = {
   /** More places to stop at while scrolling, before the next scene. */
   stops?: number;
   crest?: string;
-  /** Another project to go to from here. */
-  also?: { slug: string; image: string; name: string; text: string };
+  /** Where the facts are from, as in the paper: who, the title, and the rest. */
+  sources?: [who: string, title: string, rest: string][];
 };
+const KAMEN = ["Henry Kamen", "The Spanish Inquisition"] as const;
+const LEA = [
+  "Henry Charles Lea",
+  "A History of the Inquisition of Spain",
+] as const;
 export const SCENES: Record<WindowId, Scene[]> = {
   songs: [
     {
@@ -148,12 +153,6 @@ export const SCENES: Record<WindowId, Scene[]> = {
     {
       title: "It’s live now",
       text: "Some visitors see this homepage and others see the old one, so we can tell which gets more people to contact the team.",
-      also: {
-        slug: "coder-cards",
-        image: "/images/coder-card-2026.webp",
-        name: "Coder Cards",
-        text: "Check out another project I did at Neon.",
-      },
     },
   ],
   education: [
@@ -341,15 +340,11 @@ export const SCENES: Record<WindowId, Scene[]> = {
   athletics: [
     {
       title: "From Wisconsin to UVA",
-      // The start, and then the first steps.
-      stops: 1,
-      text: "This is the start of a race at the NCAA outdoor meet. I ran cross country and track for Wisconsin for four years, and now I run for UVA as a graduate student.",
+      text: "These are clips from my races at Wisconsin, where I ran cross country and track for four years. Now I run for UVA as a graduate student.",
     },
     {
       when: "Wisconsin",
       title: "Three Big Ten titles as a team",
-      // Two pictures of the team.
-      stops: 1,
       text: "There’s a lane here for each one. I was part of three teams that finished first in the Big Ten, and I earned All-Big Ten honors.",
     },
     {
@@ -368,39 +363,35 @@ export const SCENES: Record<WindowId, Scene[]> = {
     {
       title: "Running gave me ideas too",
       text: "I made a planner for weekly mileage and a calculator for lap splits. I also made a tracker for NCAA qualifying, which is now an archive.",
-      also: {
-        slug: "tfrrs-monitor",
-        image: "/images/tfrrs.webp",
-        name: "NCAA tracker",
-        text: "See how I built it.",
-      },
     },
   ],
   paces: [
     {
-      title: "What pace do I need?",
-      text: "When I have a goal time for a race, I want to know how fast each lap has to be. I made a calculator that works it out.",
+      title: "I don’t want to go out too fast",
+      // The first lap, and then the other eleven and a half.
+      stops: 1,
+      text: "If I’m getting ready for a 5k, that’s twelve and a half laps, and it’s easy to run the first few too fast. For a 15:00 5k, the calculator tells me every lap is 72 seconds.",
     },
     {
-      title: "A mile isn’t four laps",
-      text: "On a 400m track, a mile is four laps and about 9 more meters. The calculator runs those 9 meters first, so every split after that is at the finish line.",
+      title: "A mile is more than four laps",
+      text: "There are about 9 more meters. If I’m trying to break 4:00 and I run every lap in 59.9 seconds, it looks like I’ll make it. But those 9 meters take another 1.4 seconds, so I’d finish in 4:01.",
     },
     {
-      title: "Then it does every lap",
-      text: "This is what the clock should say after each lap of a 4:20 mile.",
+      title: "What will the clock say?",
+      text: "I want to know what it should say each time I come around. This is a 4:00 mile.",
       stops: 3,
     },
     {
       title: "Those are the splits",
-      text: "These are the same four laps, pulled out straight. To run 4:20, each one has to take 64.62 seconds.",
+      text: "These are the same four laps, pulled out straight. To run 4:00, each one has to take 59.65 seconds.",
     },
     {
       title: "It works on any track",
-      text: "Indoor tracks are usually 200m, so the same mile is eight laps of 32.31 seconds. You can type in another size, and you can change the race too.",
+      text: "Indoor tracks are usually 200m, so the same mile is eight laps of 29.83 seconds. You can type in another size, and you can change the race too.",
     },
     {
-      title: "There’s a planner for the week too",
-      text: "Each track here is one mile. You type in the miles you’ve run and your goal for the week, and it spreads the miles you have left, in black here, over the days that are still empty.",
+      title: "The other thing was my mileage",
+      text: "I kept adding up my miles to see how many I had left for the week. Now I type in what I’ve run and my goal, and it spreads the rest, in black here, over the days that are still empty.",
       stops: 1,
     },
     {
@@ -431,86 +422,81 @@ export const SCENES: Record<WindowId, Scene[]> = {
     },
     {
       title: "I made it in about two days",
-      text: "This was one of my first projects when I was getting used to web development. I wanted to practice working with time and updating a page constantly.",
+      text: "It was a quick project to learn how web development works, and I didn’t use any AI agents. I wanted to practice working with time and updating a page constantly.",
     },
   ],
   history: [
     {
-      title: "Was the Inquisition about faith?",
-      text: "The Spanish Inquisition is usually remembered as a Catholic monarchy stamping out heresy. For my senior capstone, I wanted to know if that story holds up.",
+      title: "What was the Spanish Inquisition?",
+      text: "It was a court in Spain that put Christians on trial for believing the wrong things, which was called heresy. This is Spain before it started. Most people are Christian, and the group on the right is Jewish.",
+      sources: [[...KAMEN, "(1999), pp. 1–2"]],
     },
     {
       when: "1391",
-      title: "Many Jews were baptized",
-      text: "The people who just joined the crowd are Jews who converted after the massacres of 1391. They were called conversos, and the Church saw them as Christians, so here they look like everyone else.",
+      title: "Many Jews became Christian",
+      text: "Mobs killed Jews in cities across Spain, and many of the people who survived got baptized. They were called conversos, which means converts. They just joined the crowd, and you can’t tell them apart from anyone else.",
+      sources: [
+        [
+          "Henry Charles Lea",
+          "Ferrand Martinez and the Massacres of 1391",
+          "(1896), pp. 209–19",
+        ],
+        [
+          "Mark Meyerson and Norman Roth",
+          "Conversos, Inquisition, and the Expulsion of the Jews from Spain",
+          "(1997), p. 372",
+        ],
+      ],
     },
     {
       when: "1449",
-      title: "It went from belief to blood",
-      text: "The lines go back to everyone’s ancestors. A law in Toledo kept conversos, in red, out of office because of their Jewish ancestry, even though they were baptized. The Pope condemned it, but laws like it spread across Spain.",
+      title: "Their ancestors still mattered",
+      text: "Conversos did well, and other Christians resented it. The city of Toledo banned them from public office because their families had been Jewish, shown here in red. The Pope said that was wrong, but laws like it spread.",
       stops: 1,
+      sources: [
+        ["City of Toledo", "Sentencia-Estatuto", "(1449)"],
+        [...LEA, "vol. 1, p. 121"],
+        ["Thomas Izbicki", "Juan de Torquemada", "(2023), p. 189"],
+      ],
     },
     {
       when: "1478 to 1483",
-      title: "The Crown took it from the Church",
-      text: "Ferdinand and Isabella asked for an Inquisition they could run themselves. The red seal is control over it, and the Pope and the Crown each held one end of the line.",
+      title: "The king and queen took over",
+      text: "The Pope, who runs the Catholic Church from Rome, used to be in charge of courts like this. King Ferdinand and Queen Isabella wanted one of their own. The red seal is control over it, and the two sides are pulling on it.",
       stops: 2,
+      sources: [
+        ["Lu Ann Homza", "The Spanish Inquisition, 1478–1614", "(2006)"],
+        [...LEA, "vol. 1, p. 587"],
+        [...KAMEN, "(1999), p. 59"],
+      ],
     },
     {
-      title: "Almost everyone accused was a converso",
-      text: "Each person here stands for one in every thousand accused, and the red ones were conversos. If it had been about heresy in general, I’d expect a lot more people from old Christian families.",
+      title: "Who did they put on trial?",
+      text: "If it was only about belief, you’d expect all kinds of Christians. But in these two cities, more than nine in ten people accused were conversos, in red. Each person here stands for one in every thousand.",
       stops: 1,
+      sources: [[...KAMEN, "(1999), p. 59"]],
     },
     {
       when: "1492",
-      title: "Then the Jews were expelled",
-      text: "The Inquisition could only try people who were baptized. In March 1492, the Crown expelled the Jews who hadn’t converted, with a decree that relied on neither Church law nor the Pope.",
+      title: "Then the Jews had to leave",
+      text: "The court could only try people who were baptized, so it had no power over Jews who never converted. The king and queen ordered all of them out of Spain. It was their own decision, and it didn’t come from the Pope.",
       stops: 1,
+      sources: [
+        [
+          "Joseph Pérez",
+          "Brève histoire de l’inquisition en Espagne",
+          "(2002), p. 22",
+        ],
+        [
+          "Ferdinand and Isabella",
+          "The Edict of Expulsion of the Jews",
+          "(1492)",
+        ],
+      ],
     },
     {
       title: "Why it stuck with me",
-      text: "These are the same people as at the start, without the red. It’s a reminder of how easily legal institutions can be turned to serve prejudice, and that’s a big part of why I’m interested in policy.",
-    },
-  ],
-  memo: [
-    {
-      title: "Who decides on crypto?",
-      text: "I wrote this memo for my master’s at UVA. It’s addressed to Senator Peter Welch of Vermont, and it covers who is shaping the rules and where each of them stands.",
-    },
-    {
-      when: "June 2025",
-      title: "The first bill passed",
-      text: "The GENIUS Act set rules for stablecoins, which are tied to the dollar. It needed 60 votes in the Senate and got 68, and 18 of those came from Democrats.",
-      stops: 1,
-    },
-    {
-      when: "July 2025",
-      title: "The House passed two in a week",
-      text: "It passed the GENIUS Act, and then a second bill called the CLARITY Act, which would decide which agency is in charge of which crypto.",
-      stops: 1,
-    },
-    {
-      when: "September 2026",
-      title: "The second bill stalled",
-      text: "The CLARITY Act also needed 60 votes to move forward in the Senate. It got 49, so it was 11 short.",
-      stops: 1,
-    },
-    {
-      title: "Two agencies would share the job",
-      text: "The SEC would keep crypto that works like an investment, and the CFTC would take the trading of digital commodities. One token, in blue here, could start with the SEC and move over later. The CFTC has a much smaller budget and staff.",
-      stops: 1,
-    },
-    {
-      title: "Where each side stands",
-      text: "I looked at the leading supporter, Senator Lummis, and the leading opponent, Senator Warren. For each one, I wrote down what they’d want in a bill.",
-    },
-    {
-      title: "The votes are in the middle",
-      text: "Neither of them is likely to move, so I suggested winning over moderate Democrats. They want more guardrails written into the bill, like reserve requirements and ethics rules.",
-    },
-    {
-      title: "Why I wrote to Senator Welch",
-      text: "He’s on the Senate Agriculture Committee, which handles the CFTC’s part of any bill like this. That gives him a say in whatever comes next.",
+      text: "These are the same people as at the start, without the red. It’s a reminder of how easily courts and laws can be used to serve prejudice, and that’s a big part of why I’m interested in policy.",
     },
   ],
 };

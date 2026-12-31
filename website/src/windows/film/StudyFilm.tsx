@@ -176,7 +176,7 @@ export default function StudyFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
     // Black under the photos, and green once it is about everyone.
     const bg = blend(BLACK, green, seg(u, 4.1, 4.8));
     const hero = css(bg);
-    const stage = element.parentElement!.style;
+    const stage = element.closest<HTMLElement>(".f-stage")!.style;
     if (stage.getPropertyValue("--hero") !== hero)
       stage.setProperty("--hero", hero);
     /** The same for the dots, which wait under the photos. */

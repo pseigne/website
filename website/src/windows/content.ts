@@ -14,8 +14,7 @@ export type WindowId =
   | "athletics"
   | "paces"
   | "time"
-  | "history"
-  | "memo";
+  | "history";
 export const WINDOWS: Record<
   WindowId,
   {
@@ -124,7 +123,7 @@ export const WINDOWS: Record<
     path: "/projects/time-progress",
     name: "Time",
     title: "How much of this year is over?",
-    about: "Time Progress Visualizer, design and development, 2026",
+    about: "Time Progress Visualizer, design and development, 2025",
     actions: [
       {
         label: "Open the visualizer",
@@ -139,15 +138,6 @@ export const WINDOWS: Record<
     about: "A Heresy of Blood, my senior history capstone, 2025",
     actions: [
       { label: "Read the paper", url: "/documents/spanish-inquisition.pdf" },
-    ],
-  },
-  memo: {
-    path: "/projects/crypto-key-actors-memo",
-    name: "Crypto memo",
-    title: "Who decides on crypto?",
-    about: "A policy memo from September 2026",
-    actions: [
-      { label: "Read the memo", url: "/documents/crypto-key-actors-memo.pdf" },
     ],
   },
 };

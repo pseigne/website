@@ -19,7 +19,18 @@
 .w-sheet .f-history .f-words .w-action {
   margin-top: 16px;
 }
+.w-sheet .f-sources {
+  max-width: 62em;
+  margin-top: 8px;
+  color: color-mix(in srgb, var(--hero-ink) 78%, var(--hero));
+  font-size: 15px;
+  line-height: 1.35;
+}
 @media (max-width: 848px) {
+  .w-sheet .f-sources {
+    margin-top: 6px;
+    font-size: 13px;
+  }
   .f-history .f-words section {
     left: 20px;
     right: 20px;

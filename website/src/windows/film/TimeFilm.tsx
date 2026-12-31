@@ -114,10 +114,9 @@ const kitOf = (root: HTMLElement, w: number, h: number): Kit => {
     const last = section.lastElementChild as HTMLElement;
     return section.offsetTop + last.offsetTop + last.offsetHeight;
   });
-  root.parentElement!.style.setProperty(
-    "--under",
-    `${Math.max(...ends.slice(0, 4))}px`,
-  );
+  root
+    .closest<HTMLElement>(".f-stage")!
+    .style.setProperty("--under", `${Math.max(...ends.slice(0, 4))}px`);
   const map = mapOf(wide, (w - 170) / (h - 82 - ends[3]));
   return { wide, map, picture: yearPictures(map), ends, size: `${w} ${h}` };
 };
@@ -138,7 +137,7 @@ const areaFor = ({ wide, ends }: Kit, level: number, w: number, h: number) => {
     return { x: w / 2, y: (top + h - 34) / 2, w: w - 166, h: h - 34 - top };
   }
   const top = ends[[0, 1, 1, 2, 2, 3][level]] + (level > 1 ? 34 : 18);
-  const base = h - (level === 0 ? 128 : 104);
+  const base = h - (level === 0 ? 146 : 122);
   return { x: w / 2, y: (top + base) / 2, w: w - 36, h: base - top };
 };
 
@@ -528,7 +527,8 @@ export default function TimeFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
         return ((+now - start) / (end - start)) * 100;
       });
       const next = stretches[part < 0.5 ? from : from + 1];
-      const number = mix(a, b, part).toFixed(next.digits) + "%";
+      const over = mix(a, b, part);
+      const number = over.toFixed(next.digits) + "%";
 
       const top = wide && z > 4.5;
       const moving = wide ? clamp(Math.abs(z - 4.5) * 5 - 0.6) : 1;
@@ -541,10 +541,11 @@ export default function TimeFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
         c === "." ? narrow : c === "%" ? g.measureText("%").width : step;
       const width = [...number].reduce((sum, c) => sum + widthOf(c), 0);
       let x = wide ? 64 : 20;
-      let y = h - (wide ? 86 : 66);
+      let y = h - (wide ? 110 : 86);
       if (top) {
-        x = (edge.current > w * 0.8 ? edge.current : w - 100) - width;
-        y = kit.current!.ends[3] - 30;
+        const beside = h > 700 && edge.current > w * 0.8;
+        x = (beside ? edge.current : w - 100) - width;
+        y = kit.current!.ends[3] - 52;
       }
       g.globalAlpha = alpha * moving;
       g.fillStyle = "#fff";
@@ -556,10 +557,27 @@ export default function TimeFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
         x += own;
       }
       x -= width;
+      // The bar has the colors of the days: over, left, and now
+      const thick = wide ? 12 : 10;
+      const long = top ? width : wide ? Math.min(w * 0.3, 400) : w - 40;
+      const middle = y + (wide ? 24 : 20);
+      const at = x + thick / 2 + ((long - thick) * over) / 100;
+      const bar = (to: number, color: string) => {
+        g.fillStyle = color;
+        g.beginPath();
+        g.roundRect(x, middle - thick / 2, to - x, thick, thick / 2);
+        g.fill();
+      };
+      bar(x + long, LEFT);
+      bar(at + thick / 2, OVER);
+      g.fillStyle = "#fff";
+      g.beginPath();
+      g.arc(at, middle, thick * 0.72, 0, TAU);
+      g.fill();
       g.textAlign = "left";
       font(g, wide ? 21 : 17, 650);
       g.globalAlpha = alpha * moving * clamp(Math.abs(part - 0.5) * 5);
-      g.fillText(`of ${next.name} is over`, x + 2, y + (wide ? 29 : 24));
+      g.fillText(`of ${next.name} is over`, x + 2, y + (wide ? 58 : 48));
 
       // Today, once it is too small to find
       const lost = seg(z, 2.4, 2.9) * (1 - seg(q, 0, 0.15));

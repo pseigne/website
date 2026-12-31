@@ -27,9 +27,9 @@ import "./history.css";
 type Pen = CanvasRenderingContext2D;
 type Point = [number, number];
 const YEARS = [
-  ["1478", "The Pope lets the Crown", "choose the inquisitors"],
+  ["1478", "The Pope lets them", "choose the judges"],
   ["1482", "He tries to take", "some control back"],
-  ["1483", "He gives in, and it now", "covers both kingdoms"],
+  ["1483", "He gives in, and they", "run it across Spain"],
 ];
 const GENERATIONS = ["Parents", "Grandparents", "Great-grandparents"];
 /** When each person starts to move, so a crowd never moves all at once. */
@@ -205,7 +205,7 @@ const drawAuthority = (
   g.fillStyle = css(PAPER);
   g.fillText("Rome", rome[0], rome[1] - (wide ? 20 : 13));
   g.textAlign = "left";
-  const name = wide ? "Ferdinand and Isabella" : "The Crown";
+  const name = wide ? "Ferdinand and Isabella" : "King and queen";
   const long = g.measureText(name).width;
   plate(
     g,
@@ -219,7 +219,9 @@ const drawAuthority = (
     const on = clamp(1 - Math.abs(stop - i) * 3) * text;
     if (!on) return;
     g.globalAlpha = on;
-    const [x, y] = note;
+    // With no room under Spain, the year goes in the sea beside it.
+    const tight = !wide && h - note[1] < 100 && note[1] - rome[1] < 130;
+    const [x, y] = tight ? [w * 0.56, note[1] + 14] : note;
     if (wide) {
       // Softens the coast behind the words.
       g.fillStyle = g.shadowColor = css(WINE);
@@ -228,11 +230,12 @@ const drawAuthority = (
       g.shadowBlur = 0;
     }
     g.fillStyle = css(PAPER);
-    type(g, big, 800, "Archivo");
+    type(g, tight ? 30 : big, 800, "Archivo");
     g.fillText(year, x, y);
-    type(g, wide ? 21 : 16, 600);
-    g.fillText(wide ? one : `${one} ${two}`, x + 2, y + (wide ? 30 : 24));
-    if (wide) g.fillText(two, x + 2, y + 56);
+    type(g, wide ? 21 : tight ? 14 : 16, 600);
+    const split = wide || tight;
+    g.fillText(split ? one : `${one} ${two}`, x + 2, y + (wide ? 30 : 22));
+    if (split) g.fillText(two, x + 2, y + (wide ? 56 : 40));
   });
   g.globalAlpha = text * 0.85;
   type(g, wide ? 15 : 12, 550);
@@ -505,7 +508,7 @@ export default function HistoryFilm({
       ref={canvas}
       className="f-canvas"
       role="img"
-      aria-label="A crowd of a thousand people. A group standing apart mixes in with the rest, and lines of ancestry then mark those same people in red. The crowd spreads over a map of Spain while a seal on a line moves from Rome to the Crown in 1478, is pulled back in 1482 and returns in 1483. Then a thousand accused stand in ranks: 993 are conversos in Barcelona and 916 in Valencia. In 1492 the group that didn’t convert leaves. At the end everyone stands together in one color."
+      aria-label="A crowd of a thousand people. A group standing apart mixes in with the rest, and lines of ancestry then mark those same people in red. The crowd spreads over a map of Spain while a seal on a line moves from Rome to the king and queen in 1478, is pulled back in 1482 and returns in 1483. Then a thousand accused stand in ranks: 993 are conversos in Barcelona and 916 in Valencia. In 1492 the group that didn’t convert leaves. At the end everyone stands together in one color."
     />
   );
 }

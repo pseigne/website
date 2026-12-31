@@ -1,113 +1,114 @@
-// The race video as single frames, so that scrolling can play it in both directions.
-// Each file holds one clip: how many frames, their sizes in bytes, then the frames as AVIF.
-// They come from images/athletics.mp4 at its full size, with a little less color.
-const CLIPS = {
-  start: { from: 1.7, fps: 12 },
-  trophy: { from: 5.97, fps: 12 },
-  flags: { from: 20.4, fps: 10 },
-  race: { from: 11.25, fps: 14 },
-  woods: { from: 26, fps: 12 },
+// The race videos, which play by themselves. Each one is a few shots from images/athletics.mp4
+// cut together, and goes around for as long as its scene is on.
+type Shot = {
+  /** Seconds. */
+  long: number;
+  /** Where I am in the picture, or what to keep in view, as the shot starts and ends. */
+  fx: [number, number];
+  fy: number;
 };
-export type Clip = keyof typeof CLIPS;
-const NAMES = Object.keys(CLIPS) as Clip[];
+const REELS = {
+  // The start of a track race, a cross country start, me in the 1500m, a cross country race
+  start: [
+    { long: 3.1, fx: [0.14, 0.2], fy: 0.45 },
+    { long: 1.75, fx: [0.5, 0.5], fy: 0.6 },
+    { long: 1.9, fx: [0.36, 0.52], fy: 0.36 },
+    { long: 2.1, fx: [0.55, 0.55], fy: 0.55 },
+  ],
+  // Two of the teams
+  teams: [
+    { long: 2.55, fx: [0.44, 0.44], fy: 0.29 },
+    { long: 3, fx: [0.44, 0.44], fy: 0.36 },
+  ],
+  race: [
+    { long: 1.8, fx: [0.2, 0.52], fy: 0.36 },
+    { long: 1.1, fx: [0.48, 0.46], fy: 0.45 },
+    { long: 1.6, fx: [0.45, 0.62], fy: 0.36 },
+  ],
+  // Three cross country races
+  woods: [
+    { long: 3.5, fx: [0.62, 0.68], fy: 0.4 },
+    { long: 2.3, fx: [0.55, 0.55], fy: 0.55 },
+    { long: 2.45, fx: [0.5, 0.5], fy: 0.6 },
+  ],
+} satisfies Record<string, Shot[]>;
+export type Clip = keyof typeof REELS;
+export const CLIPS = Object.keys(REELS) as Clip[];
 const FOLDER = "/projects/athletics/";
-/** Decoded frames are about 2 MB each, so only the ones near the scroll are kept. */
-const KEEP = 40;
-const AHEAD = 7;
 
 export class Footage {
-  private packs: Partial<Record<Clip, Blob[]>> = {};
-  private stills: Partial<Record<Clip, HTMLImageElement>> = {};
-  private frames = new Map<string, ImageBitmap>();
-  private busy = new Set<string>();
-  private last: Partial<Record<Clip, number>> = {};
-  private stop = new AbortController();
-  private wake: () => void;
+  private videos: Record<Clip, HTMLVideoElement>;
+  private stills = {} as Record<Clip, HTMLImageElement>;
+  private seen = new Set<Clip>();
+  private playing: boolean;
 
-  constructor(wake: () => void) {
-    this.wake = wake;
-    void this.load();
+  /** `box` holds the videos, since some browsers only play one that is on the page. */
+  constructor(box: HTMLElement, wake: () => void, playing: boolean) {
+    this.playing = playing;
+    this.videos = Object.fromEntries(
+      CLIPS.map((name) => {
+        const still = new Image();
+        still.onload = wake;
+        still.src = `${FOLDER}${name}.webp`;
+        this.stills[name] = still;
+        const video = document.createElement("video");
+        video.muted = video.loop = video.playsInline = true;
+        video.preload = playing ? "auto" : "none";
+        video.onloadeddata = wake;
+        for (const type of ["mp4", "webm"]) {
+          const source = document.createElement("source");
+          source.src = `${FOLDER}${name}.${type}`;
+          source.type = `video/${type}`;
+          video.append(source);
+        }
+        box.append(video);
+        return [name, video];
+      }),
+    ) as Record<Clip, HTMLVideoElement>;
   }
-  private async load() {
-    for (const name of NAMES) {
-      try {
-        const file = await fetch(`${FOLDER}${name}.bin`, {
-          signal: this.stop.signal,
-        });
-        if (!file.ok) continue;
-        const data = await file.arrayBuffer();
-        const count = new DataView(data).getUint32(0, true);
-        const sizes = new Uint32Array(data, 4, count);
-        let at = 4 + count * 4;
-        this.packs[name] = Array.from(sizes, (size) => {
-          at += size;
-          return new Blob([data.slice(at - size, at)], { type: "image/avif" });
-        });
-        this.wake();
-      } catch {
-        // The still of the clip is shown instead.
-        if (this.stop.signal.aborted) return;
+  /** The picture to draw now, or null while nothing has loaded. */
+  at(name: Clip) {
+    const video = this.videos[name];
+    this.seen.add(name);
+    if (this.playing && video.paused)
+      // If the browser won't play it, the still is shown.
+      video.play().catch(() => {});
+    const shots: Shot[] = REELS[name];
+    let second = video.currentTime;
+    let shot = 0;
+    while (shot < shots.length - 1 && second >= shots[shot].long)
+      second -= shots[shot++].long;
+    const { long, fx, fy } = shots[shot];
+    const still = this.stills[name];
+    const picture =
+      video.readyState >= 2 ? video : still.naturalWidth ? still : null;
+    const along = Math.min(1, second / long);
+    return (
+      picture && {
+        picture,
+        shot,
+        second,
+        fx: fx[0] + (fx[1] - fx[0]) * along,
+        fy,
       }
+    );
+  }
+  /** Stops the ones that were not drawn this time. True while one is playing. */
+  rest() {
+    for (const name of CLIPS) {
+      const video = this.videos[name];
+      if (this.seen.has(name) || video.paused) continue;
+      video.pause();
+      video.currentTime = 0;
     }
-  }
-  private decode(name: Clip, i: number) {
-    const key = name + i;
-    const blob = this.packs[name]?.[i];
-    if (!blob || this.frames.has(key) || this.busy.has(key)) return;
-    if (this.busy.size > 5) return;
-    this.busy.add(key);
-    createImageBitmap(blob)
-      .then((frame) => {
-        if (this.stop.signal.aborted) return frame.close();
-        this.frames.set(key, frame);
-        for (const [old, oldFrame] of this.frames) {
-          if (this.frames.size <= KEEP) break;
-          oldFrame.close();
-          this.frames.delete(old);
-        }
-        this.wake();
-      })
-      .catch(() => {
-        // No AVIF here. Only the stills are used.
-        delete this.packs[name];
-      })
-      .finally(() => this.busy.delete(key));
-  }
-  /** The picture at a second of the video, or the nearest one that is ready. */
-  at(name: Clip, second: number): CanvasImageSource | null {
-    const { from, fps } = CLIPS[name];
-    const pack = this.packs[name];
-    if (pack) {
-      const i = Math.max(
-        0,
-        Math.min(pack.length - 1, Math.round((second - from) * fps)),
-      );
-      const way = i < (this.last[name] ?? i) ? -1 : 1;
-      this.last[name] = i;
-      for (let n = 0; n < AHEAD; n++) this.decode(name, i + n * way);
-      this.decode(name, i - way);
-      for (let n = 0; n < pack.length; n++)
-        for (const key of [name + (i - n), name + (i + n)]) {
-          const frame = this.frames.get(key);
-          if (!frame) continue;
-          // Used last, so thrown away last.
-          this.frames.delete(key);
-          this.frames.set(key, frame);
-          return frame;
-        }
-    }
-    const image = (this.stills[name] ??= this.still(name));
-    return image.complete && image.naturalWidth ? image : null;
-  }
-  private still(name: Clip) {
-    const image = new Image();
-    image.onload = this.wake;
-    image.src = `${FOLDER}${name}.webp`;
-    return image;
+    const busy = this.playing && this.seen.size > 0;
+    this.seen.clear();
+    return busy;
   }
   close() {
-    this.stop.abort();
-    this.frames.forEach((frame) => frame.close());
-    this.frames.clear();
+    for (const video of Object.values(this.videos)) {
+      video.pause();
+      video.remove();
+    }
   }
 }

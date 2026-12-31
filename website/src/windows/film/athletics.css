@@ -1,4 +1,12 @@
 /* Running: the first two scenes have their words along the bottom, under the picture. */
+/* Drawn onto the canvas, so these only have to exist. */
+.f-reels {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  overflow: hidden;
+  opacity: 0.01;
+}
 .f-athletics .f-made {
   overflow: hidden;
   border-radius: 12px;
@@ -7,7 +15,7 @@
 .f-athletics .f-made img {
   width: 100%;
 }
-.f-athletics .f-dots {
+.f-athletics .f-chapters:not(:hover, :has(:focus-visible)) {
   background: none;
 }
 @media (min-width: 849px) {

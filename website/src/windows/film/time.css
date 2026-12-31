@@ -68,8 +68,8 @@
     background: linear-gradient(
       var(--hero) calc(var(--under) + 2px),
       transparent calc(var(--under) + 14px),
-      transparent calc(100% - 104px),
-      var(--hero) calc(100% - 96px)
+      transparent calc(100% - 122px),
+      var(--hero) calc(100% - 114px)
     );
   }
 }

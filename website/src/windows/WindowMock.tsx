@@ -179,7 +179,7 @@ export default function WindowMock({
         <button className="w-close" onClick={onClose} aria-label="Close">
           <X size={20} aria-hidden="true" />
         </button>
-        <Film key={id} id={id} />
+        <Film key={id} id={id} tiles={tiles} />
       </div>
       <Switcher id={id} />
     </dialog>

@@ -53,7 +53,6 @@
 .f-tracker .f-canvas {
   z-index: 1;
 }
-.f-tracker .f-words,
-.f-tracker .f-dots {
+.f-tracker .f-words {
   z-index: 3;
 }

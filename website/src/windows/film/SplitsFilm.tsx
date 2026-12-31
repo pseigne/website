@@ -27,6 +27,10 @@ const DEEP = "#8c2410";
 const INK = "#17171a";
 const CHALK = "#fff7df";
 
+const LAP_TIME = clockAt(400).toFixed(2);
+/** The 5k on the sign: 12 and a half laps of 72 seconds. */
+const FIVE = { laps: 12.5, each: 72 };
+
 const OUTER = EDGE + LANE * 8;
 /** Where a lap's line is, and how wide. Earlier laps move over into the infield. */
 const LAP = { n: EDGE + LANE / 2, pitch: 1.12, wide: 0.76 };
@@ -132,8 +136,9 @@ export default function SplitsFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
           38
         : w / 2 - 31 * full + 14;
       const to = wide ? clockRight - clock * 3.44 - 34 : w - from;
-      element.parentElement!.style.setProperty("--in-left", `${from}px`);
-      element.parentElement!.style.setProperty("--in-width", `${to - from}px`);
+      const stage = element.closest<HTMLElement>(".f-stage")!;
+      stage.style.setProperty("--in-left", `${from}px`);
+      stage.style.setProperty("--in-width", `${to - from}px`);
     }
 
     const lanes = 8;
@@ -306,6 +311,42 @@ export default function SplitsFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
           paint.strip(n - half, n + half, 0, 400, PAINT);
         }
       }
+      // The sign that counts the laps of a 5k
+      const sign = 1 - seg(p, 0.04, 0.4);
+      if (sign > 0) {
+        const lap = Math.min(FIVE.laps, 1 + Math.floor(stop(0) * 12));
+        const sw = wide ? Math.min(w * 0.34, 520) : w * 0.62;
+        const sh = sw * 0.4;
+        const x = wide ? w * 0.435 : 20;
+        const y =
+          (wide ? h * 0.1 : h * 0.4) - (1 - out(open, 0.2, 1) * sign) * h * 0.7;
+        const leg = sw * 0.035;
+        g.fillStyle = DEEP;
+        for (const at of [0.2, 0.8])
+          g.fillRect(x + sw * at - leg / 2, y + sh, leg, sh * 0.42);
+        g.fillStyle = INK;
+        g.beginPath();
+        g.roundRect(x, y, sw, sh, sw * 0.045);
+        g.fill();
+        const label = Math.max(sw * 0.048, 14);
+        const big = sw * 0.185;
+        const low = y + sh * 0.64;
+        text(label);
+        g.fillStyle = CHALK;
+        g.fillText("Lap", x + sw * 0.08, y + sh * 0.24);
+        text(label, "right");
+        g.fillText("Clock", x + sw * 0.92, y + sh * 0.24);
+        g.fillStyle = PAINT;
+        text(big);
+        g.fillText(String(lap), x + sw * 0.075, low);
+        const said = lap * FIVE.each;
+        digits(
+          `${Math.floor(said / 60)}:${String(said % 60).padStart(2, "0")}`,
+          x + sw * 0.925,
+          low,
+          big,
+        );
+      }
       // The laps
       const done = Math.min(3, Math.floor(laps + 1e-4));
       const part = laps - done;
@@ -397,7 +438,7 @@ export default function SplitsFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
           if (table.w > 600) {
             text(big * 0.62, "center");
             g.fillText(
-              "64.62 s",
+              `${LAP_TIME} s`,
               table.x + table.w / 2,
               table.y + tall * (lap + 0.5) + 2,
             );
@@ -410,7 +451,7 @@ export default function SplitsFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
         text(wide ? 19 : 15);
         g.fillStyle = alpha(INK, label);
         const x = table.x - EXTRA * (table.w / 400);
-        g.fillText("9 m in 1.5 s", x, table.y - (wide ? 18 : 14));
+        g.fillText("9 m in 1.4 s", x, table.y - (wide ? 18 : 14));
       }
     }
 
@@ -581,7 +622,7 @@ export default function SplitsFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
           wide ? 20 : 11,
           alpha(INK, fade),
         );
-      // Someone running it at the pace of a 4:20 mile
+      // Someone running it at the pace of a 4:00 mile
       if (fade > 0) {
         runner(((time * MILE) / GOAL) % 200, from + lane / 2, fade);
         playing = !still();
@@ -689,7 +730,7 @@ export default function SplitsFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
         ref={canvas}
         className="f-canvas"
         role="img"
-        aria-label="A runner starts a mile 9 meters behind the finish line of a 400 meter track and runs four laps. The clock reads 1:06.13, 2:10.75, 3:15.38 and 4:20.00. The laps then become a split table, eight laps of a 200 meter track, and a week of miles."
+        aria-label="A sign beside a track counts the 12 and a half laps of a 15:00 5k, 72 seconds each. A runner starts a mile 9 meters behind the finish line of a 400 meter track and runs four laps. The clock reads 1:01.05, 2:00.70, 3:00.35 and 4:00.00. The laps then become a split table, eight laps of a 200 meter track, and a week of miles."
       />
       <div className="f-set">
         <img

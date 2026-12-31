@@ -1,7 +1,7 @@
-// Scrolling plays the race video, frame by frame. Everything drawn over it is one running
-// track that the camera moves around: first its bend, then all of it, then its lanes.
+// The race videos play by themselves. Scrolling moves what is drawn over them, which is one
+// running track that the camera goes around: first its bend, then all of it, then its lanes.
 import { useEffect, useRef, type RefObject } from "react";
-import { clamp, mix, out, seg, useDraw, type Draw } from "./engine";
+import { clamp, mix, seg, still, useDraw, type Draw } from "./engine";
 import { setAt } from "./float";
 import { Footage, type Clip } from "./RunningFootage";
 import { addLine, between, pointOn, type Track } from "./RunningTrack";
@@ -33,8 +33,14 @@ const TALL = [
   [0.36, 0.67, 0.4],
 ];
 type Box = { x: number; y: number; w: number; h: number };
-/** A point of the frame, the place in the window it should be near, and how big. */
-type View = { fx: number; fy: number; x: number; y: number; zoom: number };
+/** The place in the window that whoever the shot follows should be near, and how big. */
+type View = {
+  x: number;
+  y: number;
+  zoom: number;
+  /** How far the picture may start from the left, where words cover it. */
+  slack?: number;
+};
 
 const line = (x: number, a: number, b: number) => clamp((x - a) / (b - a));
 
@@ -44,14 +50,17 @@ export default function RunningFilm({
   draws: RefObject<Set<Draw>>;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
+  const reels = useRef<HTMLDivElement>(null);
   const made = useRef<HTMLDivElement>(null);
   const footage = useRef<Footage | null>(null);
   const grain = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
     const element = canvas.current!;
-    const film = new Footage(() =>
-      element.dispatchEvent(new Event("film-wake", { bubbles: true })),
+    const film = new Footage(
+      reels.current!,
+      () => element.dispatchEvent(new Event("film-wake", { bubbles: true })),
+      !still(),
     );
     footage.current = film;
     const noise = document.createElement("canvas");
@@ -87,17 +96,21 @@ export default function RunningFilm({
     g.fillRect(0, 0, w, h);
     const wide = w > 820;
 
-    /** Fills a box with the video at a second, cropped around a point. */
-    const show = (clip: Clip, second: number, box: Box, view: View) => {
-      const frame = film.at(clip, second);
+    /** Fills a box with a video, cropped around whoever the shot follows. */
+    const show = (clip: Clip, box: Box, view: View) => {
+      const frame = film.at(clip);
       if (!frame) return null;
       const scale = Math.max(box.w / 960, box.h / 540) * view.zoom;
       const fw = 960 * scale;
       const fh = 540 * scale;
-      const x = clamp(view.x - view.fx * fw, box.x + box.w - fw, box.x);
-      const y = clamp(view.y - view.fy * fh, box.y + box.h - fh, box.y);
-      g.drawImage(frame, x, y, fw, fh);
-      return { x, y, scale };
+      const x = clamp(
+        view.x - frame.fx * fw,
+        box.x + box.w - fw,
+        box.x + (view.slack ?? 0),
+      );
+      const y = clamp(view.y - frame.fy * fh, box.y + box.h - fh, box.y);
+      g.drawImage(frame.picture, x, y, fw, fh);
+      return { ...frame, x, y, scale };
     };
     const shade = (
       from: [number, number],
@@ -188,22 +201,18 @@ export default function RunningFilm({
 
     // The start of the race
     if (p < 1) {
-      const go = stop(0);
-      const second =
-        mix(1.7, 2.9, out(open, 0, 1)) + go * 1.75 + line(p, 0, 0.6) * 0.45;
       const top = wide ? 0 : Math.max(h * 0.24, 176);
-      const shown = show(
-        "start",
-        second,
-        { x: 0, y: top, w, h: h - top },
-        {
-          fx: mix(0.14, 0.2, go),
-          fy: 0.45,
-          x: wide ? w * 0.2 : w * 0.45,
-          y: wide ? h * 0.4 : h * 0.6,
-          zoom: 1 + go * 0.06 + p * 0.1,
-        },
-      );
+      const shown =
+        open > 0 &&
+        show(
+          "start",
+          { x: 0, y: top, w, h: h - top },
+          {
+            x: wide ? w * 0.5 : w * 0.45,
+            y: wide ? h * 0.4 : h * 0.6,
+            zoom: 1 + p * 0.1,
+          },
+        );
       if (wide)
         shade(
           [0, h],
@@ -228,8 +237,13 @@ export default function RunningFilm({
           1,
         );
       // Which one is me
-      const tag = clamp(open * 4 - 3) * (1 - line(go, 0.02, 0.2));
-      if (shown && tag > 0 && p === 0) {
+      const tag =
+        shown && shown.shot === 0
+          ? clamp(open * 4 - 3) *
+            (1 - line(p, 0, 0.1)) *
+            (1 - line(shown.second, 1.15, 1.35))
+          : 0;
+      if (shown && tag > 0) {
         const x = shown.x + 0.166 * 960 * shown.scale;
         const y = shown.y + 0.285 * 540 * shown.scale;
         g.globalAlpha = tag;
@@ -262,81 +276,32 @@ export default function RunningFilm({
         w: Math.max(1, Math.min(w, track.r) - x0),
         h: Math.max(1, Math.min(h, track.b) - y0),
       };
-      const swap = stop(1);
       const cut = seg(p, 1.46, 1.54);
       g.save();
       g.beginPath();
       addLine(g, track, 0);
       g.clip();
-      const team = (fy: number): View => ({
-        fx: wide ? 0.5 : 0.44,
-        fy,
-        x: w / 2,
-        y: box.y + box.h / 2,
-        zoom: 1,
-      });
-      if (swap < 1)
-        show(
-          "trophy",
-          mix(5.97, 8.05, line(p, 0.4, 1)) + swap * 0.35,
-          box,
-          team(0.29),
-        );
-      if (swap > 0 && cut < 1) {
-        // The next picture comes down three lanes, each at its own speed.
-        const second = 20.5 + swap * 1.9 + line(p, 1, 1.6) * 0.7;
-        for (let i = 0; i < 3; i++) {
-          const t = seg(swap, 0.04 + i * 0.14, 0.62 + i * 0.17);
-          if (t <= 0) continue;
-          const from = box.y + (box.h * i) / 3;
-          g.save();
-          g.beginPath();
-          g.rect(w * (1 - t), from, w, box.h / 3 + 0.5);
-          g.clip();
-          g.translate(w * (1 - t), 0);
-          show("flags", second, box, team(0.36));
-          g.restore();
-          if (t < 1) {
-            g.fillStyle = "#fff";
-            g.fillRect(w * (1 - t) - 4, from, 4, box.h / 3 + 0.5);
-          }
-        }
-        const lines = clamp(swap * 8) * (1 - line(swap, 0.8, 0.98));
-        g.fillStyle = `rgba(255,255,255,${lines})`;
-        for (const i of [1, 2])
-          g.fillRect(0, box.y + (box.h * i) / 3 - 2, w, 4);
-      }
+      if (cut < 1)
+        show("teams", box, { x: w / 2, y: box.y + box.h / 2, zoom: 1 });
       if (cut > 0) {
-        const race = stop(2);
         g.globalAlpha = cut;
-        const turn = line(race, 0.3, 1);
-        const far = race < 0.3 && p <= 2;
-        show(
-          "race",
-          far
-            ? mix(11.25, 11.45, line(p, 1.45, 2)) + race * 1.6
-            : mix(13.35, 14.5, turn) + line(p, 2, 2.7) * 1.9,
-          box,
-          {
-            fx: far ? 0.5 - race * 0.4 : mix(0.39, 0.52, turn),
-            fy: far ? 0.45 : 0.36,
-            x: wide ? w * 0.68 : w * 0.5,
-            y: box.y + box.h * 0.45,
-            zoom: far
-              ? wide
-                ? 1.3
-                : 1.1
-              : mix(wide ? 1.6 : 1.15, wide ? 1.1 : 1, turn),
-          },
-        );
+        g.fillStyle = `rgb(${GROUND})`;
+        g.fillRect(box.x, box.y, box.w, box.h);
+        show("race", box, {
+          x: wide ? w * 0.68 : w * 0.5,
+          y: box.y + box.h * 0.45,
+          zoom: wide ? 1.2 : 1.05,
+          slack: wide ? w * 0.24 : 0,
+        });
         g.globalAlpha = 1;
         if (wide)
           shade(
             [0, 0],
             [w * 0.72, 0],
             [
-              [0, 0.94],
-              [0.62, 0.82],
+              [0, 1],
+              [0.36, 1],
+              [0.64, 0.8],
               [1, 0],
             ],
             cut,
@@ -363,13 +328,10 @@ export default function RunningFilm({
         g.clip("evenodd");
         show(
           "woods",
-          mix(26, 28.55, line(p, 2.3, 3)) + run * 0.28,
           wide
             ? { x: 0, y: 0, w, h }
             : { x: 0, y: h * low, w, h: h * (1 - low) },
           {
-            fx: mix(mix(0.6, 0.82, line(p, 2.3, 3)), 0.505, run),
-            fy: wide ? 0.55 : 0.28,
             x: wide ? w * mix(0.7, strip, run) : w / 2,
             y: wide ? h * 0.52 : h * strip,
             zoom: wide ? 1.24 : 1.2,
@@ -602,14 +564,16 @@ export default function RunningFilm({
         clamp(t * 5),
       );
     });
+    return film.rest();
   });
   return (
     <div className="f-set">
+      <div ref={reels} className="f-reels" aria-hidden="true" />
       <canvas
         ref={canvas}
         className="f-canvas"
         role="img"
-        aria-label="Video of me racing for Wisconsin, played by scrolling. A running track is drawn over it. It frames the team with a trophy, then a line runs 1,500 meters around it, and then its lanes become a week with 20 of its 168 hours lit."
+        aria-label="Videos of me racing for Wisconsin. A running track is drawn over it. It frames the team with a trophy, then a line runs 1,500 meters around it, and then its lanes become a week with 20 of its 168 hours lit."
       />
       <div ref={made} aria-hidden="true">
         {MADE.map(([src]) => (

@@ -11,10 +11,12 @@ export type Frame = {
   words: (scene: number) => number;
   w: number;
   h: number;
-  /** 0 to 1 while the window opens, then 1. */
+  /** 0 to 1 while the summary gives way to the film, then 1. */
   open: number;
   /** Seconds, for the few things that play by themselves. */
   time: number;
+  /** The same for the whole window, where 0 is the summary and 1 the first scene. */
+  whole: { p: number; open: number };
 };
 /** Return true to be drawn again on the next frame, scroll or no scroll. */
 export type Draw = (frame: Frame) => boolean | void;
@@ -65,9 +67,13 @@ const OPENING = 1300;
 export function useFilm(
   stage: RefObject<HTMLElement | null>,
   draws: RefObject<Set<Draw>>,
-  scenes: { stops?: number; beat?: boolean }[],
+  /** The summary, the film's scenes, and the conclusion if there is one. */
+  chapters: { stops?: number; beat?: boolean }[],
+  /** How many of them are the film's. */
+  length: number,
 ) {
   useEffect(() => {
+    const scenes = chapters;
     const rests = restsOf(scenes);
     /** When the picture of each scene marked `beat` came to rest. */
     const rested = new Map<number, number>();
@@ -124,9 +130,10 @@ export function useFilm(
         }
       });
       const next = {
-        p,
-        stop: stopOf,
-        words: (i: number) => {
+        p: clamp(p - 1, 0, length - 1),
+        stop: (i: number) => stopOf(i + 1),
+        words: (film: number) => {
+          const i = film + 1;
           if (!scenes[i].beat || reduced) return 1;
           const wait = (time - (rested.get(i) ?? time)) / 1000;
           // Scrolling on brings them in too.
@@ -134,8 +141,9 @@ export function useFilm(
         },
         w: element.clientWidth,
         h: element.clientHeight,
-        open,
+        open: reduced ? Number(p >= 1) : clamp((p - 0.3) / 0.7),
         time: time / 1000,
+        whole: { p, open },
       };
       draws.current.forEach((draw) => {
         if (draw(next)) playing = true;
@@ -158,7 +166,7 @@ export function useFilm(
       scroller.removeEventListener("scroll", wake);
       element.removeEventListener("film-wake", wake);
     };
-  }, [stage, draws, scenes]);
+  }, [stage, draws, chapters, length]);
 }
 /** Runs `draw` on every frame of the film. */
 export function useDraw(draws: RefObject<Set<Draw>>, draw: Draw) {

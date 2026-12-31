@@ -2,7 +2,7 @@
 import { clamp, mix } from "./engine";
 
 export const MILE = 1609.34;
-export const GOAL = 260;
+export const GOAL = 240;
 /** What a mile is over four laps of 400 m, or eight of 200 m. */
 export const EXTRA = MILE - 1600;
 export const LANE = 1.22;

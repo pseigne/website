@@ -96,32 +96,53 @@
   color: var(--hero);
   margin-top: 22px;
 }
-.f-dots {
+/* The side dots. Point at them and they open into a list of the chapters. */
+.f-chapters {
   position: absolute;
+  z-index: 6;
   right: 14px;
   top: 50%;
   translate: 0 -50%;
+  max-height: calc(100% - 140px);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--hero) 82%, transparent);
+  clip-path: inset(0 0 0 calc(100% - 34px) round 18px);
+  transition:
+    clip-path 0.28s cubic-bezier(0.215, 0.61, 0.355, 1),
+    background-color 0.2s;
 }
 .f-dots {
-  padding: 4px 0;
-  border-radius: 20px;
-  background: color-mix(in srgb, var(--hero) 82%, transparent);
+  padding: 6px 0;
 }
 .f-dots button {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: 100%;
+  height: clamp(26px, calc((var(--sheet-h) - 160px) / 12), 34px);
+  padding: 0 0 0 18px;
   border: 0;
   background: none;
   color: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-align: right;
   cursor: pointer;
 }
-.f-dots button::before {
+.f-dots span {
+  opacity: 0;
+  translate: 10px 0;
+  transition:
+    opacity 0.2s,
+    translate 0.28s cubic-bezier(0.215, 0.61, 0.355, 1);
+}
+.f-dots button::after {
   content: "";
+  flex: none;
   width: 9px;
   height: 9px;
+  margin: 0 12.5px;
   border-radius: 9px;
   background: currentColor;
   opacity: 0.4;
@@ -129,14 +150,220 @@
     height 0.25s ease-out,
     opacity 0.25s;
 }
-.f-dots button[data-on]::before {
-  height: 26px;
+.f-dots button[data-on]::after {
+  height: 24px;
+  opacity: 1;
+}
+.f-chapters:is(:hover, :has(:focus-visible)) {
+  background: color-mix(in srgb, var(--hero) 90%, var(--hero-ink));
+  clip-path: inset(0 round 18px);
+}
+.f-chapters:is(:hover, :has(:focus-visible)) span {
+  opacity: 0.78;
+  translate: none;
+}
+.f-chapters:is(:hover, :has(:focus-visible))
+  button:is(:hover, :focus-visible, [data-on])
+  span {
+  opacity: 1;
+}
+.f-dots button:is(:hover, :focus-visible)::after {
   opacity: 1;
 }
 .f-dots button:focus-visible {
   outline: 3px solid currentColor;
-  outline-offset: -3px;
-  border-radius: 10px;
+  outline-offset: -4px;
+  border-radius: 14px;
+}
+
+/* The first and last slides */
+.f-picture {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+.f-summary,
+.f-conclusion {
+  position: absolute;
+  z-index: 5;
+  inset: 0 88px 0 64px;
+  display: grid;
+  align-items: center;
+  gap: clamp(32px, 5vw, 80px);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+.f-summary {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.f-conclusion {
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+}
+.f-summary > div > b {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--hero-accent);
+  font-size: 19px;
+  font-weight: 700;
+}
+.w-sheet .f-summary > div > h1 {
+  font-size: clamp(38px, min(4.8vw, 9vh), 72px);
+  line-height: 0.98;
+}
+.w-sheet .f-conclusion > div > h2 {
+  font-size: clamp(36px, min(4.4vw, 8.4vh), 64px);
+  line-height: 1;
+}
+.w-sheet :is(.f-summary, .f-conclusion) > div > p {
+  max-width: 34em;
+  margin-top: 18px;
+  font-size: 20px;
+  line-height: 1.45;
+}
+.f-summary > div > dl {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: space-between;
+  gap: 24px;
+  max-width: 600px;
+  margin: 30px 0 0;
+}
+.f-summary > div > dl > div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  max-width: 11em;
+}
+.f-summary > div > dl dd {
+  margin: 0;
+  font: var(--t-w) clamp(22px, 2.1vw, 30px) / 1.1 var(--t-head);
+  font-stretch: var(--t-stretch);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.f-summary > div > dl dt {
+  margin-top: 5px;
+  font-size: 16px;
+  line-height: 1.3;
+}
+.f-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 26px;
+}
+.w-sheet .f-actions .w-action {
+  margin: 0;
+  background: var(--hero-ink);
+  color: var(--hero);
+}
+.f-cover.f-cover {
+  position: relative;
+  display: block;
+  height: auto;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 28px;
+}
+.f-cover > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.f-year {
+  background: #7d0a13;
+}
+.f-year svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.f-year circle {
+  fill: #ffffff47;
+}
+.f-year [data-day="over"] {
+  fill: #2a0307;
+}
+.f-year [data-day="today"] {
+  fill: #fff;
+}
+.f-cover .cell-body {
+  height: 100%;
+  container-type: size;
+}
+.f-cover > .cell {
+  width: 100%;
+  height: 100%;
+}
+.f-cover .tile {
+  border-radius: 0;
+}
+.f-cover.f-cover :is(.detail-indicator, .d-grip, .d-knob) {
+  display: none;
+}
+.f-summary > .f-cover {
+  justify-self: center;
+  width: min(100%, calc((var(--sheet-h) - 150px) * var(--ratio)));
+  aspect-ratio: var(--ratio);
+  box-shadow: 0 30px 80px #0004;
+  scale: calc(1 + var(--leave, 0) * 0.35);
+}
+.w-sheet .f-more > h3 {
+  margin-bottom: 14px;
+  font-size: 20px;
+  font-weight: 700;
+}
+.f-more > ul {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+.f-more > ul > li {
+  position: relative;
+  font-size: 17px;
+  line-height: 1.4;
+}
+.f-more .f-cover {
+  aspect-ratio: 1;
+  border-radius: 22px;
+  transition: scale 0.25s cubic-bezier(0.215, 0.61, 0.355, 1);
+}
+.f-more > ul > li > span {
+  display: block;
+  margin-top: 14px;
+}
+.f-more a {
+  display: block;
+  color: inherit;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-decoration: none;
+}
+/* The whole card can be pressed. */
+.f-more a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 22px;
+}
+.f-more a svg {
+  display: inline;
+  vertical-align: -3px;
+}
+.f-more a:focus-visible {
+  outline: none;
+}
+.f-more a:focus-visible::after {
+  outline: 3px solid currentColor;
+  outline-offset: 5px;
+}
+@media (hover: hover) {
+  .f-more > ul > li:hover .f-cover {
+    scale: 1.02;
+  }
 }
 .f-hint {
   position: absolute;
@@ -349,8 +576,12 @@
   background: #6b3fd6;
   color: #fff;
 }
-.f-stage[data-brand] .f-dots {
-  background: #0a0a0ccc;
+.f-stage[data-brand] {
+  background: #0a0a0c;
+}
+.f-stage[data-brand] :is(.f-chapters, .f-conclusion) {
+  --hero: #0a0a0c;
+  --hero-ink: #fff;
   color: #fff;
 }
 .w-sheet:has(.f-stage[data-brand]) > .w-close {
@@ -441,56 +672,28 @@
   position: absolute;
   height: 100%;
 }
-.f-also {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-top: 26px;
-  padding: 12px 18px 12px 12px;
-  border-radius: 16px;
-  background: #18181b;
-  box-shadow: inset 0 0 0 1px #3a3a42;
-  color: #d6d6d6;
-  font-size: 17px;
-  line-height: 1.35;
-  text-decoration: none;
-}
-.f-also img {
-  width: 104px;
-  border-radius: 7px;
-}
-.f-words .f-also b {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  margin: 0 0 2px;
-  padding: 0;
-  color: #fff;
-  font-size: 18px;
-}
-
-@media (hover: hover) {
-  .f-also:hover {
-    background: #232328;
-  }
-}
-.f-neon .f-dots {
-  z-index: 5;
-}
 .f-neon .f-words {
   z-index: 5;
 }
 
+/* A window taller than it is wide has room to put the tiles under the words. */
+@media (min-width: 849px) and (max-aspect-ratio: 1/1) {
+  .f-summary,
+  .f-conclusion {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    gap: 48px;
+  }
+  .f-summary > .f-cover {
+    justify-self: start;
+    width: min(100%, calc((var(--sheet-h) - 560px) * var(--ratio)));
+  }
+  .f-more > ul {
+    max-width: 700px;
+  }
+}
+
 @media (max-width: 848px) {
-  .f-also {
-    gap: 12px;
-    margin-top: 14px;
-    padding: 8px 12px 8px 8px;
-    font-size: 15px;
-  }
-  .f-also img {
-    width: 72px;
-  }
   .f-words section,
   .f-songs .f-words section {
     left: 20px;
@@ -534,8 +737,73 @@
   .f-words .w-action {
     margin-top: 12px;
   }
-  .f-dots {
+  .f-chapters {
     display: none;
+  }
+  .f-summary,
+  .f-conclusion {
+    inset: 24px 20px 40px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 20px;
+  }
+  .f-summary > div > b {
+    margin-bottom: 6px;
+    padding-right: 48px;
+    font-size: 16px;
+  }
+  .w-sheet .f-summary > div > h1,
+  .w-sheet .f-conclusion > div > h2 {
+    font-size: clamp(32px, 9.4vw, 60px);
+    padding-right: 48px;
+  }
+  .w-sheet :is(.f-summary, .f-conclusion) > div > p {
+    margin-top: 10px;
+    font-size: clamp(16px, 2.4vw, 20px);
+    line-height: 1.4;
+  }
+  .f-summary > div > dl {
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .f-summary > div > dl dd {
+    font-size: clamp(18px, 5vw, 28px);
+  }
+  .f-summary > div > dl dt {
+    margin-top: 2px;
+    font-size: 14px;
+  }
+  .f-summary > .f-cover {
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    aspect-ratio: auto;
+    border-radius: 22px;
+  }
+  .f-actions {
+    margin-top: 18px;
+  }
+  .w-sheet .f-more > h3 {
+    margin-bottom: 10px;
+  }
+  .f-more > ul {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .f-more > ul > li {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 16px;
+  }
+  .f-more > ul > li > span {
+    margin: 0;
+  }
+  .f-more .f-cover {
+    flex: none;
+    width: clamp(110px, 32vw, 220px);
+    border-radius: 18px;
   }
   .f-stage .f-hint.f-hint {
     bottom: 8px;
@@ -566,5 +834,29 @@
 @media (prefers-reduced-motion: reduce) {
   .f-hint svg {
     animation: none;
+  }
+}
+/* Small phones have less room under the words. */
+@media (max-width: 848px) and (max-height: 720px) {
+  .f-conclusion {
+    inset-block: 18px 12px;
+    gap: 14px;
+  }
+  .w-sheet .f-conclusion > div > h2 {
+    font-size: 28px;
+  }
+  .w-sheet .f-conclusion > div > p {
+    margin-top: 14px;
+    font-size: 15px;
+  }
+  .f-conclusion .f-actions {
+    margin-top: 12px;
+  }
+  .f-more > ul {
+    gap: 8px;
+  }
+  .f-more .f-cover {
+    width: 84px;
+    border-radius: 14px;
   }
 }
