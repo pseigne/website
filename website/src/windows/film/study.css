@@ -1,0 +1,25 @@
+/* Runner study: the words go on top, and the runners get the whole width. */
+.f-study .f-words section {
+  top: clamp(28px, 6vh, 64px);
+  bottom: auto;
+  width: auto;
+  right: 100px;
+  max-width: 1240px;
+}
+.w-sheet .f-study .f-words :is(h1, h2) {
+  font-size: clamp(40px, min(6vw, 11vh), 88px);
+  margin-bottom: 14px;
+}
+.f-study .f-text {
+  max-width: 48em;
+}
+@media (max-width: 848px) {
+  .f-study .f-words section {
+    right: 20px;
+    top: 24px;
+  }
+  .w-sheet .f-study .f-words :is(h1, h2) {
+    font-size: clamp(32px, 9.4vw, 60px);
+    margin-bottom: 8px;
+  }
+}

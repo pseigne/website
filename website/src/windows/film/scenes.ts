@@ -173,24 +173,44 @@ export const SCENES: Record<WindowId, Scene[]> = {
   ],
   study: [
     {
-      title: "What makes college runners improve?",
-      text: "I run in college, so I wanted to know if things outside of training matter. I looked at the temperature, the altitude and how hard the school is to get into.",
+      title: "Can you predict who gets faster?",
+      text: "Winning comes down to one percents. The top 11 in the 2025 NCAA 1500m final finished within 0.6 seconds, and the marathon at the 2025 World Championships was decided by 0.03, which is closer than the 100m.",
+      stops: 1,
     },
     {
-      title: "7,105 records from 151 schools",
-      text: "Each dot is one runner in one event. For each of them, I measured how much their times improved from one year to the next.",
+      title: "Everyone has a theory",
+      text: "About 95% of getting better is running, eating and sleeping. The rest is theories, like the weather, the altitude or how hard your school is. The engineers on my team seemed to get sick or injured more.",
     },
     {
-      title: "None of it predicted who improved",
-      text: "Each dot shows how closely one factor follows improvement. A dot at either end would be a perfect link and a dot at 0 is no link, and all six landed next to 0.",
+      title: "I tested it on 4,720 runners",
+      text: "For my machine learning class, I tried to predict improvement without the training, food and sleep. Every dot is a college runner, placed where they would be in a 5k when the fastest one finishes.",
     },
     {
-      title: "Runners did get faster",
-      text: "The median 5k runner improved about 7.6 seconds a year. Where they trained just didn’t explain how much.",
+      title: "Most of them got faster",
+      text: "I used 37,917 results from Division I and III, and kept everyone with at least two seasons. This is how many seconds their 5k improved per year.",
     },
     {
-      title: "What it can’t tell me",
-      text: "I didn’t have anything about how each runner trained. Some effects could also cancel each other out, so I’d want training data next.",
+      title: "Weather and school barely matter",
+      text: "I matched each runner with the weather and the numbers of their school. If one of these mattered, the white line would tilt, and it stays almost flat for all three.",
+      stops: 2,
+    },
+    {
+      title: "Where you start matters most",
+      text: "This is the one that tilts. Slower runners improved more, because going from 17 to 16 minutes is easier than going from 14 to 13. Gender and division came next.",
+    },
+    {
+      title: "Simple lines beat the forest",
+      text: "A random forest is made of trees like the orange one here, which learned from 120 runners. It fits each of them, but it’s far off for new runners, the green ones. The straight line does better.",
+      stops: 1,
+    },
+    {
+      title: "My first model was perfect",
+      text: "It explained 100% of the differences, because I had accidentally given it a variable built from the finish time. Without it, the best model explained 9.5%, and the forest was worse than guessing the average.",
+      stops: 1,
+    },
+    {
+      title: "It’s hard without the other 99%",
+      text: "You can’t really predict the one percents without the rest. Next I’d want training load, mileage, sleep, coaching and majors, so I can check if engineers actually perform worse.",
     },
   ],
   ballot: [
