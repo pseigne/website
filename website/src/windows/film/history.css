@@ -34,7 +34,7 @@
   .f-history .f-words section {
     left: 20px;
     right: 20px;
-    top: 22px;
+    top: 32px;
   }
   .w-sheet .f-history .f-words :is(h1, h2) {
     font-size: clamp(32px, 9.4cqw, 56px);

@@ -17,6 +17,10 @@ export type Frame = {
   hero: number;
   /** Seconds, for the few things that play by themselves. */
   time: number;
+  /** On a phone, where the words of a scene end, in pixels from the top. */
+  below: (scene: number) => number;
+  /** The same for wherever the story is now. */
+  under: number;
   /** The same for the whole window, where 0 is the summary and 1 the first scene. */
   whole: { p: number };
 };
@@ -25,8 +29,10 @@ export type Draw = (frame: Frame) => boolean | void;
 /** Seconds a picture is on its own before the words of a scene marked `beat` come in. */
 const BEAT = 1;
 const COMING = 0.5;
-/** Each scene's length, in window heights. */
-export const SCENE = 1.2;
+/** A phone's window, where one swipe goes one scene on. As in film.css. */
+export const swiped = () => matchMedia("(max-width: 700px)").matches;
+/** Each scene's length, in window heights. As --scene in film.css. */
+export const sceneLength = () => (swiped() ? 0.6 : 1.2);
 
 export const clamp = (x: number, lo = 0, hi = 1) =>
   Math.max(lo, Math.min(hi, x));
@@ -92,9 +98,14 @@ export function useFilm(
     let last = born;
     let now = 0;
     let frame = 0;
+    // A swipe is quicker than a wheel, so the picture takes its own time after one.
+    let trail = 85;
+    /** Where the words of each chapter end. */
+    let bottoms: number[] = [];
     const target = () => {
       const s =
-        scroller.scrollTop / (Math.max(1, scroller.clientHeight) * SCENE);
+        scroller.scrollTop /
+        (Math.max(1, scroller.clientHeight) * sceneLength());
       const at = holdAt(rests, s);
       return reduced ? Math.round(at) : at;
     };
@@ -107,7 +118,7 @@ export function useFilm(
       // The picture trails the scroll slightly, which smooths a mouse wheel's jumps.
       now = reduced
         ? goal
-        : mix(now, goal, 1 - Math.exp(-clamp(time - last, 0, 64) / 85));
+        : mix(now, goal, 1 - Math.exp(-clamp(time - last, 0, 64) / trail));
       if (Math.abs(goal - now) < 0.0004) now = goal;
       last = time;
       const age = reduced ? Infinity : time - born;
@@ -147,11 +158,21 @@ export function useFilm(
       const shown = own[Math.floor(back)];
       const over = back % 1;
       const holds = own[Math.floor(back) + 1]?.scene === shown.scene;
+      const below = (film: number) => bottoms[film + 1] ?? 0;
+      const film =
+        p < 1 ? shown.scene + (holds ? 0 : over) : clamp(p - 1, 0, length - 1);
       const next = {
-        p:
-          p < 1
-            ? shown.scene + (holds ? 0 : over)
-            : clamp(p - 1, 0, length - 1),
+        p: film,
+        below,
+        under: mix(
+          mix(
+            below(Math.floor(film)),
+            below(Math.min(length - 1, Math.ceil(film))),
+            seg(film % 1, 0.1, 0.9),
+          ),
+          bottoms[0],
+          hero,
+        ),
         stop: (i: number) =>
           p >= 1
             ? stopOf(i + 1)
@@ -187,8 +208,22 @@ export function useFilm(
       last = performance.now() - 16;
       frame = requestAnimationFrame(paint);
     };
-    const resized = new ResizeObserver(wake);
+    const words = element.querySelectorAll<HTMLElement>(
+      ".f-summary, .f-words > section",
+    );
+    const measure = () => {
+      trail = swiped() ? 190 : 85;
+      bottoms = [...words].map(
+        ({ offsetTop, offsetHeight }) => offsetTop + offsetHeight,
+      );
+    };
+    measure();
+    const resized = new ResizeObserver(() => {
+      measure();
+      wake();
+    });
     resized.observe(element);
+    words.forEach((section) => resized.observe(section));
     scroller.addEventListener("scroll", wake, { passive: true });
     element.addEventListener("film-wake", wake);
     return () => {
@@ -207,17 +242,28 @@ export function useDraw(draws: RefObject<Set<Draw>>, draw: Draw) {
     return () => void set.delete(draw);
   });
 }
+/** The room under the words on a phone. */
+export const roomUnder = (h: number, under: number) => {
+  const top = under + 22;
+  const high = Math.max(120, h - 14 - top);
+  // Things look centered a little above the middle.
+  return { top, high, y: top + high * 0.47 };
+};
 /** Where a picture sits: beside the words on a wide window, under them on a phone. */
-export const place = (w: number, h: number, ratio: number) => {
+export const place = (w: number, h: number, ratio: number, under: number) => {
   const wide = w > 820;
+  const room = roomUnder(h, under);
   const width = wide
     ? Math.min(w * 0.5, h * 0.84 * ratio)
-    : Math.min(w * 0.84, h * 0.5 * ratio);
+    : Math.min(w * 0.9, room.high * 0.92 * ratio);
   return {
     wide,
     width,
     height: width / ratio,
     x: wide ? w * 0.7 : w / 2,
-    y: wide ? h * 0.5 : h * 0.7,
+    y: wide ? h * 0.5 : room.y,
   };
 };
+/** Colors a phone's strip under the film, where its bar is. */
+export const setFloor = (inside: HTMLElement, color: string) =>
+  inside.closest<HTMLElement>(".w-sheet")?.style.setProperty("--floor", color);

@@ -4,7 +4,7 @@
 import { useEffect, useRef, type RefObject } from "react";
 import { FIRST, GAIN } from "../../data/runners";
 import { clock } from "../../data/songs";
-import { clamp, mix, out, seg, useDraw, type Draw } from "./engine";
+import { clamp, mix, out, seg, setFloor, useDraw, type Draw } from "./engine";
 import {
   COUNT,
   FACTORS,
@@ -177,8 +177,10 @@ export default function StudyFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
     const bg = blend(BLACK, green, seg(u, 4.1, 4.8));
     const hero = css(bg);
     const stage = element.closest<HTMLElement>(".f-stage")!.style;
-    if (stage.getPropertyValue("--hero") !== hero)
+    if (stage.getPropertyValue("--hero") !== hero) {
       stage.setProperty("--hero", hero);
+      setFloor(element, hero);
+    }
     /** The same for the dots, which wait under the photos. */
     const q = u < 5 ? clamp(u - 3, 0, 2) : Math.max(2, u - 4);
     /** The team, between the last five meters and everyone. */

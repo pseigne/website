@@ -1,9 +1,10 @@
 // Placing and drifting, shared by the films.
-import { clamp, still, type Frame } from "./engine";
+import { clamp, roomUnder, still, type Frame } from "./engine";
 
 /** Where the picture goes: beside the words, or under them on a phone. */
-export const areaOf = ({ w, h }: Pick<Frame, "w" | "h">) => {
+export const areaOf = ({ w, h, under }: Pick<Frame, "w" | "h" | "under">) => {
   const wide = w > 820;
+  const { y, high } = roomUnder(h, under);
   const x = wide ? w * 0.7 : w / 2;
   return wide
     ? {
@@ -13,7 +14,7 @@ export const areaOf = ({ w, h }: Pick<Frame, "w" | "h">) => {
         aw: Math.min(w * 0.5, (w - 66 - x) * 2),
         ah: h * 0.8,
       }
-    : { wide, x, y: h * 0.7, aw: w * 0.9, ah: h * 0.54 };
+    : { wide, x, y, aw: w * 0.9, ah: high };
 };
 /** Puts something at a point, by its middle. */
 export const setAt = (

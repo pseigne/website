@@ -51,7 +51,7 @@
 @container film (max-width: 820px) {
   .f-study .f-words section {
     right: 20px;
-    top: 24px;
+    top: 34px;
   }
   .w-sheet .f-study .f-words :is(h1, h2) {
     font-size: clamp(32px, 9.4cqw, 60px);

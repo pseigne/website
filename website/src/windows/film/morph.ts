@@ -27,15 +27,20 @@ const placeOf = (rests: Rests, rest: number, i: number): Tile => {
 export type Area = ReturnType<typeof tileArea>;
 /** The space the tiles share. A wide and low window would stretch them, so it keeps its
  *  shape. */
-export const tileArea = (w: number, h: number, room?: [number, number]) => {
-  const area = areaOf({ w, h });
-  const { x, aw } = area;
+export const tileArea = (
+  w: number,
+  h: number,
+  under: number,
+  room?: [number, number],
+) => {
+  const area = areaOf({ w, h, under });
+  const { x, aw, wide } = area;
   // On a phone, the words above and the hint below decide how much room there is.
   const [top, bottom] = room ?? [area.y - area.ah / 2, area.y + area.ah / 2];
   const y = (top + bottom) / 2;
   const ah = bottom - top;
   const tw = Math.min(aw, ah * 1.16);
-  const th = Math.min(ah, tw * 1.2);
+  const th = Math.min(ah, tw * (wide ? 1.2 : 1.36));
   return {
     tw,
     th,

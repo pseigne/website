@@ -104,7 +104,7 @@ export default function SplitsFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
     // Boxes the picture fits in, scene by scene
     const oval = wide
       ? { x: 26, y: 22, w: w - 26 - 62, h: h - 44 }
-      : { x: 8, y: 8, w: w - 16, h: h - 16 };
+      : { x: 8, y: 28, w: w - 16, h: h - 36 };
     const top = wide ? Math.max(250, h * 0.34) : Math.max(246, h * 0.37);
     const table = wide
       ? { x: 84, y: top, w: w - 84 - 72, h: h - top - 46 }

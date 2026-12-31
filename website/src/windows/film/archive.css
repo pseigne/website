@@ -144,3 +144,33 @@
   background: #1a73e8;
   color: #fff;
 }
+
+/* Every version in a row, on a phone. The one in the window stands out. */
+.a-row {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+.a-row img {
+  width: 100%;
+  aspect-ratio: 4/3;
+  border-radius: 6px;
+  opacity: 0.45;
+  transition:
+    opacity 0.25s ease,
+    box-shadow 0.25s ease;
+}
+.a-row [data-on] {
+  opacity: 1;
+  box-shadow:
+    0 0 0 2px var(--hero),
+    0 0 0 5px var(--hero-ink);
+}
+@container film (min-width: 821px) {
+  .a-row {
+    display: none;
+  }
+}

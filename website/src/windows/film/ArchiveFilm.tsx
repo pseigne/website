@@ -87,6 +87,7 @@ export default function ArchiveFilm({
   const stack = useRef<HTMLDivElement>(null);
   const browser = useRef<HTMLDivElement>(null);
   const view = useRef<HTMLDivElement>(null);
+  const row = useRef<HTMLDivElement>(null);
   // The first and third pages are under the photo, and the rest is over it.
   const pages = useRef<HTMLDivElement>(null);
   const over = useRef<HTMLDivElement>(null);
@@ -98,12 +99,14 @@ export default function ArchiveFilm({
   const prize = useRef<HTMLDivElement>(null);
   const tiles = useRef<HTMLDivElement>(null);
 
-  useDraw(draws, ({ p, stop, w, h, open, hero }) => {
-    const spot = place(w, h, 1.27);
+  useDraw(draws, ({ p, stop, w, h, open, hero, under }) => {
+    const spot = place(w, h, w > 820 ? 1.27 : 1.02, under);
     const { width } = spot;
+    // A phone has room for a row of all the versions under the window.
+    const small = spot.wide ? 0 : (w - 40 - 32) / 5;
     const height = width * 0.75 + width * 0.046;
     const left = spot.x - width / 2;
-    const top = spot.y - height / 2;
+    const top = spot.y - height / 2 - (small && small * 0.55);
 
     // The summary has all five windows. The newer ones drop away and the first one stays.
     const t = 1 - hero;
@@ -133,8 +136,15 @@ export default function ArchiveFilm({
     frame.style.left = `${left}px`;
     frame.style.top = `${top}px`;
     show(frame, kept ? 1 : 0);
+    show(row.current!, small && seg(t, 0.8, 1));
     if (!kept) return;
     const now = p < 1.68 ? 0 : p < 2.5 ? 1 : p < 3.5 ? 2 : p < 4.5 ? 3 : 4;
+    if (small) {
+      row.current!.style.top = `${top + height + 26}px`;
+      [...row.current!.children].forEach((child, i) =>
+        child.toggleAttribute("data-on", i === now),
+      );
+    }
     const label = frame.querySelector("span")!;
     if (label.textContent !== YEARS[now]) label.textContent = YEARS[now];
 
@@ -262,6 +272,11 @@ export default function ArchiveFilm({
             <Bar>{year}</Bar>
             <img src={`${AT}whole-${i + 1}.webp`} alt="" />
           </div>
+        ))}
+      </div>
+      <div ref={row} className="a-row">
+        {YEARS.map((year, i) => (
+          <img key={year} src={`${AT}whole-${i + 1}.webp`} alt="" />
         ))}
       </div>
       <div ref={browser} className="f-prop a-browser">

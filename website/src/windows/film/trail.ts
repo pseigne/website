@@ -12,7 +12,7 @@ export const TRAIL: [
   round: number,
 ][] = [
   ["wireframe-v0.1-sketch.webp", 1200, 1228, 24],
-  ["card01-jul22.webp", 844, 1630, 60],
+  ["card01-jul22.webp", 800, 1614, 52],
   ["card02.webp", 866, 1585, 30],
   ["card03.webp", 1000, 1933, 48],
   ["grid-aug13.webp", 1108, 848, 26],
@@ -23,18 +23,22 @@ const RATIOS = [...TRAIL.map(([, width, height]) => width / height), 4 / 3];
 export const HOPS = TRAIL.length - 2;
 
 /** Where each version is, once for every version that joins. The last one is the newest. */
-export function layTrail(w: number, h: number, wide: boolean): Rect[][] {
+export function layTrail(
+  w: number,
+  h: number,
+  wide: boolean,
+  /** Where the words of a scene end on a phone. */
+  below: (scene: number) => number,
+): Rect[][] {
   const [left, right, bottom] = wide
     ? [w * 0.45, w - 78, h - 44]
-    : [20, w - 20, h - 40];
+    : [20, w - 20, h - 18];
   const aw = right - left;
   const gap = wide ? 40 : 24;
   const under = wide ? 62 : 34;
   const mid = (left + right) / 2;
   return RATIOS.map((ratio, last) => {
-    // The launched card has the most to read, which a short phone needs more room for.
-    const long = last === TRAIL.length && h < 640;
-    const top = wide ? 44 : h * (long ? 0.53 : 0.43);
+    const top = wide ? 44 : below(last + 1) + 18;
     const ah = bottom - top;
     const before = RATIOS.slice(0, last);
     const fit = (row: number[]) =>
@@ -49,6 +53,7 @@ export function layTrail(w: number, h: number, wide: boolean): Rect[][] {
     }
     const high = Math.min(
       ah * (rows.length > 1 ? 0.18 : 0.27),
+      wide ? Infinity : 92,
       ...rows.map(fit),
     );
     const head = rows.length ? rows.length * high + (rows.length - 1) * gap : 0;

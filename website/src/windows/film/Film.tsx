@@ -1,5 +1,11 @@
 // The cinematic window: one picture that your scrolling plays like a film.
-import { Fragment, useRef, type KeyboardEvent, type ReactNode } from "react";
+import {
+  Fragment,
+  useEffect,
+  useRef,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
 import { ChevronDown } from "lucide-react";
 import type { CssVars } from "../../theme/look";
 import { ProjectLink } from "../parts";
@@ -7,8 +13,9 @@ import type { WindowId } from "../content";
 import {
   clamp,
   out,
-  SCENE,
+  sceneLength,
   seg,
+  setFloor,
   still,
   useDraw,
   useFilm,
@@ -104,11 +111,20 @@ export default function Film({
       clamp(1 - p * 5) * clamp(open * 2 - 1),
     );
   });
+  // The next window starts with its own color under it.
+  useEffect(() => {
+    const element = stage.current!;
+    return () => setFloor(element, "");
+  }, []);
   const rests = restsIn(id);
+  // A stop that only leaves time for the words is not a step of its own.
+  const steps = rests
+    .filter(({ scene, stop }) => !stop || !chapters[scene].beat)
+    .map(({ at }) => at);
   const scrollTo = (at: number) => {
     const sheet = stage.current!.closest(".w-sheet")!;
     sheet.scrollTo({
-      top: at * sheet.clientHeight * SCENE,
+      top: at * sheet.clientHeight * sceneLength(),
       behavior: still() ? "auto" : "smooth",
     });
   };
@@ -121,11 +137,7 @@ export default function Film({
     if (!step) return;
     event.preventDefault();
     const sheet = stage.current!.closest(".w-sheet")!;
-    const from = sheet.scrollTop / (sheet.clientHeight * SCENE);
-    // A stop that only leaves time for the words is not a step of its own.
-    const steps = rests
-      .filter(({ scene, stop }) => !stop || !chapters[scene].beat)
-      .map(({ at }) => at);
+    const from = sheet.scrollTop / (sheet.clientHeight * sceneLength());
     const to =
       step > 0
         ? steps.find((at) => at > from + 0.05)
@@ -138,10 +150,18 @@ export default function Film({
       // School colors stay put when the theme changes.
       data-school={id === "education" ? "uw" : undefined}
       style={{
-        height: `calc(var(--sheet-h) * ${rests.at(-1)!.at * SCENE + 1})`,
+        height: `calc(var(--sheet-h) * (${rests.at(-1)!.at} * var(--scene) + 1))`,
       }}
       onKeyDown={onKeyDown}
     >
+      {/* Where a swipe ends on a phone */}
+      {steps.map((at) => (
+        <i
+          key={at}
+          className="f-snap"
+          style={{ top: `calc(var(--sheet-h) * ${at} * var(--scene))` }}
+        />
+      ))}
       <div className={`f-stage f-${id}`} ref={stage}>
         <div className="f-picture" ref={picture}>
           <Picture draws={draws} />

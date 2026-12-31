@@ -30,7 +30,7 @@
 }
 @container film (max-width: 820px) {
   .f-paces .f-words section:nth-child(n) {
-    top: 24px;
+    top: 34px;
     left: 20px;
     right: 20px;
     width: auto;
@@ -61,13 +61,17 @@
     padding-inline: 11px;
     font-size: 14px;
   }
-  .f-paces .f-hint {
-    color: #fff;
-  }
 }
 /* The track comes close to the words on the summary. */
 @container film (min-width: 821px) {
   .f-paces .f-summary {
     width: min(33%, 520px);
+  }
+}
+/* A tall window has the runner under the words, not behind them. */
+@container film (min-width: 821px) and (max-aspect-ratio: 1/1) {
+  .f-paces .f-words section:first-child {
+    top: 24%;
+    justify-content: flex-start;
   }
 }

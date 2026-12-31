@@ -94,7 +94,7 @@ const stageOf = (all: Counties, w: number, h: number): Stage => {
   const wide = w > 820;
   const dpr = Math.min(2, devicePixelRatio);
   const left = wide ? 64 + Math.min(w * 0.25, 350) + 34 : 14;
-  const top = wide ? 34 : h * (h < 600 ? 0.5 : 0.36);
+  const top = wide ? 34 : h * (h < 620 ? 0.42 : 0.36);
   const box = {
     x: left,
     y: top,
@@ -211,7 +211,7 @@ export default function BallotFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
     return () => void (here = false);
   }, []);
 
-  useDraw(draws, ({ p, w, h, stop, time, hero, whole }) => {
+  useDraw(draws, ({ p, w, h, stop, time, hero, whole, under }) => {
     const all = counties.current;
     const element = canvas.current!;
     if (!all || !w) return;
@@ -258,17 +258,23 @@ export default function BallotFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
     const middle = [box.x + box.w / 2, box.y + box.h / 2];
     // The key goes on one line if it fits, and on two if not.
     const line = box.w > 700;
-    const legend = line ? 74 : wide ? 120 : h < 600 ? 48 : 86;
+    const legend = line ? 74 : wide ? 120 : h < 620 ? 48 : 86;
     /** The map lying flat on the page, with `room` left over and under it. */
-    const flat = (room = 0, over = 0) => {
-      const high = box.h - room - over;
+    const flat = (room = wide ? 0 : legend) => {
+      // A phone's map sits right under the words, wherever they end.
+      if (!wide) {
+        const top = under + 26;
+        const high = h - 20 - room - top;
+        const scale = Math.min(box.w / MAP.w, high / MAP.h);
+        const spare = high - MAP.h * scale;
+        const y = top + spare * 0.4 + (MAP.h * scale) / 2;
+        return lay(middle[0], y, scale);
+      }
+      const high = box.h - room;
       const scale = Math.min(box.w / MAP.w, high / MAP.h);
-      const spare = high - MAP.h * scale;
-      const top = box.y + over + spare * (wide ? 0.5 : 0.35);
-      return lay(middle[0], top + (MAP.h * scale) / 2, scale);
+      return lay(middle[0], box.y + high / 2, scale);
     };
-    // On a small phone the last map makes room for the button above it.
-    const ending = flat(legend, !wide && h < 600 ? h * 0.055 : 0);
+    const ending = flat(legend);
     const between = (a: Matrix, b: Matrix, t: number) =>
       a.map((v, i) => mix(v, b[i], t)) as Matrix;
     const at = (m: Matrix, x: number, y: number) => [
@@ -280,7 +286,7 @@ export default function BallotFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
     const came = still()
       ? 1
       : Math.max(clamp((time - began.current) / 2.1), clamp(whole.p * 6));
-    const first = between(flat(wide ? 54 : 40), flat(legend), hero);
+    const first = between(flat(54), flat(legend), hero);
     if (came < 1) {
       const sizeOf = (wait: number) => out(came, wait, wait + 0.35);
       for (const batch of s.arriving) {
@@ -543,6 +549,8 @@ export default function BallotFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
       const last = seg(p, 8.05, 8.7);
       const m = between(flat(), ending, last);
       sheet(4, m);
+      // A phone has room for what the colors mean from the start.
+      if (!wide) key(m, seg(p, 4.75, 5), 8.9 - p);
       const again = clamp((p - 8.1) / 0.75);
       for (const batch of s.groups) {
         const i = batch.to;
@@ -557,13 +565,16 @@ export default function BallotFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
         );
       }
       const said = seg(p, 8.7, 9);
-      if (said > 0) key(m, said);
+      if (wide && said > 0) key(m, said);
     }
-    function key(m: Matrix, alpha: number) {
+    /** What each color means. `alone` is how much one group stands out over the others. */
+    function key(m: Matrix, full: number, alone = 0) {
       const bottom = m[3] * (MAP.y + MAP.h) + m[5];
       const cell = box.w / (line ? 4 : 2);
-      const row = wide ? 52 : h < 600 ? 20 : 42;
+      const row = wide ? 52 : h < 620 ? 20 : 42;
       GROUPS.forEach(({ name, ask, color }, i) => {
+        const away = Math.min(1, Math.abs(p - 5 - i)) * clamp(alone);
+        const alpha = full * mix(1, 0.4, away);
         const x = box.x + (line ? i : i % 2) * cell + 4;
         const y =
           bottom + (wide ? 34 : 24) + (line ? 0 : Math.floor(i / 2) * row);
@@ -572,7 +583,7 @@ export default function BallotFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
         g.roundRect(x, y - 13, 15, 15, 4);
         g.fill();
         text(name, x + 23, y, { size: wide ? 18 : 14, weight: 750, alpha });
-        if (h >= 600 || wide)
+        if (h >= 620 || wide)
           text(ask, x + 23, y + (wide ? 23 : 18), {
             size: wide ? 16 : 13,
             weight: 500,

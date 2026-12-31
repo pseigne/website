@@ -101,6 +101,8 @@ const SHOWN = shownBy(RESTS);
 const HOME = ["home", "forge", "teams"];
 /** A screenshot's height for its width. */
 const PAGE = 680 / 1280;
+/** The same without the site's menu. */
+const PART = 636 / 1280;
 const FRAME = 26;
 
 export default function NeonFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
@@ -111,17 +113,24 @@ export default function NeonFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
   const home = useRef<HTMLDivElement>(null);
   const emblem = useRef<HTMLImageElement>(null);
 
-  useDraw(draws, ({ p, w, h, open, stop, time, hero }) => {
+  useDraw(draws, ({ p, w, h, open, stop, time, hero, under }) => {
     // Two scenes rest twice, so there are two more rests than scenes.
     const at = Math.min(RESTS.length - 1, p + stop(2) + stop(4));
-    const { wide, x, y, aw, ah } = areaOf({ w, h });
+    const { wide, x, y, aw, ah } = areaOf({ w, h, under });
     const root = tiles.current!;
-    const area = tileArea(w, h);
+    const area = tileArea(w, h, under);
     const { x0, y0, tw, th, gap, round } = area;
     root.style.zIndex = at > LIVE ? "5" : "1";
 
     // The live page, and its place among the others
-    const page = Math.min(aw, (ah - FRAME) / PAGE);
+    const alone = Math.min(aw, (ah - FRAME) / PAGE);
+    // A phone's window opens downward until all three parts of the homepage show. A short
+    // phone doesn't have the room, so there the page scrolls the rest of the way.
+    const fits = ((ah - FRAME) / aw - PAGE) / PART;
+    const more = wide ? 0 : fits < 1.4 ? Math.max(0, fits) : 2;
+    const page = wide
+      ? alone
+      : mix(Math.min(aw, (ah - FRAME) / (PAGE + more * PART)), alone, hero);
     const small = (6 / 12) * tw - gap;
     const smallScale = Math.min(
       small / page,
@@ -175,34 +184,44 @@ export default function NeonFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
     const join =
       seg(at, LIVE + 0.1, LIVE + 0.8) *
       (1 - seg(at, PAGES + 0.12, PAGES + 0.8));
-    const whole = page * PAGE + FRAME;
-    // The last words on a phone are longer, so the window sits lower under them.
-    const dip = wide
+    const parts = Math.min(more, stop(7) * (1 - join));
+    const whole = page * (PAGE + parts * PART) + FRAME;
+    // It opens downward, from the top of the room it will take.
+    const lower = wide
       ? 0
-      : seg(at, PAGES + 0.12, PAGES + 0.8) *
-        Math.max(0, h - 14 - whole / 2 - y);
+      : (1 - join) * (1 - hero) * ((parts - more) / 2) * page * PART;
     const frame = live.current!.firstElementChild as HTMLElement;
     const scale = mix(1, smallScale, join);
     frame.style.width = `${page}px`;
     frame.style.height = `${whole}px`;
     frame.style.left = `${mix(x, x0 + gap / 2 + small / 2, join) - page / 2}px`;
     frame.style.top = `${mix(y, y0 + (2.4 / 12) * th, join) - whole / 2}px`;
-    frame.style.transform = `translate3d(0, ${(1 - near) * h * 0.9 + dip}px, 0) scale(${scale})`;
+    frame.style.transform = `translate3d(0, ${(1 - near) * h * 0.9 + lower}px, 0) scale(${scale})`;
     frame.style.visibility = near > 0 || hero > 0 ? "visible" : "hidden";
     // On the summary it stands in front of the old homepage, and scrolling takes it away.
     if (hero > 0) {
       const come = 1 - (1 - clamp(open * 1.6 - 0.6)) ** 3;
       const off = 1 - hero;
-      const size = wide ? 0.96 : 0.86;
-      frame.style.transform = `translate3d(${aw * (wide ? 0.03 : 0.05) + off * w * 0.5}px, ${ah * (wide ? 0.19 : 0.2) + off * h * 0.5 + (1 - come) * h * 0.6 + drift(time, 1, 4)}px, ${off * 260}px) rotateY(${-9 - off * 24}deg) rotateX(3deg) scale(${size})`;
+      const size = wide ? 0.96 : 0.84;
+      frame.style.transform = `translate3d(${aw * (wide ? 0.03 : 0.05) + off * w * 0.5}px, ${ah * (wide ? 0.19 : 0.23) + off * h * 0.5 + (1 - come) * h * 0.6 + drift(time, 1, 4)}px, ${off * 260}px) rotateY(${-9 - off * 24}deg) rotateX(3deg) scale(${size})`;
     }
-    const down = stop(7) * (1 - seg(at, LIVE + 0.05, LIVE + 0.5));
+    Object.assign(
+      home.current!.style,
+      wide
+        ? { inset: "" }
+        : {
+            inset: `${page * (PAGE - PART)}px 0 auto`,
+            height: `${page * PART}px`,
+          },
+    );
+    const down =
+      Math.max(0, stop(7) - more) * (1 - seg(at, LIVE + 0.05, LIVE + 0.5));
     [...home.current!.children].forEach((shot, i) => {
       (shot as HTMLElement).style.transform =
         `translate3d(0, ${(i - down) * 100}%, 0)`;
     });
     root.style.transformOrigin = `${x}px ${y}px`;
-    root.style.transform = `translate3d(${-aw * 0.07 * hero}px, ${(at < LIVE && !still() ? drift(time, 0, 3) : 0) - ah * (wide ? 0.2 : 0.22) * hero}px, ${-120 * hero}px) rotateY(${-9 * hero}deg) scale(${mix(1, 0.88, hero)})`;
+    root.style.transform = `translate3d(${-aw * 0.07 * hero}px, ${(at < LIVE && !still() ? drift(time, 0, 3) : 0) - ah * (wide ? 0.2 : 0.1) * hero}px, ${-120 * hero}px) rotateY(${-9 * hero}deg) scale(${mix(1, wide ? 0.88 : 0.72, hero)})`;
     return !still() && at < BRAND;
   });
   return (

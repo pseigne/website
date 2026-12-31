@@ -1,7 +1,17 @@
 /* The cinematic windows: nearly the full screen, one stage that stays put. */
 .w-dialog:has(.f-track) {
   --sheet-h: calc(100dvh - 88px);
+  --scene: 1.2;
   padding: 14px 14px 74px;
+}
+.f-track {
+  position: relative;
+}
+.f-snap {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
 }
 .w-sheet:has(.f-track) {
   width: 100%;
@@ -295,6 +305,9 @@
   font-weight: 700;
   line-height: 1.25;
   text-decoration: none;
+}
+.f-more a > span {
+  white-space: nowrap;
 }
 /* The whole card can be pressed. */
 .f-more a::after {
@@ -818,7 +831,7 @@
   .f-songs .f-words section {
     left: 20px;
     right: 20px;
-    top: 24px;
+    top: 34px;
     bottom: auto;
     width: auto;
   }
@@ -857,11 +870,45 @@
   .f-words .w-action {
     margin-top: 12px;
   }
-  .f-chapters {
-    display: none;
+  /* One bar for each chapter, over the words. They fill up as you go. */
+  .f-chapters.f-chapters {
+    inset: 0 20px auto;
+    translate: none;
+    border-radius: 0;
+    background: none;
+    clip-path: none;
+  }
+  .f-dots {
+    display: flex;
+    gap: 4px;
+    padding: 0;
+  }
+  .f-dots li {
+    flex: 1;
+  }
+  .f-dots button {
+    align-items: flex-start;
+    height: 24px;
+    padding: 10px 0 0;
+  }
+  .f-dots span {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .f-dots button::after,
+  .f-dots button[data-on]::after {
+    width: 100%;
+    height: 4px;
+    margin: 0;
+    border-radius: 4px;
+    opacity: 0.28;
+  }
+  .f-dots li:has(~ li > [data-on]) button::after,
+  .f-dots button[data-on]::after {
+    opacity: 1;
   }
   .f-conclusion {
-    inset: 24px 20px 40px;
+    inset: 34px 20px 16px;
     display: flex;
     flex-direction: column;
     align-items: stretch;
@@ -877,7 +924,7 @@
     line-height: 1.4;
   }
   .f-summary {
-    inset: 24px 20px auto;
+    inset: 34px 20px auto;
     width: auto;
   }
   .w-sheet .f-summary > h1 {
@@ -948,10 +995,24 @@
 @media (max-width: 700px) {
   .w-dialog:has(.f-track) {
     --sheet-h: calc(100dvh - 64px);
+    --scene: 0.6;
     padding: 0 0 64px;
   }
+  /* One swipe goes one scene on. */
+  .w-sheet:has(.f-track) {
+    scroll-snap-type: y mandatory;
+    /* The bar under it is part of the window. */
+    box-shadow: 0 64px 0 var(--floor, var(--hero));
+  }
+  .w-sheet:has(.f-stage[data-brand]) {
+    --hero: #0a0a0c;
+  }
+  .f-snap {
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
   .w-sheet:has(.f-track) > .w-close {
-    top: 14px;
+    top: 26px;
     right: 14px;
   }
 }
@@ -982,9 +1043,18 @@
   }
 }
 /* Small phones have less room under the words. */
-@container film (max-width: 820px) and (max-height: 616px) {
+@container film (max-width: 820px) and (max-height: 619px) {
+  .w-sheet .f-words :is(h1, h2),
+  .w-sheet .f-songs .f-words :is(h1, h2) {
+    font-size: 33px;
+    margin-bottom: 7px;
+  }
+  .f-text {
+    font-size: 16px;
+    line-height: 1.34;
+  }
   .f-conclusion {
-    inset-block: 18px 12px;
+    inset-block: 30px 10px;
     gap: 14px;
   }
   .w-sheet .f-conclusion > div > h2 {
@@ -1009,5 +1079,32 @@
 @container film (max-width: 820px) and (max-height: 619px) {
   .f-summary > dl {
     display: none;
+  }
+}
+/* A tall phone shows the other projects next to each other. */
+@container film (max-width: 559px) and (min-height: 680px) {
+  .f-more > ul {
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .f-more > ul > li {
+    display: block;
+    font-size: 15px;
+    line-height: 1.35;
+  }
+  .f-more .f-cover {
+    width: auto;
+  }
+  .f-more > ul > li > span {
+    margin-top: 10px;
+  }
+  .f-more a {
+    font-size: 17px;
+  }
+  .f-actions {
+    gap: 8px;
+  }
+  .w-sheet .f-actions .w-action {
+    padding-inline: 14px;
   }
 }

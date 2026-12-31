@@ -4,7 +4,16 @@
 // theme, and then they morph into the finished 2026 card.
 import { useRef, useState, type CSSProperties, type RefObject } from "react";
 import { Pause, Play } from "lucide-react";
-import { clamp, mix, place, seg, still, useDraw, type Draw } from "./engine";
+import {
+  clamp,
+  mix,
+  place,
+  roomUnder,
+  seg,
+  still,
+  useDraw,
+  type Draw,
+} from "./engine";
 import { BENTO, CELLS, FROM_CARD, SIZES, WALL, type Spot } from "./tiles";
 import { HOPS, TRAIL, drawTrail, layTrail, type Rect } from "./trail";
 
@@ -194,339 +203,355 @@ export default function CardFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
   const began = useRef<number | null>(null);
   const [stopped, setStopped] = useState(still);
 
-  useDraw(draws, ({ p: at, w, h, open, hero, time, stop, words }) => {
-    // The card itself waits while the versions before it go by.
-    const p = at < 2 ? at : Math.max(2, at - HOPS);
-    const spot = place(w, h, W / 1120);
-    const put = (
-      element: HTMLElement,
-      width: number,
-      height: number,
-      transform: string,
-      opacity: number,
-    ) => {
-      element.style.width = `${width}px`;
-      element.style.height = `${height}px`;
-      element.style.left = `${spot.x - width / 2}px`;
-      element.style.top = `${spot.y - height / 2}px`;
-      element.style.transform = transform;
-      element.style.opacity = String(opacity);
-      element.style.visibility = opacity < 0.005 ? "hidden" : "visible";
-    };
-    // Which card this is: this year's to begin with, then launch, then the second.
-    const early = p < 1.5;
-    const from = early ? THIS_YEAR : LAUNCH;
-    const to = early ? THIS_YEAR : SECOND;
-    const change = early ? 1 : seg(p, 3.1, 3.95);
-    const tall = mix(from.h, to.h, change);
-    // The launched card is built where the second sketch was, then takes the last place
-    // on the trail, and then has the window to itself.
-    const steps = layTrail(w, h, spot.wide);
-    const { length } = steps;
-    const slot = (step: number) => steps[step][step];
-    const built = seg(p, 2.4, 2.85);
-    const alone = early ? 1 : seg(p, 3.04, 3.5);
-    const seat = slot(length - 2).map((n, i) =>
-      mix(
-        mix(n, slot(length - 1)[i], built),
-        [spot.x, spot.y, spot.width, (spot.width * tall) / W][i],
-        alone,
-      ),
-    ) as Rect;
+  useDraw(
+    draws,
+    ({ p: at, w, h, open, hero, time, stop, words, under, below }) => {
+      // The card itself waits while the versions before it go by.
+      const p = at < 2 ? at : Math.max(2, at - HOPS);
+      const spot = place(w, h, W / 1120, under);
+      const put = (
+        element: HTMLElement,
+        width: number,
+        height: number,
+        transform: string,
+        opacity: number,
+      ) => {
+        element.style.width = `${width}px`;
+        element.style.height = `${height}px`;
+        element.style.left = `${spot.x - width / 2}px`;
+        element.style.top = `${spot.y - height / 2}px`;
+        element.style.transform = transform;
+        element.style.opacity = String(opacity);
+        element.style.visibility = opacity < 0.005 ? "hidden" : "visible";
+      };
+      // Which card this is: this year's to begin with, then launch, then the second.
+      const early = p < 1.5;
+      const from = early ? THIS_YEAR : LAUNCH;
+      const to = early ? THIS_YEAR : SECOND;
+      const change = early ? 1 : seg(p, 3.1, 3.95);
+      const tall = mix(from.h, to.h, change);
+      // The launched card is built where the second sketch was, then takes the last place
+      // on the trail, and then has the window to itself.
+      const steps = layTrail(w, h, spot.wide, below);
+      const { length } = steps;
+      const slot = (step: number) => steps[step][step];
+      const built = seg(p, 2.4, 2.85);
+      const alone = early ? 1 : seg(p, 3.04, 3.5);
+      const seat = slot(length - 2).map((n, i) =>
+        mix(
+          mix(n, slot(length - 1)[i], built),
+          [spot.x, spot.y, spot.width, (spot.width * tall) / W][i],
+          alone,
+        ),
+      ) as Rect;
 
-    const apart = early ? Math.max(seg(p, 0.05, 0.85), hero * 0.27) : 0;
-    const enter = seg(open, 0, 1);
-    const tilt = Number(early);
-    const lean = seg(p, 3, 3.45) * (1 - seg(p, 3.55, 4));
-    put(
-      card.current!,
-      seat[2],
-      seat[3],
-      `translate(${seat[0] - spot.x}px, ${seat[1] - spot.y}px) rotateX(${tilt * 9 + lean * 14}deg) rotateY(${mix(-46, -17, enter) * tilt - lean * 24}deg) rotateZ(${tilt * 2}deg) scale(${mix(0.86, 1, enter) * mix(1, 0.74, hero)})`,
-      1 - seg(p, 4.04, 4.24),
-    );
-    const back = plate.current!;
-    back.style.opacity = String(
-      early ? 1 - seg(p, 0.02, 0.25) : seg(p, 2.62, 2.85),
-    );
-    (back.firstElementChild as HTMLElement).style.opacity = String(
-      early ? 1 : change,
-    );
-    [...pieces.current!.children].forEach((child, i) => {
-      const element = child as HTMLElement;
-      // On the summary they only come a little way apart, and all the same amount.
-      const lag = mix(((i * 7) % 15) / 15, 0.35, early ? hero : 0);
-      // From version 2 on, the wall draws these tiles.
-      const flown = p > 4 && i > 0 && i < 14;
-      // Tiles change one after another, left to right.
-      const [ax, ay] = LAUNCH.boxes[i]!;
-      const wait = ((ax + ay * 0.5) / 1700) * 0.55;
-      const t = early
-        ? 1
-        : seg(p, 3.1 + wait * 0.85, 3.1 + (wait + 0.45) * 0.85);
-      const a = from.boxes[i] ?? LAUNCH.boxes[i]!;
-      const b = to.boxes[i] ?? a;
-      // A tile the next card doesn't have fades away.
-      const stays = to.boxes[i] ? 1 : early ? 0 : 1 - seg(t, 0, 0.5);
-      // At first each tile covers its own box in the sketch.
-      const wake = early
-        ? 1
-        : seg(p, 2.04 + wait * 0.4, 2.2 + wait * 0.4) *
-          (DRAWN[i] ? 1 : seg(p, 2.6, 2.8));
-      const present = flown ? 0 : stays * wake;
-      const box =
-        early || built === 1
-          ? between(a, b, t)
-          : between(DRAWN[i] ?? a, a, built);
-      const [x, y, pw, ph] = box;
-      element.style.left = `${(x / W) * 100}%`;
-      element.style.top = `${(y / tall) * 100}%`;
-      element.style.width = `${(pw / W) * 100}%`;
-      element.style.height = `${(ph / tall) * 100}%`;
-      [...element.children].forEach((face, n) => {
-        // The new design fades in over the old one while the tile takes its new shape.
-        const shown =
-          ALL[n] === to
-            ? early || (to.boxes[i] ? seg(t, 0.25, 0.8) : 0)
-            : ALL[n] === from;
-        (face as HTMLElement).style.opacity = String(Number(shown));
-      });
-      // Pieces further from the middle travel further.
-      const dx = (x + pw / 2 - W / 2) / W;
-      const dy = (y + ph / 2 - tall / 2) / tall;
-      const go = clamp(apart * 1.5 - lag * 0.5);
-      const f = go * go * (3 - 2 * go);
-      const reach = spot.width * 1.3;
-      const pop = Math.sin(Math.PI * t) * 70 + Math.sin(Math.PI * built) * 50;
-      element.style.transform = early
-        ? `translate3d(${dx * reach * f}px, ${dy * reach * f}px, ${(420 + lag * 420) * f}px) rotateX(${-dy * 70 * f}deg) rotateY(${dx * 80 * f}deg)`
-        : `translate3d(${dx * reach * f}px, ${dy * reach * f}px, ${(300 - lag * 700) * f + pop}px) rotateX(${(lag - 0.5) * 160 * f}deg) rotateY(${dx * 150 * f}deg)`;
-      element.style.opacity = String(clamp((1 - f) * 4) * present);
-    });
-
-    drawTrail(trail.current!, arrows.current!, steps, at, w, h);
-
-    // Version 2's tiles fly out to their places in a wall of every design, and the
-    // other designs turn up around them.
-    const sheet = every.current!;
-    const cover = Math.max(w * 1.04, (h * 1.04 * WALL.w) / WALL.h);
-    const per = cover / WALL.w;
-    const across = w / 2 - spot.x;
-    const down = h / 2 - spot.y;
-    put(
-      sheet,
-      cover,
-      WALL.h * per,
-      `translate3d(${across}px, ${down}px, 0)`,
-      p > 4 && p < 5.75 ? 1 : 0,
-    );
-    // The wall has a moment to itself before the words come in over it.
-    const dark = words(5 + HOPS) * seg(p, 4.6, 4.85) * (1 - seg(p, 5.08, 5.36));
-    dim.current!.style.opacity = String(dark);
-    if (p > 4 && p < 5.75)
-      [...sheet.firstElementChild!.children].forEach((child, i) => {
-        const [x, y, tw, th] = WALL.tiles[i];
-        const element = child as HTMLElement;
-        const dx = (x + tw / 2) * per - cover / 2;
-        const dy = (y + th / 2 - WALL.h / 2) * per;
-        const far = Math.hypot(dx, dy) / cover;
-        const leave = seg(p, 5.14 + far * 0.2, 5.4 + far * 0.2);
-        const seat = IN_FLIGHT[i];
-        if (seat < 0) {
-          const wait = far * 0.36 + ((i * 7) % 11) * 0.012;
-          const t = seg(p, 4.28 + wait, 4.46 + wait);
-          element.style.opacity = String(t * (1 - leave));
-          element.style.transform =
-            t === 1 && !leave
-              ? "none"
-              : `scale(${mix(0.7, 1, t) * mix(1, 0.8, leave)})`;
-          return;
-        }
-        const [bx, by, bw, bh] = SECOND.boxes[IN_WALL[seat]]!;
-        const old = element.firstElementChild as HTMLElement;
-        old.style.opacity = String(1 - seg(p, 4.14, 4.42));
-        const wait = ((seat * 5) % 13) * 0.011;
-        const t = seg(p, 4.05 + wait, 4.5 + wait);
-        const unit = spot.width / W;
-        const sx = (bx + bw / 2 - W / 2) * unit - across;
-        const sy = (by + bh / 2 - SECOND.h / 2) * unit - down;
-        const wide = mix((bw * unit) / (tw * per), 1, t);
-        const high = mix((bh * unit) / (th * per), 1, t);
-        const size = mix(1, 0.8, leave);
-        element.style.transform = `translate(${(sx - dx) * (1 - t)}px, ${(sy - dy) * (1 - t)}px) scale(${wide * size}, ${high * size})`;
-        element.style.zIndex = t < 1 ? "1" : "0";
-        element.style.opacity = String(
-          i === PEAK ? (p < 5.1 ? 1 : 0) : 1 - leave,
-        );
-      });
-
-    // One tile comes out of the wall to the middle. Scrolling takes it
-    // from one size to the next, with a stop at each.
-    const leg = stop(6 + HOPS);
-    const whole = Math.min(3, Math.floor(leg));
-    const step = ease(leg - whole);
-    const along = mix(STOPS[whole], STOPS[whole + 1], step);
-    const low = Math.floor(along);
-    const cell = (n: number) =>
-      mix(
-        CELLS[low][n],
-        CELLS[Math.min(low + 1, CELLS.length - 1)][n],
-        along - low,
+      const apart = early ? Math.max(seg(p, 0.05, 0.85), hero * 0.27) : 0;
+      const enter = seg(open, 0, 1);
+      const tilt = Number(early);
+      const lean = seg(p, 3, 3.45) * (1 - seg(p, 3.55, 4));
+      put(
+        card.current!,
+        seat[2],
+        seat[3],
+        `translate(${seat[0] - spot.x}px, ${seat[1] - spot.y}px) rotateX(${tilt * 9 + lean * 14}deg) rotateY(${mix(-46, -17, enter) * tilt - lean * 24}deg) rotateZ(${tilt * 2}deg) scale(${mix(0.86, 1, enter) * mix(1, 0.74, hero)})`,
+        1 - seg(p, 4.04, 4.24),
       );
-    const room = spot.wide ? Math.min(w * 0.48, h * 0.9) : w * 0.9;
-    const unit = Math.min(room / 10.4, (h * (spot.wide ? 0.82 : 0.52)) / 8.4);
-    const lands = seg(p, 5.14, 5.74);
-    const lone = solo.current!;
-    const sized = leg < 4;
-    const image = SIZES.tiles[Math.round(along)];
-    const lw = cell(0) * unit - unit / 5;
-    const [ux, uy, uw, uh] = WALL.tiles[PEAK];
-    put(
-      lone,
-      lw,
-      cell(1) * unit - unit / 5,
-      `translate3d(${((ux + uw / 2 - WALL.w / 2) * per + across) * (1 - lands)}px, ${((uy + uh / 2 - WALL.h / 2) * per + down) * (1 - lands)}px, 0) scale(${mix((uw * per) / lw, 1, lands)})`,
-      sized && p >= 5.1 ? 1 : 0,
-    );
-    lone.style.setProperty("--unit", `${unit}px`);
-    if (sized)
-      Object.assign(
-        (lone.firstElementChild as HTMLElement).style,
-        crop(SIZES.src, image, SIZES.w, SIZES.h),
+      const back = plate.current!;
+      back.style.opacity = String(
+        early ? 1 - seg(p, 0.02, 0.25) : seg(p, 2.62, 2.85),
       );
-    (lone.lastElementChild as HTMLElement).style.opacity = String(
-      seg(p, 5.86, 6) * (1 - clamp((leg - 3.75) * 5)),
-    );
-
-    // It takes its place on the card, the others come in beside it, and themes sweep over.
-    const all = bento.current!;
-    const bw = place(w, h, BW / BH).width * (spot.wide ? 1.02 : 1.06);
-    all.style.setProperty("--round", `${(21 * bw) / BW}px`);
-    // Then each tile takes the shape and the design it has on this year's card.
-    const narrow = !spot.wide;
-    const area = narrow ? w * 0.9 : w * 0.5;
-    const most = h * (narrow ? 0.47 : 0.8);
-    const space = 28;
-    const cardW = narrow
-      ? Math.min(area * 0.84, (most * W) / THIS_YEAR.h)
-      : Math.min(
-          (area - space) / (1 + (THIS_YEAR.h / W) * (540 / 1168)),
-          (most * W) / THIS_YEAR.h,
-        );
-    const cardH = (cardW * THIS_YEAR.h) / W;
-    const phoneH = narrow ? cardH * 0.84 : cardH;
-    const phoneW = (phoneH * 540) / 1168;
-    const settle = seg(p, 7.66, 7.95);
-    const alongside = narrow ? (area - cardW) / 2 : (phoneW + space) / 2;
-    const grown = mix(narrow ? 1.06 : 1.22, 1, settle);
-    const yu = (cardW * grown) / W;
-    const landed = seg(p, 7.52, 7.62);
-    put(all, bw, (bw * BH) / BW, "none", p > 5.3 && !sized && p < 7.66 ? 1 : 0);
-    put(
-      year.current!,
-      cardW * grown,
-      cardH * grown,
-      `translate3d(${-alongside * settle}px, 0, 0)`,
-      landed,
-    );
-    if (p > 6.93 && p < 7.3) began.current ??= time;
-    else if (p < 6.6) began.current = null;
-    const start = began.current;
-    const sweeping = start === null ? 0 : still() ? 99 : time - start;
-    const last = SWEEPS.length - 1;
-    const turn = Math.max(clamp((sweeping - 0.9) / EVERY, 0, last), 0);
-    const from7 = Math.min(last, Math.floor(turn));
-    if (p > 5.3 && !sized)
-      [...all.children].forEach((child, i) => {
-        const [x, y, tw, th] = BENTO[i];
-        const dx = (x + tw / 2) / BW - 0.5;
-        const dy = (y + th / 2) / BH - 0.5;
+      (back.firstElementChild as HTMLElement).style.opacity = String(
+        early ? 1 : change,
+      );
+      [...pieces.current!.children].forEach((child, i) => {
         const element = child as HTMLElement;
-        const big = ((10 * unit - unit / 5) / tw) * (BW / bw);
-        const join = seg(p, 6.46, 6.86);
-        const come =
-          i === 0
-            ? 1
-            : seg(
-                p,
-                6.5 + ((i * 5) % 12) * 0.014,
-                6.8 + ((i * 5) % 12) * 0.014,
-              );
-        const reach = (1 - come) * 0.7;
-        const row = THIS_YEAR.boxes[IN_BENTO[i]];
-        const late = ((x + y * 0.5) / 1400) * 0.14;
-        const morph = seg(p, 7.06 + late, 7.4 + late);
-        const now = `${x} ${morph}`;
-        if (element.dataset.at !== now) {
-          element.dataset.at = now;
-          const k = bw / BW;
-          const [ex, ey, ew, eh] = row
-            ? [
-                (row[0] - W / 2) * yu + bw / 2,
-                (row[1] - THIS_YEAR.h / 2) * yu + (bw * BH) / BW / 2,
-                row[2] * yu,
-                row[3] * yu,
-              ]
-            : [x * k, y * k, tw * k, th * k];
-          element.style.left = `${mix(x * k, ex, morph)}px`;
-          element.style.top = `${mix(y * k, ey, morph)}px`;
-          element.style.width = `${mix(tw * k, ew, morph)}px`;
-          element.style.height = `${mix(th * k, eh, morph)}px`;
-        }
-        element.style.transform =
-          i === 0
-            ? `translate3d(${-dx * bw * (1 - join)}px, ${-dy * bw * (BH / BW) * (1 - join)}px, 0) scale(${mix(big, 1, join)})`
-            : `translate3d(${dx * bw * reach * (dx < 0 ? 0.25 : 1)}px, ${dy * bw * reach}px, 0) scale(${mix(0.7, 1, come)})`;
-        element.style.opacity = String(
-          clamp(come * 1.6 - 0.6) * (row ? 1 : 1 - seg(p, 7.06, 7.24)),
-        );
-        // Two themes at a time: the old one, and the new one growing over it.
-        let before = JOINED;
-        let after = JOINED;
-        let t = 1;
-        if (p < 6.46 && i === 0) {
-          const third = clamp((p - 6.12) / 0.34) * 3;
-          before = Math.min(2, Math.floor(third));
-          after = before + 1;
-          t = ease(clamp((third - before) * 1.4));
-        } else if (from7 < last) {
-          before = SWEEPS[from7];
-          after = SWEEPS[from7 + 1];
-          const wait = (dx + dy + 1) * 0.3;
-          t = ease(clamp(((turn - from7) * EVERY - wait) / 0.55));
-        } else before = after = SWEEPS[last];
+        // On the summary they only come a little way apart, and all the same amount.
+        const lag = mix(((i * 7) % 15) / 15, 0.35, early ? hero : 0);
+        // From version 2 on, the wall draws these tiles.
+        const flown = p > 4 && i > 0 && i < 14;
+        // Tiles change one after another, left to right.
+        const [ax, ay] = LAUNCH.boxes[i]!;
+        const wait = ((ax + ay * 0.5) / 1700) * 0.55;
+        const t = early
+          ? 1
+          : seg(p, 3.1 + wait * 0.85, 3.1 + (wait + 0.45) * 0.85);
+        const a = from.boxes[i] ?? LAUNCH.boxes[i]!;
+        const b = to.boxes[i] ?? a;
+        // A tile the next card doesn't have fades away.
+        const stays = to.boxes[i] ? 1 : early ? 0 : 1 - seg(t, 0, 0.5);
+        // At first each tile covers its own box in the sketch.
+        const wake = early
+          ? 1
+          : seg(p, 2.04 + wait * 0.4, 2.2 + wait * 0.4) *
+            (DRAWN[i] ? 1 : seg(p, 2.6, 2.8));
+        const present = flown ? 0 : stays * wake;
+        const box =
+          early || built === 1
+            ? between(a, b, t)
+            : between(DRAWN[i] ?? a, a, built);
+        const [x, y, pw, ph] = box;
+        element.style.left = `${(x / W) * 100}%`;
+        element.style.top = `${(y / tall) * 100}%`;
+        element.style.width = `${(pw / W) * 100}%`;
+        element.style.height = `${(ph / tall) * 100}%`;
         [...element.children].forEach((face, n) => {
-          const style = (face as HTMLElement).style;
-          if (n === THEMES.length) {
-            style.opacity = String(seg(morph, 0.2, 0.75));
+          // The new design fades in over the old one while the tile takes its new shape.
+          const shown =
+            ALL[n] === to
+              ? early || (to.boxes[i] ? seg(t, 0.25, 0.8) : 0)
+              : ALL[n] === from;
+          (face as HTMLElement).style.opacity = String(Number(shown));
+        });
+        // Pieces further from the middle travel further.
+        const dx = (x + pw / 2 - W / 2) / W;
+        const dy = (y + ph / 2 - tall / 2) / tall;
+        const go = clamp(apart * 1.5 - lag * 0.5);
+        const f = go * go * (3 - 2 * go);
+        const reach = spot.width * 1.3;
+        const pop = Math.sin(Math.PI * t) * 70 + Math.sin(Math.PI * built) * 50;
+        element.style.transform = early
+          ? `translate3d(${dx * reach * f}px, ${dy * reach * f}px, ${(420 + lag * 420) * f}px) rotateX(${-dy * 70 * f}deg) rotateY(${dx * 80 * f}deg)`
+          : `translate3d(${dx * reach * f}px, ${dy * reach * f}px, ${(300 - lag * 700) * f + pop}px) rotateX(${(lag - 0.5) * 160 * f}deg) rotateY(${dx * 150 * f}deg)`;
+        element.style.opacity = String(clamp((1 - f) * 4) * present);
+      });
+
+      drawTrail(trail.current!, arrows.current!, steps, at, w, h);
+
+      // Version 2's tiles fly out to their places in a wall of every design, and the
+      // other designs turn up around them.
+      const sheet = every.current!;
+      const cover = Math.max(w * 1.04, (h * 1.04 * WALL.w) / WALL.h);
+      const per = cover / WALL.w;
+      const across = w / 2 - spot.x;
+      const down = h / 2 - spot.y;
+      put(
+        sheet,
+        cover,
+        WALL.h * per,
+        `translate3d(${across}px, ${down}px, 0)`,
+        p > 4 && p < 5.75 ? 1 : 0,
+      );
+      // The wall has a moment to itself before the words come in over it.
+      const dark =
+        words(5 + HOPS) * seg(p, 4.6, 4.85) * (1 - seg(p, 5.08, 5.36));
+      dim.current!.style.opacity = String(dark);
+      if (p > 4 && p < 5.75)
+        [...sheet.firstElementChild!.children].forEach((child, i) => {
+          const [x, y, tw, th] = WALL.tiles[i];
+          const element = child as HTMLElement;
+          const dx = (x + tw / 2) * per - cover / 2;
+          const dy = (y + th / 2 - WALL.h / 2) * per;
+          const far = Math.hypot(dx, dy) / cover;
+          const leave = seg(p, 5.14 + far * 0.2, 5.4 + far * 0.2);
+          const seat = IN_FLIGHT[i];
+          if (seat < 0) {
+            const wait = far * 0.36 + ((i * 7) % 11) * 0.012;
+            const t = seg(p, 4.28 + wait, 4.46 + wait);
+            element.style.opacity = String(t * (1 - leave));
+            element.style.transform =
+              t === 1 && !leave
+                ? "none"
+                : `scale(${mix(0.7, 1, t) * mix(1, 0.8, leave)})`;
             return;
           }
-          style.visibility =
-            n === before || (n === after && t > 0) ? "visible" : "hidden";
-          style.zIndex = n === after ? "1" : "0";
-          style.clipPath =
-            n === after && n !== before && t < 1
-              ? `circle(${t * 150}% at 0 0)`
-              : "none";
+          const [bx, by, bw, bh] = SECOND.boxes[IN_WALL[seat]]!;
+          const old = element.firstElementChild as HTMLElement;
+          old.style.opacity = String(1 - seg(p, 4.14, 4.42));
+          const wait = ((seat * 5) % 13) * 0.011;
+          const t = seg(p, 4.05 + wait, 4.5 + wait);
+          const unit = spot.width / W;
+          const sx = (bx + bw / 2 - W / 2) * unit - across;
+          const sy = (by + bh / 2 - SECOND.h / 2) * unit - down;
+          const wide = mix((bw * unit) / (tw * per), 1, t);
+          const high = mix((bh * unit) / (th * per), 1, t);
+          const size = mix(1, 0.8, leave);
+          element.style.transform = `translate(${(sx - dx) * (1 - t)}px, ${(sy - dy) * (1 - t)}px) scale(${wide * size}, ${high * size})`;
+          element.style.zIndex = t < 1 ? "1" : "0";
+          element.style.opacity = String(
+            i === PEAK ? (p < 5.1 ? 1 : 0) : 1 - leave,
+          );
         });
-      });
 
-    // The video recap slides up beside the finished card.
-    const up = seg(p, 7.68, 7.97);
-    put(
-      phone.current!,
-      phoneW,
-      phoneH,
-      `translate3d(${narrow ? (area - phoneW) / 2 : (cardW + space) / 2}px, ${(1 - up) * h}px, 0)`,
-      p > 7.64 ? 1 : 0,
-    );
-    const movie = video.current!;
-    const play = p > 7.8 && !stopped;
-    if (play && movie.paused) void movie.play().catch(() => {});
-    if (!play && !movie.paused) movie.pause();
+      // One tile comes out of the wall to the middle. Scrolling takes it
+      // from one size to the next, with a stop at each.
+      const leg = stop(6 + HOPS);
+      const whole = Math.min(3, Math.floor(leg));
+      const step = ease(leg - whole);
+      const along = mix(STOPS[whole], STOPS[whole + 1], step);
+      const low = Math.floor(along);
+      const cell = (n: number) =>
+        mix(
+          CELLS[low][n],
+          CELLS[Math.min(low + 1, CELLS.length - 1)][n],
+          along - low,
+        );
+      const room = spot.wide ? Math.min(w * 0.48, h * 0.9) : w * 0.9;
+      const unit = Math.min(
+        room / 10.4,
+        (spot.wide ? h * 0.82 : roomUnder(h, under).high * 0.9) / 8.4,
+      );
+      const lands = seg(p, 5.14, 5.74);
+      const lone = solo.current!;
+      const sized = leg < 4;
+      const image = SIZES.tiles[Math.round(along)];
+      const lw = cell(0) * unit - unit / 5;
+      const [ux, uy, uw, uh] = WALL.tiles[PEAK];
+      put(
+        lone,
+        lw,
+        cell(1) * unit - unit / 5,
+        `translate3d(${((ux + uw / 2 - WALL.w / 2) * per + across) * (1 - lands)}px, ${((uy + uh / 2 - WALL.h / 2) * per + down) * (1 - lands)}px, 0) scale(${mix((uw * per) / lw, 1, lands)})`,
+        sized && p >= 5.1 ? 1 : 0,
+      );
+      lone.style.setProperty("--unit", `${unit}px`);
+      if (sized)
+        Object.assign(
+          (lone.firstElementChild as HTMLElement).style,
+          crop(SIZES.src, image, SIZES.w, SIZES.h),
+        );
+      (lone.lastElementChild as HTMLElement).style.opacity = String(
+        seg(p, 5.86, 6) * (1 - clamp((leg - 3.75) * 5)),
+      );
 
-    return p > 6.6 && p < 7.3 && turn < last;
-  });
+      // It takes its place on the card, the others come in beside it, and themes sweep over.
+      const all = bento.current!;
+      const bw = place(w, h, BW / BH, under).width * (spot.wide ? 1.02 : 1);
+      all.style.setProperty("--round", `${(21 * bw) / BW}px`);
+      // Then each tile takes the shape and the design it has on this year's card.
+      const narrow = !spot.wide;
+      const area = narrow ? w * 0.9 : w * 0.5;
+      // A phone has the video under the card.
+      const { high: room2 } = roomUnder(h, under);
+      const most = narrow ? room2 * 0.48 : h * 0.8;
+      const space = narrow ? 16 : 28;
+      const cardW = narrow
+        ? Math.min(area, (most * W) / THIS_YEAR.h)
+        : Math.min(
+            (area - space) / (1 + (THIS_YEAR.h / W) * (540 / 1168)),
+            (most * W) / THIS_YEAR.h,
+          );
+      const cardH = (cardW * THIS_YEAR.h) / W;
+      const phoneH = narrow ? room2 - cardH - space - 12 : cardH;
+      const phoneW = (phoneH * 540) / 1168;
+      const settle = seg(p, 7.66, 7.95);
+      const alongside = narrow ? 0 : (phoneW + space) / 2;
+      const above = narrow ? (phoneH + space) / 2 : 0;
+      const grown = mix(narrow ? 1 : 1.22, 1, settle);
+      const yu = (cardW * grown) / W;
+      const landed = seg(p, 7.52, 7.62);
+      put(
+        all,
+        bw,
+        (bw * BH) / BW,
+        "none",
+        p > 5.3 && !sized && p < 7.66 ? 1 : 0,
+      );
+      put(
+        year.current!,
+        cardW * grown,
+        cardH * grown,
+        `translate3d(${-alongside * settle}px, ${-above * settle}px, 0)`,
+        landed,
+      );
+      if (p > 6.93 && p < 7.3) began.current ??= time;
+      else if (p < 6.6) began.current = null;
+      const start = began.current;
+      const sweeping = start === null ? 0 : still() ? 99 : time - start;
+      const last = SWEEPS.length - 1;
+      const turn = Math.max(clamp((sweeping - 0.9) / EVERY, 0, last), 0);
+      const from7 = Math.min(last, Math.floor(turn));
+      if (p > 5.3 && !sized)
+        [...all.children].forEach((child, i) => {
+          const [x, y, tw, th] = BENTO[i];
+          const dx = (x + tw / 2) / BW - 0.5;
+          const dy = (y + th / 2) / BH - 0.5;
+          const element = child as HTMLElement;
+          const big = ((10 * unit - unit / 5) / tw) * (BW / bw);
+          const join = seg(p, 6.46, 6.86);
+          const come =
+            i === 0
+              ? 1
+              : seg(
+                  p,
+                  6.5 + ((i * 5) % 12) * 0.014,
+                  6.8 + ((i * 5) % 12) * 0.014,
+                );
+          const reach = (1 - come) * 0.7;
+          const row = THIS_YEAR.boxes[IN_BENTO[i]];
+          const late = ((x + y * 0.5) / 1400) * 0.14;
+          const morph = seg(p, 7.06 + late, 7.4 + late);
+          const now = `${x} ${morph}`;
+          if (element.dataset.at !== now) {
+            element.dataset.at = now;
+            const k = bw / BW;
+            const [ex, ey, ew, eh] = row
+              ? [
+                  (row[0] - W / 2) * yu + bw / 2,
+                  (row[1] - THIS_YEAR.h / 2) * yu + (bw * BH) / BW / 2,
+                  row[2] * yu,
+                  row[3] * yu,
+                ]
+              : [x * k, y * k, tw * k, th * k];
+            element.style.left = `${mix(x * k, ex, morph)}px`;
+            element.style.top = `${mix(y * k, ey, morph)}px`;
+            element.style.width = `${mix(tw * k, ew, morph)}px`;
+            element.style.height = `${mix(th * k, eh, morph)}px`;
+          }
+          element.style.transform =
+            i === 0
+              ? `translate3d(${-dx * bw * (1 - join)}px, ${-dy * bw * (BH / BW) * (1 - join)}px, 0) scale(${mix(big, 1, join)})`
+              : `translate3d(${dx * bw * reach * (dx < 0 ? 0.25 : 1)}px, ${dy * bw * reach}px, 0) scale(${mix(0.7, 1, come)})`;
+          element.style.opacity = String(
+            clamp(come * 1.6 - 0.6) * (row ? 1 : 1 - seg(p, 7.06, 7.24)),
+          );
+          // Two themes at a time: the old one, and the new one growing over it.
+          let before = JOINED;
+          let after = JOINED;
+          let t = 1;
+          if (p < 6.46 && i === 0) {
+            const third = clamp((p - 6.12) / 0.34) * 3;
+            before = Math.min(2, Math.floor(third));
+            after = before + 1;
+            t = ease(clamp((third - before) * 1.4));
+          } else if (from7 < last) {
+            before = SWEEPS[from7];
+            after = SWEEPS[from7 + 1];
+            const wait = (dx + dy + 1) * 0.3;
+            t = ease(clamp(((turn - from7) * EVERY - wait) / 0.55));
+          } else before = after = SWEEPS[last];
+          [...element.children].forEach((face, n) => {
+            const style = (face as HTMLElement).style;
+            if (n === THEMES.length) {
+              style.opacity = String(seg(morph, 0.2, 0.75));
+              return;
+            }
+            style.visibility =
+              n === before || (n === after && t > 0) ? "visible" : "hidden";
+            style.zIndex = n === after ? "1" : "0";
+            style.clipPath =
+              n === after && n !== before && t < 1
+                ? `circle(${t * 150}% at 0 0)`
+                : "none";
+          });
+        });
+
+      // The video recap slides up beside the finished card.
+      const up = seg(p, 7.68, 7.97);
+      put(
+        phone.current!,
+        phoneW,
+        phoneH,
+        `translate3d(${narrow ? 0 : (cardW + space) / 2}px, ${(narrow ? (cardH + space) / 2 : 0) + (1 - up) * h}px, 0)`,
+        p > 7.64 ? 1 : 0,
+      );
+      const movie = video.current!;
+      const play = p > 7.8 && !stopped;
+      if (play && movie.paused) void movie.play().catch(() => {});
+      if (!play && !movie.paused) movie.pause();
+
+      return p > 6.6 && p < 7.3 && turn < last;
+    },
+  );
 
   return (
     <div className="f-set">

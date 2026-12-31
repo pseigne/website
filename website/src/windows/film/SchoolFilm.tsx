@@ -3,7 +3,7 @@
 import { useEffect, useRef, type RefObject } from "react";
 import { useNavigate } from "react-router-dom";
 import { uva, wisconsin } from "../content";
-import { mix, out, seg, still, useDraw, type Draw } from "./engine";
+import { mix, out, seg, setFloor, still, useDraw, type Draw } from "./engine";
 import {
   BOOKS,
   COVERS,
@@ -182,6 +182,7 @@ export default function SchoolFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
     // Virginia's blue spreads from where the V lands
     const wipe = seg(p, 0.3, 0.72);
     next.current!.style.clipPath = `circle(${wipe * Math.hypot(w, h)}px at ${view.cx}px ${view.cy + view.scale * 2}px)`;
+    setFloor(next.current!, wipe > 0.5 ? "#232d4b" : "#c5050c");
     blend(now.wall, RED, NAVY, seg(p, 0.4, 0.66));
 
     const back = seg(s, 1, 1.8);

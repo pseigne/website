@@ -64,9 +64,11 @@ export function Conclusion({
               <span>
                 {/* Takes this window's place, so closing still goes to the homepage. */}
                 <Link to={WINDOWS[other].path} replace state={state}>
-                  {SUMMARIES[other].title}
-                  {"\u00a0"}
-                  <ArrowRight size={18} aria-hidden="true" />
+                  {SUMMARIES[other].title.replace(/\S+$/, "")}
+                  <span>
+                    {SUMMARIES[other].title.match(/\S+$/)}{" "}
+                    <ArrowRight size={18} aria-hidden="true" />
+                  </span>
                 </Link>
                 {why}
               </span>
