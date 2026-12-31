@@ -689,83 +689,6 @@
 }
 
 /* NCAA tracker */
-.f-track3,
-.f-sector,
-.f-rows {
-  transform-style: preserve-3d;
-}
-.f-track3 svg,
-.f-sector svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  fill: none;
-  stroke: #ffffffb8;
-  stroke-width: 1.6;
-}
-.f-track3 i,
-.f-sector i {
-  position: absolute;
-  border-radius: 50%;
-  background: #fff;
-}
-.f-track3 i[data-out],
-.f-sector i[data-out] {
-  background: var(--hero);
-  box-shadow: inset 0 0 0 2px #fff;
-}
-.f-cut {
-  position: absolute;
-  left: -9%;
-  right: -9%;
-  border-top: 5px solid #17171a;
-  translate: 0 -50%;
-}
-.f-cut b {
-  position: absolute;
-  right: 0;
-  bottom: 12px;
-  translate: 100% 60%;
-  padding: 0.3em 0.7em;
-  border-radius: 99px;
-  background: #17171a;
-  color: #fff;
-  white-space: nowrap;
-}
-.f-sector .f-land {
-  fill: #fff;
-  stroke: none;
-}
-.f-sector .f-arc {
-  stroke: #17171a;
-  stroke-width: 4;
-}
-.f-sector text {
-  fill: #fff;
-  stroke: none;
-  font-size: 17px;
-  font-weight: 750;
-}
-.f-rows > div {
-  position: absolute;
-  left: 0;
-  width: 100%;
-  overflow: hidden;
-  background: #fff;
-}
-.f-rows > div:first-child {
-  border-radius: 14px 14px 0 0;
-}
-.f-rows > div:last-child {
-  border-radius: 0 0 14px 14px;
-}
-.f-rows img {
-  position: absolute;
-  max-width: none;
-}
-.f-tracker .f-browser,
 .f-syllabus .f-browser {
   background: #fff;
   box-shadow:
@@ -998,10 +921,6 @@
   }
   .f-dim {
     background: linear-gradient(180deg, #080a12f0 52%, #080a128c 78%);
-  }
-  .f-cut b {
-    translate: 14% 0;
-    bottom: 9px;
   }
   .f-phone {
     border-radius: 16px;

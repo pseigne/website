@@ -1,0 +1,59 @@
+/* The race is as wide as the window, so its words go on top. Beside the page and the
+   archive they go back to the left. */
+@media (min-width: 849px) {
+  .f-tracker .f-words section:not(:nth-child(3), :nth-child(7)) {
+    top: clamp(24px, 5vh, 52px);
+    bottom: auto;
+    width: auto;
+    right: 100px;
+    max-width: 1000px;
+  }
+  .f-tracker .f-words section:nth-child(4) {
+    max-width: min(56%, 760px);
+  }
+  .f-tracker .f-words section:is(:nth-child(3), :nth-child(7)) {
+    width: min(32%, 460px);
+  }
+  .f-tracker .f-text {
+    max-width: 44em;
+  }
+  .w-sheet
+    .f-tracker
+    .f-words
+    section:not(:nth-child(3), :nth-child(7))
+    :is(h1, h2) {
+    font-size: clamp(38px, min(5.6vw, 9.6vh), 80px);
+    margin-bottom: 12px;
+  }
+}
+.f-shot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+.f-shot .f-browser {
+  inset: 0;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px #0003,
+    0 40px 80px #00000059;
+}
+.f-tracker .f-shot .f-view {
+  position: relative;
+  flex: 1;
+}
+.f-tracker .f-shot .f-view img {
+  position: absolute;
+  right: 0;
+  top: 0;
+  height: 100%;
+  width: auto;
+}
+.f-tracker .f-canvas {
+  z-index: 1;
+}
+.f-tracker .f-words,
+.f-tracker .f-dots {
+  z-index: 3;
+}
