@@ -41,12 +41,12 @@
   font-size: 17px;
   line-height: 1.45;
 }
-.w-sheet[data-window="neon"] {
+:is(.w-sheet, .w-icon)[data-window="neon"] {
   --full: #1a1138;
   --hero: #1a1138;
   --hero-accent: #bda6f7;
 }
-.w-sheet[data-window="coder"] {
+:is(.w-sheet, .w-icon)[data-window="coder"] {
   --full: #c3cdf7;
   --soft: #e7ebfa;
   --solid: #3a4db5;
@@ -54,52 +54,52 @@
   --hero-ink: #17171a;
   --hero-accent: #3a4db5;
 }
-.w-sheet[data-window="study"] {
+:is(.w-sheet, .w-icon)[data-window="study"] {
   --hero: #17492f;
   --hero-ink: #fff;
   --hero-accent: #b6e38c;
 }
-.w-sheet[data-window="ballot"] {
+:is(.w-sheet, .w-icon)[data-window="ballot"] {
   --hero: #1c2442;
   --hero-ink: #fff;
   --hero-accent: #ffc14d;
 }
-.w-sheet[data-window="tracker"] {
+:is(.w-sheet, .w-icon)[data-window="tracker"] {
   --hero: #c4542e;
   --hero-ink: #fff;
   --hero-accent: #ffdf8f;
 }
-.w-sheet[data-window="syllabus"] {
+:is(.w-sheet, .w-icon)[data-window="syllabus"] {
   --hero: #0d5e5a;
   --hero-ink: #fff;
   --hero-accent: #9fe6d6;
 }
-.w-sheet[data-window="athletics"] {
+:is(.w-sheet, .w-icon)[data-window="athletics"] {
   --hero: #17110f;
   --hero-ink: #fff;
   --hero-accent: #ff8f7a;
 }
-.w-sheet[data-window="paces"] {
+:is(.w-sheet, .w-icon)[data-window="paces"] {
   --hero: #ffd34d;
   --hero-ink: #17171a;
   --hero-accent: #8a3a10;
 }
-.w-sheet[data-window="time"] {
+:is(.w-sheet, .w-icon)[data-window="time"] {
   --hero: #b3141f;
   --hero-ink: #fff;
   --hero-accent: #ffc9c4;
 }
-.w-sheet[data-window="history"] {
+:is(.w-sheet, .w-icon)[data-window="history"] {
   --hero: #3b1420;
   --hero-ink: #fff;
   --hero-accent: #ff8c70;
 }
-.w-sheet[data-window="archive"] {
+:is(.w-sheet, .w-icon)[data-window="archive"] {
   --hero: #f7cfd9;
   --hero-ink: #1b1216;
   --hero-accent: #a5123f;
 }
-.w-sheet[data-window="education"] {
+:is(.w-sheet, .w-icon)[data-window="education"] {
   --full: #f6cd97;
   --soft: var(--surface);
   --solid: #c5050c;
@@ -303,16 +303,24 @@
   display: flex;
   align-items: center;
   gap: 11px;
-  padding: 2px 8px 2px 3px;
+  padding: 4px 8px 4px 6px;
   border-radius: 12px;
   font-size: 15.5px;
   font-weight: 600;
   line-height: 1.15;
 }
-.w-list li img {
+.w-icon {
+  --hero: #141418;
+  --hero-ink: #fff;
   flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
   border-radius: 9px;
-  object-fit: cover;
+  background: var(--hero);
+  color: var(--hero-ink);
+  box-shadow: inset 0 0 0 1px #ffffff2e;
 }
 .w-list li a[aria-current] {
   background: var(--text);
