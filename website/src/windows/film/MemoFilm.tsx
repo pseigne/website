@@ -41,7 +41,6 @@ const BASE = SCENES.memo.map((_, scene) =>
 const FRONT = { [LUMMIS]: -1.75, [WARREN]: 1.75 } as Record<number, number>;
 /** The first seat in the last row that is not one of the 18. */
 const BEHIND = SENATORS.findIndex(({ row }, i) => i > 69 && row === 4);
-const TOKEN = LETTER.findIndex(({ token }) => token);
 const hash = (i: number) => {
   const x = Math.sin(i * 127.1) * 43758.5453;
   return x - Math.floor(x);
@@ -416,15 +415,6 @@ export default function MemoFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
         during(t, 9.8, 9.97, 10.03, 10.15),
       [0.5, t < 9 ? 1 : 1.35],
     );
-    tag(
-      9,
-      spot(
-        chairs[TOKEN * EACH],
-        chairs[TOKEN * EACH + 1] + 1.7,
-        chairs[TOKEN * EACH + 2],
-      ),
-      during(t, 6.85, 6.98, REST.token + 0.03, REST.token + 0.12),
-    );
     const agencies = during(t, 6.8, 6.98, REST.token + 0.03, REST.token + 0.15);
     const name = (z: number) => {
       const at = spot(-12.6 * 1.12, 0, z + 6.7 * DEEP);
@@ -488,9 +478,6 @@ export default function MemoFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
           <p>Wants strict money laundering rules for everyone in the market</p>
           <p>Wants a ban on self-dealing by the executive</p>
         </div>
-        <b className="m-pin" data-blue="">
-          One token
-        </b>
       </div>
     </>
   );

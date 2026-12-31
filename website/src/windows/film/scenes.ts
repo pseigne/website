@@ -185,7 +185,7 @@ export const SCENES: Record<WindowId, Scene[]> = {
     },
     {
       title: "I tested it on 4,720 runners",
-      text: "For my machine learning class, I tried to predict improvement without the training, food and sleep. Every dot is a college runner, placed where they would be in a 5k when the fastest one finishes.",
+      text: "For my machine learning class, I tested different ML methods to see if they could predict improvement without the most important factors, like training and sleep. Each dot is a runner in a 5k.",
     },
     {
       title: "Most of them got faster",
@@ -486,7 +486,7 @@ export const SCENES: Record<WindowId, Scene[]> = {
     },
     {
       title: "Two agencies would share the job",
-      text: "The SEC would keep crypto that works like an investment, and the CFTC would take the trading of digital commodities. A token could start with the SEC and move over later. The CFTC has a much smaller budget and staff.",
+      text: "The SEC would keep crypto that works like an investment, and the CFTC would take the trading of digital commodities. One token, in blue here, could start with the SEC and move over later. The CFTC has a much smaller budget and staff.",
       stops: 1,
     },
     {

@@ -232,7 +232,7 @@ export const Tracker = () => (
     name="NCAA tracker"
     mark={<Timer {...icon} />}
   >
-    <Caption title="Who’s in, who’s out, every night.">
+    <Caption title="Who got in and who didn’t.">
       Python scraper and React
     </Caption>
     <div className="inset-art">

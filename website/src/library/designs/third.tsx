@@ -282,7 +282,7 @@ function Qualifiers() {
         <Timer size={20} strokeWidth={2} aria-hidden="true" />
         NCAA tracker
       </span>
-      <h2 className="d-m">Who’s in, who’s out, every night.</h2>
+      <h2 className="d-m">Who got in and who didn’t.</h2>
       <div aria-hidden="true">
         <b>
           {at === null
@@ -329,7 +329,7 @@ export const trackerThird: Design[] = [
         icon={Timer}
         label="NCAA tracker"
       >
-        <h2 className="d-m">Who’s in, who’s out, every night.</h2>
+        <h2 className="d-m">Who got in and who didn’t.</h2>
         <div>
           <b>Men’s mile</b>
           <strong>3:53.90</strong>

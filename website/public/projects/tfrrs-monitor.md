@@ -1,4 +1,4 @@
-> **NCAA Division I qualifying lists, updated every night.**
+> **An archive of NCAA Division I qualifying lists.** I had to shut down the nightly updates because TFRRS changed its policy, so this is a historical archive now.
 
 ---
 
@@ -6,7 +6,7 @@
 
 Indoors, only the top 16 individuals and top 12 relays in the country make the NCAA Championships. Outdoors, it's the top 48 individuals and top 24 relays in each region. As a Division I runner, I spent a lot of time refreshing those lists to see where the cutoff was.
 
-This tracker scrapes the lists from TFRRS (the Track & Field Results Reporting System) every night and shows, for each event, who's in, who's on the bubble, and the mark it currently takes to qualify.
+This tracker scraped the lists from TFRRS (the Track & Field Results Reporting System) every night. For each event, it shows who got in, who was on the bubble, and the mark it took to qualify.
 
 ---
 
@@ -44,7 +44,7 @@ Jumps and throws are now drawn on their own venue. Each throw lands in its secto
 
 **Backend & Data Pipeline:** Python, BeautifulSoup4, `requests`
 
-**Hosting:** Built and served from pierceseigne.com through GitHub Pages; the site redeploys after each nightly scrape.
+**Hosting:** Built and served from pierceseigne.com through GitHub Pages; while it was updating, the site redeployed after each nightly scrape.
 
 ---
 
@@ -61,8 +61,8 @@ Each event lists the current qualifiers and draws the **qualifying line** under 
 Marks converted for altitude (shown with `@` on TFRRS) are tagged, with a short explanation of the NCAA rule and a link to TFRRS's conversion calculator.
 
 ### Nightly Updates
-An automated Python scraper safely requests, cleans, and standardizes multi-season rosters for both Men's and Women's events.
-Generates daily composite "progression snapshots" to track how the bubble moves day by day as the championship approaches.
+Until I shut it down, an automated Python scraper requested, cleaned, and standardized multi-season rosters for both Men's and Women's events.
+It generated daily composite "progression snapshots" to track how the bubble moved day by day as the championship approached.
 
 ---
 

@@ -53,7 +53,7 @@ export default function Film({ id }: { id: WindowId }) {
   const scenes = SCENES[id];
   const Picture = PICTURES[id];
   useFilm(stage, draws, scenes);
-  useDraw(draws, ({ p, open, words: said }) => {
+  useDraw(draws, ({ p, open, stop, words: said }) => {
     [...words.current!.children].forEach((child, i) => {
       const element = child as HTMLElement;
       const d = p - i;
@@ -66,7 +66,7 @@ export default function Film({ id }: { id: WindowId }) {
       child.firstElementChild!.toggleAttribute("data-on", Math.round(p) === i),
     );
     hint.current!.style.opacity = String(
-      clamp(1 - p * 5) * clamp(open * 2 - 1),
+      clamp(1 - p * 5 - stop(0) * 5) * clamp(open * 2 - 1),
     );
   });
   const rests = restsOf(scenes);

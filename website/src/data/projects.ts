@@ -285,7 +285,7 @@ export const projects: Project[] = [
     role: "Design & development",
     featuredOrder: 3,
     summary:
-      "A qualification tracker that helps athletes and fans follow NCAA standings and the times on the bubble.",
+      "An archive of NCAA qualifying lists that shows who made nationals and the time it took each season.",
     stack: ["Python", "Pandas", "JavaScript"],
     image: "/images/tfrrs.webp",
     imageAlt:
@@ -293,7 +293,7 @@ export const projects: Project[] = [
     markdown: "/projects/tfrrs-monitor.md",
     links: [
       {
-        label: "Open tracker",
+        label: "Open the archive",
         url: "https://pierceseigne.com/ncaa-indoor-qualification/",
       },
     ],

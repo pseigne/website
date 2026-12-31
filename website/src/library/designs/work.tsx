@@ -632,7 +632,7 @@ export const trackerDesigns: Design[] = [
           <i />
           <span>Out</span>
         </div>
-        <h2 className="d-m">Who’s in, who’s out, every night.</h2>
+        <h2 className="d-m">Who got in and who didn’t.</h2>
       </Shell>
     ),
   },

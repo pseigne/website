@@ -503,7 +503,7 @@ export const trackerNext: Design[] = [
     render: () => (
       <Shell {...tracker} cls="d-ask">
         <h2 className="d-xl">Am I in?</h2>
-        <p>Checks the NCAA lists every night, so runners don’t have to.</p>
+        <p>Checked the NCAA lists every night, so runners didn’t have to.</p>
         <div aria-hidden="true">
           <span>In</span>
           <span>On the bubble</span>
@@ -519,7 +519,7 @@ export const trackerNext: Design[] = [
     render: () => (
       <Shell {...tracker} tone="dark" cls="d-refresh">
         <Say big="I got tired of refreshing the NCAA list." size="m">
-          So I built a site that does it every night.
+          So I built a site that did it every night.
         </Say>
         <div aria-hidden="true">
           <RefreshCw strokeWidth={1.7} />

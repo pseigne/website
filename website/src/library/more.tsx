@@ -150,11 +150,11 @@ const MORE: Record<TileId, More> = {
     hue: "orange",
     tone: "soft",
     to: "/projects/tfrrs-monitor",
-    line: "I used to refresh these lists to see where the cutoff was. Now a script does.",
+    line: "I built this to see where the cutoff was. It no longer updates, so it’s an archive now.",
     facts: [
       ["Top 16", "Go to nationals indoors"],
       ["Top 48", "In each region, outdoors"],
-      ["Nightly", "Python updates every event"],
+      ["2010", "The first season in the archive"],
     ],
   },
   syllabus: {
