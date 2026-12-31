@@ -44,13 +44,13 @@ export const SUMMARIES: Record<WindowId, Summary> = {
     facts: [
       ["Thousands", "Of visitors a month"],
       ["December", "The new homepage"],
-      ["In testing", "Against the old homepage"],
+      ["Live", "In a test with the old homepage"],
     ],
   },
   education: {
     kind: "Education",
     title: "Economics, then public policy",
-    text: "I studied economics at Wisconsin, with minors in computer science and history. Now I’m at UVA for my master’s, in public policy. Five of my classes turned into projects, and you can open them from here.",
+    text: "I studied economics at Wisconsin, with minors in computer science and history. Now I’m at UVA for my master’s, in public policy. Five of my classes turned into projects, and they’re on the next slide.",
     facts: [
       ["2026", "Finished at Wisconsin"],
       ["2 minors", "Computer science, history"],
@@ -140,7 +140,7 @@ export const SUMMARIES: Record<WindowId, Summary> = {
   archive: {
     kind: "Design and development, 2021 to now",
     title: "Website Archive",
-    text: "This is every version of my website, starting with the one I made in high school. I’ve redesigned it four times since then, and you can still open the old ones.",
+    text: "This is every version of my website, starting with the one I made in high school. I’ve redesigned it four times since then, and you can still open the first three.",
     facts: [
       ["2021", "The first one, in high school"],
       ["5 versions", "Including the one you’re on"],
@@ -193,7 +193,7 @@ export const CONCLUSIONS: Partial<Record<WindowId, Conclusion>> = {
   },
   tracker: {
     title: "The cutoff got a lot faster",
-    text: "It took a 3:58.66 mile to make men’s nationals in 2013, and a 3:53.90 in 2026. The page doesn’t update anymore, but you can still look through every season back to 2010.",
+    text: "16th place in the men’s mile was a 3:58.66 in 2013 and a 3:53.90 in 2026. The page doesn’t update anymore, but you can still look through every season back to 2010.",
     more: [
       ["study", "I tried to predict which runners improve."],
       ["paces", "This tells you the splits for a goal time."],

@@ -293,7 +293,7 @@ export const layoutOf = (g: CanvasRenderingContext2D, w: number, h: number) => {
     onPage(`s${i}`, OVERVIEW, "calTab");
     onPage(`s${i}`, CALENDAR);
   }
-  onPage("mid", OVERVIEW, "calTab");
+  for (const key of ["due", "mid", "fin"]) onPage(key, OVERVIEW, "calTab");
   onPage("mid", CALENDAR, "calTab");
   for (const key of [
     ...SCALE.map((_, i) => `g${i}`),

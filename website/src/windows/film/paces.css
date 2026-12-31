@@ -71,7 +71,7 @@
 /* A tall window has the runner under the words, not behind them. */
 @container film (min-width: 821px) and (max-aspect-ratio: 1/1) {
   .f-paces .f-words section:first-child {
-    top: 24%;
+    top: 37%;
     justify-content: flex-start;
   }
 }

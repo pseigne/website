@@ -98,7 +98,7 @@ export default function SongFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
     const top =
       h *
       mix(wide && h > 680 ? 0.4 : wide ? 0.48 : 0.42, wide ? 0.5 : 0.56, hero);
-    const base = h - (wide ? 64 : 60);
+    const base = h - (wide ? 78 : 60);
     const tall = base - top;
     const text = (size: number, weight = 700) => {
       g.font = `${weight} ${size}px Gabarito, sans-serif`;
@@ -239,17 +239,20 @@ export default function SongFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
       at: number,
       color: Rgb,
       a: number,
+      plate = true,
     ) => {
       text(wide ? 24 : 18, 800);
       g.textAlign = "left";
-      const width = g.measureText(words).width + 22;
+      const width = g.measureText(words).width + (plate ? 22 : 0);
       const x0 = Math.min(x, right - width);
-      g.fillStyle = css(bg, a);
-      g.beginPath();
-      g.roundRect(x0, at - (wide ? 44 : 36), width, wide ? 36 : 30, 10);
-      g.fill();
+      if (plate) {
+        g.fillStyle = css(bg, a);
+        g.beginPath();
+        g.roundRect(x0, at - (wide ? 44 : 36), width, wide ? 36 : 30, 10);
+        g.fill();
+      }
       g.fillStyle = css(color, a);
-      g.fillText(words, x0 + 11, at - (wide ? 18 : 15));
+      g.fillText(words, x0 + (plate ? 11 : 0), at - (wide ? 18 : 15));
     };
     // The two averages
     if (lines > 0) {
@@ -260,8 +263,11 @@ export default function SongFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
       g.fillRect(yearX(0), y(BEFORE) - 2, yearW * 15 * first, 5);
       g.fillStyle = css(ink, a);
       g.fillRect(yearX(15), y(AFTER) - 2, yearW * 6 * second, 5);
-      label("3:52 before", yearX(0) + 4, y(BEFORE), ink, a * first);
-      label("3:17 since", yearX(15) + 6, y(AFTER), ink, a * second);
+      // Over the tallest bars, so the words never cover one
+      const over = (from: number, to: number) =>
+        y(Math.max(...SECONDS.slice(from, to))) + (wide ? 8 : 6);
+      label("3:52 before", yearX(0) + 3, over(0, 15), ink, a * first, false);
+      label("3:17 since", yearX(15) + 7, over(15, 21), ink, a * second, false);
     }
     // What was already happening
     if (early > 0) {

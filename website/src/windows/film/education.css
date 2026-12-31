@@ -54,3 +54,9 @@
     font-size: clamp(38px, min(5cqw, 9.6vh), 76px);
   }
 }
+/* The title already says this one is about school. */
+@container film (max-width: 820px) {
+  .f-education .f-about > b {
+    display: none;
+  }
+}

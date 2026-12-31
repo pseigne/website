@@ -137,7 +137,7 @@ const areaFor = ({ wide, ends }: Kit, level: number, w: number, h: number) => {
     return { x: w / 2, y: (top + h - 34) / 2, w: w - 166, h: h - 34 - top };
   }
   const top = ends[[0, 1, 1, 2, 2, 3][level]] + (level > 1 ? 34 : 18);
-  const base = h - (level === 0 ? 146 : 122);
+  const base = h - (level === 0 ? 156 : 138);
   return { x: w / 2, y: (top + base) / 2, w: w - 36, h: base - top };
 };
 

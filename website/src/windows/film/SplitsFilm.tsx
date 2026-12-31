@@ -134,7 +134,7 @@ export default function SplitsFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
           (OUTDOOR.straight / 2 + Math.sqrt(33 ** 2 - (125 / full) ** 2)) *
             full +
           38
-        : w / 2 - 31 * full + 14;
+        : w / 2 - 31 * full + 26;
       const to = wide ? clockRight - clock * 3.44 - 34 : w - from;
       const stage = element.closest<HTMLElement>(".f-stage")!;
       stage.style.setProperty("--in-left", `${from}px`);
@@ -329,7 +329,7 @@ export default function SplitsFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
       const sign = (1 - seg(p, 0.04, 0.4)) * (1 - seg(hero, 0, 0.55));
       if (sign > 0) {
         const lap = Math.min(FIVE.laps, 1 + Math.floor(stop(0) * 12));
-        const sw = wide ? Math.min(w * 0.34, 520) : w * 0.62;
+        const sw = wide ? Math.min(w * 0.34, 520) : w * 0.72;
         const sh = sw * 0.4;
         const x = wide ? w * 0.435 : 20;
         const y =

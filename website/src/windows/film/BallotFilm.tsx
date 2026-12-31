@@ -42,7 +42,7 @@ const GROUPS = [
   { name: "Vote, don’t give", ask: "Build trust first", color: "#d39aff" },
   { name: "Give, don’t vote", ask: "Get them to the polls", color: "#ffc14d" },
   { name: "Vote and give", ask: "Give them a voice", color: "#58d6a7" },
-  { name: "Neither", ask: "Show a path to win", color: "#6f7fc2" },
+  { name: "Neither", ask: "Show a path to win", color: "#93a2ea" },
 ].map((group) => ({ ...group, color: rgb(group.color) }));
 /** From the least to the most, in the eight shades of one color. */
 const shades = (low: string, high: string) =>
@@ -466,7 +466,7 @@ export default function BallotFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
           alpha,
         });
         text(
-          `Strongest driver: ${driver}`,
+          `Best predictor: ${driver}`,
           box.x + 10,
           box.y + (wide ? 62 : 36),
           { size: wide ? 18 : 14, alpha },

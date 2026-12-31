@@ -879,12 +879,21 @@
     clip-path: none;
   }
   .f-dots {
+    position: relative;
     display: flex;
     gap: 4px;
     padding: 0;
   }
   .f-dots li {
     flex: 1;
+  }
+  /* The bars stay readable over the wall of tiles. */
+  .f-coder .f-chapters::before {
+    content: "";
+    position: absolute;
+    inset: 0 -20px auto;
+    height: 40px;
+    background: linear-gradient(var(--hero) 55%, transparent);
   }
   .f-dots button {
     align-items: flex-start;
@@ -937,7 +946,8 @@
     line-height: 1.36;
   }
   .f-about > b {
-    display: none;
+    margin-top: 5px;
+    font-size: 14.5px;
   }
   .f-summary > dl {
     grid-template-columns: repeat(3, auto);

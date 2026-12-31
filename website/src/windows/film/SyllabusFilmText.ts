@@ -44,7 +44,7 @@ export const BLOCKS: Block[] = [
   { kind: "h", text: "Exams and deadlines" },
   {
     kind: "p",
-    text: "Web Project Proposal March 4, [mid|Midterm Exam March 12], Final Exam May 3.",
+    text: "[due|Web Project Proposal March 4], [mid|Midterm Exam March 12], [fin|Final Exam May 3].",
   },
   { kind: "h", text: "Grading" },
   {
@@ -82,7 +82,7 @@ export const FIELDS: [name: string, keys: string[], columns: number][] = [
   ["Credits", ["credits"], 0],
   ["Work", ["hours"], 0],
   ["Lectures", ["s0", "s1", "s2", "s3"], 2],
-  ["Exam", ["mid"], 0],
+  ["Dates", ["due", "mid", "fin"], 0],
   ["Grading", ["scheme"], 0],
   ["Weights", ["w0", "w1", "w2", "w3", "w4", "w5"], 3],
   ["Scale", ["g0", "g1", "g2", "g3", "g4", "g5", "g6"], 3],

@@ -502,11 +502,7 @@ export default function HistoryFilm({
         g.fillText(`${reds} of every 1,000 accused`, after, base);
         g.textAlign = "right";
         type(g, wide ? 20 : 14, 750);
-        g.fillText(
-          wide ? `${THOUSAND - reds} others` : String(THOUSAND - reds),
-          x1,
-          base,
-        );
+        g.fillText(`${THOUSAND - reds} others`, x1, base);
       });
       g.globalAlpha = 1;
     }

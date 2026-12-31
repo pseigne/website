@@ -292,8 +292,8 @@ export const CLASS_PROJECTS = wisconsin.groups
   );
 export const SHORT_NAMES: Record<string, string> = {
   "syllabus-analyzer": "Syllabus Analyzer",
-  "tiktok-song-duration": "Hits got 35 seconds shorter",
-  "ncaa-performance-analysis": "What makes college runners improve",
+  "tiktok-song-duration": "TikTok & Song Duration",
+  "ncaa-performance-analysis": "Predicting distance running improvement",
   "resource-allocation-model": "Beyond the Ballot Box",
-  "medieval-history-capstone": "A Heresy of Blood",
+  "medieval-history-capstone": "The Spanish Inquisition",
 };

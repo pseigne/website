@@ -20,7 +20,7 @@ import {
   type Layout,
   type Spot,
 } from "./SyllabusFilmLayout";
-import { EARNED, FINAL, SCALE } from "./SyllabusFilmText";
+import { EARNED, FINAL, SCALE, SO_FAR } from "./SyllabusFilmText";
 import "./syllabus.css";
 
 const DEPTH = 1500;
@@ -484,6 +484,7 @@ export default function SyllabusFilm({
         );
       }
     }
+    if (!wide && turns[6] > 0) drawNarrow(g, score, seg(turns[6], 0.6, 1));
     g.globalAlpha = 1;
     if (reading > 0 && turns[0] < 0.2)
       drawBeam(g, all, held, reading, dpr, clamp(1 - turns[0] * 6));
@@ -706,6 +707,28 @@ function drawWeek(
     g.fillText(`${i ? (i === 1 ? "09" : i + 8) : "08"}:00`, slim, y + 5);
   }
   g.globalAlpha = 1;
+}
+
+/** On a phone two parts of the bar are too narrow for their names, so they go up the side. */
+function drawNarrow(
+  g: CanvasRenderingContext2D,
+  score: Layout["score"],
+  a: number,
+) {
+  g.globalAlpha = a;
+  g.fillStyle = DARK;
+  g.font = `600 12px ${TEXT_FONT}`;
+  for (const [name, before] of [
+    ["In-Class Activities", 54],
+    ["Web Project", 64],
+  ] as const) {
+    const short = g.measureText(name).width > score.barH - 14;
+    g.save();
+    g.translate(score.x((before + 5) * SO_FAR) + 4, score.bar + score.barH - 8);
+    g.rotate(-Math.PI / 2);
+    g.fillText(short ? "Activities" : name, 0, 0);
+    g.restore();
+  }
 }
 
 /** The bar's empty track, the wanted grade and the score it takes. */

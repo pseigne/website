@@ -56,3 +56,11 @@
 .f-tracker .f-words {
   z-index: 3;
 }
+@container film (max-width: 820px) {
+  .f-tracker .f-hint {
+    z-index: 2;
+    padding: 4px 12px;
+    border-radius: 20px;
+    background: var(--hero);
+  }
+}

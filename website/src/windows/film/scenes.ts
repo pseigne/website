@@ -215,7 +215,7 @@ export const SCENES: Record<WindowId, Scene[]> = {
     },
     {
       title: "Most of them got faster",
-      text: "I used 37,917 results from Division I and III, and kept everyone with at least two seasons. This is how many seconds their 5k improved per year.",
+      text: "I used 37,917 results from Division I and III, and kept everyone with at least two seasons. This is how many seconds their 5k improved per year. Another 68 didn’t change at all.",
     },
     {
       title: "Weather and school barely matter",
@@ -258,7 +258,7 @@ export const SCENES: Record<WindowId, Scene[]> = {
       title: "The two parties are different",
       // One party at a time.
       stops: 1,
-      text: "The taller the spike, the more a county gives per person. For Democrats, education was the strongest driver. For Republicans it was owning a home. Older counties gave more to both.",
+      text: "The taller the spike, the more a county gives per person. For Democrats, education predicted it best. For Republicans it was owning a home. Older counties gave more to both.",
     },
     {
       title: "Who votes and who gives",
@@ -268,11 +268,11 @@ export const SCENES: Record<WindowId, Scene[]> = {
     },
     {
       title: "Some vote but don’t give",
-      text: "These are mostly older homeowners. I’d build trust with local issues like property tax and senior services first, and ask for money after that.",
+      text: "These counties are older, and more people own their homes. I’d build trust with local issues like property tax and senior services first, and ask for money after that.",
     },
     {
       title: "Some give but don’t vote",
-      text: "They already care enough to send money, so a campaign doesn’t have to win them over. It has to get them to the polls.",
+      text: "People in these counties give more than most, but fewer of them vote. I’d spend less on asking for money there and more on getting people to the polls.",
     },
     {
       title: "Some do both",
@@ -280,7 +280,7 @@ export const SCENES: Record<WindowId, Scene[]> = {
     },
     {
       title: "Some do neither",
-      text: "People here need a reason to think it’s worth their time. I’d show them a professional campaign with clear policies and a path to win.",
+      text: "People in these counties need a reason to think it’s worth their time. I’d show them a professional campaign with clear policies and a path to win.",
     },
     {
       title: "What a campaign should do",
@@ -513,7 +513,7 @@ export const SCENES: Record<WindowId, Scene[]> = {
     },
     {
       title: "Why it stuck with me",
-      text: "These are the same people as at the start, without the red. It’s a reminder of how easily courts and laws can be used to serve prejudice, and that’s a big part of why I’m interested in policy.",
+      text: "This is the same crowd as at the start, without the red, so you can’t tell who was accused for their ancestry. It’s a reminder of how easily courts and laws can be used to serve prejudice, and that’s a big part of why I’m interested in policy.",
     },
   ],
   archive: [
