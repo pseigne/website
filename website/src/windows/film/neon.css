@@ -62,11 +62,57 @@
   --bg: #0a0a0c;
 }
 .n-site {
-  --bg: #111115;
-  --a: #cfc2fb;
-  --b: #6b3fd6;
-  --c: #2b2340;
-  --hi: #19c2e6;
+  --bg: #0a0a0c;
+}
+.n-before {
+  --bg: #000;
+}
+.n-summer {
+  --bg: #100a1d;
+}
+.n-shot {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+}
+.n-shot > div {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.9cqw;
+  height: 3.8cqw;
+  padding-left: 1.8cqw;
+  background: #2b2b31;
+}
+.n-shot i {
+  width: 1.25cqw;
+  height: 1.25cqw;
+  border-radius: 50%;
+  background: #ff5f57;
+}
+.n-shot i:nth-child(2) {
+  background: #febc2e;
+}
+.n-shot i:nth-child(3) {
+  background: #28c840;
+}
+.n-shot span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 1.8cqw;
+  font-weight: 600;
+  color: #c9c9d2;
+}
+.n-shot img {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  object-fit: contain;
+  object-position: top;
 }
 .n-site::after {
   content: "";
@@ -78,10 +124,6 @@
 .n-tile:has(.n-site),
 .n-face {
   border-radius: inherit;
-}
-.n-site .n-name {
-  font-family: "Unbounded", sans-serif;
-  font-size: 0.86em;
 }
 
 .n-name {
@@ -214,94 +256,6 @@
 }
 
 /* The two homepages */
-.n-page {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4.4cqh;
-  padding: 9cqh 8cqw 0;
-  text-align: center;
-}
-.n-page p {
-  font-size: min(6.3cqw, 9.5cqh);
-  line-height: 1.12;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
-}
-.n-page p b {
-  display: block;
-  color: #b18cff;
-}
-.n-page em {
-  display: block;
-  width: 17cqw;
-  height: 5.6cqw;
-  border-radius: 1cqw;
-  background: #7b3fe4;
-}
-.n-page > div:last-child {
-  display: flex;
-  gap: 2cqw;
-}
-.n-page > span {
-  display: grid;
-  justify-items: center;
-  gap: 1.6cqh;
-}
-.n-page i {
-  width: 40cqw;
-  height: 1.1cqw;
-  border-radius: 9px;
-  background: #ffffff4d;
-}
-.n-page span i + i {
-  width: 30cqw;
-}
-.n-bar {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  padding: 2.4cqw 3cqw;
-  display: flex;
-  align-items: center;
-  gap: 2.4cqw;
-}
-.n-bar img {
-  width: 5cqw;
-  margin-right: auto;
-}
-.n-bar i {
-  width: 5cqw;
-}
-.n-bar em {
-  width: 9cqw;
-  height: 3.4cqw;
-}
-.n-page2 {
-  background: radial-gradient(circle at 50% 56%, #33196b, #0a0715 68%);
-}
-.n-page2 > img {
-  position: absolute;
-  left: 50%;
-  top: 54%;
-  width: min(62cqw, 84cqh);
-  translate: -50% -50%;
-  opacity: 0.32;
-}
-.n-page2 p {
-  position: relative;
-  font-size: min(10cqw, 15cqh);
-  line-height: 1.06;
-}
-.n-page2 em {
-  position: relative;
-  border-radius: 99px;
-  background: #b18cff;
-}
 
 /* What didn't match */
 .n-logo {
@@ -397,7 +351,7 @@
 }
 /* A wide tile has its picture beside the words instead of under them. */
 @container (aspect-ratio > 1.62) {
-  :is(.n-verb, .n-site, .n-blue, .n-violet, .n-indigo) > .n-art {
+  :is(.n-verb, .n-blue, .n-violet, .n-indigo) > .n-art {
     left: 42%;
     width: 55%;
     height: calc(100% - 1.3 * var(--n));

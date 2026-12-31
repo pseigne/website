@@ -3,11 +3,9 @@ import type { CSSProperties } from "react";
 import type { Faces } from "./Tiles";
 import {
   BrainCircuit,
-  Building2,
   CalendarDays,
   Code,
   FileCheck2,
-  FlaskConical,
   GraduationCap,
   IdCard,
   MessagesSquare,
@@ -29,9 +27,8 @@ import {
   Year,
   Fees,
   MiniCard,
-  OldPage,
-  NewPage,
   Name,
+  Shot,
   State,
   Drawn,
 } from "./neonArt";
@@ -45,8 +42,8 @@ const CODING = { Icon: Code, name: "Code", children: <Typing /> };
 
 /** Every face a tile can show: its color, and what is on it. */
 export const FACES: Faces = {
-  old: ["black", <OldPage />],
-  home: ["black", <NewPage />],
+  old: ["site before", <Shot of="live/before" />],
+  home: ["site summer", <Shot of="summer-2026-hero" />],
 
   ccai: ["violet", <Drawn {...CCAI} />],
   brain: ["blue", <Drawn {...BRAIN} />],
@@ -217,25 +214,10 @@ export const FACES: Faces = {
     </>,
   ],
 
-  // The same pictures in the site's own style, one for each page
-  pagePlatform: [
-    "site",
-    <Drawn Icon={ShieldCheck} name="Platform">
-      <House />
-    </Drawn>,
-  ],
-  pageBrain: ["site", <Drawn {...BRAIN} />],
-  pageCcai: ["site", <Drawn {...CCAI} />],
-  pageSolutions: [
-    "site",
-    <Drawn Icon={Building2} name="Solutions">
-      <Badges />
-    </Drawn>,
-  ],
-  pageResearch: [
-    "site",
-    <Drawn Icon={FlaskConical} name="Research">
-      <Reading />
-    </Drawn>,
-  ],
+  // The other pages, as they are on the live site
+  pagePlatform: ["site", <Shot of="live/platform" at="/platform" />],
+  pageBrain: ["site", <Shot of="live/brainforge" at="/platform/brainforge" />],
+  pageCcai: ["site", <Shot of="live/ccai" at="/platform/ccai" />],
+  pageSolutions: ["site", <Shot of="live/solutions" at="/solutions" />],
+  pageResearch: ["site", <Shot of="live/research" at="/research" />],
 };

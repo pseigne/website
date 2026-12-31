@@ -83,11 +83,11 @@ const RESTS: (Tile | null)[][] = [
   // Then the other pages around it. The live page goes in the gap.
   [
     null,
-    ["pageCcai", 0, 5, 6.4, 3.6],
-    ["pageBrain", 7.6, 0, 4.4, 5],
-    ["pagePlatform", 6.4, 5, 5.6, 3.6],
-    ["pageSolutions", 0, 8.6, 5.6, 3.4],
-    ["pageResearch", 5.6, 8.6, 6.4, 3.4],
+    ["pageCcai", 0, 4.2, 6, 3.6],
+    ["pageBrain", 6, 0.6, 6, 3.6],
+    ["pagePlatform", 6, 4.2, 6, 3.6],
+    ["pageSolutions", 0, 7.8, 6, 3.6],
+    ["pageResearch", 6, 7.8, 6, 3.6],
   ],
   [],
 ];
@@ -122,10 +122,10 @@ export default function NeonFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
 
     // The live page, and its place among the others
     const page = Math.min(aw, (ah - FRAME) / PAGE);
-    const small = (7.6 / 12) * tw - gap;
+    const small = (6 / 12) * tw - gap;
     const smallScale = Math.min(
       small / page,
-      ((5 / 12) * th - gap) / (page * PAGE + FRAME),
+      ((3.6 / 12) * th - gap) / (page * PAGE + FRAME),
     );
 
     const box = (tile: Tile) => boxOf(tile, area);
@@ -186,7 +186,7 @@ export default function NeonFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
     frame.style.width = `${page}px`;
     frame.style.height = `${whole}px`;
     frame.style.left = `${mix(x, x0 + gap / 2 + small / 2, join) - page / 2}px`;
-    frame.style.top = `${mix(y, y0 + ((5 / 12) * th) / 2, join) - whole / 2}px`;
+    frame.style.top = `${mix(y, y0 + (2.4 / 12) * th, join) - whole / 2}px`;
     frame.style.transform = `translate3d(0, ${(1 - near) * h * 0.9 + dip}px, 0) scale(${scale})`;
     frame.style.visibility = near > 0 ? "visible" : "hidden";
     const down = stop(7) * (1 - seg(at, LIVE + 0.05, LIVE + 0.5));

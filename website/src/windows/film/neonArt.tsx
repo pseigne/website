@@ -3,7 +3,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import { type LucideIcon } from "lucide-react";
 
-const EMBLEM = "/images/neon-brand/emblem.svg";
 const list = <T,>(n: number, make: (i: number) => T) =>
   Array.from({ length: n }, (_, i) => make(i));
 /** When a piece comes in, compared to the rest of its tile. */
@@ -451,43 +450,17 @@ export const MiniCard = () => (
   </Art>
 );
 
-/** The page people land on, before and after, with only the words that changed. */
-const Bar = ({ links }: { links: number }) => (
-  <div className="n-bar">
-    <img src={EMBLEM} alt="" />
-    {list(links, (i) => (
-      <i key={i} />
-    ))}
-    <em />
-  </div>
-);
-export const OldPage = () => (
-  <div className="n-page">
-    <Bar links={4} />
-    <p>
-      AI Teams, Enterprise Agents, AI Companions, and Avatars You Truly Own.
-    </p>
-    <span>
+/** A screenshot of one of the site's pages, whole, in a browser. The page's own color fills
+ *  whatever room is left. */
+export const Shot = ({ of, at = "" }: { of: string; at?: string }) => (
+  <div className="n-shot">
+    <div>
       <i />
       <i />
-    </span>
-    <div>
-      <em />
-      <em />
+      <i />
+      <span>neon.ai{at}</span>
     </div>
-  </div>
-);
-export const NewPage = () => (
-  <div className="n-page n-page2">
-    <img src={EMBLEM} alt="" />
-    <Bar links={5} />
-    <p>
-      Own your AI.
-      <b>Don’t rent it.</b>
-    </p>
-    <div>
-      <em />
-    </div>
+    <img src={`/projects/neon-ai/${of}.webp`} alt="" />
   </div>
 );
 

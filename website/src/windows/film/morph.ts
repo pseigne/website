@@ -97,7 +97,7 @@ export const drawTiles = (
         was && will
           ? 1
           : was
-            ? b
+            ? b && !(from === 0 && element.querySelector("[data-wipe]"))
               ? 1 - seg(t, 0.55, 0.75)
               : 1
             : will
