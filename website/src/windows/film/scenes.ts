@@ -161,7 +161,9 @@ export const SCENES: Record<WindowId, Scene[]> = {
       crest: "/logos/wisconsin.svg",
       when: "University of Wisconsin–Madison",
       title: "B.S. in economics",
-      text: "Each block in this W is a class I took for my major or for my minors in computer science and history. Five of them led to these projects:",
+      // The five books come out, and then show their covers.
+      stops: 2,
+      text: "Each book in this W is a class I took for my major or for my minors in computer science and history. Five of them led to projects.",
       projects: Object.keys(BLOCK_COLORS),
     },
     {
