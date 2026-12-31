@@ -355,20 +355,37 @@ export const SCENES: Record<WindowId, Scene[]> = {
     {
       when: "June 2025",
       title: "The first bill passed",
-      text: "The GENIUS Act set rules for stablecoins, which are tied to the dollar. It passed the Senate 68 to 30, and 18 Democrats voted for it.",
+      text: "The GENIUS Act set rules for stablecoins, which are tied to the dollar. It needed 60 votes in the Senate and got 68, and 18 of those came from Democrats.",
+      stops: 1,
+    },
+    {
+      when: "July 2025",
+      title: "The House passed two in a week",
+      text: "It passed the GENIUS Act, and then a second bill called the CLARITY Act, which would decide which agency is in charge of which crypto.",
+      stops: 1,
     },
     {
       when: "September 2026",
-      title: "The next one didn’t",
-      text: "The CLARITY Act would decide which agency is in charge of which crypto. It needed 60 votes to move forward in the Senate and it got 49.",
+      title: "The second bill stalled",
+      text: "The CLARITY Act also needed 60 votes to move forward in the Senate. It got 49, so it was 11 short.",
+      stops: 1,
     },
     {
       title: "Two agencies would share the job",
-      text: "The SEC would keep crypto that works like an investment, and the CFTC would take the rest of the trading. The CFTC has a much smaller budget and staff.",
+      text: "The SEC would keep crypto that works like an investment, and the CFTC would take the trading of digital commodities. A token could start with the SEC and move over later. The CFTC has a much smaller budget and staff.",
+      stops: 1,
     },
     {
       title: "Where each side stands",
       text: "I looked at the leading supporter, Senator Lummis, and the leading opponent, Senator Warren. For each one, I wrote down what they’d want in a bill.",
+    },
+    {
+      title: "The votes are in the middle",
+      text: "Neither of them is likely to move, so I suggested winning over moderate Democrats. They want more guardrails written into the bill, like reserve requirements and ethics rules.",
+    },
+    {
+      title: "Why I wrote to Senator Welch",
+      text: "He’s on the Senate Agriculture Committee, which handles the CFTC’s part of any bill like this. That gives him a say in whatever comes next.",
     },
   ],
 };
