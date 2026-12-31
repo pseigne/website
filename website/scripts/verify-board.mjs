@@ -143,7 +143,7 @@ async function themes() {
   await page.keyboard.press("Escape");
   const vermont = await canvas();
   await page.goto(`${url}/#/links`);
-  await page.locator("dialog .project-explorer").waitFor();
+  await page.locator("dialog .w-list").waitFor();
   assert.equal(await canvas(), vermont, "The theme covers every window");
   await audit(page, "Themed project list");
   await page.keyboard.press("Escape");

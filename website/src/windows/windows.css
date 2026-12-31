@@ -155,7 +155,7 @@
   outline: 0;
 }
 .w-sheet h1 {
-  font-size: clamp(36px, 4.6vw, 58px);
+  font-size: clamp(36px, 4.6cqw, 58px);
 }
 .w-sheet h2 {
   font-size: 27px;
@@ -208,75 +208,150 @@
   margin: 16px 0 -60px calc(100% - 60px);
 }
 
-/* The mockup's own controls */
-.w-switch {
+/* Under the window: all projects, and the ones before and after it */
+.w-bar {
   position: fixed;
-  z-index: 50;
   left: 50%;
-  bottom: 16px;
+  bottom: 14px;
   translate: -50% 0;
   display: flex;
-  gap: 6px;
-  max-width: calc(100vw - 16px);
-  padding: 6px;
+  padding: 4px;
   border-radius: 99px;
-  background: #17171a;
-  color: #fff;
-  font-size: 15px;
+  background: var(--canvas);
+  color: var(--text);
+  font-size: 16px;
   font-weight: 650;
   white-space: nowrap;
-  box-shadow: 0 10px 40px #0007;
+  box-shadow: 0 6px 24px #0004;
 }
-.w-switch > * {
-  display: flex;
-}
-.w-switch nav {
-  min-width: 0;
-  border-left: 1px solid #fff4;
-  padding-left: 6px;
-}
-.w-switch nav > div {
-  display: flex;
-  flex: 1;
-  min-width: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
-  --before: #000;
-  --after: #000;
-  mask-image: linear-gradient(
-    to right,
-    var(--before),
-    #000 36px calc(100% - 36px),
-    var(--after)
-  );
-}
-.w-switch [data-before] {
-  --before: transparent;
-}
-.w-switch [data-after] {
-  --after: transparent;
-}
-.w-switch :is(button, a) {
+.w-bar > * {
   display: flex;
   align-items: center;
-  flex-shrink: 0;
+  justify-content: center;
+  gap: 8px;
+  min-width: 40px;
   min-height: 40px;
-  padding: 0 clamp(9px, 0.85vw, 14px);
+  padding: 0 10px;
   border: 0;
   border-radius: 99px;
   background: none;
   color: inherit;
-  text-decoration: none !important;
+  font: inherit;
 }
-.w-switch .w-step {
-  padding: 0 9px;
+.w-bar > :is(:hover, :focus-visible),
+.w-list :is(a, button):hover {
+  background: var(--soft);
 }
-.w-switch :is(:hover, :focus-visible):is(button, a) {
-  background: #fff2;
+.w-list {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  border-radius: 28px;
+  background: var(--canvas);
+  color: var(--text);
+  overflow: hidden;
+  animation: w-list-in 0.26s cubic-bezier(0.215, 0.61, 0.355, 1);
 }
-.w-switch :is([aria-pressed="true"], [aria-current]):is(button, a) {
-  background: #fff;
-  color: #17171a;
+@keyframes w-list-in {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+}
+.w-list :is(h2, h3, ul) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.w-list header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 12px 8px 20px;
+}
+.w-list h2 {
+  font: var(--t-w) 24px / 1 var(--t-head);
+  font-stretch: var(--t-stretch);
+}
+.w-list header button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+}
+.w-list nav {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 0 10px 8px;
+}
+.w-list h3 {
+  padding: 9px 10px 4px;
+  color: var(--muted);
+  font: 600 14px / 1.2 inherit;
+  font-family: inherit;
+}
+.w-list li a {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 2px 8px 2px 3px;
+  border-radius: 12px;
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+.w-list li img {
+  flex: none;
+  border-radius: 9px;
+  object-fit: cover;
+}
+.w-list li a[aria-current] {
+  background: var(--text);
+  color: var(--canvas);
+}
+.w-list footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  padding: 7px 10px 9px;
+  border-top: 1px solid var(--line);
+}
+.w-list footer a {
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 5px;
+  border-radius: 99px;
+  font-size: 14px;
+  font-weight: 550;
+}
+.w-dialog.w-dialog.w-dialog[data-list="beside"] {
+  --sheet-h: calc(100dvh - 28px);
+  grid-template-columns: 268px minmax(0, 1fr);
+  gap: 14px;
+  padding: 14px;
+}
+.w-dialog[data-list="over"] > .w-list {
+  position: fixed;
+  z-index: 20;
+  inset: 14px auto 14px 14px;
+  width: min(330px, 100% - 28px);
+  height: auto;
+}
+.w-shade {
+  position: fixed;
+  z-index: 19;
+  inset: 0;
+  background: #0008;
 }
 
 [data-school="uw"] {
@@ -290,33 +365,27 @@
 
 @media (max-width: 700px) {
   .w-dialog {
-    --sheet-h: calc(100dvh - 104px);
-    padding: 0 0 104px;
+    --sheet-h: calc(100dvh - 64px);
+    padding: 0 0 64px;
     background: var(--canvas);
   }
   .w-sheet {
     border-radius: 0;
   }
-  .w-switch {
-    flex-direction: column;
-    gap: 2px;
-    width: calc(100vw - 16px);
-    border-radius: 24px;
+  .w-bar {
     bottom: 8px;
-    font-size: 14px;
+    box-shadow: 0 0 0 1px var(--line);
   }
-  .w-switch nav {
-    border: 0;
-    padding: 0;
-  }
-  .w-switch > div > button {
-    flex: 1;
-    justify-content: center;
+  .w-list li a {
+    padding-block: 6px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .w-sheet :is(*, *::before) {
     animation: none !important;
     transition: none !important;
+  }
+  .w-list {
+    animation: none;
   }
 }

@@ -1,24 +1,16 @@
 import { useEffect } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
-import {
-  CourseworkDetails,
-  LanguageDetails,
-} from "./components/AcademicDetails";
+import { LanguageDetails } from "./components/AcademicDetails";
 import About from "./components/About";
 import Home from "./pages/Home";
 import ProjectDetail from "./pages/ProjectDetail";
 import DetailDialog from "./components/DetailDialog";
-import ProjectBrowser from "./components/ProjectBrowser";
-import { AthleticsContent } from "./components/PersonalDetails";
 import ResumePreview from "./components/ResumePreview";
-import WebsiteArchive from "./pages/WebsiteArchive";
-import ProjectExplorer from "./pages/ProjectExplorer";
 import { projects } from "./data/projects";
 import Library from "./library/Library";
 import { useLook } from "./theme/useLook";
-import WindowMock, { Switcher } from "./windows/WindowMock";
-import { WINDOW_IDS, WINDOWS } from "./windows/content";
-import { useDirection } from "./windows/direction";
+import WindowMock from "./windows/WindowMock";
+import { WINDOW_IDS, windowAt, WINDOWS } from "./windows/content";
 import "./App.css";
 import "./TileArtwork.css";
 import "./BentoBoard.css";
@@ -30,13 +22,9 @@ export default function App() {
   const navigate = useNavigate();
   const look = useLook();
   const path = location.pathname;
-  // The archive is a project too, under its old address.
-  const windowPath = /^\/projects\/portfolio-(archive|v1)$/.test(path)
-    ? "/archive"
-    : path;
-  const mocked = WINDOW_IDS.find((id) => WINDOWS[id].path === windowPath);
-  const direction = useDirection();
-  const isExplorer = path === "/links" || path.startsWith("/links/");
+  const opened = windowAt(path);
+  // All projects is the list beside a window. Its old addresses named a project.
+  const all = /^\/(?:projects|links(?:\/([^/]+).*)?)$/.exec(path);
   const isLibrary = path === "/tiles";
   const projectPath =
     path === "/projects/portfolio-v1"
@@ -66,19 +54,15 @@ export default function App() {
         : undefined) ??
     (isLibrary
       ? "Tile library"
-      : isExplorer
-        ? "Links"
-        : path === "/archive"
-          ? "Website archive"
-          : path === "/about"
-            ? "About"
-            : path === "/projects"
-              ? "Selected work"
-              : path === "/athletics"
-                ? "Running"
-                : path === "/resume"
-                  ? "Résumé"
-                  : "Page not found");
+      : path === "/archive"
+        ? "Website archive"
+        : path === "/about"
+          ? "About"
+          : path === "/athletics"
+            ? "Running"
+            : path === "/resume"
+              ? "Résumé"
+              : "Page not found");
   useEffect(() => {
     document.title =
       path === "/" ? "Pierce Seigne" : `${title} — Pierce Seigne`;
@@ -106,34 +90,27 @@ export default function App() {
       {path === "/projects/brainforge-coder-cards" && (
         <Navigate to="/projects/coder-cards" state={location.state} replace />
       )}
-      {mocked && direction && (
-        <WindowMock id={mocked} tiles={look.tiles} onClose={closeDetail} />
+      {all && (
+        <Navigate
+          to={WINDOWS[windowAt(`/projects/${all[1]}`) ?? WINDOW_IDS[0]].path}
+          state={{ ...location.state, list: true }}
+          replace
+        />
       )}
-      {!(mocked && direction) &&
+      {opened && (
+        <WindowMock id={opened} tiles={look.tiles} onClose={closeDetail} />
+      )}
+      {!opened &&
+        !all &&
         path !== "/" &&
         path !== "/about-us" &&
         path !== "/projects/brainforge-coder-cards" &&
         !isLibrary && (
-          <DetailDialog
-            title={isExplorer ? "All projects" : title}
-            onClose={closeDetail}
-            routeKey={isExplorer ? "/links" : path}
-            wide={isExplorer}
-          >
-            {isExplorer ? (
-              <ProjectExplorer />
-            ) : path === "/archive" ? (
-              <WebsiteArchive />
-            ) : path === "/about" ? (
+          <DetailDialog title={title} onClose={closeDetail} routeKey={path}>
+            {path === "/about" ? (
               <About />
-            ) : path === "/projects" ? (
-              <ProjectBrowser />
-            ) : path === "/athletics" ? (
-              <AthleticsContent />
             ) : path === "/resume" ? (
               <ResumePreview />
-            ) : path === "/education" ? (
-              <CourseworkDetails />
             ) : language ? (
               <LanguageDetails language={language} />
             ) : project ? (
@@ -144,7 +121,6 @@ export default function App() {
                 <Link to="/">Return to the homepage.</Link>
               </p>
             )}
-            {mocked && <Switcher id={mocked} />}
           </DetailDialog>
         )}
     </>

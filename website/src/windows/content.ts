@@ -1,4 +1,4 @@
-// What the three mocked windows say. Facts come from the papers and from data/projects.ts.
+// Every window: where it is, and where it leads. Facts come from the papers and from data/projects.ts.
 import { coursework } from "../data/coursework";
 import { projects } from "../data/projects";
 
@@ -21,6 +21,8 @@ export const WINDOWS: Record<
   {
     path: string;
     name: string;
+    /** For the list of all projects, if the title of its summary is too long there. */
+    short?: string;
     title: string;
     about: string;
     actions: { label: string; url: string }[];
@@ -50,6 +52,7 @@ export const WINDOWS: Record<
   education: {
     path: "/education",
     name: "Education",
+    short: "Education",
     title: "Economics, then public policy",
     about: "Two schools, and the classes behind my projects",
     actions: [],
@@ -57,6 +60,7 @@ export const WINDOWS: Record<
   study: {
     path: "/projects/ncaa-performance-analysis",
     name: "Runners",
+    short: "Distance Running Study",
     title: "Can you predict who gets faster?",
     about:
       "NCAA Performance Trend Analysis, a machine learning project from 2026",
@@ -64,6 +68,11 @@ export const WINDOWS: Record<
       {
         label: "See the code",
         url: "https://github.com/pseigne/tffrs-scraper",
+      },
+      { label: "Seasonal analysis", url: "/legacy/pages/seasonal_eda.html" },
+      {
+        label: "Distance analysis",
+        url: "/legacy/pages/tffrs_distance_eda.html",
       },
     ],
   },
@@ -74,17 +83,26 @@ export const WINDOWS: Record<
     about: "Beyond the Ballot Box, an economics paper from 2026",
     actions: [
       { label: "Read the paper", url: "/documents/resource-allocation.pdf" },
+      {
+        label: "See the analysis",
+        url: "/documents/resource-allocation-analysis.html",
+      },
     ],
   },
   tracker: {
     path: "/projects/tfrrs-monitor",
     name: "NCAA tracker",
+    short: "NCAA Tracker",
     title: "Who makes nationals?",
     about: "NCAA TF Qualification Monitor, design and development, 2026",
     actions: [
       {
         label: "Open the archive",
         url: "https://pierceseigne.com/ncaa-indoor-qualification/",
+      },
+      {
+        label: "See the code",
+        url: "https://github.com/pseigne/ncaa-indoor-qualification",
       },
     ],
   },
@@ -118,6 +136,10 @@ export const WINDOWS: Record<
         url: "/running-utilities/#track-splits",
       },
       { label: "Mileage planner", url: "/running-utilities/#weekly-mileage" },
+      {
+        label: "See the code",
+        url: "https://github.com/pseigne/running-utilities",
+      },
     ],
   },
   time: {
@@ -129,6 +151,10 @@ export const WINDOWS: Record<
       {
         label: "Open the visualizer",
         url: "https://pierceseigne.com/time-progress-visualizer/",
+      },
+      {
+        label: "See the code",
+        url: "https://github.com/pseigne/time-progress-visualizer",
       },
     ],
   },
@@ -153,7 +179,23 @@ export const WINDOWS: Record<
     ],
   },
 };
-export const WINDOW_IDS = Object.keys(WINDOWS) as WindowId[];
+/** The list of all projects, in order. */
+export const WINDOW_GROUPS: [name: string, ids: WindowId[]][] = [
+  ["Web apps", ["coder", "syllabus", "paces", "tracker", "time"]],
+  ["Websites", ["neon", "archive"]],
+  ["Data analysis", ["songs", "ballot", "study"]],
+  ["Writing", ["history"]],
+  ["About me", ["education", "athletics"]],
+];
+export const WINDOW_IDS = WINDOW_GROUPS.flatMap(([, ids]) => ids);
+/** The window at an address, if there is one. */
+export const windowAt = (path: string) =>
+  WINDOW_IDS.find(
+    (id) =>
+      WINDOWS[id].path ===
+      // The archive is a project too, under its old address.
+      (/^\/projects\/portfolio-(archive|v1)$/.test(path) ? "/archive" : path),
+  );
 
 const at = "/projects/coder-cards/";
 export const VERSIONS = [

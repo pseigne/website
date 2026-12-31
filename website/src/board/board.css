@@ -1109,14 +1109,3 @@ body,
   margin-top: 10px;
 }
 
-/* The project explorer nearly fills the window */
-.detail-dialog.wide {
-  width: min(1440px, calc(100vw - 48px));
-  height: calc(100dvh - 48px);
-}
-@media (max-width: 767px) {
-  .detail-dialog.wide {
-    width: 100%;
-    height: 100dvh;
-  }
-}

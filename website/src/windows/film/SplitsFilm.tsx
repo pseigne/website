@@ -430,7 +430,10 @@ export default function SplitsFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
           const col = wide ? lap : lap % 2;
           const line = wide ? 0 : Math.floor(lap / 2);
           const tall = table.h / 4;
-          const big = Math.min(tall * 0.52, table.w * 0.13);
+          const big = Math.min(
+            tall * 0.52,
+            table.w * (table.w > 600 ? 0.09 : 0.13),
+          );
           g.fillStyle = INK;
           g.globalAlpha = born * shown * (1 - seg(p, 2.02, 2.2));
           digits(
@@ -508,7 +511,10 @@ export default function SplitsFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
         g.fillRect(x, y + height - 0.65, width, 1.3);
         g.fillStyle = INK;
         g.fillRect(x, y + height * 0.15, width, height * 0.7);
-        const was = Math.min(tall * 0.52, table.w * 0.13);
+        const was = Math.min(
+          tall * 0.52,
+          table.w * (table.w > 600 ? 0.09 : 0.13),
+        );
         const size = mix(was, height * 0.54, down);
         const middle = y + height / 2 + 1;
         const away = 1 - seg(p, 3.38, 3.48);

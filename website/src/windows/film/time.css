@@ -52,7 +52,7 @@
   background: #000;
 }
 /* The millennium takes the whole width, so its words go on top. */
-@media (min-width: 849px) {
+@container film (min-width: 821px) {
   .f-stage.f-time .f-words section:nth-child(4) {
     top: clamp(24px, 5vh, 48px);
     bottom: auto;
@@ -63,7 +63,7 @@
     max-width: min(30em, 76%);
   }
 }
-@media (max-width: 848px) {
+@container film (max-width: 820px) {
   .t-shade {
     background: linear-gradient(
       var(--hero) calc(var(--under) + 2px),
@@ -73,7 +73,7 @@
     );
   }
 }
-@media (min-width: 849px) {
+@container film (min-width: 821px) {
   .f-time .f-summary {
     width: min(34.5%, 520px);
   }

@@ -29,7 +29,7 @@
   gap: 14px;
 }
 .f-athletics .f-list dt {
-  font: var(--t-w) clamp(30px, min(3.4vw, 6.4vh), 52px) / 1 var(--t-head);
+  font: var(--t-w) clamp(30px, min(3.4cqw, 6.4vh), 52px) / 1 var(--t-head);
   font-stretch: var(--t-stretch);
   letter-spacing: -0.015em;
 }
@@ -39,10 +39,10 @@
   font-weight: 650;
 }
 .w-sheet .f-athletics .f-words section:nth-child(4) h2 {
-  font-size: clamp(32px, min(3.9vw, 7.4vh), 60px);
+  font-size: clamp(32px, min(3.9cqw, 7.4vh), 60px);
   line-height: 1.02;
 }
-@media (min-width: 849px) {
+@container film (min-width: 821px) {
   .f-athletics .f-words section {
     width: min(42%, 600px);
   }
@@ -56,15 +56,15 @@
     max-width: 46em;
   }
 }
-@media (max-width: 848px) {
+@container film (max-width: 820px) {
   .w-sheet .f-athletics .f-words section:nth-child(2) h2 {
     padding-right: 0;
-    font-size: clamp(29px, 8.5vw, 52px);
+    font-size: clamp(29px, 8.5cqw, 52px);
   }
   .f-athletics .f-list {
     margin-top: 10px;
   }
   .w-sheet .f-athletics .f-words section:nth-child(4) h2 {
-    font-size: clamp(27px, 7.8vw, 48px);
+    font-size: clamp(27px, 7.8cqw, 48px);
   }
 }

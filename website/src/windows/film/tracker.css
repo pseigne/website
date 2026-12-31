@@ -1,6 +1,6 @@
 /* The race is as wide as the window, so its words go on top. Beside the page and the
    archive they go back to the left. */
-@media (min-width: 849px) {
+@container film (min-width: 821px) {
   .f-tracker .f-words section:not(:nth-child(3), :nth-child(7)) {
     top: clamp(24px, 5vh, 52px);
     bottom: auto;
@@ -22,7 +22,7 @@
     .f-words
     section:not(:nth-child(3), :nth-child(7))
     :is(h1, h2) {
-    font-size: clamp(38px, min(5.6vw, 9.6vh), 80px);
+    font-size: clamp(38px, min(5.6cqw, 9.6vh), 80px);
     margin-bottom: 12px;
   }
 }

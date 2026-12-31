@@ -1,104 +1,38 @@
-// Mockups of the ways a tile's window could walk through its story. Not final.
-import { useEffect, useRef, type CSSProperties } from "react";
-import { Link } from "react-router-dom";
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
+// The window a tile opens, and the list of all the others.
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
+import { Link, useLocation } from "react-router-dom";
+import { ChevronLeft, ChevronRight, PanelLeft, X } from "lucide-react";
 import type { CssVars } from "../theme/look";
 import type { TileId } from "../board/tiles";
 import { WINDOW_IDS, WINDOWS, type WindowId } from "./content";
-import { DIRECTIONS, setDirection, useDirection } from "./direction";
+import { hasRoom, useRoom } from "./room";
+import Sidebar from "./Sidebar";
 import Film from "./film/Film";
 import "./windows.css";
 import "./film/film.css";
 
-/** Switches direction and window. Only for choosing; it goes away with the mockups. */
-export function Switcher({ id }: { id: WindowId }) {
-  const direction = useDirection();
-  const row = useRef<HTMLDivElement>(null);
-  const at = WINDOW_IDS.indexOf(id);
-  // The names are a row that slides sideways when they don't all fit.
-  useEffect(() => {
-    const names = row.current!;
-    const center = () => {
-      const link = names.children[at] as HTMLElement;
-      names.scrollLeft =
-        link.offsetLeft - (names.clientWidth - link.offsetWidth) / 2;
-    };
-    const watch = new ResizeObserver(center);
-    watch.observe(names);
-    center();
-    return () => watch.disconnect();
-  }, [at]);
-  useEffect(() => {
-    const names = row.current!;
-    // Fades whichever end has more names past it.
-    const fade = () => {
-      const past = names.scrollWidth - names.clientWidth - names.scrollLeft;
-      names.toggleAttribute("data-before", names.scrollLeft > 2);
-      names.toggleAttribute("data-after", past > 2);
-    };
-    const wheel = (event: WheelEvent) => {
-      if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
-      if (names.scrollWidth <= names.clientWidth) return;
-      event.preventDefault();
-      names.scrollLeft += event.deltaY;
-    };
-    const watch = new ResizeObserver(fade);
-    watch.observe(names);
-    names.addEventListener("scroll", fade);
-    names.addEventListener("wheel", wheel, { passive: false });
-    return () => {
-      watch.disconnect();
-      names.removeEventListener("scroll", fade);
-      names.removeEventListener("wheel", wheel);
-    };
-  }, []);
-  const step = (by: 1 | -1) => {
-    const { path, name } =
-      WINDOWS[WINDOW_IDS.at((at + by) % WINDOW_IDS.length)!];
-    const Icon = by > 0 ? ChevronRight : ChevronLeft;
-    return (
-      <Link
-        className="w-step"
-        to={path}
-        replace
-        aria-label={`${by > 0 ? "Next" : "Previous"} window, ${name}`}
-      >
-        <Icon size={20} aria-hidden="true" />
-      </Link>
-    );
-  };
+const Step = ({ id, by }: { id: WindowId; by: 1 | -1 }) => {
+  const { state } = useLocation();
+  const at = WINDOW_IDS.indexOf(id) + by;
+  const { path, name } = WINDOWS[WINDOW_IDS.at(at % WINDOW_IDS.length)!];
+  const Icon = by > 0 ? ChevronRight : ChevronLeft;
   return (
-    <div className="w-switch">
-      <div role="group" aria-label="Design">
-        {DIRECTIONS.map((name, i) => (
-          <button
-            key={name}
-            aria-pressed={i === direction}
-            onClick={() => setDirection(i)}
-          >
-            {name}
-          </button>
-        ))}
-      </div>
-      <nav aria-label="Window">
-        {step(-1)}
-        <div ref={row}>
-          {WINDOW_IDS.map((other) => (
-            <Link
-              key={other}
-              to={WINDOWS[other].path}
-              replace
-              aria-current={other === id ? "page" : undefined}
-            >
-              {WINDOWS[other].name}
-            </Link>
-          ))}
-        </div>
-        {step(1)}
-      </nav>
-    </div>
+    <Link
+      to={path}
+      replace
+      state={state}
+      aria-label={`${by > 0 ? "Next" : "Previous"} project, ${name}`}
+    >
+      <Icon size={20} aria-hidden="true" />
+    </Link>
   );
-}
+};
 
 export default function WindowMock({
   id,
@@ -111,6 +45,31 @@ export default function WindowMock({
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const sheet = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLElement>(null);
+  const opener = useRef<HTMLButtonElement>(null);
+  const { state } = useLocation();
+  // A tile opens one window by itself. All projects and direct links come with the list.
+  const [listed, setListed] = useState<boolean>(
+    () => state?.list || (!state?.fromPortfolio && hasRoom()),
+  );
+  const room = useRoom();
+  const over = listed && !room;
+  /** How far the film was before the list changed the window's size. */
+  const kept = useRef<number | null>(null);
+  const toggle = (next: boolean) => {
+    const { scrollTop, clientHeight } = sheet.current!;
+    kept.current = scrollTop / clientHeight;
+    setListed(next);
+  };
+  useLayoutEffect(() => {
+    if (kept.current === null) return;
+    const element = sheet.current!;
+    element.scrollTop = kept.current * element.clientHeight;
+    kept.current = null;
+    if (listed)
+      list.current!.querySelector<HTMLElement>("[aria-current]")!.focus();
+    else opener.current!.focus({ preventScroll: true });
+  }, [listed]);
   useEffect(() => {
     const element = dialog.current!;
     const trigger = document.activeElement as HTMLElement | null;
@@ -145,6 +104,10 @@ export default function WindowMock({
     dialog.current
       ?.querySelector<HTMLElement>("#window-title")
       ?.focus({ preventScroll: true });
+    // Keeps the open one in sight when the list is longer than the window.
+    list.current
+      ?.querySelector("[aria-current]")
+      ?.scrollIntoView({ block: "nearest" });
   }, [id]);
   // Not every window has a tile of its own on the homepage.
   const theme = (tiles as Record<string, CssVars | undefined>)[id];
@@ -152,17 +115,29 @@ export default function WindowMock({
     <dialog
       ref={dialog}
       className="w-dialog"
+      data-list={listed ? (over ? "over" : "beside") : undefined}
       aria-labelledby="window-title"
       onCancel={(event) => {
         event.preventDefault();
-        onClose();
+        if (over) toggle(false);
+        else onClose();
       }}
       onClick={(event) => {
         if (event.target === dialog.current) onClose();
       }}
     >
+      {listed && (
+        <Sidebar
+          id={id}
+          ref={list}
+          onPick={() => over && setListed(false)}
+          onHide={() => toggle(false)}
+        />
+      )}
+      {over && <div className="w-shade" onClick={() => toggle(false)} />}
       <div
         ref={sheet}
+        inert={over}
         className="w-sheet"
         data-window={id}
         data-themed={theme ? "" : undefined}
@@ -181,7 +156,15 @@ export default function WindowMock({
         </button>
         <Film key={id} id={id} tiles={tiles} />
       </div>
-      <Switcher id={id} />
+      {(!listed || over) && (
+        <div className="w-bar" inert={over}>
+          <Step id={id} by={-1} />
+          <button ref={opener} onClick={() => toggle(true)}>
+            <PanelLeft size={18} aria-hidden="true" /> All projects
+          </button>
+          <Step id={id} by={1} />
+        </div>
+      )}
     </dialog>
   );
 }
