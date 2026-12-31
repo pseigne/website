@@ -97,7 +97,7 @@ export const WINDOWS: Record<
   athletics: {
     path: "/athletics",
     name: "Running",
-    title: "I run for UVA",
+    title: "From Wisconsin to UVA",
     about: "Cross country and track at Wisconsin and UVA",
     actions: [
       {

@@ -1,0 +1,34 @@
+/* Running: the first two scenes have their words along the bottom, under the picture. */
+.f-athletics .f-made {
+  overflow: hidden;
+  border-radius: 12px;
+  box-shadow: 0 26px 60px #0009;
+}
+.f-athletics .f-made img {
+  width: 100%;
+}
+.f-athletics .f-dots {
+  background: none;
+}
+@media (min-width: 849px) {
+  .w-sheet .f-athletics .f-words section:nth-child(-n + 2) {
+    width: auto;
+    right: 100px;
+    bottom: clamp(26px, 6vh, 52px);
+    justify-content: flex-end;
+  }
+  /* Leaves room for the scroll hint */
+  .w-sheet .f-athletics .f-words section:first-child {
+    bottom: 52px;
+  }
+  .f-athletics .f-words section:nth-child(-n + 2) .f-text {
+    max-width: 46em;
+  }
+  .w-sheet .f-athletics .f-words section:nth-child(3) {
+    left: max(13vw, 156px);
+    width: min(36%, 470px);
+  }
+  .w-sheet .f-athletics .f-words section:nth-child(3) h2 {
+    font-size: clamp(35px, min(3.9vw, 7.4vh), 60px);
+  }
+}
