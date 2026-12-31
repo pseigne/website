@@ -82,7 +82,7 @@ export const WINDOWS: Record<
     about: "NCAA TF Qualification Monitor, design and development, 2026",
     actions: [
       {
-        label: "Open the tracker",
+        label: "Open the archive",
         url: "https://pierceseigne.com/ncaa-indoor-qualification/",
       },
     ],

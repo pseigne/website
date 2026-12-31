@@ -220,23 +220,33 @@ export const SCENES: Record<WindowId, Scene[]> = {
   tracker: [
     {
       title: "Who makes nationals?",
-      text: "Indoors, only the top 16 in the country make it. As a Division I runner, I spent a lot of time refreshing the lists to see where the cutoff was.",
-    },
-    {
-      title: "So I built a page that checks every night",
-      text: "A Python script collects the results each night. The page shows who is in, who is out and the time it takes, which was 3:53.90 for the men’s mile in 2026.",
+      text: "Indoors, only the top 16 in the country make it. These are the 50 fastest men’s milers of 2026 as if they ran one race, with 16th place at the line.",
     },
     {
       title: "Some people drop out",
-      text: "When someone scratches, the next person on the list gets in. In the women’s 200m in 2026, 17th and 18th both made it.",
+      text: "When someone scratches, the next person on the list gets in. The miler in 3rd scratched in 2026, so 17th made it with a 3:54.35.",
     },
     {
-      title: "Throws land where they landed",
-      text: "Jumps and throws are drawn where they happen. Each dot here is a shot put, and the arc is the distance it took to make nationals.",
+      title: "I built a page that kept track",
+      text: "As a Division I runner, I spent a lot of time refreshing the lists to see where the cutoff was. A Python script collected the results every night, and the page drew each event as a race like this one.",
     },
     {
-      title: "How they did at nationals",
-      text: "Outdoors, runners qualify through the East or the West. This page follows everyone who made it, and in the 2026 women’s 100m, 7 of the top 8 came from the East.",
+      title: "Now every cutoff races",
+      text: "Each dot is the 16th fastest mile of a season. The 2013 cutoff finishes about 33 meters behind the one from 2025. Before 2013 there were qualifying standards instead of a top 16, so I left those years out.",
+    },
+    {
+      title: "It got a lot faster in 2022",
+      text: "The men’s mile cutoff was 3:57.78 in 2021 and 3:55.89 a year later, and by 2026 it was 3:53.90. The hollow dot is 2020, when the meet was cancelled.",
+    },
+    {
+      title: "It wasn’t only the men’s mile",
+      // The women's mile, the women's 5000m and the men's 5000m.
+      stops: 2,
+      text: "The women’s mile cutoff went from 4:36.59 in 2013 to 4:28.30 in 2026. In the 5000m, the women’s got almost 42 seconds faster over those years, and the men’s dropped 17 seconds in 2022 alone.",
+    },
+    {
+      title: "Now it’s an archive",
+      text: "I had to shut down the nightly updates because TFRRS, the site with the official results, changed its policy. The page is still up as a historical archive, and it goes back to 2010.",
     },
   ],
   syllabus: [
