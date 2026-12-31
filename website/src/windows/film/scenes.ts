@@ -300,17 +300,31 @@ export const SCENES: Record<WindowId, Scene[]> = {
     },
     {
       title: "You upload it and AI reads it",
+      // The top of the page, and then the rest of it.
+      stops: 1,
+      text: "This is CS571, one of my own classes at Wisconsin. What I’d want to know is highlighted, and it’s spread out over the whole page.",
+    },
+    {
+      title: "It turns into plain text",
+      // Plain text, and then the fields.
+      stops: 1,
       text: "My Python backend turns the file into plain text. Then OpenAI’s GPT-4 fills in the same list of fields for every class.",
     },
     {
       title: "Every class gets the same page",
-      text: "This is one of my own classes at Wisconsin. If a syllabus leaves something out, like a TA, that card just doesn’t show up.",
+      text: "These are the same words, now where I can find them. If a syllabus leaves something out, like a TA, that card just doesn’t show up.",
     },
     {
-      title: "Dates and grades in one place",
-      // The calendar, and then the grades.
+      title: "Lectures go on your calendar",
+      // The app’s own list, and then the week.
       stops: 1,
-      text: "You can add each class to your calendar and look up the grading scale. You can also pick the grade you want and see the score you need to get it.",
+      text: "Every class time has a button that adds it to your calendar. This is what the week of the midterm looks like.",
+    },
+    {
+      title: "What do I need on the final?",
+      // An A, an AB and a B.
+      stops: 2,
+      text: "You pick the grade you want and it tells you the score you need. In this example I put in 92% for everything before the final, so an A takes a perfect score.",
     },
   ],
   athletics: [
