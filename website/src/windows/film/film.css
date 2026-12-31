@@ -77,9 +77,6 @@
   text-wrap: balance;
   color: var(--hero-accent);
 }
-.f-education .f-words b {
-  color: inherit;
-}
 .f-words section > img {
   height: 72px;
   width: auto;
@@ -109,9 +106,6 @@
   padding: 4px 0;
   border-radius: 20px;
   background: color-mix(in srgb, var(--hero) 82%, transparent);
-}
-.f-education .f-dots {
-  background: none;
 }
 .f-dots button {
   display: grid;
@@ -834,100 +828,6 @@
   z-index: 5;
 }
 
-/* The W and the V, cut from one block for each class */
-.f-piece {
-  position: absolute;
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  text-decoration: none;
-}
-.f-piece span {
-  font-family: var(--t-head);
-  font-stretch: var(--t-stretch);
-  font-weight: var(--t-w);
-  line-height: 1.05;
-  text-wrap: balance;
-  transition: translate 0.2s ease-out;
-}
-.f-piece i {
-  font-style: normal;
-  white-space: nowrap;
-}
-.f-piece svg {
-  display: inline;
-  width: 0.9em;
-  height: 0.9em;
-  vertical-align: -0.1em;
-}
-@media (hover: hover) {
-  a.f-piece:hover span {
-    text-decoration: underline;
-    text-underline-offset: 0.15em;
-    translate: 4px 0;
-  }
-}
-/* The W is left plain. A stroke shows its classes while the mouse is on it. */
-.f-blocks .f-piece span {
-  opacity: 0;
-  transition:
-    opacity 0.2s ease,
-    translate 0.2s ease-out;
-}
-.f-blocks [data-over] span {
-  opacity: 1;
-}
-.f-subjects > span {
-  position: absolute;
-  left: 0;
-  top: 0;
-  box-sizing: border-box;
-  padding: 0 6px;
-  text-align: center;
-  font-size: 18px;
-  font-weight: 700;
-}
-.f-subjects > span > span:last-child {
-  display: none;
-}
-.f-next {
-  position: absolute;
-  inset: 0;
-  background: #232d4b;
-  clip-path: circle(0);
-}
-
-/* Links to the projects, each with its block's color */
-.f-projects {
-  display: grid;
-}
-.f-projects li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 40px;
-}
-.f-words section > .f-projects {
-  margin-top: 10px;
-}
-.f-projects i {
-  width: 9px;
-  height: 26px;
-  border-radius: 2px;
-}
-.f-projects .w-project {
-  margin: 0;
-  color: inherit;
-}
-
-@media (max-width: 1150px) {
-  .f-subjects > span > span:first-child {
-    display: none;
-  }
-  .f-subjects > span > span:last-child {
-    display: inline;
-  }
-}
 @media (max-width: 848px) {
   .f-also {
     gap: 12px;
@@ -938,10 +838,6 @@
   .f-also img {
     width: 72px;
   }
-  .f-subjects > span {
-    font-size: 15px;
-  }
-
   .f-words section,
   .f-songs .f-words section {
     left: 20px;
@@ -966,9 +862,6 @@
   }
   .w-sheet .f-neon .f-words section:nth-child(n + 8) h2 {
     font-size: clamp(27px, 7.8vw, 48px);
-  }
-  .f-projects li {
-    min-height: 34px;
   }
   .f-words b {
     font-size: 17px;

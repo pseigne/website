@@ -1,294 +1,303 @@
-// Every Wisconsin class is a block in a W, with one stroke for each subject. Scrolling
-// drops the second half of the W, and the half that is left becomes the V for Virginia.
-import { useRef, useState, type RefObject } from "react";
-import { Link } from "react-router-dom";
-import { ArrowUpRight } from "lucide-react";
-import { CLASS_PROJECTS, uva, wisconsin } from "../content";
-import { BLOCK_COLORS } from "./scenes";
-import { mix, seg, useDraw, type Draw } from "./engine";
+// Every Wisconsin class is a book, and the books are piled up into a W. Five of them come
+// out to show their covers. Then all of them fly onto a shelf, and the V stands on it.
+import { useEffect, useRef, type RefObject } from "react";
+import { useNavigate } from "react-router-dom";
+import { uva, wisconsin } from "../content";
+import { mix, out, seg, still, useDraw, type Draw } from "./engine";
+import {
+  BOOKS,
+  COVERS,
+  COVERS_SIZE,
+  LETTER,
+  MIDDLE,
+  OLD,
+  pose,
+  PROJECT_BOOKS,
+  PULLED,
+  SHELF,
+  SHORT_SHELF,
+  spin,
+  toward,
+  V_SIZE,
+  VIRGINIA,
+  W_SIZE,
+  type Pose,
+} from "./schoolBooks";
+import {
+  openRoom,
+  pick,
+  rgb,
+  type Look,
+  type Rgb,
+  type Room,
+  type View,
+} from "./schoolGl";
+import "./education.css";
 
-/** Short class names, in the order of data/coursework.ts. */
-const SUBJECTS: { group: string; short: string; names: string[] }[] = [
-  {
-    group: "Computer science",
-    short: "CS",
-    names: [
-      "Programming I",
-      "Programming II",
-      "Programming III",
-      "Computer Engineering",
-      "Human-Computer Interaction",
-      "Building User Interfaces",
-    ],
-  },
-  {
-    group: "Economics and data",
-    short: "Econ",
-    names: [
-      "Micro & Macroeconomics",
-      "Intermediate Micro & Macro",
-      "Statistics in Economics",
-      "Programming for Data",
-      "Applied Econometrics",
-      "Econometrics with AI",
-      "Data Analysis & Big Data",
-      "Digital Globe: GIS",
-    ],
-  },
-  {
-    group: "Math",
-    short: "Math",
-    names: ["Calculus I & II", "Linear Algebra"],
-  },
-  {
-    group: "History",
-    short: "History",
-    names: [
-      "Weimar & the Rise of Nazism",
-      "Western Christianity",
-      "First World War",
-      "Early Medieval England",
-      "Crime & Punishment",
-    ],
-  },
-];
-const CLASSES = wisconsin.groups.flatMap((group) => group.courses);
-const BLOCKS = SUBJECTS.flatMap(({ names }, stroke) =>
-  names.map((name, row) => ({ name, stroke, row, of: names.length })),
-).map((block, i) => {
-  const made = CLASS_PROJECTS.find(({ course }) => course === CLASSES[i]);
-  const color = made && BLOCK_COLORS[made.project.slug];
-  return {
-    ...block,
-    slug: made?.project.slug,
-    color: color?.[0] ?? "#ffffff",
-    ink: color?.[1] ?? "#17171a",
+const RED = rgb("#c5050c");
+const NAVY = rgb("#232d4b");
+const PLAIN = { cloth: rgb("#fffaf2"), ink: rgb("#b8050b") };
+const COLORS = BOOKS.map(({ cloth, ink, accent }) => ({
+  cloth: rgb(cloth),
+  ink: rgb(ink),
+  accent: rgb(accent),
+}));
+/** Titles are pressed into the cloth until a book comes out. */
+const PRESSED = rgb("#ecdccd");
+
+const blend = (into: Rgb, a: Rgb, b: Rgb, t: number) => {
+  for (let i = 0; i < 3; i++) into[i] = mix(a[i], b[i], t);
+};
+/** Moves the camera part of the way to another place. */
+const fly = (view: View, to: View, t: number) => {
+  for (const key of Object.keys(view) as (keyof View)[])
+    view[key] = mix(view[key], to[key], t);
+};
+
+/** Where the camera stands at each rest, for one size of window. */
+const viewsOf = (stage: HTMLElement, w: number, h: number) => {
+  const wide = w > 820;
+  const [first, second] =
+    stage.querySelectorAll<HTMLElement>(".f-words section");
+  const list = first.querySelector<HTMLElement>(".f-projects")!;
+  const x0 = wide ? first.offsetLeft + first.offsetWidth + 48 : 16;
+  const x1 = wide ? w - 62 : w - 16;
+  const under = (section: HTMLElement, less = 0) =>
+    wide ? 40 : section.offsetTop + section.offsetHeight - less + 14;
+  const view = (
+    top: number,
+    size: { w: number; h: number },
+    rest: Partial<View>,
+  ): View => {
+    const bottom = h - (wide ? 48 : 26);
+    return {
+      x: 0,
+      y: size.h / 2,
+      z: 0,
+      yaw: 0,
+      pitch: 0,
+      cx: (x0 + x1) / 2,
+      cy: (top + bottom) / 2,
+      scale: Math.min((x1 - x0) / size.w, (bottom - top) / size.h),
+      ...rest,
+    };
   };
-});
-/** Virginia's four, down the first stroke of the V and then down the second. */
-const FRESH = ["#e57200", "#ffffff", "#8fc1ea", "#e57200"];
-
-/** One stroke of a letter: where its left edge is at the top and at the bottom. */
-type Stroke = {
-  top: number;
-  bottom: number;
-  band: number;
-  y: number;
-  h: number;
-};
-/** How far a stroke leans, as a share of its width. */
-const LEAN = 0.6;
-/** The strokes of a W, or of a V, which is a W's first two. */
-const letter = (
-  count: number,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-): Stroke[] => {
-  const band = w / (count * (1 + LEAN));
-  const lean = band * LEAN;
-  return Array.from({ length: count }, (_, i) => {
-    const at = x + i * (band + lean);
-    return i % 2
-      ? { top: at + lean, bottom: at, band, y, h }
-      : { top: at, bottom: at + lean, band, y, h };
-  });
-};
-/** Cuts an element to the part of a stroke between two heights, 0 to 1. */
-const cut = (
-  element: HTMLElement,
-  { top, bottom, band, y, h }: Stroke,
-  from: number,
-  to: number,
-  gap: number,
-) => {
-  const a = mix(top, bottom, from);
-  const b = mix(top, bottom, to);
-  const left = Math.min(a, b);
-  const tall = (to - from) * h - gap;
-  element.style.left = `${left}px`;
-  element.style.top = `${y + from * h}px`;
-  element.style.width = `${band + Math.abs(a - b)}px`;
-  element.style.height = `${tall}px`;
-  element.style.clipPath = `polygon(${a - left}px 0, ${a - left + band}px 0, ${b - left + band}px 100%, ${b - left}px 100%)`;
-  element.style.padding = `0 ${Math.abs(a - b) / 2 + band * 0.11}px`;
-  return tall;
-};
-
-/** Sets the name in a block as large as it can be and still fit. */
-const fit = (block: HTMLElement, most: number, tall: number) => {
-  const label = block.firstElementChild as HTMLElement;
-  const room =
-    block.offsetWidth - 2 * parseFloat(getComputedStyle(block).paddingLeft);
-  for (let size = most; size >= 9; size -= 0.5) {
-    label.style.fontSize = `${size}px`;
-    if (label.offsetHeight <= tall && label.offsetWidth <= room + 1) return;
-  }
+  const shelf = wide ? SHELF : SHORT_SHELF;
+  const letter = under(first, list.offsetHeight + 10);
+  return {
+    letter: view(
+      letter,
+      { w: W_SIZE.w * 1.04, h: W_SIZE.h * 1.12 },
+      { x: -0.12, y: MIDDLE, yaw: -0.13, pitch: 0.12 },
+    ),
+    pulled: view(
+      under(first),
+      { w: W_SIZE.w * 1.06, h: W_SIZE.h * 1.12 },
+      { x: -0.1, y: MIDDLE, yaw: 0.2, pitch: 0.14, z: 0.4 },
+    ),
+    covers: view(
+      under(first),
+      { w: COVERS_SIZE.w * 1.06, h: COVERS_SIZE.h * 1.04 },
+      { y: MIDDLE, z: 3.4, yaw: 0.06, pitch: 0.03 },
+    ),
+    virginia: view(
+      under(second),
+      {
+        w: Math.max(shelf.w, V_SIZE.w) * 1.05,
+        h: (V_SIZE.h + shelf.h) * 1.05,
+      },
+      { y: (V_SIZE.h + shelf.h) / 2, yaw: -0.12, pitch: 0.06 },
+    ),
+    shelf,
+    /** How far the words sit below their place until the list comes in. */
+    shift: wide ? (list.offsetHeight + 10) / 2 : 0,
+  };
 };
 
 export default function SchoolFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
-  const blocks = useRef<HTMLDivElement>(null);
-  const names = useRef<HTMLDivElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
   const next = useRef<HTMLDivElement>(null);
-  const fresh = useRef<HTMLDivElement>(null);
-  /** The window size the names were last fitted to. */
-  const fitted = useRef({ blocks: "", fresh: "" });
-  /** The stroke the mouse is over, which shows its classes. */
-  const [over, setOver] = useState(-1);
-
-  useDraw(draws, ({ p, w, h, open }) => {
-    const wide = w > 820;
-    // Beside the words, or under them on a phone.
-    const [words, after] = blocks
-      .current!.closest(".f-stage")!
-      .querySelectorAll<HTMLElement>(".f-words section");
-    const under = (section: HTMLElement, most: number) =>
-      Math.max(h * most, section.offsetTop + section.offsetHeight + 18);
-    const width = wide ? Math.min(w * 0.5, h * 1.1) : w - 40;
-    const x = wide ? w * 0.7 - width / 2 : 20;
-    const top = wide ? h * 0.2 : under(words, 0.4);
-    const floor = wide ? h * 0.78 : h - 52;
-    const old = letter(4, x, top, width, Math.max(80, floor - top));
-    const vw = wide ? Math.min(w * 0.46, h * 0.88) : width;
-    const vy = wide ? h * 0.12 : under(after, 0.44);
-    const vh = wide ? h * 0.76 : h * 0.96 - vy;
-    const made = letter(2, wide ? w * 0.7 - vw / 2 : x, vy, vw, vh);
-
-    const size = `${w} ${h} ${top} ${document.fonts.status}`;
-    const refit = wide && p < 0.03 && fitted.current.blocks !== size;
-    if (refit) fitted.current.blocks = size;
-    const move = seg(p, 0.3, 0.84);
-    const swap = seg(p, 0.8, 0.94);
-    blocks.current!.toggleAttribute("data-moving", p > 0.03);
-    [...blocks.current!.children].forEach((child, i) => {
-      const { stroke, row, of, color } = BLOCKS[i];
-      const element = child as HTMLElement;
-      const down = stroke % 2 === 0;
-      // The W is written stroke by stroke when the window opens.
-      const turn = down ? row / of : 1 - (row + 1) / of;
-      const wait = stroke * 0.17 + turn * 0.17;
-      const land = seg(open, wait, wait + 0.3);
-      const half = stroke < 2;
-      const a = old[stroke];
-      const b = made[stroke % 2];
-      const t = half ? move : 0;
-      const tall = cut(
-        element,
-        {
-          top: mix(a.top, b.top, t),
-          bottom: mix(a.bottom, b.bottom, t),
-          band: mix(a.band, b.band, t),
-          y: mix(a.y, b.y, t),
-          h: mix(a.h, b.h, t),
-        },
-        row / of,
-        (row + 1) / of,
-        // The blocks close up into Virginia's two for each stroke.
-        half && row + 1 !== of / 2 ? mix(4, -1, t) : 4,
-      );
-      const away = half ? 0 : seg(p, 0.04 + i * 0.007, 0.42 + i * 0.007);
-      const slide = (1 - land) * (down ? -1 : 1) * 70;
-      element.style.transform = `translate3d(${away * w * 0.5 + (down ? 1 : -1) * slide * 0.3}px, ${slide + away * away * h * 1.1}px, 0) rotate(${away * (20 + ((i * 13) % 40))}deg)`;
-      element.style.opacity = String(land * (1 - swap));
-      element.style.visibility =
-        away > 0.99 || swap > 0.99 ? "hidden" : "visible";
-      element.style.pointerEvents = p < 0.05 ? "auto" : "none";
-      if (half)
-        element.style.background = `color-mix(in srgb, ${color}, ${FRESH[stroke * 2 + (row < of / 2 ? 0 : 1)]} ${seg(p, 0.35, 0.75) * 100}%)`;
-      if (refit) fit(element, Math.min(24, a.band * 0.14), tall - 5);
-    });
-    const quiet = 1 - seg(p, 0.03, 0.2);
-    old.forEach(({ bottom, band }, i) => {
-      const element = names.current!.children[i] as HTMLElement;
-      element.style.transform = `translate3d(${bottom}px, ${floor + (wide ? 14 : 8)}px, 0)`;
-      element.style.width = `${band}px`;
-      element.style.opacity = String(seg(open, 0.7, 1) * quiet);
-    });
-
-    // Virginia opens from the bottom corner
-    const wipe = seg(p, 0.12, 0.72);
-    next.current!.style.clipPath = `circle(${wipe * Math.hypot(w, h) * 1.02}px at 100% 100%)`;
-    const refresh = fitted.current.fresh !== size;
-    fitted.current.fresh = size;
-    [...fresh.current!.children].forEach((child, i) => {
-      const element = child as HTMLElement;
-      const stroke = made[i >> 1];
-      const tall = cut(
-        element,
-        stroke,
-        (i % 2) / 2,
-        (i % 2) / 2 + 0.5,
-        i % 2 ? 0 : 4,
-      );
-      element.style.opacity = String(swap);
-      element.style.visibility = swap < 0.01 ? "hidden" : "visible";
-      if (refresh) fit(element, stroke.band * 0.14, tall * 0.8);
-    });
+  const room = useRef<Room | null>(null);
+  const navigate = useNavigate();
+  /** The mouse, the book under it, and how far each book has come out for it. */
+  const mouse = useRef({ over: -1, out: BOOKS.map(() => 0) });
+  const scene = useRef({
+    size: "",
+    views: null as ReturnType<typeof viewsOf> | null,
+    view: null as View | null,
+    poses: BOOKS.map(pose),
+    looks: COLORS.map(({ cloth, ink, accent }): Look => ({
+      cloth: [...cloth],
+      ink: [...ink],
+      accent,
+      title: [...ink],
+      dim: 0,
+    })),
+    wall: [...RED] as Rgb,
   });
 
+  useEffect(() => {
+    const element = canvas.current!;
+    room.current = openRoom(element);
+    const wake = () =>
+      element.dispatchEvent(new Event("film-wake", { bubbles: true }));
+    wake();
+    let gone = false;
+    // Print again once the fonts are in.
+    Promise.all([
+      document.fonts.load("800 condensed 60px Archivo"),
+      document.fonts.ready,
+    ]).then(() => {
+      if (gone) return;
+      room.current?.print();
+      wake();
+    });
+    return () => {
+      gone = true;
+    };
+  }, []);
+
+  useDraw(draws, ({ p, stop, w, h, open }) => {
+    if (!room.current || !w) return;
+    const now = scene.current;
+    const stage = canvas.current!.closest<HTMLElement>(".f-stage")!;
+    const size = `${w} ${h} ${document.fonts.status}`;
+    if (now.size !== size) {
+      now.size = size;
+      now.views = viewsOf(stage, w, h);
+      now.view = { ...now.views.letter };
+      stage.style.setProperty("--shift", `${now.views.shift}px`);
+    }
+    const views = now.views!;
+    const view = now.view!;
+    const s = stop(0);
+    stage.style.setProperty("--up", String(seg(s, 0.05, 0.6)));
+    stage.style.setProperty("--made", String(seg(s, 0.55, 0.95)));
+
+    Object.assign(view, views.letter);
+    fly(view, views.pulled, seg(s, 0, 0.95));
+    fly(view, views.covers, seg(s, 1, 1.95));
+    fly(view, views.virginia, seg(p, 0.05, 0.85));
+
+    // Virginia's blue spreads from where the V lands
+    const wipe = seg(p, 0.3, 0.72);
+    next.current!.style.clipPath = `circle(${wipe * Math.hypot(w, h)}px at ${view.cx}px ${view.cy + view.scale * 2}px)`;
+    blend(now.wall, RED, NAVY, seg(p, 0.4, 0.66));
+
+    const back = seg(s, 1, 1.8);
+    const hand = mouse.current;
+    let moving = false;
+    for (let i = 0; i < OLD; i++) {
+      const at: Pose = now.poses[i];
+      const look = now.looks[i];
+      at.set(LETTER[i]);
+      // The W is piled up from the floor when the window opens
+      const wait = (LETTER[i][1] / W_SIZE.h) * 0.5 + (i % 4) * 0.03;
+      const land = out(open, wait, wait + 0.42);
+      at[1] += (1 - land) * 7;
+      spin(at, 0, 0, 1, (1 - land) * (i % 2 ? 0.7 : -0.7));
+
+      // The book under the mouse comes out a little and shows its title
+      const goal = hand.over === i && p < 0.05 ? 1 : 0;
+      const hover = still()
+        ? goal
+        : Math.abs(goal - hand.out[i]) < 0.01
+          ? goal
+          : mix(hand.out[i], goal, 0.2);
+      if (hover !== goal) moving = true;
+      hand.out[i] = hover;
+
+      const five = PROJECT_BOOKS.indexOf(i);
+      if (five >= 0) {
+        toward(at, PULLED[i], seg(s, 0.1 + five * 0.08, 0.6 + five * 0.08));
+        toward(at, COVERS[five], seg(s, 1 + five * 0.07, 1.68 + five * 0.07));
+        const dye = seg(s, 0.05 + five * 0.08, 0.45 + five * 0.08);
+        blend(look.cloth, PLAIN.cloth, COLORS[i].cloth, dye);
+        blend(look.ink, PLAIN.ink, COLORS[i].ink, dye);
+        blend(
+          look.title,
+          w > 820 ? PRESSED : look.cloth,
+          look.ink,
+          Math.max(hover, dye),
+        );
+        blend(look.title, look.title, look.cloth, seg(p, 0.1, 0.4));
+        at[2] += hover * 0.3;
+      } else {
+        blend(look.title, PRESSED, look.ink, hover);
+        blend(
+          look.title,
+          look.title,
+          look.cloth,
+          w > 820 ? Math.max(seg(s, 0.1, 0.6), seg(p, 0.1, 0.4)) : 1,
+        );
+        at[2] += hover * 0.45 * (1 - back) - back * 3.5;
+        look.dim = back * 0.985 * (1 - seg(p, 0.05, 0.3));
+      }
+      // Over to the shelf, first book first
+      const from = 0.06 + (i / OLD) * 0.34;
+      const fall = seg(p, from, from + 0.42);
+      if (fall > 0) {
+        toward(at, views.shelf.poses[i], fall);
+        const air = Math.sin(fall * Math.PI);
+        at[1] += air * (1.1 + ((i * 7) % 5) * 0.45);
+        at[2] += air * (((i * 3) % 7) - 2) * 0.5;
+        spin(at, 0.8, 0.6, 0, fall * Math.PI * 2);
+      }
+    }
+    VIRGINIA.forEach((to, i) => {
+      const at: Pose = now.poses[OLD + i];
+      // The bottom two land first
+      const from = 0.42 + (i % 2 ? 0 : 0.17) + (i > 1 ? 0.07 : 0);
+      const fall = seg(p, from, from + 0.34);
+      at.set(to);
+      // The title on the spine goes once the cover can be read
+      const look = now.looks[OLD + i];
+      blend(look.title, look.ink, look.cloth, seg(fall, 0.6, 0.95));
+      at[7] = fall > 0 ? 1 : 0;
+      at[1] += views.shelf.h + (1 - fall) * 6.5;
+      at[2] += Math.sin(fall * Math.PI) * 1.6;
+      at[0] += (1 - fall) * (i > 1 ? 1.6 : -1.6);
+      spin(at, 0.35, 0.94, 0, (1 - fall) * Math.PI * 1.5);
+    });
+    room.current.draw(view, w, h, now.poses, now.looks, now.wall);
+    return moving;
+  });
+
+  const point = (x: number, y: number) => {
+    const { view, poses } = scene.current;
+    const element = canvas.current!;
+    const over = view && x >= 0 ? pick(view, poses, x, y) : -1;
+    if (over === mouse.current.over) return;
+    mouse.current.over = over;
+    element.style.cursor = BOOKS[over]?.slug ? "pointer" : "";
+    element.dispatchEvent(new Event("film-wake", { bubbles: true }));
+  };
   return (
     <>
-      <div className="f-set" aria-hidden="true">
-        <div ref={next} className="f-next" />
-        <div
-          ref={blocks}
-          className="f-blocks"
-          onPointerLeave={() => setOver(-1)}
-        >
-          {BLOCKS.map(({ name, stroke, slug, color, ink }) => {
-            const props = {
-              className: "f-piece",
-              style: { background: color, color: ink },
-              "data-over": stroke === over || undefined,
-              onPointerEnter: () => setOver(stroke),
-            };
-            return slug ? (
-              <Link
-                key={name}
-                {...props}
-                to={`/projects/${slug}`}
-                state={{ fromPortfolio: true }}
-                tabIndex={-1}
-              >
-                <span>
-                  {name.slice(0, name.lastIndexOf(" ") + 1)}
-                  <i>
-                    {name.slice(name.lastIndexOf(" ") + 1)} <ArrowUpRight />
-                  </i>
-                </span>
-              </Link>
-            ) : (
-              <div key={name} {...props}>
-                <span>{name}</span>
-              </div>
-            );
-          })}
-        </div>
-        <div ref={fresh}>
-          {uva.groups[0].courses.map((course, i) => (
-            <div
-              key={course.code}
-              className="f-piece"
-              style={{ background: FRESH[i], color: "#17171a" }}
-            >
-              <span>{course.title.replace(/ I$/, "\u00a0I")}</span>
-            </div>
-          ))}
-        </div>
-        <div ref={names} className="f-subjects">
-          {SUBJECTS.map(({ group, short }) => (
-            <span key={group}>
-              <span>{group}</span>
-              <span>{short}</span>
-            </span>
-          ))}
-        </div>
-      </div>
+      <div ref={next} className="e-next" />
+      <canvas
+        ref={canvas}
+        className="f-canvas"
+        role="img"
+        aria-label="24 books, one for each class at Wisconsin, piled up into a W. The five that led to projects come out and show their covers. Then all of them line up on a shelf, and four new books stand on it as a V."
+        onPointerMove={({ nativeEvent: event }) =>
+          event.pointerType === "mouse" && point(event.offsetX, event.offsetY)
+        }
+        onPointerLeave={() => point(-1, -1)}
+        onClick={({ nativeEvent: event }) => {
+          const { view, poses } = scene.current;
+          const at = view
+            ? pick(view, poses, event.offsetX, event.offsetY)
+            : -1;
+          const slug = BOOKS[at]?.slug;
+          if (slug)
+            navigate(`/projects/${slug}`, { state: { fromPortfolio: true } });
+        }}
+      />
       <div className="sr-only">
-        {SUBJECTS.map(({ group, names }) => (
-          <p key={group}>
-            {group} classes: {names.join(", ")}
+        {wisconsin.groups.map(({ title, courses }) => (
+          <p key={title}>
+            {title} classes: {courses.map((course) => course.title).join(", ")}
           </p>
         ))}
         <p>
