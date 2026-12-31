@@ -50,6 +50,7 @@ const blend = (a: Rgb, b: Rgb, t: number): Rgb => [
 ];
 const css = (c: Rgb, alpha = 1) =>
   `rgba(${c.map(Math.round).join(",")},${alpha})`;
+const BLACK: Rgb = [13, 13, 15];
 const SLOWER: Rgb = [255, 158, 107];
 
 const HEROES = GAPS.length;
@@ -126,7 +127,8 @@ export default function StudyFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
     const probe = document.createElement("canvas").getContext("2d", {
       willReadFrequently: true,
     })!;
-    const style = getComputedStyle(canvas.current!);
+    // The window's own color. The stage has another one under the photos.
+    const style = getComputedStyle(canvas.current!.closest(".w-sheet")!);
     const read = (name: string): Rgb => {
       probe.fillStyle = style.getPropertyValue(name).trim();
       probe.fillRect(0, 0, 1, 1);
@@ -149,7 +151,7 @@ export default function StudyFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
   useDraw(draws, ({ p, stop, w, h, open }) => {
     const element = canvas.current!;
     if (!paints.current || !w) return;
-    const { bg, ink, accent, dots } = paints.current;
+    const { bg: green, ink, accent, dots } = paints.current;
     const dpr = Math.min(2, devicePixelRatio);
     if (
       element.width !== Math.round(w * dpr) ||
@@ -171,6 +173,12 @@ export default function StudyFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
     };
     /** Which rest it is at. The photos take up the first few. */
     const u = restAt(p, stop);
+    // Black under the photos, and green once it is about everyone.
+    const bg = blend(BLACK, green, seg(u, 4.1, 4.8));
+    const hero = css(bg);
+    const stage = element.parentElement!.style;
+    if (stage.getPropertyValue("--hero") !== hero)
+      stage.setProperty("--hero", hero);
     /** The same for the dots, which wait under the photos. */
     const q = u < 5 ? clamp(u - 3, 0, 2) : Math.max(2, u - 4);
     /** The team, between the last five meters and everyone. */

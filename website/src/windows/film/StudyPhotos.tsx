@@ -20,9 +20,10 @@ const RESULTS = [
 ];
 const WON = 47.26;
 const FOLDER = "/projects/study/";
-/** Each photo's size, and the part of it that has to be in view on a phone. */
-const RACE = { ratio: 1200 / 630, focus: 0.56, tall: 0.8, phone: 0.56 };
-const TAPE = { ratio: 2000 / 1333, focus: 0.42, tall: 0.88, phone: 0.62 };
+/** Each photo's shape, how much of the window it may take, and the part from the first
+ *  runner to the last, which always has to be in view. */
+const RACE = { ratio: 1200 / 630, tall: 0.8, from: 0.24, to: 0.82 };
+const TAPE = { ratio: 2000 / 1333, tall: 0.8, from: 0.08, to: 0.87 };
 
 export default function StudyPhotos({
   draws,
@@ -42,12 +43,13 @@ export default function StudyPhotos({
     const area = areaOf(w, h);
     const { wide } = area;
     const place = (element: HTMLElement, photo: typeof RACE, along: number) => {
-      const tall = h * (wide ? photo.tall : photo.phone);
-      const across = tall * photo.ratio;
+      const { ratio, from, to } = photo;
+      const across = Math.min(h * photo.tall * ratio, w / (to - from));
       const image = element.firstElementChild as HTMLElement;
-      const x = wide ? w - across : w / 2 - across * photo.focus;
+      const centered = w / 2 - (across * (from + to)) / 2;
+      const x = clamp(centered, w - across, Math.max(0, w - across));
       image.style.width = `${across}px`;
-      image.style.height = `${tall}px`;
+      image.style.height = `${across / ratio}px`;
       image.style.transform = `translate3d(${x + along}px, 0, 0)`;
     };
 
