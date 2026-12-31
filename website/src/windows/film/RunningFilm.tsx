@@ -41,7 +41,6 @@ const SCREENS: [clip: Clip, x: number, y: number, zoom: number][] = [
   ["start", 0.5, 0.4, 1],
   ["teams", 0.64, 0.44, 1],
   ["race", 0.68, 0.42, 1.12],
-  ["mile", 0.68, 0.42, 1.12],
   ["woods", 0.68, 0.45, 1.08],
 ];
 /** What I made stands in front of the last one. */
@@ -98,6 +97,8 @@ export default function RunningFilm({
     g.fillStyle = `rgb(${GROUND})`;
     g.fillRect(0, 0, w, h);
     const wide = w > 820;
+    // A tall window shows less of the picture, so I go further to the left in it.
+    const tall = h > w ? 0.1 : 0;
 
     /** Fills a box with a video, cropped around whoever the shot follows. */
     const show = (clip: Clip, box: Box, view: View) => {
@@ -140,10 +141,12 @@ export default function RunningFilm({
     const screen = (i: number, zoom = 1) => {
       const [clip, x, y, close] = SCREENS[i];
       return show(clip, box, {
-        x: w * (wide ? (i ? x : mix(x, 0.7, hero)) : 0.5),
+        x: w * (wide ? (i ? x - (i > 1 ? tall : 0) : mix(x, 0.7, hero)) : 0.5),
         y: box.y + box.h * y,
         zoom: close * zoom,
-        slack: wide ? w * 0.26 * (i ? 1 : hero) : 0,
+        slack: wide
+          ? w * (0.26 - (i > 1 ? tall * 1.4 : 0)) * (i ? 1 : hero)
+          : 0,
       });
     };
     // The next video slides over this one, and both keep moving a little underneath.
@@ -225,7 +228,7 @@ export default function RunningFilm({
         1,
       );
     // The last video goes dark behind what I made.
-    const night = seg(p, 4.1, 4.7);
+    const night = seg(p, 3.1, 3.7);
     if (night > 0) {
       g.fillStyle = `rgba(${GROUND},${night * 0.82})`;
       g.fillRect(0, 0, w, h);
@@ -239,7 +242,7 @@ export default function RunningFilm({
 
     const room = h * (h > 640 ? 0.455 : 0.63);
     [...made.current!.children].forEach((child, i) => {
-      const t = seg(p, 4.3 + i * 0.1, 4.8 + i * 0.1);
+      const t = seg(p, 3.3 + i * 0.1, 3.8 + i * 0.1);
       const [x, y, part] = (wide ? WIDE : TALL)[i];
       const ratio = MADE[i][1];
       const unit = wide ? Math.min(w, h * 1.75) : Math.min(w, (h - room) * 1.3);

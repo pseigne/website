@@ -29,6 +29,7 @@ import RunningFilm from "./RunningFilm";
 import SplitsFilm from "./SplitsFilm";
 import TimeFilm from "./TimeFilm";
 import HistoryFilm from "./HistoryFilm";
+import ArchiveFilm from "./ArchiveFilm";
 
 const PICTURES = {
   songs: SongFilm,
@@ -43,6 +44,7 @@ const PICTURES = {
   paces: SplitsFilm,
   time: TimeFilm,
   history: HistoryFilm,
+  archive: ArchiveFilm,
 };
 
 export default function Film({

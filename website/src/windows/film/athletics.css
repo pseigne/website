@@ -38,13 +38,7 @@
   font-size: clamp(18px, 2.8vh, 24px);
   font-weight: 650;
 }
-/* The mile time, as big as it can be */
 .w-sheet .f-athletics .f-words section:nth-child(4) h2 {
-  font-size: clamp(96px, min(15.5vw, 32vh), 240px);
-  line-height: 0.85;
-  letter-spacing: -0.03em;
-}
-.w-sheet .f-athletics .f-words section:nth-child(5) h2 {
   font-size: clamp(32px, min(3.9vw, 7.4vh), 60px);
   line-height: 1.02;
 }
@@ -61,9 +55,6 @@
   .f-athletics .f-words section:first-child .f-text {
     max-width: 46em;
   }
-  .f-athletics .f-words section:nth-child(4) {
-    width: auto;
-  }
 }
 @media (max-width: 848px) {
   .w-sheet .f-athletics .f-words section:nth-child(2) h2 {
@@ -74,11 +65,6 @@
     margin-top: 10px;
   }
   .w-sheet .f-athletics .f-words section:nth-child(4) h2 {
-    padding-right: 0;
-    margin-top: 34px;
-    font-size: 24vw;
-  }
-  .w-sheet .f-athletics .f-words section:nth-child(5) h2 {
     font-size: clamp(27px, 7.8vw, 48px);
   }
 }

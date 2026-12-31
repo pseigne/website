@@ -30,7 +30,11 @@ export default function App() {
   const navigate = useNavigate();
   const look = useLook();
   const path = location.pathname;
-  const mocked = WINDOW_IDS.find((id) => WINDOWS[id].path === path);
+  // The archive is a project too, under its old address.
+  const windowPath = /^\/projects\/portfolio-(archive|v1)$/.test(path)
+    ? "/archive"
+    : path;
+  const mocked = WINDOW_IDS.find((id) => WINDOWS[id].path === windowPath);
   const direction = useDirection();
   const isExplorer = path === "/links" || path.startsWith("/links/");
   const isLibrary = path === "/tiles";

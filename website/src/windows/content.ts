@@ -14,7 +14,8 @@ export type WindowId =
   | "athletics"
   | "paces"
   | "time"
-  | "history";
+  | "history"
+  | "archive";
 export const WINDOWS: Record<
   WindowId,
   {
@@ -138,6 +139,17 @@ export const WINDOWS: Record<
     about: "A Heresy of Blood, my senior history capstone, 2025",
     actions: [
       { label: "Read the paper", url: "/documents/spanish-inquisition.pdf" },
+    ],
+  },
+  archive: {
+    path: "/archive",
+    name: "Archive",
+    title: "Every version of this website",
+    about: "My website from 2021 to now",
+    actions: [
+      { label: "Open version 1", url: "/archive/v1/index.html" },
+      { label: "Version 2", url: "/archive/v2/Home/index.html" },
+      { label: "Version 3", url: "/legacy/index.html" },
     ],
   },
 };

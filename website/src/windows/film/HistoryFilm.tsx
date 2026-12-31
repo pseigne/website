@@ -257,8 +257,7 @@ export default function HistoryFilm({
     y: new Float32Array(ALL),
     order: Array.from({ length: ALL }, (_, i) => i),
   });
-  /** Where the words of the summary end. */
-  const summary = useRef(0);
+  const still = useRef<HTMLElement>(null);
   useEffect(() => {
     const again = () => {
       places.current = null;
@@ -281,6 +280,13 @@ export default function HistoryFilm({
 
   useDraw(draws, ({ p, stop, w, h, open, hero }) => {
     const element = canvas.current!;
+    // The summary has the sketch to itself, and the crowd comes in once it's gone.
+    const sketch = still.current!;
+    const seen = seg(hero, 0.35, 0.9) * out(open, 0, 0.8);
+    sketch.style.opacity = String(seen);
+    sketch.style.visibility = seen ? "visible" : "hidden";
+    sketch.style.transform = `scale(${1 + (1 - hero) * 0.05})`;
+    const come = 1 - hero;
     if (!w || !stamps.current.length) return;
     const dpr = Math.min(2, devicePixelRatio);
     const [cw, ch] = [Math.round(w * dpr), Math.round(h * dpr)];
@@ -289,13 +295,6 @@ export default function HistoryFilm({
       element.height = ch;
       const stage = element.closest(".f-stage")!;
       const words = stage.querySelectorAll<HTMLElement>(".f-words section");
-      const intro = stage.querySelector<HTMLElement>(".f-summary")!;
-      summary.current = Math.max(
-        ...[...intro.children].map((child) => {
-          const { offsetTop, offsetHeight } = child as HTMLElement;
-          return intro.offsetTop + offsetTop + offsetHeight + 20;
-        }),
-      );
       places.current = placesOf(
         w,
         h,
@@ -307,9 +306,6 @@ export default function HistoryFilm({
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, w, h);
     const wide = w > 820;
-    // The summary is longer than the words of a scene, so everyone stands lower.
-    const lower = Math.max(0, summary.current - at.top) * hero;
-    g.translate(0, lower);
     const marked = stop(2);
     const sorted = stop(4);
     const left = stop(5);
@@ -424,7 +420,7 @@ export default function HistoryFilm({
       }
       const tall = mix(A.tall[i], B.tall[i], t);
       const shade = Math.round(mix(A.shade[i], B.shade[i], t));
-      let alpha = out(open, LATE[i] * 0.6, LATE[i] * 0.6 + 0.4);
+      let alpha = seg(come, 0.45 + LATE[i] * 0.3, 0.7 + LATE[i] * 0.3);
       if (i >= THOUSAND)
         alpha *=
           p > 3 && p <= 4
@@ -468,7 +464,7 @@ export default function HistoryFilm({
       g.textBaseline = "alphabetic";
       g.globalAlpha = names;
       GENERATIONS.forEach((name, i) => {
-        if (roots.levels[i] + lower > h - 40) return;
+        if (roots.levels[i] > h - 40) return;
         plate(
           g,
           name,
@@ -516,11 +512,20 @@ export default function HistoryFilm({
     }
   });
   return (
-    <canvas
-      ref={canvas}
-      className="f-canvas"
-      role="img"
-      aria-label="A crowd of a thousand people. A group standing apart mixes in with the rest, and lines of ancestry then mark those same people in red. The crowd spreads over a map of Spain while a seal on a line moves from Rome to the king and queen in 1478, is pulled back in 1482 and returns in 1483. Then a thousand accused stand in ranks: 993 are conversos in Barcelona and 916 in Valencia. In 1492 the group that didn’t convert leaves. At the end everyone stands together in one color."
-    />
+    <>
+      <canvas
+        ref={canvas}
+        className="f-canvas"
+        role="img"
+        aria-label="A crowd of a thousand people. A group standing apart mixes in with the rest, and lines of ancestry then mark those same people in red. The crowd spreads over a map of Spain while a seal on a line moves from Rome to the king and queen in 1478, is pulled back in 1482 and returns in 1483. Then a thousand accused stand in ranks: 993 are conversos in Barcelona and 916 in Valencia. In 1492 the group that didn’t convert leaves. At the end everyone stands together in one color."
+      />
+      <figure ref={still} className="h-still">
+        <img
+          src="/projects/history/monty-python.webp"
+          alt="The three cardinals in red from Monty Python’s Spanish Inquisition sketch."
+        />
+        <figcaption>Monty Python’s Flying Circus, BBC, 1970</figcaption>
+      </figure>
+    </>
   );
 }

@@ -372,11 +372,6 @@ export const SCENES: Record<WindowId, Scene[]> = {
       text: "I also qualified for the NCAA First Round in the 1500m in 2024. That’s the meet that decides who goes to outdoor nationals.",
     },
     {
-      title: "4:00.93",
-      name: "4:00.93 in the mile",
-      text: "This is my personal best in the mile, from the 2023 indoor season.",
-    },
-    {
       title:
         "Running has taught me discipline and patience, and most of all, to enjoy the journey",
       name: "What running taught me",
@@ -519,6 +514,42 @@ export const SCENES: Record<WindowId, Scene[]> = {
     {
       title: "Why it stuck with me",
       text: "These are the same people as at the start, without the red. It’s a reminder of how easily courts and laws can be used to serve prejudice, and that’s a big part of why I’m interested in policy.",
+    },
+  ],
+  archive: [
+    {
+      when: "2021",
+      title: "My first website",
+      text: "This was my high school computer science project, and my first experiments with HTML, CSS and JavaScript. It had a quiz about my favorite class and a page for my hobbies, like reading the dictionary.",
+    },
+    {
+      when: "2021",
+      title: "You could click the bear",
+      stops: 1,
+      text: "The bear in the corner counted your clicks. If you got to 150 it said you won something, and the link was a Rickroll. There was a LinkedIn link too, but it just told you to check back when I was in college.",
+    },
+    {
+      when: "2025",
+      title: "Coming back to web design",
+      text: "In 2025 I came back to web design and started playing around with a new portfolio to show off what I’d been working on. The word above my name typed itself out, from economist to historian to athlete.",
+    },
+    {
+      when: "2025 to 2026",
+      title: "Building one from scratch",
+      text: "I didn’t let myself use AI agents for this one, so I’d learn the ins and outs of building a website. I used what I learned in my frontend class, CS 571, and added more detailed project pages.",
+    },
+    {
+      when: "2026",
+      title: "Redesigning it with bento boxes",
+      name: "Bento boxes",
+      text: "After spending lots of time learning about design, I decided my website needed a redesign. I’m a huge fan of bento boxes, and I also tried to bring back some of the personality from the high school one.",
+    },
+    {
+      when: "Now",
+      title: "The one you’re on",
+      // The usual colors, and three other themes.
+      stops: 3,
+      text: "I brought over the theme engine from Coder Cards, so you can drag the tiles around, resize them and change the colors. Doug asks what brings you here, and the tiles change to match.",
     },
   ],
 };

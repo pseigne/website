@@ -94,6 +94,11 @@
   --hero-ink: #fff;
   --hero-accent: #ff8c70;
 }
+.w-sheet[data-window="archive"] {
+  --hero: #f7cfd9;
+  --hero-ink: #1b1216;
+  --hero-accent: #a5123f;
+}
 .w-sheet[data-window="education"] {
   --full: #f6cd97;
   --soft: var(--surface);

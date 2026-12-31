@@ -420,32 +420,32 @@
 }
 /* These pictures run the whole width, so the words go over them. */
 @media (min-width: 849px) {
-  :is(.f-songs, .f-tracker, .f-history) .f-summary {
+  :is(.f-songs, .f-tracker) .f-summary {
     inset: clamp(28px, 6vh, 64px) 100px auto 64px;
     width: auto;
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     column-gap: clamp(32px, 5vw, 84px);
   }
-  :is(.f-songs, .f-tracker, .f-history) .f-summary > h1 {
+  :is(.f-songs, .f-tracker) .f-summary > h1 {
     grid-column: 1 / -1;
   }
-  :is(.f-songs, .f-tracker, .f-history) .f-summary > dl {
+  :is(.f-songs, .f-tracker) .f-summary > dl {
     grid-template-columns: repeat(3, auto);
     align-content: start;
     gap: 4px clamp(20px, 3vw, 48px);
     margin: clamp(14px, 2.6vh, 24px) 0 0;
   }
-  :is(.f-songs, .f-tracker, .f-history) .f-summary > dl > div {
+  :is(.f-songs, .f-tracker) .f-summary > dl > div {
     display: flex;
     grid-column: auto;
     flex-direction: column;
     align-items: flex-start;
   }
-  :is(.f-songs, .f-tracker, .f-history) .f-summary > dl dd {
+  :is(.f-songs, .f-tracker) .f-summary > dl dd {
     font-size: clamp(28px, min(3vw, 5.4vh), 46px);
   }
-  :is(.f-songs, .f-tracker, .f-history) .f-summary > dl dt {
+  :is(.f-songs, .f-tracker) .f-summary > dl dt {
     max-width: 9.5em;
   }
 }
@@ -475,13 +475,13 @@
 }
 /* With less room across, the facts go under the text. */
 @media (min-width: 849px) and (max-width: 1100px) {
-  :is(.f-songs, .f-tracker, .f-history) .f-summary {
+  :is(.f-songs, .f-tracker) .f-summary {
     display: block;
   }
-  :is(.f-songs, .f-tracker, .f-history) .f-about > p {
+  :is(.f-songs, .f-tracker) .f-about > p {
     max-width: 44em;
   }
-  :is(.f-songs, .f-tracker, .f-history) .f-summary > dl {
+  :is(.f-songs, .f-tracker) .f-summary > dl {
     display: flex;
     gap: 40px;
     margin-top: 18px;

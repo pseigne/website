@@ -102,7 +102,7 @@ export const SUMMARIES: Record<WindowId, Summary> = {
     title: "Running",
     text: "I ran for Wisconsin for four years, and now I run for UVA while I get my master’s. I was All-Big Ten, and I was part of three Big Ten championship teams.",
     facts: [
-      ["4:00.93", "My best mile"],
+      ["4:00.93", "My best mile, outdoors in 2024"],
       ["3 teams", "That won the Big Ten"],
       ["1500m", "NCAA First Round, 2024"],
     ],
@@ -130,11 +130,21 @@ export const SUMMARIES: Record<WindowId, Summary> = {
   history: {
     kind: "Senior history capstone, 2025",
     title: "The Spanish Inquisition",
-    text: "I was a history minor, and for my capstone I took a class on crime and punishment in the Middle Ages. I’d heard so much about the Spanish Inquisition in popular culture that I wanted to learn what it really was. You don’t need to know anything about it to follow along.",
+    text: "I was a history minor, and for my capstone I took a class on crime and punishment in the Middle Ages. I’d heard so much about the Spanish Inquisition in popular culture, like this Monty Python sketch, that I wanted to learn what it really was. You don’t need to know anything about it to follow along.",
     facts: [
       ["1478", "The year it started"],
       ["1834", "The year it ended"],
       ["99.3%", "Of those accused in Barcelona came from Jewish families"],
+    ],
+  },
+  archive: {
+    kind: "Design and development, 2021 to now",
+    title: "Website Archive",
+    text: "This is every version of my website, starting with the one I made in high school. I’ve redesigned it four times since then, and you can still open the old ones.",
+    facts: [
+      ["2021", "The first one, in high school"],
+      ["5 versions", "Including the one you’re on"],
+      ["No agents", "On the third one"],
     ],
   },
 };
@@ -229,6 +239,14 @@ export const CONCLUSIONS: Partial<Record<WindowId, Conclusion>> = {
       ["ballot", "This is a paper on donors and voters."],
     ],
   },
+  archive: {
+    title: "The old ones still work",
+    text: "Mostly, at least. I kept them the way they were, so some of the pages were never finished and some of the links don’t go anywhere anymore.",
+    more: [
+      ["coder", "The themes and tiles on this site started here."],
+      ["neon", "This is another website I redesigned."],
+    ],
+  },
 };
 
 /** The rest of its film a summary shows, for the ones that show a later one. Scrolling
@@ -237,7 +255,6 @@ export const SHOWS: Partial<Record<WindowId, number>> = {
   songs: 3,
   education: 3,
   time: 2,
-  history: 3,
 };
 
 type Chapter = { name: string; stops?: number; beat?: boolean };
