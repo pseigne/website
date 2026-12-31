@@ -23,7 +23,10 @@ import BallotFilm from "./BallotFilm";
 import TrackerFilm from "./TrackerFilm";
 import SyllabusFilm from "./SyllabusFilm";
 import RunningFilm from "./RunningFilm";
-import { HistoryFilm, MemoFilm, SplitsFilm, TimeFilm } from "./TileFilms";
+import SplitsFilm from "./SplitsFilm";
+import TimeFilm from "./TimeFilm";
+import HistoryFilm from "./HistoryFilm";
+import MemoFilm from "./MemoFilm";
 
 const PICTURES = {
   songs: SongFilm,
