@@ -1,12 +1,11 @@
 // Mockups of the ways a tile's window could walk through its story. Not final.
 import { useEffect, useRef, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
-import { X } from "lucide-react";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import type { CssVars } from "../theme/look";
 import type { TileId } from "../board/tiles";
-import { NEW_WINDOWS, WINDOW_IDS, WINDOWS, type WindowId } from "./content";
+import { WINDOW_IDS, WINDOWS, type WindowId } from "./content";
 import { DIRECTIONS, setDirection, useDirection } from "./direction";
-import Scroll from "./Scroll";
 import Film from "./film/Film";
 import "./windows.css";
 import "./film/film.css";
@@ -14,6 +13,60 @@ import "./film/film.css";
 /** Switches direction and window. Only for choosing; it goes away with the mockups. */
 export function Switcher({ id }: { id: WindowId }) {
   const direction = useDirection();
+  const row = useRef<HTMLDivElement>(null);
+  const at = WINDOW_IDS.indexOf(id);
+  // The names are a row that slides sideways when they don't all fit.
+  useEffect(() => {
+    const names = row.current!;
+    const center = () => {
+      const link = names.children[at] as HTMLElement;
+      names.scrollLeft =
+        link.offsetLeft - (names.clientWidth - link.offsetWidth) / 2;
+    };
+    const watch = new ResizeObserver(center);
+    watch.observe(names);
+    center();
+    return () => watch.disconnect();
+  }, [at]);
+  useEffect(() => {
+    const names = row.current!;
+    // Fades whichever end has more names past it.
+    const fade = () => {
+      const past = names.scrollWidth - names.clientWidth - names.scrollLeft;
+      names.toggleAttribute("data-before", names.scrollLeft > 2);
+      names.toggleAttribute("data-after", past > 2);
+    };
+    const wheel = (event: WheelEvent) => {
+      if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+      if (names.scrollWidth <= names.clientWidth) return;
+      event.preventDefault();
+      names.scrollLeft += event.deltaY;
+    };
+    const watch = new ResizeObserver(fade);
+    watch.observe(names);
+    names.addEventListener("scroll", fade);
+    names.addEventListener("wheel", wheel, { passive: false });
+    return () => {
+      watch.disconnect();
+      names.removeEventListener("scroll", fade);
+      names.removeEventListener("wheel", wheel);
+    };
+  }, []);
+  const step = (by: 1 | -1) => {
+    const { path, name } =
+      WINDOWS[WINDOW_IDS.at((at + by) % WINDOW_IDS.length)!];
+    const Icon = by > 0 ? ChevronRight : ChevronLeft;
+    return (
+      <Link
+        className="w-step"
+        to={path}
+        replace
+        aria-label={`${by > 0 ? "Next" : "Previous"} window, ${name}`}
+      >
+        <Icon size={20} aria-hidden="true" />
+      </Link>
+    );
+  };
   return (
     <div className="w-switch">
       <div role="group" aria-label="Design">
@@ -28,26 +81,20 @@ export function Switcher({ id }: { id: WindowId }) {
         ))}
       </div>
       <nav aria-label="Window">
-        {WINDOW_IDS.map((other) => (
-          <Link
-            key={other}
-            to={WINDOWS[other].path}
-            replace
-            aria-current={other === id ? "page" : undefined}
-            ref={(link) => {
-              // On a phone the names are a row that slides sideways.
-              if (other !== id) return;
-              requestAnimationFrame(() => {
-                const row = link?.parentElement;
-                if (row)
-                  row.scrollLeft =
-                    link.offsetLeft - (row.clientWidth - link.offsetWidth) / 2;
-              });
-            }}
-          >
-            {WINDOWS[other].name}
-          </Link>
-        ))}
+        {step(-1)}
+        <div ref={row}>
+          {WINDOW_IDS.map((other) => (
+            <Link
+              key={other}
+              to={WINDOWS[other].path}
+              replace
+              aria-current={other === id ? "page" : undefined}
+            >
+              {WINDOWS[other].name}
+            </Link>
+          ))}
+        </div>
+        {step(1)}
       </nav>
     </div>
   );
@@ -62,7 +109,6 @@ export default function WindowMock({
   tiles: Partial<Record<TileId, CssVars>>;
   onClose: () => void;
 }) {
-  const direction = useDirection();
   const dialog = useRef<HTMLDialogElement>(null);
   const sheet = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -99,10 +145,7 @@ export default function WindowMock({
     dialog.current
       ?.querySelector<HTMLElement>("#window-title")
       ?.focus({ preventScroll: true });
-  }, [id, direction]);
-  const Direction = NEW_WINDOWS.includes(id)
-    ? Film
-    : [Scroll, Scroll, Film][direction];
+  }, [id]);
   // Not every window has a tile of its own on the homepage.
   const theme = (tiles as Record<string, CssVars | undefined>)[id];
   return (
@@ -122,7 +165,6 @@ export default function WindowMock({
         ref={sheet}
         className="w-sheet"
         data-window={id}
-        data-direction={direction}
         data-themed={theme ? "" : undefined}
         style={
           theme &&
@@ -137,7 +179,7 @@ export default function WindowMock({
         <button className="w-close" onClick={onClose} aria-label="Close">
           <X size={20} aria-hidden="true" />
         </button>
-        <Direction key={id} id={id} />
+        <Film key={id} id={id} />
       </div>
       <Switcher id={id} />
     </dialog>

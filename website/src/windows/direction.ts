@@ -1,13 +1,13 @@
 import { useSyncExternalStore } from "react";
-export const DIRECTIONS = ["Today", "Scroll before", "New scroll"];
+export const DIRECTIONS = ["Today", "New"];
 const KEY = "portfolio-scroll";
 const listeners = new Set<() => void>();
-let current = 2;
+let current = 1;
 try {
-  const saved = Number(localStorage.getItem(KEY) ?? 2);
+  const saved = Number(localStorage.getItem(KEY) ?? 1);
   if (DIRECTIONS[saved]) current = saved;
 } catch {
-  /* Starts on the first new version. */
+  /* Starts on the new version. */
 }
 export function setDirection(next: number) {
   current = next;

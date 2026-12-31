@@ -31,9 +31,15 @@ import {
   TO_GO,
   TREE,
   treeAt,
+  areaOf,
+  finishPrint,
+  LAST_NAMES,
+  resultsAt,
+  restAt,
   type Area,
   type Layout,
 } from "./study";
+import StudyPhotos from "./StudyPhotos";
 import "./study.css";
 
 type Rgb = [number, number, number];
@@ -46,9 +52,13 @@ const css = (c: Rgb, alpha = 1) =>
   `rgba(${c.map(Math.round).join(",")},${alpha})`;
 const SLOWER: Rgb = [255, 158, 107];
 
-/** The rest each scene starts at, counting the extra stops. */
-const FROM = [0, 2, 3, 4, 5, 8, 9, 11, 13];
 const HEROES = GAPS.length;
+/** A team, for the theory about its engineers. Not from the data. */
+const TEAM = Array.from({ length: 14 }, (_, i) => ({
+  along: 0.6 + ((i * 5) % 14) * 0.026,
+  lane: i / 13,
+  engineer: i % 4 === 2,
+}));
 
 const PLAIN = 0;
 const FASTER = 1;
@@ -152,22 +162,21 @@ export default function StudyFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, w, h);
 
-    const wide = w > 820;
-    const area: Area = {
-      wide,
-      left: wide ? 64 : 18,
-      right: w - (wide ? 84 : 20),
-      top: wide ? Math.max(h * 0.36, 236) : Math.max(h * 0.36, 252),
-      base: h - (wide ? 62 : 46),
-    };
+    const area = areaOf(w, h);
+    const { wide } = area;
     const { left, right, top, base } = area;
     const last: Area = {
       ...area,
       top: wide ? Math.max(h * 0.42, 296) : Math.max(h * 0.44, 296),
     };
-    const scene = Math.min(8, Math.floor(p));
-    /** Where the story is, counted in rests. */
-    const q = FROM[scene] + stop(scene) + p - scene;
+    /** Which rest it is at. The photos take up the first few. */
+    const u = restAt(p, stop);
+    /** The same for the dots, which wait under the photos. */
+    const q = u < 5 ? clamp(u - 3, 0, 2) : Math.max(2, u - 4);
+    /** The team, between the last five meters and everyone. */
+    const team = seg(u, 5.1, 5.6) * (1 - seg(u, 6.1, 6.5));
+    const print = finishPrint(area);
+    const printed = seg(u, 2.88, 3.02) * (1 - seg(u, 4.35, 4.7));
     const text = (size: number, weight = 700) => {
       g.font = `${weight} ${size}px Gabarito, sans-serif`;
     };
@@ -191,7 +200,7 @@ export default function StudyFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
     // The camera: pixels to a meter, and where the finish is.
     const width = right - left;
     const zooms = [
-      (width * 0.76) / (0.6 * SPEED),
+      (width * 0.76) / (GAPS[10] * SPEED),
       (width * (wide ? 0.27 : 0.42)) / (0.03 * SPEED),
       width / 100,
       width / 2560,
@@ -201,7 +210,7 @@ export default function StudyFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
     const zoom = Math.exp(
       mix(Math.log(zooms[at]), Math.log(zooms[at + 1]), move),
     );
-    const finishes = [left + width * 0.93, left + width * 0.72, right, right];
+    const finishes = [left + width * 0.93, print.line, right, right];
     const finish = mix(finishes[at], finishes[at + 1], move);
     const track = 1 - seg(q, 3.05, 3.5);
     const band = h - top;
@@ -225,7 +234,7 @@ export default function StudyFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
     }
 
     // The last five meters of the straight
-    const straight = seg(q, 1.6, 1.98) * (1 - seg(q, 2.05, 2.3));
+    const straight = seg(q, 1.6, 1.98) * (1 - seg(u, 5.05, 5.4));
     if (straight > 0) {
       const five = 5 * zoom;
       g.fillStyle = css(accent, 0.4 * straight);
@@ -258,24 +267,30 @@ export default function StudyFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
           : mix(wide ? 8 : 4, wide ? 2.6 : 1.5, seg(q, 2, 3));
     const packed = seg(q, 2, 3);
     const floor = wide ? 48 : 40;
+    // They set off from their row in the results.
+    const list = resultsAt(area);
+    const away = (i: number) => seg(u, 1.3 + i * 0.012, 1.8 + i * 0.012);
+    const heroes =
+      (1 - printed) * (1 - seg(u, 5.1, 5.5) + seg(u, 6.4, 6.8)) * clamp(u);
     const heroX = (i: number) => {
       let gap = GAPS[i];
       if (i === 1) gap = mix(gap, 0.03, pair);
       else if (i > 1) gap += pair * 1.1;
-      const enter = 1 - out(open, 0, 0.75 + (i / HEROES) * 0.25);
       const meters = mix(gap * SPEED, TO_GO[i], packed);
-      return finish - meters * zoom - radius - enter * w;
+      const x = finish - meters * zoom - radius;
+      return mix(list.x + list.row * 0.55, x, away(i));
     };
     const middle = top + band * 0.5;
     const packY = (i: number) =>
       middle + SPREAD[i] * band * 0.5 * mix(0.12, 0.92, CROWD[i]);
     const heroY = (i: number) => {
       const spread = top + 66 + LANE[i] * (band - 66 - floor - radius);
-      return mix(
+      const y = mix(
         mix(spread, middle + (i ? 1 : -1) * band * 0.26, i < 2 ? pair : 0),
         packY(i),
         packed,
       );
+      return mix(list.y + 8 + (i + 0.5) * list.row, y, away(i));
     };
     const trail = 1 - seg(q, 1.7, 2.6);
     if (trail > 0)
@@ -285,7 +300,7 @@ export default function StudyFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
         if (x < -radius) continue;
         const fade = g.createLinearGradient(x - long, 0, x, 0);
         fade.addColorStop(0, css(accent, 0));
-        fade.addColorStop(1, css(accent, 0.5 * trail));
+        fade.addColorStop(1, css(accent, 0.5 * trail * heroes * away(i)));
         g.fillStyle = fade;
         g.beginPath();
         g.moveTo(x - long, y);
@@ -430,11 +445,60 @@ export default function StudyFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
     if (q < 3)
       for (let i = HEROES - 1; i >= 0; i--) {
         const [x, y] = [heroX(i), heroY(i)];
-        g.fillStyle = css(blend(blend(bg, ink, 0.88), ink, trail));
+        g.fillStyle = css(blend(blend(bg, ink, 0.88), ink, trail), heroes);
         g.beginPath();
         g.arc(x, y, radius, 0, 7);
         g.fill();
       }
+
+    // Their names, as they cross the line
+    const named = seg(u, 1.82, 1.98) * (1 - seg(u, 2.05, 2.3));
+    if (named > 0) {
+      text(wide ? 18 : 12, 700);
+      for (let i = 0; i < HEROES; i++) {
+        const gap = radius + (wide ? 9 : 5);
+        const y = heroY(i) + (wide ? 6 : 4);
+        // On a phone the last one has no room behind it.
+        if (heroX(i) - gap - g.measureText(LAST_NAMES[i]).width < 8)
+          write(LAST_NAMES[i], heroX(i) + gap, y, named);
+        else write(LAST_NAMES[i], heroX(i) - gap, y, named, "right");
+      }
+    }
+    // The team, with the engineers falling behind
+    if (team > 0) {
+      const back = seg(u, 5.5, 5.95);
+      const size = wide ? 15 : 7;
+      for (let i = 0; i < TEAM.length; i++) {
+        const { along, lane, engineer } = TEAM[i];
+        const start = mix(-0.75, 0, out(u, 5.1, 5.6));
+        const x = left + width * (along + start - (engineer ? back * 0.5 : 0));
+        const y = top + band * (0.12 + lane * 0.72);
+        const color = engineer ? blend(ink, SLOWER, back) : ink;
+        const long = size * (engineer ? mix(9, 2, back) : 9);
+        const fade = g.createLinearGradient(x - long, 0, x, 0);
+        fade.addColorStop(0, css(engineer ? color : accent, 0));
+        fade.addColorStop(1, css(engineer ? color : accent, 0.5 * team));
+        g.fillStyle = fade;
+        g.beginPath();
+        g.moveTo(x - long, y);
+        g.lineTo(x, y - size);
+        g.lineTo(x, y + size);
+        g.fill();
+        g.fillStyle = css(color, team);
+        g.beginPath();
+        g.arc(x, y, size, 0, 7);
+        g.fill();
+      }
+      text(large, 800);
+      write(
+        "Engineers",
+        left + width * (wide ? 0.13 : 0.02),
+        top + band * (wide ? 0.2 : 0.16),
+        seg(u, 5.8, 5.97) * team,
+        "left",
+        SLOWER,
+      );
+    }
 
     // A straight line and a deep tree, both from the same 120 runners
     const learning = seg(q, 8.1, 8.45) * (1 - seg(q, 10.1, 10.4));
@@ -604,15 +668,27 @@ export default function StudyFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
         g.fill();
         write(words, x, y + size * 0.35, alpha, "center", accent);
       };
-      const said = clamp(open * 3 - 2) * gaps;
-      const leave = 1 - seg(q, 0.05, 0.35);
-      bracket(0.6, top + (wide ? 34 : 24), large, said * leave);
       bracket(
-        0.03,
-        top + band * 0.5,
-        wide ? 44 : 26,
-        gaps * seg(q, 0.65, 0.95),
+        GAPS[10],
+        top + (wide ? 34 : 24),
+        large,
+        seg(u, 1.8, 1.97) * (1 - seg(u, 2.05, 2.3)),
       );
+    }
+    // The photo finish
+    const close = seg(u, 3.65, 3.95) * (1 - seg(u, 4.05, 4.25));
+    if (close > 0) {
+      text(100, 800);
+      const room = wide ? print.x - left - 56 : width * 0.5;
+      const size = Math.min(
+        (room / g.measureText("0.03 s").width) * 100,
+        band * 0.4,
+      );
+      const y = wide ? top + band * 0.5 : print.y - 22;
+      text(size, 800);
+      write("0.03 s", left, y, close, "left", accent);
+      text(wide ? 26 : 15, 700);
+      if (wide) write("Closer than the 100m", left + 4, y + 44, close);
     }
     // How far there is to go in the 5k
     const togo = seg(q, 2.75, 3) * (1 - seg(q, 3.05, 3.3));
@@ -708,16 +784,19 @@ export default function StudyFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
     canvas.current!.dispatchEvent(new Event("film-wake", { bubbles: true }));
   };
   return (
-    <canvas
-      ref={canvas}
-      className="f-canvas"
-      role="img"
-      aria-label="Eleven dots cross a finish line within 0.6 seconds. The view pulls back to 4,720 dots, one for each runner. Sorted by winter temperature, elevation or acceptance rate they form a flat cloud, and sorted by their first 5k the cloud tilts up. In the end the best model only gets 9.5% of the way to the finish."
-      onPointerMove={(event) => {
-        const box = event.currentTarget.getBoundingClientRect();
-        point([event.clientX - box.left, event.clientY - box.top]);
-      }}
-      onPointerLeave={() => point(null)}
-    />
+    <>
+      <canvas
+        ref={canvas}
+        className="f-canvas"
+        role="img"
+        aria-label="Eleven dots cross a finish line within 0.68 seconds. On a team of fourteen, the engineers fall behind. The view pulls back to 4,720 dots, one for each runner. Sorted by winter temperature, elevation or acceptance rate they form a flat cloud, and sorted by their first 5k the cloud tilts up. In the end the best model only gets 9.5% of the way to the finish."
+        onPointerMove={(event) => {
+          const box = event.currentTarget.getBoundingClientRect();
+          point([event.clientX - box.left, event.clientY - box.top]);
+        }}
+        onPointerLeave={() => point(null)}
+      />
+      <StudyPhotos draws={draws} />
+    </>
   );
 }

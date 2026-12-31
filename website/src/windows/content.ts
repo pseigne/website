@@ -151,18 +151,6 @@ export const WINDOWS: Record<
     ],
   },
 };
-/** The windows that came after the first scroll version, so they only have the new one. */
-export const NEW_WINDOWS: WindowId[] = [
-  "study",
-  "ballot",
-  "tracker",
-  "syllabus",
-  "athletics",
-  "paces",
-  "time",
-  "history",
-  "memo",
-];
 export const WINDOW_IDS = Object.keys(WINDOWS) as WindowId[];
 
 const at = "/projects/coder-cards/";

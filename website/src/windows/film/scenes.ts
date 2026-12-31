@@ -176,12 +176,23 @@ export const SCENES: Record<WindowId, Scene[]> = {
   study: [
     {
       title: "Can you predict who gets faster?",
-      text: "Winning comes down to one percents. The top 11 in the 2025 NCAA 1500m final finished within 0.6 seconds, and the marathon at the 2025 World Championships was decided by 0.03, which is closer than the 100m.",
+      // The photo, the results over it, then the runners as dots.
+      stops: 2,
+      text: "Winning comes down to one percents. In the 2025 NCAA 1500m final, the top 11 finished within 0.7 seconds of each other.",
+    },
+    {
+      title: "The marathon was even closer",
+      // The tape, then the photo finish.
       stops: 1,
+      text: "At the 2025 World Championships in Tokyo, the men’s marathon came down to 0.03 seconds. That’s after more than two hours of running, and it was closer than the 100m.",
     },
     {
       title: "Everyone has a theory",
-      text: "About 95% of getting better is running, eating and sleeping. The rest is theories, like the weather, the altitude or how hard your school is. The engineers on my team seemed to get sick or injured more.",
+      text: "About 95% of getting better is running, eating and sleeping. The rest is theories, like the weather, the altitude or how hard your school is.",
+    },
+    {
+      title: "My coach had a theory too",
+      text: "Anecdotally, the engineers on my team seemed to get sick or injured more, and my coach always said it was because they stayed up late studying and were stressed more often.",
     },
     {
       title: "I tested it on 4,720 runners",

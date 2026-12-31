@@ -8,10 +8,22 @@ export const hash = (i: number) => {
   return x - Math.floor(x);
 };
 
-/** Seconds behind the winner. The 3rd (0.16) and the 11th (0.6) are from the 2025 NCAA
- *  1500m final, the ones between them are only for looks. */
+/** Seconds behind the winner of the 2025 NCAA 1500m final, for the first 11. */
 export const GAPS = [
-  0, 0.09, 0.16, 0.22, 0.27, 0.32, 0.38, 0.43, 0.49, 0.54, 0.6,
+  0, 0.07, 0.16, 0.24, 0.32, 0.35, 0.38, 0.48, 0.62, 0.66, 0.68,
+];
+export const LAST_NAMES = [
+  "Green",
+  "Strand",
+  "Kovacs",
+  "Spencer",
+  "Martin",
+  "Crull",
+  "Birnbaum",
+  "Hackett",
+  "Herger",
+  "Witt",
+  "McFarland",
 ];
 /** Where each of them is across the track, 0 to 1. */
 export const LANE = [
@@ -121,6 +133,42 @@ export type Area = {
   right: number;
   top: number;
   base: number;
+};
+/** Where the pictures go, under the words. */
+export const areaOf = (w: number, h: number): Area => {
+  const wide = w > 820;
+  return {
+    wide,
+    left: wide ? 64 : 18,
+    right: w - (wide ? 84 : 20),
+    top: Math.max(h * 0.36, wide ? 236 : 252),
+    base: h - (wide ? 62 : 46),
+  };
+};
+/** The rest each scene starts at, counting the extra stops. */
+const FROM = [0, 3, 5, 6, 7, 8, 9, 12, 13, 15, 17];
+/** Where the story is, counted in rests. */
+export const restAt = (p: number, stop: (scene: number) => number) => {
+  const scene = Math.min(FROM.length - 1, Math.floor(p));
+  return FROM[scene] + stop(scene) + p - scene;
+};
+/** The results of the race, and where the row of each runner is. */
+export const resultsAt = ({ wide, left, right, top, base }: Area) => {
+  const y = top - (wide ? 6 : 0);
+  const row = Math.min(wide ? 42 : 34, (base + (wide ? 34 : 22) - y - 16) / 11);
+  return { x: left, y, row, width: wide ? 620 : right - left };
+};
+/** The photo finish, turned so that the line in it stands on the finish line. */
+export const finishPrint = ({ wide, left, right, top, base }: Area) => {
+  const room = right - left;
+  const height = Math.min(
+    base - top - (wide ? 4 : 60),
+    (room * (wide ? 0.6 : 1)) / (900 / 590),
+  );
+  const width = height * (900 / 590);
+  const x = right - width - (wide ? 10 : 0);
+  const y = base - height - (wide ? 0 : 8);
+  return { x, y, width, height, turn: -3.35, line: x + width * 0.849 };
 };
 const LOW = -100;
 const HIGH = 130;

@@ -102,10 +102,10 @@ export default function App() {
       {path === "/projects/brainforge-coder-cards" && (
         <Navigate to="/projects/coder-cards" state={location.state} replace />
       )}
-      {mocked && direction > 0 && (
+      {mocked && direction && (
         <WindowMock id={mocked} tiles={look.tiles} onClose={closeDetail} />
       )}
-      {!(mocked && direction > 0) &&
+      {!(mocked && direction) &&
         path !== "/" &&
         path !== "/about-us" &&
         path !== "/projects/brainforge-coder-cards" &&
