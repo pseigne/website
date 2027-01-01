@@ -179,6 +179,7 @@ const looks = async (theme, colorScheme) => {
 try {
   const results = await Promise.allSettled([
     sizes({ width: 1440, height: 900 }),
+    sizes({ width: 1100, height: 800 }),
     sizes({ width: 1366, height: 625 }),
     sizes({ width: 1920, height: 1080 }),
     looks("classic", "light"),
@@ -190,7 +191,7 @@ try {
   if (failed.length)
     throw new Error(failed.map((r) => r.reason.stack).join("\n\n"));
   console.log(
-    "Sizes: 24 tiles at 10 sizes on 3 screens fit their words and say more when bigger",
+    "Sizes: 24 tiles at 10 sizes on 4 screens fit their words and say more when bigger",
   );
 } finally {
   await browser.close();

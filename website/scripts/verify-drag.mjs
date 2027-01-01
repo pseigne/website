@@ -202,6 +202,8 @@ const touch = async () => {
     return [x + by, y];
   };
   const end = await swipe("process", ".d-grip > span", -150);
+  // The last move shows a frame later.
+  await page.waitForTimeout(100);
   const one = await value("process");
   assert(one < 0.6);
   // A second finger changes nothing.

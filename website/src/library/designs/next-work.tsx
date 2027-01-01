@@ -425,32 +425,18 @@ function Flip() {
     </section>
   );
 }
-function Hand() {
-  const [at, setAt] = useState<number | null>(null);
-  const cards = SHOTS.slice(0, 4);
-  return (
-    <Stage {...all} tone="soft" cls="d-fan">
-      <h2 className="d-m">{at === null ? "More work" : cards[at][0]}</h2>
-      <div onPointerLeave={() => setAt(null)}>
-        {cards.map(([name, src, slug], i) => (
-          <Link
-            key={name}
-            to={`/projects/${slug}`}
-            state={{ fromPortfolio: true }}
-            aria-label={name}
-            data-up={i === at || undefined}
-            draggable={false}
-            onPointerEnter={() => setAt(i)}
-            onFocus={() => setAt(i)}
-            onBlur={() => setAt(null)}
-          >
-            <img src={src} alt="" draggable={false} />
-          </Link>
-        ))}
-      </div>
-    </Stage>
-  );
-}
+const Hand = () => (
+  <Stage {...all} tone="soft" cls="d-fan">
+    <h2 className="d-m">More work</h2>
+    <div aria-hidden="true">
+      {SHOTS.slice(0, 4).map(([name, src]) => (
+        <i key={name}>
+          <img src={src} alt="" draggable={false} />
+        </i>
+      ))}
+    </div>
+  </Stage>
+);
 export const projectNext: Design[] = [
   {
     id: "flip",
@@ -461,7 +447,7 @@ export const projectNext: Design[] = [
   {
     id: "fan",
     name: "Hand of cards",
-    why: "Point at a card and it comes up with its name. Press it to open that project.",
+    why: "A hand of project pages that opens a little. Press it to see every project.",
     render: () => <Hand />,
   },
   {

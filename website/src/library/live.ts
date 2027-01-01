@@ -133,6 +133,8 @@ export function useScrub(count: number, axis: "x" | "y" = "x") {
           if (dx < 6 || dx < dy) return;
           landed.current = null;
         }
+        // On a control, it's that control the pointer is for.
+        if ((event.target as Element).closest("button")) return clear();
         const { x, y } = where(event, "[data-scrub]");
         const along = axis === "x" || event.pointerType === "touch" ? x : y;
         setAt(Math.min(count - 1, Math.floor(along * count)));

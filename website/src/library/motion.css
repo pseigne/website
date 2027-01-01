@@ -284,36 +284,33 @@
   top: 16px;
   line-height: 32px;
 }
-.d-fan > div a {
+.d-fan > div i {
   position: absolute;
-  left: 18%;
+  left: 24%;
   top: 42cqh;
-  width: 64%;
+  width: 52%;
   height: 66cqh;
   transform-origin: 50% 160%;
-  rotate: -21deg;
+  rotate: -18deg;
   transition: 0.25s cubic-bezier(0.3, 0.9, 0.3, 1);
   transition-property: rotate, translate;
 }
-.d-fan > div a:nth-child(2) {
-  rotate: -7deg;
+.d-fan > div i:nth-child(2) {
+  rotate: -6deg;
 }
-.d-fan > div a:nth-child(3) {
-  rotate: 7deg;
+.d-fan > div i:nth-child(3) {
+  rotate: 6deg;
 }
-.d-fan > div a:nth-child(4) {
+.d-fan > div i:nth-child(4) {
+  rotate: 18deg;
+}
+[data-live] .d-fan > div i:nth-child(1) {
+  rotate: -21deg;
+}
+[data-live] .d-fan > div i:nth-child(4) {
   rotate: 21deg;
 }
-[data-live] .d-fan > div a:nth-child(1) {
-  rotate: -25deg;
-}
-[data-live] .d-fan > div a:nth-child(4) {
-  rotate: 25deg;
-}
-.d-fan > div a[data-up] {
-  translate: 0 -7cqh;
-}
-.d-fan > div a img {
+.d-fan > div i img {
   display: block;
   width: 100%;
   height: 100%;

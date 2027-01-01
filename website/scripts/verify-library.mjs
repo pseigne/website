@@ -124,10 +124,29 @@ try {
   await point("songs", 0.93, 0.8);
   await tile("songs").getByText("2024, 3:21").waitFor();
   assert.equal(await page.locator("[data-live]").count(), 1);
-  await tile("ballot")
-    .getByRole("button", { name: "Mostly vote" })
-    .press("Enter");
-  await tile("ballot").locator('[data-group="give"][data-dim]').waitFor();
+  // Pointing at one of the four types of county leaves only its counties lit.
+  for (const [name, other] of [
+    ["Both", "give"],
+    ["Only donate", "vote"],
+    ["Only vote", "neither"],
+    ["Neither", "both"],
+  ]) {
+    await tile("ballot").getByRole("button", { name }).hover();
+    await tile("ballot")
+      .locator(`.p-map [data-group="${other}"][data-dim]`)
+      .waitFor();
+    assert.equal(await tile("ballot").locator(".p-map [data-dim]").count(), 3);
+  }
+  // The tracker shows the cutoff of the event you pick.
+  const mark = tile("tracker").locator("output");
+  assert.equal(await mark.innerText(), "3:53.90");
+  await tile("tracker").getByRole("button", { name: "Women" }).click();
+  assert.equal(await mark.innerText(), "4:28.30");
+  await tile("tracker").getByRole("button", { name: "5000m" }).click();
+  assert.equal(await mark.innerText(), "15:14.76");
+  // The fans are one link each: their cards can't be pressed.
+  for (const id of ["projects", "archive"])
+    assert.equal(await tile(id).locator("a, button").count(), 1);
   // Moving across Coder Cards flips through all of them.
   await point("coder", 0.02, 0.6);
   for (const card of [1, 9, 17]) {
