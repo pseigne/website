@@ -187,6 +187,119 @@
   }
 }
 
+/* Every final tile together */
+.wall-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 24px;
+  padding: 14px 8px 16px;
+}
+.wall-head h2 {
+  margin: 0;
+  font: 800 34px/1.1 var(--t-head);
+  font-stretch: var(--t-stretch);
+  letter-spacing: -0.02em;
+}
+.wall-head > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.wall-head button {
+  min-height: 40px;
+  padding: 0 15px;
+  border: 0;
+  border-radius: 99px;
+  background: none;
+  color: inherit;
+  font-size: 15px;
+  font-weight: 650;
+}
+.wall-head button:hover {
+  background: var(--app-tint-strong);
+}
+.wall-head button[aria-pressed="true"] {
+  background: var(--app-ink);
+  color: var(--app-paper);
+}
+.wall {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-auto-rows: var(--row);
+  grid-auto-flow: dense;
+  gap: 10px;
+  margin-bottom: 40px;
+}
+.wall[data-named] {
+  grid-auto-rows: calc(var(--row) + 32px);
+}
+.wall > figure {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+}
+.wall > [data-w="2"] {
+  grid-column: span 2;
+}
+.wall > [data-w="3"] {
+  grid-column: span 3;
+}
+.wall > [data-h="2"] {
+  grid-row: span 2;
+}
+.wall > [data-h="3"] {
+  grid-row: span 3;
+}
+.wall .board {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+}
+.wall .board.free > .cell {
+  inset: 0;
+}
+.wall > figure > figcaption {
+  height: 32px;
+  padding: 7px 8px 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+@media (max-width: 1099px) {
+  .wall {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .wall > #tile-tools {
+    grid-column: span 4;
+  }
+  .wall > #tile-socials {
+    grid-column: span 1;
+  }
+}
+@media (max-width: 699px) {
+  .wall.wall {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: auto;
+  }
+  .wall > figure:nth-child(n) {
+    grid-column: span 2;
+    grid-row: auto;
+  }
+  .wall > figure[data-w="1"][data-h="1"] {
+    grid-column: span 1;
+  }
+  .wall .board.flow {
+    display: block;
+    flex: none;
+  }
+  .wall .board.flow > .cell {
+    width: 100%;
+  }
+}
+
 /* Color: each design has a hue, and a tone that says how much of it */
 .d-tile[data-hue="blue"] {
   --full: #b3d2f0;
@@ -341,8 +454,8 @@
 .board .d-tile > .detail-indicator {
   position: absolute;
   z-index: 4;
-  top: 14px;
-  right: 14px;
+  top: 16px;
+  right: 18px;
   background: color-mix(in srgb, currentColor 13%, transparent);
   color: inherit;
 }

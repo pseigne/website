@@ -23,7 +23,7 @@ const check = async (name, options, theme) => {
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  await page.goto(`${url}/#/tiles`);
+  await page.goto(`${url}/#/tiles/ideas`);
   await page.locator(".library-row").first().waitFor();
   if (theme) {
     await page.locator(".library-bar .theme-button").click();
@@ -110,7 +110,7 @@ try {
   // The final tiles respond to a mouse, a press and the keyboard.
   // A fresh page, so the browser doesn't restore an old scroll position.
   await page.goto("about:blank");
-  await page.goto(`${url}/#/tiles`);
+  await page.goto(`${url}/#/tiles/ideas`);
   await page.locator(".library-row").first().waitFor();
   const tile = (id) => page.locator(`#tile-${id} figure[data-picked] .cell`);
   const point = async (id, x, y) => {
@@ -138,7 +138,7 @@ try {
       )
       .waitFor();
   }
-  await page.goto(`${url}/#/tiles`);
+  await page.goto(`${url}/#/tiles/ideas`);
   await page
     .getByRole("region", { name: "Song length study" })
     .getByRole("button", { name: /earlier ideas$/ })
@@ -155,7 +155,7 @@ try {
   await page.locator('.cell[data-tile="songs"] .d-cut').waitFor();
 
   // Dragging a slider sets the time and leaves the tile where it is.
-  await page.goto(`${url}/#/tiles`);
+  await page.goto(`${url}/#/tiles/ideas`);
   await page
     .getByRole("region", { name: "Split calculator" })
     .getByRole("button", { name: /earlier ideas$/ })
@@ -221,9 +221,47 @@ try {
   });
   await page.waitForURL(/projects\/neon-ai/);
 
-  await page.goto(`${url}/#/tiles`);
+  await page.goto(`${url}/#/tiles/ideas`);
   await page.getByRole("button", { name: "Undo changes" }).click();
   await page.locator(".library-bar").getByText("No changes yet").waitFor();
+  // The page with every final tile: the name, the tools and the plus share one line.
+  const topLine = async (width) => {
+    const wall = await browser.newPage({ viewport: { width, height: 900 } });
+    await wall.addInitScript(() =>
+      localStorage.setItem("portfolio-visitor-met", "1"),
+    );
+    await wall.goto(`${url}/#/tiles`);
+    await wall.locator("#tile-archive").waitFor();
+    await wall.evaluate(() => document.fonts.ready);
+    assert.equal(await wall.locator(".wall > figure").count(), 24);
+    const sizes =
+      width < 700 ? [""] : ["Regular", "Large", "Wide", "Short", "Narrow"];
+    for (const size of sizes) {
+      if (size) await wall.getByRole("button", { name: size }).click();
+      const off = await wall.evaluate(() => {
+        const middle = (el) => {
+          const box = el.getBoundingClientRect();
+          return box.top + box.height / 2;
+        };
+        return [...document.querySelectorAll(".d-project")].flatMap((tile) => {
+          const plus = tile.querySelector(".detail-indicator");
+          const name = tile.querySelector(".p-name");
+          const row = tile.querySelector(".p-top").getBoundingClientRect();
+          return [name, ...tile.querySelectorAll(".p-tools > li")]
+            .filter((el) => el.getClientRects().length)
+            .filter(
+              (el) =>
+                Math.abs(middle(el) - middle(plus)) > 1 ||
+                el.getBoundingClientRect().right > row.right + 1,
+            )
+            .map((el) => `${tile.className}: ${el.textContent}`);
+        });
+      });
+      assert.deepEqual(off, [], `${width} ${size}: out of line`);
+    }
+    await wall.close();
+  };
+  await Promise.all([1440, 1366, 1024, 390, 360].map(topLine));
   console.log(
     "Tile library: 24 tiles, 166 designs, 11 looks, picks reach the homepage, tiles respond",
   );

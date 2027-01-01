@@ -1,5 +1,5 @@
-// The homepage tiles and the other ways to design them. Open it at /#/tiles.
-import { useCallback, useLayoutEffect, useState } from "react";
+// Every design a tile has had, to compare them or go back to one. Open it at /#/tiles/ideas.
+import { useCallback, useState } from "react";
 import { Link } from "react-router-dom";
 import { Check, Copy, House } from "lucide-react";
 import ThemePanel, { ThemeButton } from "../board/ThemePanel";
@@ -17,6 +17,7 @@ import {
 } from ".";
 import type { Design } from "./kit";
 import { useLiveTiles } from "./live";
+import { GAP, useTileSize } from "./useTileSize";
 import "./library.css";
 import "./next.css";
 import "./third.css";
@@ -59,50 +60,6 @@ const GROUPS: { name: string; about: string; tiles: TileId[] }[] = [
 /** The size each tile has on the page for "Everything", or its usual size. */
 const sizeOf = (id: TileId): [number, number] =>
   id === "photo" ? [1, 2] : [TILES[id].home[2], TILES[id].home[3]];
-const MARGIN = 12;
-const GAP = 10;
-
-/** Sets the sizes the current tiles' styles read, as Home.tsx does, so they look as they do on the homepage. */
-function useTileSize() {
-  const [width, setWidth] = useState(
-    () => document.documentElement.clientWidth,
-  );
-  useLayoutEffect(() => {
-    const update = () => setWidth(document.documentElement.clientWidth);
-    addEventListener("resize", update);
-    return () => removeEventListener("resize", update);
-  }, []);
-  const wide = width >= 700;
-  const columns = width >= 1100 ? 3 : 2;
-  const big = (width - 2 * MARGIN - (columns - 1) * GAP) / columns;
-  const tall = big * 0.573;
-  useLayoutEffect(() => {
-    const root = document.documentElement;
-    const layout = {
-      "board-wide": wide,
-      "board-650": wide,
-      "board-short": wide && tall < 230,
-      "board-under-1024": !wide,
-      "board-under-360": width < 360,
-    };
-    for (const [name, on] of Object.entries(layout))
-      root.classList.toggle(name, on);
-    root.style.setProperty(
-      "--vw",
-      `${wide ? (big * 3 + 44) / 100 : width / 100}px`,
-    );
-    root.style.setProperty(
-      "--vh",
-      `${wide ? (tall * 3 + 100) / 100 : innerHeight / 100}px`,
-    );
-    return () => {
-      root.classList.remove(...Object.keys(layout));
-      root.style.removeProperty("--vw");
-      root.style.removeProperty("--vh");
-    };
-  }, [wide, big, tall, width]);
-  return { wide, tall };
-}
 
 export default function Library({ look }: { look: LookState }) {
   const { wide, tall } = useTileSize();
@@ -146,10 +103,10 @@ export default function Library({ look }: { look: LookState }) {
   return (
     <main id="main-content" tabIndex={-1} className="library">
       <header className="library-top">
-        <h1>Tile library</h1>
+        <h1>Earlier ideas</h1>
         <p>
-          These are the final tiles, and they are on the homepage. Earlier ideas
-          are still here if you want to go back to one.
+          Each final tile, with the designs that came before it. You can go back
+          to one of them here.
         </p>
         <nav aria-label="Tiles">
           {GROUPS.map((group) => (
@@ -307,6 +264,9 @@ export default function Library({ look }: { look: LookState }) {
             </button>
           </>
         )}
+        <Link className="bar-button" to="/tiles">
+          Final tiles
+        </Link>
         <Link className="bar-button" to="/">
           <House size={16} aria-hidden="true" />
           Homepage

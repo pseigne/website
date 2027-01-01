@@ -50,6 +50,10 @@ function Project({
   scrub,
   children,
 }: Words & { scrub?: Scrub; children: ReactNode }) {
+  // About how wide the top line is, next to a 2 by 2 tile.
+  const crowded =
+    29 + name.length * 8.6 + tools.join("").length * 7.6 + tools.length * 44 >
+    370;
   return (
     <Stage
       cls={`d-project d-project-${id}`}
@@ -58,32 +62,34 @@ function Project({
       about={name}
       {...scrub}
     >
-      <div className="p-in" data-long={name.length > 23 || undefined}>
-        <p className="p-name">
-          <Icon />
-          <span>{name}</span>
-          <span>{short}</span>
-        </p>
-        {tools.length > 0 && (
-          <ul className="p-tools" aria-label="Made with">
-            {tools.map((tool) => {
-              const look = TOOLS[tool];
-              return (
-                <li key={tool}>
-                  {look && (
-                    <i
-                      style={{
-                        maskImage: `url(/images/tools/${look[0]}.svg)`,
-                        ...vars({ "--tool": look[1] }),
-                      }}
-                    />
-                  )}
-                  {tool}
-                </li>
-              );
-            })}
-          </ul>
-        )}
+      <div className="p-in" data-crowded={crowded || undefined}>
+        <div className="p-top">
+          <p className="p-name">
+            <Icon />
+            <span>{name}</span>
+            <span>{short}</span>
+          </p>
+          {tools.length > 0 && (
+            <ul className="p-tools" aria-label="Made with">
+              {tools.map((tool) => {
+                const look = TOOLS[tool];
+                return (
+                  <li key={tool}>
+                    {look && (
+                      <i
+                        style={{
+                          maskImage: `url(/images/tools/${look[0]}.svg)`,
+                          ...vars({ "--tool": look[1] }),
+                        }}
+                      />
+                    )}
+                    <span>{tool}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
         <h2>{ask}</h2>
         <div className="p-pic">{children}</div>
         <div className="p-more">
@@ -432,8 +438,8 @@ const Neon = () => (
     id="neon"
     icon={() => <img src="/images/neon-brand/emblem.svg" alt="" />}
     name="Neon.ai Website"
-    ask="Neon needed a new website and brand"
-    did="I redesigned the website and designed the brand guidelines. I manage the site now, too."
+    ask="Redesigned Neon AI’s Website and Brand Identity"
+    did="I started over from the ground up and wrote the brand guidelines. I manage the site now, too."
     stats={[["Thousands", "of visitors a month"]]}
     tools={["React", "TypeScript"]}
   >

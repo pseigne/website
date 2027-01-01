@@ -7,7 +7,6 @@
   --dim: color-mix(in srgb, var(--ink) 38%, var(--bg));
   /* How far a picture goes past the padding, to the edge of the tile. */
   --under: -20px;
-  --over: 0px;
   --tag: color-mix(in srgb, var(--ink) 14%, transparent);
 }
 .d-project-study {
@@ -79,15 +78,35 @@
     "ask" auto
     "pic" minmax(0, 1fr)
     "more" auto / minmax(0, 1fr);
-  padding: 20px 24px;
+  padding: var(--y) var(--x) 20px;
 }
-.board .d-tile.d-project .p-name {
+/* The name, the tools and the plus share one line and the same side margins. */
+.d-project > * {
+  --x: 24px;
+  --y: 16px;
+  --row: 32px;
+}
+.board .d-tile.d-project > .detail-indicator {
+  z-index: 5;
+  top: var(--y);
+  right: var(--x);
+  width: var(--row);
+  height: var(--row);
+  pointer-events: none;
+}
+.p-top {
   grid-area: name;
   display: flex;
   align-items: center;
+  gap: 10px;
+  height: var(--row);
+  margin-right: calc(var(--row) + 6px);
+}
+.board .d-tile.d-project .p-name {
+  flex: none;
+  display: flex;
+  align-items: center;
   gap: 8px;
-  min-height: 22px;
-  padding-right: 34px;
   font-size: 17px;
   font-weight: 600;
   line-height: 1.15;
@@ -103,7 +122,7 @@
 }
 .board .d-tile.d-project h2 {
   grid-area: ask;
-  margin-top: 8px;
+  margin-top: 4px;
   font-size: clamp(24px, 7.1cqw, 33px);
   line-height: 1.1;
   text-wrap: balance;
@@ -117,12 +136,7 @@
   display: flex;
   flex-direction: column;
 }
-.board .d-tile.d-project > .detail-indicator {
-  z-index: 5;
-  pointer-events: none;
-}
-.p-more,
-.p-tools {
+.p-more {
   display: none;
 }
 .board .d-tile.d-project .p-ends {
@@ -190,17 +204,26 @@
   line-height: 1.35;
   text-wrap: pretty;
 }
+/* One that doesn't fit drops to a second line, which is hidden. */
 .p-tools {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  height: 28px;
   margin: 0;
   padding: 0;
+  overflow: hidden;
   list-style: none;
-  gap: 6px;
 }
 .p-tools li {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 5px;
-  padding: 5px 11px;
+  height: 28px;
+  padding: 0 10px;
   border-radius: 20px;
   background: var(--tag);
   font-size: 14px;
@@ -370,7 +393,7 @@
   position: relative;
   flex: 1;
   min-height: 0;
-  margin: var(--over) -24px var(--under) var(--left, -24px);
+  margin: 0 -24px var(--under) var(--left, -24px);
   display: flex;
   flex-direction: column;
   background: color-mix(in srgb, #000 12%, var(--bg));
@@ -626,7 +649,7 @@
 .p-crowd {
   flex: 1;
   min-height: 0;
-  margin: var(--over) -24px var(--under) var(--left, -24px);
+  margin: 0 -24px var(--under) var(--left, -24px);
   background: url(/projects/history/crowd.webp) center bottom / cover;
   mask: linear-gradient(#0000, #000 30%);
 }
@@ -701,20 +724,56 @@
   box-shadow: 0 4px 16px #3a071640;
 }
 
-/* One cell wide */
-@container (max-width: 330px) {
-  .p-in {
-    padding: 16px 18px;
+/* Less room in the top line: a shorter name, then the tools' icons without their words */
+@container (max-width: 560px) {
+  [data-crowded] .p-name span:not(span + span) {
+    display: none;
   }
-  .board .d-tile.d-project .p-name {
-    padding-right: 28px;
-    font-size: 16px;
+  [data-crowded] .p-name span + span {
+    display: inline;
   }
+}
+@container (max-width: 455px) {
+  .p-tools li:has(i) {
+    width: 28px;
+    padding: 0;
+    justify-content: center;
+  }
+  .p-tools i + span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+@container (max-width: 400px) {
   .p-name span:not(span + span) {
     display: none;
   }
   .p-name span + span {
     display: inline;
+  }
+}
+/* One cell wide */
+@container (max-width: 330px) {
+  .d-project > * {
+    --x: 18px;
+    --y: 12px;
+    --row: 30px;
+  }
+  .p-in {
+    padding-bottom: 16px;
+  }
+  .p-top {
+    margin-right: var(--row);
+  }
+  .p-tools {
+    display: none;
+  }
+  .board .d-tile.d-project .p-name {
+    gap: 6px;
+    font-size: 15px;
   }
   .board .d-tile.d-project h2 {
     font-size: clamp(22px, 11.4cqw, 28px);
@@ -806,14 +865,11 @@
   }
 }
 @container (min-height: 395px) and (min-width: 331px) {
-  .p-in {
-    padding: 26px 24px;
+  .d-project > * {
+    --y: 20px;
   }
-  .p-tools {
-    display: flex;
-    position: absolute;
-    top: 23px;
-    right: 24px;
+  .p-in {
+    padding-bottom: 26px;
   }
   .p-map {
     position: relative;
@@ -828,44 +884,29 @@
     justify-content: space-between;
     margin: 6px -8px 0;
   }
-  .p-in[data-long] .p-tools li + li {
-    display: none;
-  }
-  .board .d-tile.d-project > .detail-indicator {
-    display: none;
-  }
   .board .d-tile.d-project h2 {
-    margin-top: 12px;
+    margin-top: 8px;
     font-size: clamp(30px, 8.5cqw, 46px);
   }
   .p-pic {
     margin-top: 20px;
   }
 }
-/* Wide and low: the words on the left, the picture on the right */
+/* Wide and low: the words on the left, the picture on the right, the top line over both */
 @container (min-aspect-ratio: 2/1) {
   .p-in {
     grid-template:
-      "name pic" auto
+      "name name" auto
       "ask pic" auto
       "more pic" minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr);
     column-gap: 24px;
   }
   .p-pic {
-    margin: 0;
-    padding-right: 34px;
+    margin: 8px 0 0;
   }
   .d-project > .p-in {
     --under: -20px;
-    --over: -20px;
     --left: 0px;
-  }
-  .d-project:is(.d-project-tracker, .d-project-history, .d-project-neon)
-    .p-pic {
-    padding: 0;
-  }
-  .d-project-neon .p-pic {
-    margin-top: -20px;
   }
   .d-project-neon .d-pan > div {
     top: calc(8cqh - max(0px, 60cqw - 52cqh) * var(--py));
@@ -886,7 +927,6 @@
     margin: 4px -8px -6px;
   }
   .p-papers {
-    margin-right: -34px;
     align-items: center;
   }
   .board .d-project .p-papers figure {
@@ -899,9 +939,6 @@
   .p-card {
     margin-top: 0;
   }
-  .board .d-tile.d-project .p-name {
-    padding-right: 0;
-  }
 }
 @container (min-aspect-ratio: 2/1) and (min-width: 600px) and (min-height: 180px) {
   .p-more {
@@ -911,7 +948,14 @@
     margin-top: 10px;
   }
   .p-more dt {
-    font-size: 36px;
+    font-size: 32px;
+  }
+  .board .d-tile.d-project h2 {
+    font-size: clamp(22px, 4.2cqw, 46px);
+  }
+  /* Its longer headline stays on two lines. */
+  .board .d-tile.d-project.d-project-neon h2 {
+    font-size: clamp(22px, 4cqw, 33px);
   }
 }
 @container (min-aspect-ratio: 2/1) and (max-height: 250px) {
@@ -921,11 +965,19 @@
 }
 /* One row */
 @container (max-height: 180px) {
+  .d-project > * {
+    --x: 18px;
+    --y: 9px;
+    --row: 30px;
+  }
   .p-in {
-    padding: 14px 18px;
+    padding-bottom: 14px;
+  }
+  .p-tools {
+    display: none;
   }
   .board .d-tile.d-project h2 {
-    margin-top: 6px;
+    margin-top: 3px;
     font-size: clamp(20px, 16.5cqh, 27px);
   }
   .p-track,
@@ -954,6 +1006,29 @@
   }
   .p-bars {
     padding-top: 0;
+  }
+}
+@container (min-aspect-ratio: 2/1) and (max-height: 180px) {
+  .p-in {
+    grid-template:
+      "name pic" auto
+      "ask pic" auto
+      "more pic" minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .p-top {
+    margin-right: 0;
+  }
+  .p-pic {
+    margin: 5px 0 0;
+    padding-right: 38px;
+  }
+  .d-project:is(.d-project-tracker, .d-project-history, .d-project-neon)
+    .p-pic {
+    margin-top: -9px;
+    padding: 0;
+  }
+  .p-papers {
+    margin-right: -38px;
   }
 }
 /* Too narrow on the left for the whole name */
@@ -1010,8 +1085,13 @@
   }
 }
 @container (max-height: 115px) {
+  .d-project > * {
+    --x: 16px;
+    --y: 11px;
+    --row: 20px;
+  }
   .p-in {
-    padding: 12px 16px;
+    padding-bottom: 12px;
   }
   .board .d-tile.d-project .p-name {
     font-size: 14px;

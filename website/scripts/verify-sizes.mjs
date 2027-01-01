@@ -94,8 +94,10 @@ const read = (cell) => {
       !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })
     )
       continue;
-    const size = parseFloat(getComputedStyle(el).fontSize);
-    if (size === 0) continue;
+    const style = getComputedStyle(el);
+    const size = parseFloat(style.fontSize);
+    // Words only for a screen reader, where a tool shows just its icon.
+    if (size === 0 || style.clipPath === "inset(50%)") continue;
     const range = document.createRange();
     range.selectNodeContents(node);
     const rects = [...range.getClientRects()].filter((r) => r.width > 1);

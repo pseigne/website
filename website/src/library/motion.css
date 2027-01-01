@@ -281,6 +281,8 @@
 }
 .board .d-tile.d-fan h2 {
   z-index: 2;
+  top: 16px;
+  line-height: 32px;
 }
 .d-fan > div a {
   position: absolute;
