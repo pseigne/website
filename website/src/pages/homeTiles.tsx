@@ -316,5 +316,9 @@ export function homeTiles({
         </div>
       </Link>
     ),
+    // Made after the library, so there was nothing before them.
+    time: null,
+    history: null,
+    archive: null,
   };
 }

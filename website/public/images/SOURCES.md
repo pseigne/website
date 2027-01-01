@@ -75,3 +75,10 @@ One shape per group of counties, drawn from [us-atlas](https://github.com/topojs
 - `coder-card-2026.webp`, `coder-card-2026-rose.webp` and `coder-card-2026-mono.webp`: the user's own 2026 cards, exported December 18, 2026 and resized to 1200px wide.
 - `../fonts/unbounded-latin-wght-normal.woff2`: Unbounded, Neon's headline font, from Fontsource under the SIL Open Font License. Only the Neon tiles use it.
 - `resume-page.webp`: a small copy of `../resume/page-1.jpg`.
+
+## Project tiles
+
+- `tools/*.svg`: [Simple Icons v16.42.0](https://github.com/simple-icons/simple-icons), CC0; brand marks belong to their respective owners.
+- `study-dots.svg`: the runners in `src/data/runners.ts` by average winter temperature near campus and how much they improved. 126 of the 4,720 are past the top and bottom edges.
+- `../projects/syllabus/paper-*.webp`: the made-up syllabuses drawn by `src/windows/film/SyllabusFilmPapers.ts`.
+- `../projects/history/crowd.webp`: part of `../projects/covers/history.webp`.

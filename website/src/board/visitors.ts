@@ -41,7 +41,8 @@ export const LAYOUTS: Record<VisitorId, Layout> = {
     athletics: [0, 4, 2, 2],
     study: [2, 4, 2, 2],
     projects: [4, 4, 1, 2],
-    contact: [5, 4, 1, 2],
+    time: [5, 4, 1, 1],
+    contact: [5, 5, 1, 1],
   },
   design: {
     process: [0, 0, 2, 2],
@@ -55,7 +56,7 @@ export const LAYOUTS: Record<VisitorId, Layout> = {
     contact: [3, 4, 1, 1],
     resume: [2, 5, 1, 1],
     socials: [3, 5, 1, 1],
-    education: [4, 4, 1, 2],
+    archive: [4, 4, 1, 2],
     projects: [5, 4, 1, 2],
   },
   data: {

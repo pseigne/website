@@ -4,7 +4,9 @@ import AxeBuilder from "@axe-core/playwright";
 import assert from "node:assert/strict";
 
 const url = process.env.PORTFOLIO_URL || "http://127.0.0.1:5173";
-const browser = await chromium.launch({ channel: "chrome", headless: true });
+const browser = await chromium.launch(
+  process.env.PORTFOLIO_BROWSER ? {} : { channel: "chrome", headless: true },
+);
 const open = async (options, asking = false) => {
   const context = await browser.newContext({
     viewport: { width: 1440, height: 900 },
@@ -109,8 +111,8 @@ async function arranging() {
   await page.keyboard.press("Escape");
   await page.mouse.up();
   const before = await saved();
-  await page.locator('[data-tile="neon"]').click();
-  await page.locator(".project-detail").waitFor();
+  await page.locator('[data-tile="neon"] h2').click({ force: true });
+  await page.locator("dialog.w-dialog").waitFor();
   await page.keyboard.press("Escape");
   await page.waitForFunction(() => !document.querySelector("dialog"));
   assert.deepEqual(await saved(), before, "Escape puts a dragged tile back");
@@ -215,7 +217,7 @@ async function visitors() {
   for (const [name, tile, count] of [
     ["Design", "process", 13],
     ["Running", "paces", 12],
-    ["Everything", "athletics", 13],
+    ["Everything", "athletics", 14],
     ["Data", "methods", 13],
   ]) {
     await page

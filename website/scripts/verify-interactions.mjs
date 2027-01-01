@@ -6,21 +6,54 @@ const url = process.env.PORTFOLIO_URL || "http://127.0.0.1:5173";
 // Skips the opening question and shows the site's original tiles together.
 const allTiles = () => {
   localStorage.setItem("portfolio-visitor-met", "1");
-  localStorage.setItem("portfolio-final-picks", JSON.stringify(Object.fromEntries("intro coder neon syllabus tools resume socials athletics projects contact education places songs methods process".split(" ").map((id) => [id, ""]))));
+  localStorage.setItem(
+    "portfolio-project-picks",
+    JSON.stringify(
+      Object.fromEntries(
+        "intro coder neon syllabus tools resume socials athletics projects contact education places songs methods process"
+          .split(" ")
+          .map((id) => [id, ""]),
+      ),
+    ),
+  );
   localStorage.setItem(
     "portfolio-look",
     JSON.stringify({
       visitor: "all",
-      hidden: ["songs", "study", "ballot", "methods", "tracker", "process", "redesign", "paces"],
+      hidden: [
+        "songs",
+        "study",
+        "ballot",
+        "methods",
+        "tracker",
+        "process",
+        "redesign",
+        "paces",
+        "time",
+        "history",
+        "archive",
+      ],
       board: {
-        photo: [0, 0, 2, 2], places: [2, 0, 1, 2], education: [3, 0, 1, 2], neon: [4, 0, 2, 2],
-        tools: [0, 2, 2, 1], resume: [0, 3, 1, 1], socials: [1, 3, 1, 1], intro: [2, 2, 2, 2], coder: [4, 2, 2, 2],
-        athletics: [0, 4, 2, 2], syllabus: [2, 4, 2, 2], projects: [4, 4, 1, 2], contact: [5, 4, 1, 2],
+        photo: [0, 0, 2, 2],
+        places: [2, 0, 1, 2],
+        education: [3, 0, 1, 2],
+        neon: [4, 0, 2, 2],
+        tools: [0, 2, 2, 1],
+        resume: [0, 3, 1, 1],
+        socials: [1, 3, 1, 1],
+        intro: [2, 2, 2, 2],
+        coder: [4, 2, 2, 2],
+        athletics: [0, 4, 2, 2],
+        syllabus: [2, 4, 2, 2],
+        projects: [4, 4, 1, 2],
+        contact: [5, 4, 1, 2],
       },
     }),
   );
 };
-const browser = await chromium.launch({ channel: "chrome", headless: true });
+const browser = await chromium.launch(
+  process.env.PORTFOLIO_BROWSER ? {} : { channel: "chrome", headless: true },
+);
 try {
   const context = await browser.newContext({
     viewport: { width: 1366, height: 768 },
@@ -55,8 +88,8 @@ try {
   await greeting.hover();
   await page.waitForFunction(
     () =>
-      getComputedStyle(document.querySelector(".greeting-doug img"))
-        .opacity === "0",
+      getComputedStyle(document.querySelector(".greeting-doug img")).opacity ===
+      "0",
   );
   assert.equal(
     await page

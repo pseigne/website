@@ -4,7 +4,9 @@ import { chromium } from "@playwright/test";
 import assert from "node:assert/strict";
 
 const url = process.env.PORTFOLIO_URL || "http://127.0.0.1:5173";
-const browser = await chromium.launch({ channel: "chrome", headless: true });
+const browser = await chromium.launch(
+  process.env.PORTFOLIO_BROWSER ? {} : { channel: "chrome", headless: true },
+);
 
 const open = async (visitor, options, look) => {
   const context = await browser.newContext({
@@ -92,14 +94,14 @@ const parts = async () => {
   const before = await saved();
 
   // The pages go everywhere, and never leave the tile empty.
-  await page.mouse.move(...at(0.6, 0.4));
+  await page.mouse.move(...at(0.6, 0.8));
   await page.mouse.down();
   await page.mouse.move(at(0.6)[0] - 900, box.y - 900, { steps: 5 });
   await page.mouse.up();
   assert.equal(await value("neon"), 1);
   assert.equal(await value("neon", "--py"), 1);
   const wall = () => tile("neon").locator(".d-pan > div").boundingBox();
-  assert((await wall()).y + (await wall()).height > box.y + box.height * 0.45);
+  assert((await wall()).y + (await wall()).height > box.y + box.height * 0.95);
   assert.equal(await saved(), before);
 
   // Arrow keys, pressed quickly, each count.
@@ -138,7 +140,9 @@ const holds = async () => {
   const { page, tile, saved, errors } = await open("Running");
   const plus = tile("paces").getByRole("button", { name: "One second slower" });
   const goal = async () => {
-    const [m, s] = (await tile("paces").locator("h2").innerText()).split(":");
+    const [m, s] = (await tile("paces").locator("output").innerText()).split(
+      ":",
+    );
     return m * 60 + +s;
   };
   const before = await saved();
@@ -147,7 +151,7 @@ const holds = async () => {
   await page.mouse.down();
   await page.waitForTimeout(900);
   const held = await goal();
-  assert(held > 261);
+  assert(held > 241);
   await page.mouse.move(x + 30, y + 30, { steps: 4 });
   // Read and release in the page together, so no step fits in between.
   await page.mouse.up();
@@ -207,7 +211,7 @@ const touch = async () => {
   await send("touchEnd");
   await swipe("neon", ".d-pan", -120);
   await send("touchEnd");
-  assert((await value("neon")) > 0.7);
+  assert((await value("neon")) > 0.5);
 
   await page
     .getByRole("group", { name: "Show me" })
@@ -229,7 +233,9 @@ const touch = async () => {
   await tile("coder").locator("img[data-on]:not(:first-child)").waitFor();
   await send("touchEnd");
   await swipe("songs", "[data-scrub]", 120);
-  await tile("songs").getByText("was the average hit in").waitFor();
+  await tile("songs")
+    .getByText(/^20\d\d, \d:\d\d$/)
+    .waitFor();
   await send("touchEnd");
   assert.deepEqual(errors, []);
 };

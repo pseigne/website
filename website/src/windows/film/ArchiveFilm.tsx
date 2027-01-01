@@ -40,7 +40,8 @@ const TILES: [name: string, old: Box | null, now: Box | null][] = [
   ["syllabus", [487, 741, 465, 327], null],
   ["study", null, [487, 723, 465, 345]],
   ["projects", [963, 741, 228, 327], [963, 723, 228, 345]],
-  ["contact", [1200, 741, 228, 327], [1200, 723, 228, 345]],
+  ["time", null, [1200, 723, 228, 168]],
+  ["contact", [1200, 741, 228, 327], [1200, 900, 228, 168]],
   ["intro", [487, 405, 465, 327], [487, 367, 465, 345]],
 ];
 const THEMES: [name: string, page: string][] = [

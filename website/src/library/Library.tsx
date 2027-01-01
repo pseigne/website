@@ -22,6 +22,7 @@ import "./next.css";
 import "./third.css";
 import "./motion.css";
 import "./more.css";
+import "./project.css";
 
 const GROUPS: { name: string; about: string; tiles: TileId[] }[] = [
   {
@@ -42,8 +43,11 @@ const GROUPS: { name: string; about: string; tiles: TileId[] }[] = [
       "ballot",
       "tracker",
       "syllabus",
-      "methods",
       "paces",
+      "time",
+      "history",
+      "archive",
+      "methods",
       "projects",
       "tools",
       "resume",
@@ -194,9 +198,10 @@ export default function Library({ look }: { look: LookState }) {
               ...designsOf(id)
                 .filter((d) => open || d.id === shown)
                 .map(draw),
-              ...(open || shown === "" ? [original] : []),
+              ...(original.tile && (open || shown === "") ? [original] : []),
             ];
-            const hidden = designsOf(id).length + 1 - designs.length;
+            const hidden =
+              designsOf(id).length + (original.tile ? 1 : 0) - designs.length;
             return (
               <section
                 key={id}

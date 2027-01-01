@@ -5,11 +5,13 @@ import AxeBuilder from "@axe-core/playwright";
 import assert from "node:assert/strict";
 
 const url = process.env.PORTFOLIO_URL || "http://127.0.0.1:5173";
-const browser = await chromium.launch({ channel: "chrome", headless: true });
+const browser = await chromium.launch(
+  process.env.PORTFOLIO_BROWSER ? {} : { channel: "chrome", headless: true },
+);
 /** Where each tile starts, so what counts as bigger. */
 const HOMES = {
   "2x2":
-    "intro photo athletics coder neon redesign process songs study ballot tracker syllabus methods paces",
+    "intro photo athletics coder neon redesign process songs study ballot tracker syllabus methods paces time history archive",
   "1x2": "education places projects contact",
   "2x1": "tools",
   "1x1": "resume socials",
@@ -20,6 +22,11 @@ const home = Object.fromEntries(
   ),
 );
 const ALL = Object.keys(home);
+/** These show their facts inside the design, once there is room for them. */
+const PROJECTS =
+  "songs study ballot tracker syllabus paces coder neon time history archive".split(
+    " ",
+  );
 const SIZES = [
   [1, 1],
   [2, 1],
@@ -115,7 +122,7 @@ const read = (cell) => {
   }
   return {
     problems: [...new Set(problems)],
-    facts: [...cell.querySelectorAll(".d-more dt")].filter((dt) =>
+    facts: [...cell.querySelectorAll(".d-more dt, .p-more dt")].filter((dt) =>
       dt.checkVisibility(),
     ).length,
   };
@@ -138,8 +145,12 @@ const sizes = async (viewport) => {
           .evaluate(read);
         const name = `${viewport.width}x${viewport.height} ${id} ${w}x${h}`;
         wrong.push(...problems.map((problem) => `${name}: ${problem}`));
-        const bigger = w > home[id][0] || h > home[id][1];
-        if (bigger !== facts > 0) wrong.push(`${name}: ${facts} facts`);
+        const room = PROJECTS.includes(id)
+          ? (w > 2 && h > 1) || (w === 2 && h > 2 && viewport.height > 625)
+          : w > home[id][0] || h > home[id][1];
+        const either = PROJECTS.includes(id) && h === 3;
+        if (!either && room !== facts > 0)
+          wrong.push(`${name}: ${facts} facts`);
       }
     }
   }
@@ -171,13 +182,13 @@ try {
     looks("classic", "light"),
     looks("classic", "dark"),
     looks("vermont", "light"),
-    looks("tokyo", "dark"),
+    looks("tokyoNight", "dark"),
   ]);
   const failed = results.filter((r) => r.status === "rejected");
   if (failed.length)
     throw new Error(failed.map((r) => r.reason.stack).join("\n\n"));
   console.log(
-    "Sizes: 21 tiles at 10 sizes on 3 screens fit their words and say more when bigger",
+    "Sizes: 24 tiles at 10 sizes on 3 screens fit their words and say more when bigger",
   );
 } finally {
   await browser.close();

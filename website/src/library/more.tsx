@@ -99,7 +99,7 @@ const MORE: Record<TileId, More> = {
     line: "I started over from the ground up, mobile first. It’s in A/B testing now.",
     facts: [
       ["Thousands", "Of visitors a month"],
-      ["6 looks", "Mocked up, one kept"],
+      ["December", "The new homepage"],
       ["17 patents", "Inspired the blueprint grid"],
     ],
   },
@@ -128,11 +128,11 @@ const MORE: Record<TileId, More> = {
   study: {
     hue: "green",
     to: "/projects/ncaa-performance-analysis",
-    line: "Nothing I tested predicted who improved. Every link was close to zero.",
+    line: "Weather and school barely predicted who got faster.",
     facts: [
-      ["< 0.03", "The strongest correlation"],
-      ["7,105", "Athlete and event records"],
-      ["151", "Schools"],
+      ["4,720", "Runners in the 5k"],
+      ["4 models", "Compared on new runners"],
+      ["9.5%", "Explained by the best one"],
     ],
   },
   ballot: {
@@ -229,6 +229,26 @@ const MORE: Record<TileId, More> = {
       ["X", "KingSeigne"],
     ],
   },
+  time: {
+    hue: "red",
+    tone: "solid",
+    to: "/projects/time-progress",
+    line: "A quick project from the beginning of 2026, to learn web development.",
+    facts: [["2 days", "To make it"]],
+  },
+  history: {
+    hue: "red",
+    tone: "dark",
+    to: "/projects/medieval-history-capstone",
+    line: "My history capstone, on the laws and the trials.",
+    facts: [["1478", "The year it started"]],
+  },
+  archive: {
+    hue: "red",
+    to: "/archive",
+    line: "Every version of my website, starting in high school.",
+    facts: [["5 versions", "Since 2021"]],
+  },
   contact: {
     hue: "blue",
     tone: "dark",
@@ -246,16 +266,25 @@ export function Room({
   id,
   w,
   h,
+  grows,
   children,
 }: {
   id: TileId;
   w: number;
   h: number;
+  /** The design shows more by itself, so it gets all the room. */
+  grows?: boolean;
   children: ReactNode;
 }) {
   const [, , homeW, homeH] = TILES[id].home;
   const { hue, tone = "full", to, line, facts } = MORE[id];
-  const side = h > homeH ? "under" : w > homeW ? "beside" : undefined;
+  const side = grows
+    ? undefined
+    : h > homeH
+      ? "under"
+      : w > homeW
+        ? "beside"
+        : undefined;
   const main = side === "under" ? split(h, homeH) : split(w, homeW);
   const all = side === "under" ? h : w;
   return (

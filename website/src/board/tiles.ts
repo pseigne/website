@@ -99,6 +99,9 @@ export const TILES = {
   process: tile("Sketch to launch", [0, 0, 2, 2], "lilac", BIG),
   redesign: tile("Before and after", [4, 0, 2, 2], "indigo", BIG),
   paces: tile("Split calculator", [0, 2, 2, 2], "butter", BIG),
+  time: tile("Time visualizer", [0, 0, 2, 2], "rose", BIG),
+  history: tile("Spanish Inquisition", [0, 0, 2, 2], "midnight", BIG),
+  archive: tile("Website archive", [0, 0, 2, 2], "lilac", BIG),
   contact: tile("Say hello", [5, 4, 1, 2], "midnight", TALL),
 };
 

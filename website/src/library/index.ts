@@ -1,6 +1,6 @@
 // Every tile's alternatives, and which one the homepage shows.
 import { useSyncExternalStore } from "react";
-import type { TileId } from "../board/tiles";
+import { TILE_IDS, type TileId } from "../board/tiles";
 import type { Design } from "./kit";
 import {
   ballotDesigns,
@@ -30,6 +30,7 @@ import {
   syllabusThird,
   trackerThird,
 } from "./designs/third";
+import { PROJECTS } from "./designs/project";
 import {
   contactDesigns,
   paceDesigns,
@@ -54,7 +55,9 @@ import {
   trackerDesigns,
 } from "./designs/work";
 
-/** The newest round, for the tiles still being worked on. */
+/** Every project in one format, with a question as the headline. */
+export const FOURTH: Partial<Record<TileId, Design[]>> = PROJECTS;
+/** The third round, for the tiles still being worked on. */
 export const THIRD: Partial<Record<TileId, Design[]>> = {
   coder: coderThird,
   neon: neonThird,
@@ -76,8 +79,8 @@ export const SECOND: Partial<Record<TileId, Design[]>> = {
   projects: projectNext,
   contact: contactNext,
 };
-/** The first round: four designs for every tile. */
-export const FIRST: Record<TileId, Design[]> = {
+/** The first round: four designs for every tile there was then. */
+export const FIRST: Partial<Record<TileId, Design[]>> = {
   intro: introDesigns,
   photo: photoDesigns,
   education: educationDesigns,
@@ -100,31 +103,34 @@ export const FIRST: Record<TileId, Design[]> = {
   socials: socialDesigns,
   contact: contactDesigns,
 };
-/** What came before the newest round. */
-export const earlierOf = (id: TileId) => [...(SECOND[id] ?? []), ...FIRST[id]];
 export const designsOf = (id: TileId) => [
+  ...(FOURTH[id] ?? []),
   ...(THIRD[id] ?? []),
-  ...earlierOf(id),
+  ...(SECOND[id] ?? []),
+  ...(FIRST[id] ?? []),
 ];
 
 /** A design's id for each tile. An empty id is the tile as it was before the library. */
 export type Picks = Partial<Record<TileId, string>>;
 /** What the homepage shows until someone picks something else. */
 export const CHOSEN: Picks = {
+  songs: "project",
+  study: "project",
+  ballot: "project",
+  tracker: "project",
+  syllabus: "project",
+  paces: "project",
+  coder: "project",
+  neon: "project",
+  history: "project",
+  time: "project",
+  archive: "project",
   intro: "bubble",
   education: "crests",
   places: "pin",
   athletics: "race",
-  coder: "hero26",
-  neon: "guide",
   process: "notebook",
-  songs: "dated",
-  study: "factors",
-  ballot: "story",
-  syllabus: "match",
-  tracker: "clean",
   redesign: "split",
-  paces: "events",
   methods: "shapes",
   projects: "fan",
   tools: "apps",
@@ -135,19 +141,17 @@ export const CHOSEN: Picks = {
 export const chosenFor = (id: TileId, picks: Picks) =>
   picks[id] ?? CHOSEN[id] ?? "";
 
-// Named for the finals, so picks saved before them no longer count.
-const KEY = "portfolio-final-picks";
+// Named for the project cards, so picks saved before them no longer count.
+const KEY = "portfolio-project-picks";
 const listeners = new Set<() => void>();
 function load(): Picks {
   try {
     const saved: Picks = JSON.parse(localStorage.getItem(KEY) ?? "{}") ?? {};
     return Object.fromEntries(
-      (Object.keys(FIRST) as TileId[])
-        .filter(
-          (id) =>
-            saved[id] === "" || designsOf(id).some((d) => d.id === saved[id]),
-        )
-        .map((id) => [id, saved[id]]),
+      TILE_IDS.filter(
+        (id) =>
+          saved[id] === "" || designsOf(id).some((d) => d.id === saved[id]),
+      ).map((id) => [id, saved[id]]),
     );
   } catch {
     return {};

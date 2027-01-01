@@ -1,0 +1,1069 @@
+/* Project tiles, all in one format. See designs/project.tsx.
+   Each one wears the strong color of the window it opens. */
+.d-project {
+  --bg: #141418;
+  --ink: #fff;
+  --hi: #8cbcf0;
+  --dim: color-mix(in srgb, var(--ink) 38%, var(--bg));
+  /* How far a picture goes past the padding, to the edge of the tile. */
+  --under: -20px;
+  --over: 0px;
+  --tag: color-mix(in srgb, var(--ink) 14%, transparent);
+}
+.d-project-study {
+  --bg: #17492f;
+  --hi: #b6e38c;
+}
+.d-project-ballot {
+  --bg: #1c2442;
+  --hi: #ffc14d;
+  --give: #ffc14d;
+  --vote: #58d6a7;
+}
+.d-project-tracker {
+  --bg: #b8481f;
+  --hi: #ffdf8f;
+}
+.d-project-syllabus {
+  --bg: #0d5e5a;
+  --hi: #9fe6d6;
+}
+.d-project-paces {
+  --bg: #ffd34d;
+  --ink: #2c1504;
+  --hi: #8a3a10;
+}
+.d-project-coder {
+  --bg: #dfe4fb;
+  --ink: #17173a;
+  --hi: #3a4db5;
+}
+.d-project-neon {
+  --bg: #1a1138;
+  --hi: #bda6f7;
+}
+.d-project-history {
+  --bg: #3b1420;
+  --hi: #ff8c70;
+}
+.d-project-time {
+  --bg: #b3141f;
+  --hi: #ffc9c4;
+}
+.d-project-archive {
+  --bg: #f7cfd9;
+  --ink: #3a0716;
+  --hi: #a5123f;
+}
+:root .cell:not(.themed) .d-project.d-project.d-project {
+  background: var(--bg);
+  color: var(--ink);
+}
+.cell.themed .d-project.d-project {
+  --bg: var(--surface);
+  --ink: var(--text);
+  --hi: var(--accent);
+  --give: var(--accent);
+  --vote: color-mix(in srgb, var(--text) 75%, var(--surface));
+  --cold: var(--accent);
+  --warm: var(--accent);
+}
+
+/* Stacked: name, question, picture, and what I did when there is room */
+.p-in {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template:
+    "name" auto
+    "ask" auto
+    "pic" minmax(0, 1fr)
+    "more" auto / minmax(0, 1fr);
+  padding: 20px 24px;
+}
+.board .d-tile.d-project .p-name {
+  grid-area: name;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 22px;
+  padding-right: 34px;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.p-name :is(svg, img) {
+  flex: none;
+  width: 21px;
+  height: 21px;
+}
+.p-name span + span {
+  display: none;
+}
+.board .d-tile.d-project h2 {
+  grid-area: ask;
+  margin-top: 8px;
+  font-size: clamp(24px, 7.1cqw, 33px);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+.p-pic {
+  grid-area: pic;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+}
+.board .d-tile.d-project > .detail-indicator {
+  z-index: 5;
+  pointer-events: none;
+}
+.p-more,
+.p-tools {
+  display: none;
+}
+.board .d-tile.d-project .p-ends {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 5px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.p-ends em,
+.p-race em {
+  font-style: normal;
+}
+.p-ends b {
+  font-weight: inherit;
+}
+.p-ends span,
+.p-groups button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+.p-ends svg,
+.p-groups svg {
+  flex: none;
+  width: 19px;
+  height: 19px;
+}
+.p-more dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 28px;
+  margin: 0;
+}
+.p-more dl > div {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.p-more dt {
+  flex: none;
+  font: 800 42px/1 var(--t-head);
+  font-stretch: var(--t-stretch);
+  letter-spacing: -0.02em;
+  word-spacing: 0.08em;
+  color: var(--hi);
+  font-variant-numeric: tabular-nums;
+}
+.p-more dd {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.2;
+}
+.d-project-songs dl > div:first-child dt {
+  color: color-mix(in srgb, var(--ink) 72%, var(--bg));
+}
+.board .d-tile.d-project .p-more p {
+  margin-top: 12px;
+  font-size: 17px;
+  font-weight: 450;
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+.p-tools {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  gap: 6px;
+}
+.p-tools li {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 20px;
+  background: var(--tag);
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.p-tools i {
+  width: 15px;
+  height: 15px;
+  background: var(--tool);
+  mask: center / contain no-repeat;
+}
+.cell.themed .p-tools i,
+:is(.d-project-paces, .d-project-coder, .d-project-archive) .p-tools i {
+  background: currentColor;
+}
+
+/* Swiping sideways reads these. Up and down still scrolls the page. */
+.board .d-tile:is(.d-project-songs, .d-project-coder, .d-project-archive),
+.board
+  .d-tile:is(.d-project-songs, .d-project-coder, .d-project-archive)
+  .d-whole {
+  touch-action: pan-y pinch-zoom;
+}
+
+/* Songs: a bar for every year */
+.p-bars {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: flex-end;
+  padding-top: 24px;
+}
+.p-bars i {
+  flex: 1;
+  height: calc(var(--h) * 100%);
+  margin: 0 0.45%;
+  border-radius: 3px;
+  background: var(--dim);
+  transform-origin: bottom;
+  transition: background 0.12s;
+}
+.p-bars i[data-after] {
+  background: var(--hi);
+}
+.p-bars i[data-at] {
+  background: var(--ink);
+}
+.p-bars span {
+  position: absolute;
+  left: calc(var(--x) * 100%);
+  top: 0;
+  bottom: 0;
+  border-left: 2px dashed var(--ink);
+}
+.p-bars span b,
+.p-race span b {
+  position: absolute;
+  top: 0;
+  left: -1px;
+  padding: 4px 12px;
+  border-radius: 20px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 14px;
+  font-weight: 750;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.p-bars span[data-at] {
+  border-color: transparent;
+}
+.p-bars span[data-at] b {
+  /* Stays inside the bars at both ends. */
+  translate: calc(var(--x) * -100%) 0;
+}
+[data-live] .p-bars i {
+  animation: d-grow 0.45s calc(var(--i) * 14ms) backwards;
+}
+
+/* The runner study: a dot for everyone, and a flat line */
+.p-dots {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.p-dots i {
+  position: absolute;
+  inset: 0;
+  background: var(--hi);
+  opacity: 0.6;
+  mask: url(/images/study-dots.svg) center / 100% 100%;
+}
+.p-dots svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.p-dots path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 5;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 100cqw;
+}
+[data-live] .p-dots svg {
+  animation: p-wipe 0.7s ease-out;
+}
+@keyframes p-wipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+/* Donors: the map, and its two groups */
+.p-map {
+  position: absolute;
+  inset: -12px -8px -8px 36%;
+}
+.p-map i {
+  position: absolute;
+  inset: 0;
+  mask: right center / contain no-repeat;
+  transition: opacity 0.2s;
+}
+.p-map i[data-group="all"] {
+  background: color-mix(in srgb, var(--ink) 16%, var(--bg));
+}
+.p-map i[data-group="give"] {
+  background: var(--give);
+}
+.p-map i[data-group="vote"] {
+  background: var(--vote);
+}
+.p-map i[data-dim] {
+  opacity: 0;
+}
+.p-groups {
+  position: relative;
+  z-index: 4;
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  margin: auto 0 auto -8px;
+}
+.p-groups button {
+  min-height: 34px;
+  padding: 0 12px 0 8px;
+  border: 0;
+  border-radius: 20px;
+  background: none;
+  color: inherit;
+  font-size: 15px;
+  font-weight: 700;
+}
+.p-groups button:hover,
+.p-groups button[aria-pressed="true"] {
+  background: var(--tag);
+}
+
+/* The tracker: the fastest milers, and the line at 16th */
+.p-race {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin: var(--over) -24px var(--under) var(--left, -24px);
+  display: flex;
+  flex-direction: column;
+  background: color-mix(in srgb, #000 12%, var(--bg));
+  overflow: hidden;
+}
+.p-race u {
+  flex: 1;
+  border-top: 1.5px solid color-mix(in srgb, var(--ink) 24%, transparent);
+}
+.p-race i {
+  position: absolute;
+  left: calc(var(--x) * 100%);
+  top: calc(var(--y) * 100%);
+  width: 11px;
+  height: 11px;
+  margin: -5.5px;
+  border-radius: 50%;
+  background: var(--hi);
+}
+.p-race i[data-out] {
+  background: color-mix(in srgb, var(--ink) 42%, var(--bg));
+}
+.p-race span {
+  position: absolute;
+  z-index: 1;
+  left: 55.9%;
+  top: 0;
+  bottom: 0;
+  border-left: 4px solid var(--ink);
+}
+.p-race span b {
+  top: 8px;
+  left: auto;
+  right: 10px;
+}
+[data-live] .p-race i {
+  animation: p-run 0.9s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+@keyframes p-run {
+  from {
+    transform: translateX(-90px);
+  }
+}
+
+/* Syllabuses: none alike, until they turn over */
+.p-papers {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  justify-content: space-between;
+  margin: 0 -24px var(--under) var(--left, -24px);
+  padding: 4px 14px 0;
+  overflow: hidden;
+  perspective: 900px;
+}
+.board .d-project .p-papers figure {
+  --w: 31%;
+  flex: 0 0 var(--w);
+  margin-right: calc((100% - 5 * var(--w)) / 4);
+  position: relative;
+  align-self: flex-start;
+  aspect-ratio: 680/880;
+  top: calc(10px + 5px * (var(--i) * 2 - 4) * (var(--i) * 2 - 4) / 8);
+  rotate: calc((var(--i) - 2) * 3deg);
+  transform-style: preserve-3d;
+  transition:
+    transform 0.6s calc(var(--i) * 60ms) ease-in-out,
+    rotate 0.6s calc(var(--i) * 60ms) ease-in-out,
+    top 0.6s calc(var(--i) * 60ms) ease-in-out;
+}
+.board .d-project .p-papers figure:last-child {
+  margin: 0;
+}
+.p-papers img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  border-radius: 6px;
+  box-shadow: 0 2px 10px #0003;
+  backface-visibility: hidden;
+}
+.p-papers img + img {
+  transform: rotateY(180deg);
+}
+.board [data-live] .d-project .p-papers figure {
+  transform: rotateY(180deg);
+  rotate: 0deg;
+  top: 10px;
+}
+
+/* Splits: a goal, and the lap that gets you there */
+.p-splits {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.p-goal {
+  position: relative;
+  z-index: 4;
+  flex: 1;
+  display: grid;
+  gap: 12px;
+}
+.p-goal > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+.p-goal button {
+  border: 0;
+  border-radius: 99px;
+  background: var(--tag);
+  color: inherit;
+  font-size: 15px;
+  font-weight: 700;
+}
+.p-goal [role="group"] button {
+  flex: 1;
+  min-height: 40px;
+  padding: 0 4px;
+}
+.p-goal [role="group"] button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--bg);
+}
+.p-goal > div + div button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: var(--hi);
+  color: var(--bg);
+}
+.board .d-tile.d-project .p-goal output {
+  font-size: 46px;
+  font-variant-numeric: tabular-nums;
+}
+.board .d-tile.d-project .p-goal .p-lap {
+  display: none;
+  font-size: 17px;
+  font-weight: 700;
+  text-align: center;
+}
+.p-track {
+  position: relative;
+  flex: none;
+  width: 46%;
+  max-height: 100%;
+}
+.p-track svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.p-track path {
+  fill: none;
+  stroke: var(--hi);
+  stroke-width: 22;
+}
+.p-track path + path {
+  stroke: color-mix(in srgb, var(--bg) 55%, var(--hi));
+  stroke-width: 1.5;
+}
+.p-track circle {
+  fill: var(--bg);
+  offset-path: path("M64 14h72a50 50 0 0 1 0 100H64a50 50 0 0 1 0-100z");
+  offset-distance: 0%;
+  animation: p-lap 6s linear infinite paused;
+}
+[data-live] .p-track circle {
+  animation-play-state: running;
+}
+@keyframes p-lap {
+  to {
+    offset-distance: 100%;
+  }
+}
+.board .d-tile.d-project .p-track p {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.p-track b {
+  display: block;
+  font: 800 30px/1 var(--t-head);
+  font-stretch: var(--t-stretch);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Coder Cards: the card, out of the bottom of the tile */
+.p-card {
+  flex: 0 1 auto;
+  aspect-ratio: 1100/1027;
+  position: relative;
+  min-height: 0;
+  margin: 0 6px var(--under);
+  border-radius: 12px 12px 0 0;
+  overflow: hidden;
+  box-shadow: 0 10px 34px #0003;
+}
+.p-card img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  opacity: 0;
+}
+.p-card img[data-on] {
+  opacity: 1;
+}
+
+/* Neon: a wall of pages to drag */
+.d-project-neon {
+  --px: 0;
+  --py: 0;
+  transition:
+    --px 0.35s ease-out,
+    --py 0.35s ease-out;
+}
+.d-project-neon .p-pic {
+  margin: 14px -24px var(--under) var(--left, -24px);
+  overflow: hidden;
+  z-index: 4;
+}
+.d-project-neon .d-pan {
+  inset: 0;
+  border-radius: 0;
+}
+.d-project-neon .d-pan > div {
+  left: calc(-50cqw * var(--px) + 5cqw);
+  top: calc(4cqh - max(0px, 88cqw - 52cqh) * var(--py));
+}
+.d-project-neon .d-pan:focus-visible {
+  outline: 3px solid var(--hi);
+  outline-offset: -5px;
+}
+
+/* History: the people */
+.p-crowd {
+  flex: 1;
+  min-height: 0;
+  margin: var(--over) -24px var(--under) var(--left, -24px);
+  background: url(/projects/history/crowd.webp) center bottom / cover;
+  mask: linear-gradient(#0000, #000 30%);
+}
+
+/* Time: today, one dot a minute */
+.p-clock {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.p-clock svg {
+  height: 100%;
+  min-width: 0;
+  flex: 0 1 auto;
+  aspect-ratio: 1;
+}
+.p-clock path {
+  fill: none;
+  stroke: color-mix(in srgb, var(--ink) 34%, var(--bg));
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.p-clock path + path {
+  stroke: var(--ink);
+}
+.board .d-tile.d-project .p-clock p {
+  flex: none;
+  font-size: 17px;
+  font-weight: 650;
+}
+.p-clock b {
+  display: block;
+  font: 800 62px/1 var(--t-head);
+  font-stretch: var(--t-stretch);
+  letter-spacing: -0.02em;
+  color: var(--hi);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The archive: five versions, one in front */
+.p-sites {
+  flex: 1;
+  position: relative;
+  min-height: 0;
+  container-type: size;
+}
+.p-sites figure {
+  --w: min(var(--wide, 58cqw), 125cqh);
+  position: absolute;
+  z-index: var(--z);
+  left: calc((100cqw - var(--w)) * var(--i) / 4);
+  top: 50%;
+  width: var(--w);
+  aspect-ratio: 4/3;
+  translate: 0 -50%;
+  scale: 0.82;
+  transition: scale 0.25s ease-out;
+}
+.p-sites figure[data-at] {
+  scale: 1;
+}
+.p-sites img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  border-radius: 9px;
+  box-shadow: 0 4px 16px #3a071640;
+}
+
+/* One cell wide */
+@container (max-width: 330px) {
+  .p-in {
+    padding: 16px 18px;
+  }
+  .board .d-tile.d-project .p-name {
+    padding-right: 28px;
+    font-size: 16px;
+  }
+  .p-name span:not(span + span) {
+    display: none;
+  }
+  .p-name span + span {
+    display: inline;
+  }
+  .board .d-tile.d-project h2 {
+    font-size: clamp(22px, 11.4cqw, 28px);
+  }
+  .p-more dd {
+    font-size: 16px;
+  }
+  .p-more dl > div {
+    display: block;
+  }
+  .p-more dt {
+    font-size: 34px;
+  }
+}
+@container (max-width: 330px) {
+  .p-bars span b {
+    translate: calc(var(--x) * -100%) 0;
+  }
+  .p-race em,
+  .p-ends em,
+  .p-track {
+    display: none;
+  }
+  .p-race i {
+    width: 9px;
+    height: 9px;
+    margin: -4.5px;
+  }
+  .p-map {
+    position: relative;
+    inset: 0;
+    flex: 1;
+  }
+  .p-map i {
+    mask-position: center;
+  }
+  .p-groups {
+    gap: 0;
+    margin: 4px 0 -6px -8px;
+  }
+  .p-groups button {
+    min-height: 26px;
+  }
+  .board .d-project .p-papers figure {
+    --w: 44%;
+  }
+  .board .d-tile.d-project .p-goal output {
+    font-size: 40px;
+  }
+  .board .d-tile.d-project .p-goal .p-lap {
+    display: block;
+  }
+  .p-clock {
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+  }
+  .p-clock svg {
+    flex: 0 1 190px;
+    height: auto;
+    min-height: 0;
+  }
+  .p-clock b {
+    display: inline;
+    margin-right: 7px;
+    font-size: 38px;
+  }
+  .p-sites {
+    --wide: 66cqw;
+  }
+}
+/* Tall enough for the rest */
+@container (min-height: 395px) {
+  .p-more {
+    grid-area: more;
+    display: block;
+    margin-top: 16px;
+  }
+  .d-project > .p-in {
+    --under: 0px;
+  }
+  .board .d-project .p-papers figure {
+    --w: 40%;
+  }
+}
+@container (min-height: 395px) and ((max-height: 470px) or (max-width: 330px)) {
+  .board .d-tile.d-project .p-more p {
+    display: none;
+  }
+}
+@container (min-height: 395px) and (min-width: 331px) {
+  .p-in {
+    padding: 26px 24px;
+  }
+  .p-tools {
+    display: flex;
+    position: absolute;
+    top: 23px;
+    right: 24px;
+  }
+  .p-map {
+    position: relative;
+    inset: 0;
+    flex: 1;
+  }
+  .p-map i {
+    mask-position: center;
+  }
+  .p-groups {
+    display: flex;
+    justify-content: space-between;
+    margin: 6px -8px 0;
+  }
+  .p-in[data-long] .p-tools li + li {
+    display: none;
+  }
+  .board .d-tile.d-project > .detail-indicator {
+    display: none;
+  }
+  .board .d-tile.d-project h2 {
+    margin-top: 12px;
+    font-size: clamp(30px, 8.5cqw, 46px);
+  }
+  .p-pic {
+    margin-top: 20px;
+  }
+}
+/* Wide and low: the words on the left, the picture on the right */
+@container (min-aspect-ratio: 2/1) {
+  .p-in {
+    grid-template:
+      "name pic" auto
+      "ask pic" auto
+      "more pic" minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 24px;
+  }
+  .p-pic {
+    margin: 0;
+    padding-right: 34px;
+  }
+  .d-project > .p-in {
+    --under: -20px;
+    --over: -20px;
+    --left: 0px;
+  }
+  .d-project:is(.d-project-tracker, .d-project-history, .d-project-neon)
+    .p-pic {
+    padding: 0;
+  }
+  .d-project-neon .p-pic {
+    margin-top: -20px;
+  }
+  .d-project-neon .d-pan > div {
+    top: calc(8cqh - max(0px, 60cqw - 52cqh) * var(--py));
+    left: calc(-56cqw * var(--px) + 2cqw);
+    width: 110cqw;
+  }
+  .p-map {
+    position: relative;
+    inset: 0;
+    flex: 1;
+  }
+  .p-map i {
+    mask-position: center;
+  }
+  .p-groups {
+    display: flex;
+    justify-content: space-between;
+    margin: 4px -8px -6px;
+  }
+  .p-papers {
+    margin-right: -34px;
+    align-items: center;
+  }
+  .board .d-project .p-papers figure {
+    align-self: auto;
+    --w: 38%;
+  }
+  .board .d-tile.d-project .p-goal output {
+    font-size: 38px;
+  }
+  .p-card {
+    margin-top: 0;
+  }
+  .board .d-tile.d-project .p-name {
+    padding-right: 0;
+  }
+}
+@container (min-aspect-ratio: 2/1) and (min-width: 600px) and (min-height: 180px) {
+  .p-more {
+    grid-area: more;
+    display: block;
+    align-self: end;
+    margin-top: 10px;
+  }
+  .p-more dt {
+    font-size: 36px;
+  }
+}
+@container (min-aspect-ratio: 2/1) and (max-height: 250px) {
+  .board .d-tile.d-project .p-more p {
+    display: none;
+  }
+}
+/* One row */
+@container (max-height: 180px) {
+  .p-in {
+    padding: 14px 18px;
+  }
+  .board .d-tile.d-project h2 {
+    margin-top: 6px;
+    font-size: clamp(20px, 16.5cqh, 27px);
+  }
+  .p-track,
+  .p-groups {
+    display: none;
+  }
+  .board .d-tile.d-project .p-goal .p-lap {
+    display: block;
+  }
+  .p-goal {
+    gap: 4px;
+  }
+  .p-goal [role="group"] button {
+    min-height: 32px;
+  }
+  .p-goal > div + div button {
+    width: 34px;
+    height: 34px;
+  }
+  .p-clock b {
+    font-size: 44px;
+  }
+  .p-race b,
+  .p-bars span:not([data-at]) b {
+    display: none;
+  }
+  .p-bars {
+    padding-top: 0;
+  }
+}
+/* Too narrow on the left for the whole name */
+@container (min-aspect-ratio: 2/1) and (max-width: 599px) {
+  .board .d-tile.d-project h2 {
+    font-size: clamp(20px, 13.5cqh, 27px);
+  }
+  .p-track,
+  .p-race em {
+    display: none;
+  }
+  .board .d-tile.d-project .p-goal .p-lap {
+    display: block;
+  }
+  .p-goal {
+    gap: 8px;
+  }
+  .p-groups {
+    flex-direction: column;
+    gap: 0;
+  }
+  .p-groups button {
+    min-height: 26px;
+  }
+  .p-bars span b {
+    translate: calc(var(--x) * -100%) 0;
+  }
+  .p-name span:not(span + span) {
+    display: none;
+  }
+  .p-name span + span {
+    display: inline;
+  }
+  .p-ends em {
+    display: none;
+  }
+}
+@container (max-height: 180px) and (max-width: 330px) {
+  .p-pic {
+    display: none;
+  }
+  .d-project-time .p-pic {
+    display: flex;
+    margin-top: 2px;
+  }
+  .p-clock svg {
+    display: none;
+  }
+  .p-clock {
+    align-items: flex-start;
+  }
+  .p-clock b {
+    font-size: 36px;
+  }
+}
+@container (max-height: 115px) {
+  .p-in {
+    padding: 12px 16px;
+  }
+  .board .d-tile.d-project .p-name {
+    font-size: 14px;
+    min-height: 0;
+  }
+  .p-name :is(svg, img) {
+    width: 16px;
+    height: 16px;
+  }
+  .board .d-tile.d-project h2 {
+    margin-top: 4px;
+    font-size: 18px;
+  }
+}
+@container (max-height: 115px) and (max-width: 330px) {
+  .p-in {
+    grid-template: "ask" auto / minmax(0, 1fr);
+  }
+  .board .d-tile.d-project .p-name,
+  .d-project-time .p-pic {
+    display: none;
+  }
+  .board .d-tile.d-project h2 {
+    margin: 0;
+    padding-right: 18px;
+  }
+}
+@container (max-height: 115px) {
+  .board .d-tile.d-project .p-goal .p-lap {
+    display: none;
+  }
+  .p-goal [role="group"] button {
+    min-height: 28px;
+  }
+}
+@container (max-height: 230px) and (max-width: 330px) {
+  .p-groups,
+  .p-clock svg,
+  .p-bars span:not([data-at]) b {
+    display: none;
+  }
+  .p-bars {
+    padding-top: 0;
+  }
+  .p-goal [role="group"] {
+    display: none;
+  }
+  .p-goal {
+    gap: 2px;
+  }
+  .p-goal > div + div button {
+    width: 36px;
+    height: 36px;
+  }
+}

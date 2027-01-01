@@ -369,7 +369,6 @@ dialog :is(h1, h2),
   line-height: 1.3;
 }
 
-
 .board .paces-tile {
   display: flex;
   flex-direction: column;
@@ -545,9 +544,7 @@ dialog :is(h1, h2),
 .flow .songs-tile {
   min-height: 340px;
 }
-:root:not(.board-650)
-  .flow
-  .studio-tile:is(.study-tile, .ballot-tile) {
+:root:not(.board-650) .flow .studio-tile:is(.study-tile, .ballot-tile) {
   min-height: 424px;
 }
 :root:not(.board-650)

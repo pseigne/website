@@ -31,6 +31,8 @@ export type Design = {
   name: string;
   /** What someone gets from it at a glance. */
   why: string;
+  /** It has its own way to show more when the tile is bigger. See Room in more.tsx. */
+  grows?: true;
   render: (controls: Controls) => ReactNode;
 };
 

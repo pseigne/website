@@ -72,6 +72,7 @@ const PHONE_ORDER: TileId[] = [
   "syllabus",
   "education",
   "places",
+  "time",
   "projects",
   "contact",
 ];
@@ -373,12 +374,14 @@ export default function Home({ look: state }: { look: LookState }) {
   };
   const tiles = homeTiles(controls);
   const fits = new Set<TileId>(["photo"]);
+  const grows = new Set<TileId>();
   // The chosen design for each tile, or the one picked in the tile library.
   for (const id of Object.keys(tiles) as TileId[]) {
     const design = designsOf(id).find((d) => d.id === chosenFor(id, picks));
     if (!design) continue;
     tiles[id] = design.render(controls);
     fits.add(id);
+    if (design.grows) grows.add(id);
   }
   const cellClass = (id: TileId) => (state.tiles[id] ? "cell themed" : "cell");
   const current = active?.plan?.board ?? board;
@@ -454,7 +457,7 @@ export default function Home({ look: state }: { look: LookState }) {
                   >
                     <div className="cell-body">
                       {fits.has(id) ? (
-                        <Room id={id} w={w} h={h}>
+                        <Room id={id} w={w} h={h} grows={grows.has(id)}>
                           {tiles[id]}
                         </Room>
                       ) : (

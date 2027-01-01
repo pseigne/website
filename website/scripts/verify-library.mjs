@@ -3,10 +3,12 @@ import { chromium } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import assert from "node:assert/strict";
 
-/** 21 tiles as they were, 84 designs from the first round, 32 from the second and 18 from the third. */
-const DESIGNS = 155;
+/** 21 tiles as they were, 84 designs from the first round, 32 from the second, 18 from the third and 11 project cards. */
+const DESIGNS = 166;
 const url = process.env.PORTFOLIO_URL || "http://127.0.0.1:5173";
-const browser = await chromium.launch({ channel: "chrome", headless: true });
+const browser = await chromium.launch(
+  process.env.PORTFOLIO_BROWSER ? {} : { channel: "chrome", headless: true },
+);
 
 const check = async (name, options, theme) => {
   const context = await browser.newContext({
@@ -28,12 +30,12 @@ const check = async (name, options, theme) => {
     await page.getByRole("radio", { name: theme }).click();
     await page.keyboard.press("Escape");
   }
-  assert.equal(await page.locator(".library-row").count(), 21);
+  assert.equal(await page.locator(".library-row").count(), 24);
   assert.equal(
     await page.locator(".library-row figure[data-picked]").count(),
-    21,
+    24,
   );
-  assert.equal(await page.locator(".library-row > figure").count(), 21);
+  assert.equal(await page.locator(".library-row > figure").count(), 24);
   for (const button of await page
     .getByRole("button", { name: /earlier ideas$/ })
     .all())
@@ -118,18 +120,14 @@ try {
     await page.mouse.move(box.x + box.width * x, box.y + box.height * y);
   };
   await point("songs", 0.07, 0.8);
-  await tile("songs").getByText("average hit in 2004").waitFor();
+  await tile("songs").getByText("2004, 4:10").waitFor();
   await point("songs", 0.93, 0.8);
-  await tile("songs").getByText("average hit in 2024").waitFor();
+  await tile("songs").getByText("2024, 3:21").waitFor();
   assert.equal(await page.locator("[data-live]").count(), 1);
-  await point("tracker", 0.8, 0.95);
-  await tile("tracker")
-    .getByText(/s short$/)
-    .waitFor();
-  await tile("study")
-    .getByRole("button", { name: "Temperature" })
+  await tile("ballot")
+    .getByRole("button", { name: "Mostly vote" })
     .press("Enter");
-  await tile("study").getByRole("heading", { name: "Temperature" }).waitFor();
+  await tile("ballot").locator('[data-group="give"][data-dim]').waitFor();
   // Moving across Coder Cards flips through all of them.
   await point("coder", 0.02, 0.6);
   for (const card of [1, 9, 17]) {
@@ -204,7 +202,7 @@ try {
     const box = await handle.boundingBox();
     const cell = await page.locator(`.cell[data-tile="${id}"]`).boundingBox();
     const x = part === ".d-pan" ? cell.x + cell.width / 2 : box.x + 21;
-    const y = part === ".d-pan" ? cell.y + cell.height * 0.3 : box.y + 21;
+    const y = part === ".d-pan" ? cell.y + cell.height * 0.8 : box.y + 21;
     const was = await px(id);
     await page.mouse.move(x, y);
     await page.mouse.down();
@@ -219,7 +217,7 @@ try {
   assert(!page.url().includes("projects"), "Dragging does not open the page");
   await page.locator('.cell[data-tile="redesign"] .d-grip').press("ArrowLeft");
   await page.locator('.cell[data-tile="neon"] .d-pan').click({
-    position: { x: 200, y: 60 },
+    position: { x: 200, y: 40 },
   });
   await page.waitForURL(/projects\/neon-ai/);
 
@@ -227,7 +225,7 @@ try {
   await page.getByRole("button", { name: "Undo changes" }).click();
   await page.locator(".library-bar").getByText("No changes yet").waitFor();
   console.log(
-    "Tile library: 21 tiles, 155 designs, 11 looks, picks reach the homepage, tiles respond",
+    "Tile library: 24 tiles, 166 designs, 11 looks, picks reach the homepage, tiles respond",
   );
 } finally {
   await browser.close();
