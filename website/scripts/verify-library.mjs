@@ -224,6 +224,18 @@ try {
   await page.goto(`${url}/#/tiles/ideas`);
   await page.getByRole("button", { name: "Undo changes" }).click();
   await page.locator(".library-bar").getByText("No changes yet").waitFor();
+  // The time tile starts on the year and switches to the month and the day.
+  await page.goto(`${url}/#/tiles`);
+  const time = page.locator("#tile-time");
+  const headline = async (pattern) =>
+    assert.match(await time.locator("h2").innerText(), pattern);
+  await headline(/^\d{4} is [\d.]+% Done$/);
+  await time.getByRole("button", { name: "Month" }).click();
+  await headline(/^[A-Z][a-z]+ is [\d.]+% Done$/);
+  await time.getByRole("button", { name: "Day" }).click();
+  await headline(/^Today is [\d.]+% Done$/);
+  assert(page.url().endsWith("/tiles"), "The toggles do not open the page");
+
   // The page with every final tile: the name, the tools and the plus share one line.
   const topLine = async (width) => {
     const wall = await browser.newPage({ viewport: { width, height: 900 } });

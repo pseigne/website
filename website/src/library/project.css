@@ -107,7 +107,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 600;
   line-height: 1.15;
   white-space: nowrap;
@@ -223,7 +223,7 @@
   align-items: center;
   gap: 5px;
   height: 28px;
-  padding: 0 10px;
+  padding: 0 9px;
   border-radius: 20px;
   background: var(--tag);
   font-size: 14px;
@@ -509,7 +509,8 @@
   justify-content: space-between;
   gap: 4px;
 }
-.p-goal button {
+.p-goal button,
+.p-picks button {
   border: 0;
   border-radius: 99px;
   background: var(--tag);
@@ -517,12 +518,12 @@
   font-size: 15px;
   font-weight: 700;
 }
-.p-goal [role="group"] button {
+.p-picks button {
   flex: 1;
   min-height: 40px;
   padding: 0 4px;
 }
-.p-goal [role="group"] button[aria-pressed="true"] {
+.p-picks button[aria-pressed="true"] {
   background: var(--ink);
   color: var(--bg);
 }
@@ -655,41 +656,43 @@
 }
 
 /* Time: today, one dot a minute */
-.p-clock {
+.p-time {
   flex: 1;
   min-height: 0;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+  flex-direction: column;
+  gap: 12px;
 }
-.p-clock svg {
-  height: 100%;
-  min-width: 0;
-  flex: 0 1 auto;
-  aspect-ratio: 1;
+.p-picks {
+  position: relative;
+  z-index: 4;
+  flex: none;
+  display: flex;
+  gap: 4px;
 }
-.p-clock path {
+.board .p-time .p-picks button {
+  min-height: 32px;
+}
+.p-time svg {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+}
+.p-time svg + svg {
+  display: none;
+}
+.p-time path {
   fill: none;
   stroke: color-mix(in srgb, var(--ink) 34%, var(--bg));
-  stroke-width: 1.5;
+  stroke-width: 0.72;
   stroke-linecap: round;
 }
-.p-clock path + path {
+.p-time path + path {
   stroke: var(--ink);
 }
-.board .d-tile.d-project .p-clock p {
-  flex: none;
-  font-size: 17px;
-  font-weight: 650;
-}
-.p-clock b {
-  display: block;
-  font: 800 62px/1 var(--t-head);
-  font-stretch: var(--t-stretch);
-  letter-spacing: -0.02em;
-  color: var(--hi);
-  font-variant-numeric: tabular-nums;
+.p-time path + path + path {
+  stroke: var(--hi);
+  stroke-width: 1;
 }
 
 /* The archive: five versions, one in front */
@@ -724,13 +727,19 @@
   box-shadow: 0 4px 16px #3a071640;
 }
 
-/* Less room in the top line: a shorter name, then the tools' icons without their words */
+/* Less room in the top line: the tools' icons without their words, then a shorter name */
 @container (max-width: 560px) {
-  [data-crowded] .p-name span:not(span + span) {
-    display: none;
+  [data-crowded] .p-tools li:last-child:has(i) {
+    width: 28px;
+    padding: 0;
+    justify-content: center;
   }
-  [data-crowded] .p-name span + span {
-    display: inline;
+  [data-crowded] .p-tools li:last-child i + span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }
 @container (max-width: 455px) {
@@ -748,11 +757,23 @@
   }
 }
 @container (max-width: 400px) {
-  .p-name span:not(span + span) {
+  .board .d-tile.d-project .p-name {
+    font-size: 15px;
+  }
+  [data-crowded] .p-tools li:last-child {
     display: none;
   }
-  .p-name span + span {
-    display: inline;
+  .p-top {
+    gap: 8px;
+  }
+  .p-tools {
+    gap: 4px;
+  }
+  .p-tools li:not(:has(i)) {
+    padding: 0 6px;
+  }
+  .p-map {
+    left: 44%;
   }
 }
 /* One cell wide */
@@ -768,12 +789,15 @@
   .p-top {
     margin-right: var(--row);
   }
-  .p-tools {
+  .p-tools,
+  .p-name span:not(span + span) {
     display: none;
+  }
+  .p-name span + span {
+    display: inline;
   }
   .board .d-tile.d-project .p-name {
     gap: 6px;
-    font-size: 15px;
   }
   .board .d-tile.d-project h2 {
     font-size: clamp(22px, 11.4cqw, 28px);
@@ -826,23 +850,14 @@
   .board .d-tile.d-project .p-goal .p-lap {
     display: block;
   }
-  .p-clock {
-    flex-direction: column;
-    justify-content: center;
-    gap: 10px;
-  }
-  .p-clock svg {
-    flex: 0 1 190px;
-    height: auto;
-    min-height: 0;
-  }
-  .p-clock b {
-    display: inline;
-    margin-right: 7px;
-    font-size: 38px;
-  }
   .p-sites {
     --wide: 66cqw;
+  }
+  .p-time svg {
+    display: none;
+  }
+  .p-time svg + svg {
+    display: block;
   }
 }
 /* Tall enough for the rest */
@@ -990,15 +1005,12 @@
   .p-goal {
     gap: 4px;
   }
-  .p-goal [role="group"] button {
+  .p-picks button {
     min-height: 32px;
   }
   .p-goal > div + div button {
     width: 34px;
     height: 34px;
-  }
-  .p-clock b {
-    font-size: 44px;
   }
   .p-race b,
   .p-bars span:not([data-at]) b {
@@ -1031,6 +1043,14 @@
     margin-right: -38px;
   }
 }
+@container (min-aspect-ratio: 2/1) and (max-height: 180px) and (max-width: 599px) {
+  .p-name span:not(span + span) {
+    display: none;
+  }
+  .p-name span + span {
+    display: inline;
+  }
+}
 /* Too narrow on the left for the whole name */
 @container (min-aspect-ratio: 2/1) and (max-width: 599px) {
   .board .d-tile.d-project h2 {
@@ -1056,12 +1076,6 @@
   .p-bars span b {
     translate: calc(var(--x) * -100%) 0;
   }
-  .p-name span:not(span + span) {
-    display: none;
-  }
-  .p-name span + span {
-    display: inline;
-  }
   .p-ends em {
     display: none;
   }
@@ -1072,16 +1086,7 @@
   }
   .d-project-time .p-pic {
     display: flex;
-    margin-top: 2px;
-  }
-  .p-clock svg {
-    display: none;
-  }
-  .p-clock {
-    align-items: flex-start;
-  }
-  .p-clock b {
-    font-size: 36px;
+    margin-top: 8px;
   }
 }
 @container (max-height: 115px) {
@@ -1123,20 +1128,16 @@
   .board .d-tile.d-project .p-goal .p-lap {
     display: none;
   }
-  .p-goal [role="group"] button {
+  .p-picks button {
     min-height: 28px;
   }
 }
 @container (max-height: 230px) and (max-width: 330px) {
   .p-groups,
-  .p-clock svg,
-  .p-bars span:not([data-at]) b {
-    display: none;
-  }
   .p-bars {
     padding-top: 0;
   }
-  .p-goal [role="group"] {
+  .p-goal > .p-picks {
     display: none;
   }
   .p-goal {
@@ -1145,5 +1146,37 @@
   .p-goal > div + div button {
     width: 36px;
     height: 36px;
+  }
+}
+/* A whole sentence as the headline */
+.board .d-tile.d-project [data-wordy] h2 {
+  font-size: clamp(18px, min(5.6cqw, 9.4cqh), 32px);
+  line-height: 1.14;
+}
+@container (max-height: 180px) and (max-width: 330px) {
+  .p-time svg.p-time-dots {
+    display: none;
+  }
+  .p-time .p-picks {
+    display: flex;
+    margin-top: auto;
+  }
+}
+@container (max-height: 115px) {
+  .board .d-tile.d-project [data-wordy] h2 {
+    margin-top: 2px;
+    font-size: 14px;
+    line-height: 1.12;
+  }
+}
+@container (max-height: 230px) and (max-width: 330px) {
+  .d-project-paces .p-pic {
+    margin-top: 4px;
+  }
+  .board .d-tile.d-project.d-project-paces h2 {
+    font-size: 21px;
+  }
+  .board .d-tile.d-project.d-project-paces .p-goal output {
+    font-size: 34px;
   }
 }

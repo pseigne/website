@@ -4,7 +4,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Minus, Plus } from "lucide-react";
 import { clock, SECONDS } from "../../data/songs";
-import { MINUTES } from "../../windows/film/timeMap";
 import { RUNNERS, CUTOFF } from "../../windows/film/trackerData";
 import { WINDOWS, type WindowId } from "../../windows/content";
 import { Pan } from "../Drag";
@@ -52,8 +51,7 @@ function Project({
 }: Words & { scrub?: Scrub; children: ReactNode }) {
   // About how wide the top line is, next to a 2 by 2 tile.
   const crowded =
-    29 + name.length * 8.6 + tools.join("").length * 7.6 + tools.length * 44 >
-    370;
+    name.length * 8 + tools.join("").length * 7 + tools.length * 33 > 330;
   return (
     <Stage
       cls={`d-project d-project-${id}`}
@@ -62,7 +60,11 @@ function Project({
       about={name}
       {...scrub}
     >
-      <div className="p-in" data-crowded={crowded || undefined}>
+      <div
+        className="p-in"
+        data-wordy={ask.length > 50 || undefined}
+        data-crowded={crowded || undefined}
+      >
         <div className="p-top">
           <p className="p-name">
             <Icon />
@@ -117,8 +119,8 @@ function Songs() {
     <Project
       id="songs"
       icon={Icons.Stats}
-      name="TikTok & Song Duration"
-      short="TikTok & Songs"
+      name="Intro Stats Final Project"
+      short="Stats Project"
       ask="Did TikTok make songs shorter?"
       did="I compared 1,978 hits. They got 35 seconds shorter, but they were already shrinking."
       stats={[
@@ -165,8 +167,8 @@ const Study = () => (
   <Project
     id="study"
     icon={Icons.Cap}
-    name="Predicting Running Improvement"
-    short="Running Study"
+    name="AI & ML Final Class Project"
+    short="AI & ML Project"
     ask="Do weather and school make you faster?"
     did="I tested four models on 4,720 college runners. Mostly, they don’t."
     stats={[["9.5%", "explained by the best model"]]}
@@ -290,8 +292,9 @@ const Syllabus = () => (
   <Project
     id="syllabus"
     icon={Icons.Page}
-    name="Syllabus Analyzer"
-    ask="Every syllabus is different"
+    name="Syllabus Analyzer Web App"
+    short="Syllabus Analyzer"
+    ask="The info you need, consistent and easily accessible all in one place"
     did="You upload yours, AI reads it, and every class ends up on the same kind of page."
     stats={[["1 page", "for every class"]]}
     tools={["React", "Python"]}
@@ -339,14 +342,14 @@ function Splits() {
       id="paces"
       icon={Icons.Shoe}
       name="Running Utilities"
-      ask="How fast is each lap?"
+      ask="Calculate Track Splits to Run a PR"
       did="I kept having to work this out with a calculator, and it got frustrating. I use this myself."
       stats={[["Any track", "indoors or outdoors"]]}
       tools={["JavaScript", "HTML"]}
     >
       <div className="p-splits">
         <div className="p-goal">
-          <div role="group" aria-label="Race">
+          <div className="p-picks" role="group" aria-label="Race">
             {RACES.map(({ name }, i) => (
               <button
                 key={name}
@@ -402,7 +405,8 @@ function Coder() {
     <Project
       id="coder"
       icon={Icons.Card}
-      name="Coder Cards"
+      name="Coder Cards Web App"
+      short="Coder Cards"
       ask="What does your GitHub say about you?"
       did="I came up with the idea, sketched it, built the first prototype and designed the frontend."
       stats={[["3 interns", "built it at Neon.ai"]]}
@@ -464,42 +468,123 @@ const History = () => (
   </Project>
 );
 
-/** The minutes of a day as dots, in one path for each side of now. */
-const dots = (from: number, to: number) =>
-  MINUTES.slice(from, to)
-    .map(({ x, y }) => `M${(x * 50).toFixed(1)} ${(y * 50).toFixed(1)}h0`)
+type Span = "Day" | "Month" | "Year";
+type Grid = { at: [x: number, y: number][]; w: number; h: number };
+/** Dots in rows. */
+const rows = (count: number, across: number): Grid => ({
+  at: Array.from({ length: count }, (_, i) => [
+    i % across,
+    Math.floor(i / across),
+  ]),
+  w: across,
+  h: Math.ceil(count / across),
+});
+/** The days of a year, each month its own small calendar. */
+const months = (year: number, across: number): Grid => ({
+  at: Array.from({ length: 12 }, (_, month) => {
+    const first = new Date(year, month, 1).getDay();
+    return Array.from(
+      { length: new Date(year, month + 1, 0).getDate() },
+      (_, day): [number, number] => [
+        (month % across) * 8.4 + ((first + day) % 7),
+        Math.floor(month / across) * 7.2 + Math.floor((first + day) / 7),
+      ],
+    );
+  }).flat(),
+  w: across * 8.4 - 1.4,
+  h: (12 / across) * 7.2 - 1.2,
+});
+/** How far along now is, and a dot for each minute of the day or day of the month or year. */
+const progress = (span: Span, now: Date) => {
+  const [y, m, d] = [now.getFullYear(), now.getMonth(), now.getDate()];
+  const [from, to, name, wide, tall] = {
+    Day: () =>
+      [
+        new Date(y, m, d),
+        new Date(y, m, d + 1),
+        "Today",
+        rows(1440, 72),
+        rows(1440, 36),
+      ] as const,
+    Month: () => {
+      const days = new Date(y, m + 1, 0).getDate();
+      return [
+        new Date(y, m, 1),
+        new Date(y, m + 1, 1),
+        now.toLocaleDateString("en-US", { month: "long" }),
+        rows(days, 11),
+        rows(days, 7),
+      ] as const;
+    },
+    Year: () =>
+      [
+        new Date(y, 0, 1),
+        new Date(y + 1, 0, 1),
+        `${y}`,
+        months(y, 6),
+        months(y, 3),
+      ] as const,
+  }[span]();
+  const done = (+now - +from) / (+to - +from);
+  const percent = done * 100;
+  return {
+    name,
+    // The first days of a year would all say 0%.
+    percent:
+      percent < 10
+        ? (Math.floor(percent * 10) / 10).toFixed(1)
+        : `${Math.floor(percent)}`,
+    now: Math.floor(done * wide.at.length),
+    grids: [wide, tall],
+  };
+};
+const dots = (at: Grid["at"]) =>
+  at
+    .map(([x, y]) => `M${+(x + 0.5).toFixed(1)} ${+(y + 0.5).toFixed(1)}h0`)
     .join("");
 function Time() {
-  const read = () => {
-    const now = new Date();
-    return now.getHours() * 60 + now.getMinutes();
-  };
-  const [minute, setMinute] = useState(read);
+  const [span, setSpan] = useState<Span>("Year");
+  const [date, setDate] = useState(() => new Date());
   useEffect(() => {
-    const tick = setInterval(() => setMinute(read()), 5000);
+    const tick = setInterval(() => setDate(new Date()), 5000);
     return () => clearInterval(tick);
   }, []);
-  const over = Math.round((minute / 1440) * MINUTES.length);
+  const { name, percent, now, grids } = progress(span, date);
   return (
     <Project
       id="time"
       icon={Icons.Calendar}
-      name="Time Progress Visualizer"
+      name="Time Visualizer Web App"
       short="Time Visualizer"
-      ask="How much of today is over?"
+      ask={`${name} is ${percent}% Done`}
       did="I made this at the beginning of 2026 to learn web development, without any AI agents."
       stats={[["2 days", "to make it"]]}
       tools={["JavaScript", "HTML"]}
     >
-      <div className="p-clock">
-        <p>
-          <b>{Math.floor((minute / 1440) * 100)}%</b>
-          <span>so far</span>
-        </p>
-        <svg viewBox="-51 -51 102 102" aria-hidden="true">
-          <path d={dots(over, MINUTES.length)} />
-          <path d={dots(0, over)} />
-        </svg>
+      <div className="p-time">
+        <div className="p-picks" role="group" aria-label="What to measure">
+          {(["Day", "Month", "Year"] as const).map((option) => (
+            <button
+              key={option}
+              aria-pressed={option === span}
+              onClick={() => setSpan(option)}
+            >
+              {option}
+            </button>
+          ))}
+        </div>
+        {grids.map(({ at, w, h }) => (
+          <svg
+            className="p-time-dots"
+            key={w}
+            viewBox={`0 0 ${w} ${h}`}
+            aria-hidden="true"
+          >
+            <path d={dots(at.slice(now + 1))} />
+            <path d={dots(at.slice(0, now))} />
+            <path d={dots(at.slice(now, now + 1))} />
+          </svg>
+        ))}
       </div>
     </Project>
   );
