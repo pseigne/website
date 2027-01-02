@@ -1,6 +1,6 @@
 // Turns scrolling into a position in the story: 0 is the first scene, 1 the second,
 // and everything between is the picture changing from one to the other.
-import { useEffect, type RefObject } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 
 export type Frame = {
   /** Where the story is. Whole numbers are scenes at rest. */
@@ -29,10 +29,24 @@ export type Draw = (frame: Frame) => boolean | void;
 /** Seconds a picture is on its own before the words of a scene marked `beat` come in. */
 const BEAT = 1;
 const COMING = 0.5;
-/** A phone's window, where one swipe goes one scene on. As in film.css. */
-export const swiped = () => matchMedia("(max-width: 700px)").matches;
+const PHONE = "(max-width: 700px)";
+/** A phone's window, which goes on by taps and swipes instead of scrolling. As in film.css. */
+export const swiped = () => matchMedia(PHONE).matches;
 /** Each scene's length, in window heights. As --scene in film.css. */
-export const sceneLength = () => (swiped() ? 0.6 : 1.2);
+export const SCENE = 1.2;
+/** How quickly a phone's picture follows a tap. It starts softly and lands softly. */
+const SPRING = 6.5;
+/** A phone's place in the story, counted in rests. */
+export type Story = {
+  /** The rest it is at or on its way to. */
+  goal: () => number;
+  /** Goes to a rest, with the speed a finger left it with, in rests per second. */
+  to: (rest: number, speed?: number) => void;
+  /** Keeps it under a finger. */
+  hold: (place: number) => void;
+  /** Where it is right now. */
+  place: () => number;
+};
 
 export const clamp = (x: number, lo = 0, hi = 1) =>
   Math.max(lo, Math.min(hi, x));
@@ -85,6 +99,7 @@ export function useFilm(
   /** The rest of the film the summary shows. Scrolling on rewinds it to the first scene. */
   shows = 0,
 ) {
+  const story = useRef<Story>(null);
   useEffect(() => {
     const scenes = chapters;
     const rests = restsOf(scenes);
@@ -98,28 +113,48 @@ export function useFilm(
     let last = born;
     let now = 0;
     let frame = 0;
-    // A swipe is quicker than a wheel, so the picture takes its own time after one.
-    let trail = 85;
+    const phone = matchMedia(PHONE);
+    /** On a phone: how fast it is going, and if a finger has it. */
+    let speed = 0;
+    let held = false;
+    let aim = 0;
+    let w = 0;
+    let h = 0;
     /** Where the words of each chapter end. */
     let bottoms: number[] = [];
     const target = () => {
+      if (phone.matches) return aim;
       const s =
-        scroller.scrollTop /
-        (Math.max(1, scroller.clientHeight) * sceneLength());
+        scroller.scrollTop / (Math.max(1, scroller.clientHeight) * SCENE);
       const at = holdAt(rests, s);
       return reduced ? Math.round(at) : at;
     };
-    now = target();
+    /** One frame of a phone's move to its goal. It keeps its speed when the goal changes. */
+    const spring = (goal: number, ms: number) => {
+      const far = now - goal;
+      // After a slow frame it goes on from where it was, instead of jumping ahead.
+      const t = Math.min(ms, 50) / 1000;
+      const pull = speed + SPRING * far;
+      const fade = Math.exp(-SPRING * t);
+      speed = (speed - SPRING * pull * t) * fade;
+      const next = clamp(goal + (far + pull * t) * fade, 0, rests.length - 1);
+      if (Math.abs(next - goal) > 0.0005 || Math.abs(speed) > 0.01) return next;
+      speed = 0;
+      return goal;
+    };
     const paint = (time: number) => {
       // The window can close between two frames.
       if (!element.isConnected) return;
       const goal = target();
       const before = now;
-      // The picture trails the scroll slightly, which smooths a mouse wheel's jumps.
-      now = reduced
-        ? goal
-        : mix(now, goal, 1 - Math.exp(-clamp(time - last, 0, 64) / trail));
-      if (Math.abs(goal - now) < 0.0004) now = goal;
+      if (reduced) now = goal;
+      else if (phone.matches) {
+        if (!held) now = spring(goal, time - last);
+      } else {
+        // The picture trails the scroll slightly, which smooths a mouse wheel's jumps.
+        now = mix(now, goal, 1 - Math.exp(-clamp(time - last, 0, 64) / 85));
+        if (Math.abs(goal - now) < 0.0004) now = goal;
+      }
       last = time;
       const age = reduced ? Infinity : time - born;
       const open = clamp(age / OPENING);
@@ -188,8 +223,8 @@ export function useFilm(
           // Scrolling on brings them in too.
           return Math.max(seg(wait, BEAT, BEAT + COMING), clamp(stopOf(i) * 2));
         },
-        w: element.clientWidth,
-        h: element.clientHeight,
+        w,
+        h,
         open,
         hero,
         time: time / 1000,
@@ -199,7 +234,7 @@ export function useFilm(
         if (draw(next)) playing = true;
       });
       frame =
-        now !== goal || open < 1 || played < 1 || playing
+        (now !== goal && !held) || open < 1 || played < 1 || playing
           ? requestAnimationFrame(paint)
           : 0;
     };
@@ -212,11 +247,40 @@ export function useFilm(
       ".f-summary, .f-words > section",
     );
     const measure = () => {
-      trail = swiped() ? 190 : 85;
+      w = element.clientWidth;
+      h = element.clientHeight;
       bottoms = [...words].map(
         ({ offsetTop, offsetHeight }) => offsetTop + offsetHeight,
       );
     };
+    story.current = {
+      goal: () => aim,
+      to(rest, from = speed) {
+        aim = rest;
+        held = false;
+        speed = from;
+        wake();
+      },
+      hold(place) {
+        held = true;
+        speed = 0;
+        now = place;
+        wake();
+      },
+      place: () => now,
+    };
+    // Turning a phone on its side changes to scrolling, and back, in the same place.
+    const turn = () => {
+      held = false;
+      speed = 0;
+      if (phone.matches) {
+        aim = Math.round(now);
+        scroller.scrollTop = 0;
+      } else scroller.scrollTop = rests[aim].at * scroller.clientHeight * SCENE;
+      wake();
+    };
+    phone.addEventListener("change", turn);
+    now = target();
     measure();
     const resized = new ResizeObserver(() => {
       measure();
@@ -229,10 +293,12 @@ export function useFilm(
     return () => {
       cancelAnimationFrame(frame);
       resized.disconnect();
+      phone.removeEventListener("change", turn);
       scroller.removeEventListener("scroll", wake);
       element.removeEventListener("film-wake", wake);
     };
   }, [stage, draws, chapters, length, shows]);
+  return story;
 }
 /** Runs `draw` on every frame of the film. */
 export function useDraw(draws: RefObject<Set<Draw>>, draw: Draw) {
