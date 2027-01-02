@@ -73,7 +73,9 @@ export function useLiveTiles() {
         frame = 0;
         middle = [...document.querySelectorAll<HTMLElement>(".cell")].filter(
           (cell) => {
-            const { top, height } = cell.getBoundingClientRect();
+            const { top, height, left, width } = cell.getBoundingClientRect();
+            const across = (left + width / 2) / innerWidth;
+            if (across < 0 || across > 1) return false;
             const center = (top + height / 2) / innerHeight;
             return center > 0.25 && center < 0.72;
           },
@@ -86,6 +88,8 @@ export function useLiveTiles() {
         {
           signal,
           passive: true,
+          // Rows and pages that scroll by themselves don't tell the window.
+          capture: true,
         },
       );
       // Changing visitor swaps the tiles without scrolling.

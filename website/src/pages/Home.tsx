@@ -5,6 +5,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type CSSProperties,
   type KeyboardEvent,
 } from "react";
 import {
@@ -39,6 +40,9 @@ import { chosenFor, designsOf, usePicks } from "../library";
 import Welcome from "../components/Welcome";
 import { LAYOUTS, VISITORS, type VisitorId } from "../board/visitors";
 import { visitorLook } from "../theme/useLook";
+import PhoneLayout from "../phone/PhoneLayout";
+import LayoutSwitch from "../phone/LayoutSwitch";
+import { comparing, isFramed, usePhoneLayout } from "../phone/layouts";
 
 gsap.registerPlugin(useGSAP);
 
@@ -148,6 +152,8 @@ export default function Home({ look: state }: { look: LookState }) {
   );
   const board = useMemo(() => look.board ?? homeBoard(), [look.board]);
   const [asking, setAsking] = useState(() => {
+    // Doug already asks in the first tile of every phone layout.
+    if (comparing && innerWidth < MIN_WIDTH.mouse) return false;
     // A link straight to a window shows that window, not the question.
     if (!/^#?\/?$/.test(location.hash)) return false;
     try {
@@ -181,6 +187,18 @@ export default function Home({ look: state }: { look: LookState }) {
     doneAsking();
     if (id === state.look.visitor) return;
     change(visitorLook(id), `Showing ${VISITORS[id].short.toLowerCase()}`);
+  };
+  // Phone mockups: in some layouts Doug's buttons go to a topic that is already on the page.
+  const phone = usePhoneLayout();
+  const mocked = !wide && phone !== "today";
+  const [guide, setGuide] = useState<((id: VisitorId) => void) | null>(null);
+  const onGuide = useCallback(
+    (go: ((id: VisitorId) => void) | null) => setGuide(() => go),
+    [],
+  );
+  const onVisitor = (id: VisitorId) => {
+    if (mocked) guide?.(id);
+    meet(id);
   };
   const rows = rowsOf(board);
   const boardW = (windowW - 2 * MARGIN) / scale;
@@ -373,7 +391,7 @@ export default function Home({ look: state }: { look: LookState }) {
     ),
     onDoug: state.pressDoug,
     visitor: look.visitor,
-    onVisitor: meet,
+    onVisitor,
   };
   const tiles = homeTiles(controls);
   const fits = new Set<TileId>(["photo"]);
@@ -403,7 +421,7 @@ export default function Home({ look: state }: { look: LookState }) {
   const flow = (look.board ? phoneOrder(reading(board)) : PHONE_ORDER).filter(
     (id) => shown.includes(id),
   );
-  useFlow(page, wide ? "" : flow.join(), !wide);
+  useFlow(page, wide ? "" : flow.join(), !wide && !mocked);
   const current = active?.plan?.board ?? board;
   const stageH = Math.max(rows, rowsOf(current)) * cellH - GAP;
   const move = reduced ? STILL : SPRING;
@@ -521,6 +539,36 @@ export default function Home({ look: state }: { look: LookState }) {
             </AnimatePresence>
           </div>
         </main>
+      ) : phone !== "today" ? (
+        <main
+          ref={page}
+          id="main-content"
+          tabIndex={-1}
+          className="phone"
+          data-layout={phone}
+        >
+          <PhoneLayout
+            key={phone}
+            layout={phone}
+            visitor={look.visitor}
+            onGuide={onGuide}
+            tile={(id, size) => (
+              <div
+                key={id}
+                data-tile={id}
+                className={cellClass(id)}
+                style={
+                  {
+                    ...state.tiles[id],
+                    ...(size && { "--w": size[0], "--h": size[1] }),
+                  } as CSSProperties
+                }
+              >
+                <div className="cell-body">{tiles[id]}</div>
+              </div>
+            )}
+          />
+        </main>
       ) : (
         <main
           ref={page}
@@ -541,6 +589,7 @@ export default function Home({ look: state }: { look: LookState }) {
         </main>
       )}
 
+      {comparing && !wide && !isFramed && <LayoutSwitch />}
       {active && !active.edge && active.id !== "intro" && (
         <div
           ref={bin}

@@ -9,6 +9,7 @@ import ResumePreview from "./components/ResumePreview";
 import { projects } from "./data/projects";
 import Gallery from "./library/Gallery";
 import Themes from "./library/Themes";
+import Compare from "./phone/Compare";
 import Versions from "./library/Versions";
 import Library from "./library/Library";
 import { usePresses } from "./motion";
@@ -36,6 +37,7 @@ export default function App() {
     "/tiles/ideas",
     "/tiles/versions",
     "/tiles/themes",
+    "/phones",
   ].includes(path);
   const projectPath =
     path === "/projects/portfolio-v1"
@@ -99,6 +101,8 @@ export default function App() {
           <Gallery look={look} />
         ) : path === "/tiles/themes" ? (
           <Themes look={look} />
+        ) : path === "/phones" ? (
+          <Compare />
         ) : path === "/tiles/versions" ? (
           <Versions look={look} />
         ) : isLibrary ? (
