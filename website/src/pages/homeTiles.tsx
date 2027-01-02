@@ -133,6 +133,13 @@ export function homeTiles({
           width="1200"
           height="800"
         />
+        <Link
+          className="photo-open"
+          to="/photo"
+          state={detailState}
+          aria-label="Open the photo of me and my coaches"
+        />
+        <DetailIndicator />
       </figure>
     ),
     coder: (

@@ -6,12 +6,7 @@
 }
 .f-track {
   position: relative;
-}
-.f-snap {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  pointer-events: none;
+  height: calc(var(--sheet-h) * (var(--length) * var(--scene) + 1));
 }
 .w-sheet:has(.f-track) {
   width: 100%;
@@ -934,10 +929,11 @@
     height: 4px;
     margin: 0;
     border-radius: 4px;
-    opacity: 0.28;
-  }
-  .f-dots li:has(~ li > [data-on]) button::after,
-  .f-dots button[data-on]::after {
+    background: linear-gradient(
+      90deg,
+      currentColor calc(var(--full, 0) * 100%),
+      color-mix(in srgb, currentColor 28%, transparent) 0
+    );
     opacity: 1;
   }
   .f-conclusion {
@@ -1029,12 +1025,14 @@
 @media (max-width: 700px) {
   .w-dialog:has(.f-track) {
     --sheet-h: calc(100dvh - 64px);
-    --scene: 0.6;
     padding: 0 0 64px;
   }
-  /* One swipe goes one scene on. */
+  /* Nothing scrolls. Taps and swipes move the story (swipes.ts). */
+  .f-track {
+    height: var(--sheet-h);
+  }
   .w-sheet:has(.f-track) {
-    scroll-snap-type: y mandatory;
+    overflow: hidden;
     /* The bar under it is part of the window. */
     box-shadow: 0 64px 0 var(--floor, var(--hero));
   }
@@ -1043,15 +1041,22 @@
   }
   /* Tapping goes on or back, like a story. */
   .f-stage {
-    touch-action: manipulation;
+    position: relative;
+    touch-action: pinch-zoom;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
     -webkit-tap-highlight-color: transparent;
   }
-  .f-dots button[data-on]::after {
-    background: linear-gradient(
-      90deg,
-      currentColor var(--full),
-      color-mix(in srgb, currentColor 28%, transparent) 0
-    );
+  /* The bars are too thin for a finger, so a tap near them goes on like any other. */
+  @media (pointer: coarse) {
+    .f-chapters {
+      pointer-events: none;
+    }
+  }
+  /* The window covers the page, so blurring it is work nobody sees. */
+  .w-dialog:has(.f-track)::backdrop {
+    backdrop-filter: none;
   }
   .f-hint span {
     display: none;
@@ -1061,10 +1066,6 @@
   }
   .f-hint span + span svg {
     animation-name: f-nudge-on;
-  }
-  .f-snap {
-    scroll-snap-align: start;
-    scroll-snap-stop: always;
   }
   .w-sheet:has(.f-track) > .w-close {
     top: 26px;
