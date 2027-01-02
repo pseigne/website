@@ -511,8 +511,19 @@
   }
   :is(.f-songs, .f-tracker) .f-summary > dl {
     display: flex;
-    gap: 40px;
-    margin-top: 18px;
+    gap: 36px;
+    margin-top: 14px;
+  }
+  :is(.f-songs, .f-tracker) .f-summary {
+    top: clamp(24px, 4.6vh, 48px);
+  }
+  .w-sheet :is(.f-songs, .f-tracker) .f-about > p {
+    margin-top: 12px;
+    line-height: 1.36;
+  }
+  /* One line each, or they run into the picture on short screens. */
+  :is(.f-songs, .f-tracker) .f-summary > dl dt {
+    max-width: none;
   }
 }
 
