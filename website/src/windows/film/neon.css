@@ -1,0 +1,371 @@
+/* The Neon window's tiles, in the manner of the Coder Cards ones. */
+@font-face {
+  font-family: "Old Inter";
+  src: url("/fonts/inter-aa.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Old Geist";
+  src: url("/fonts/geist-aa.woff2") format("woff2");
+}
+.n-tiles {
+  position: absolute;
+  inset: 0;
+}
+.n-tile {
+  position: absolute;
+  overflow: hidden;
+  container-type: size;
+  will-change: transform;
+}
+.n-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--bg);
+  color: #fff;
+  font-size: var(--n);
+  font-weight: 700;
+}
+/* Each color, with a light, a middle and a deep one of it to draw with, and one that isn't. */
+.n-violet {
+  --bg: #6a40d8;
+  --a: #d9ccff;
+  --b: #a78bfa;
+  --c: #4a25ad;
+  --hi: #5fe0ff;
+}
+.n-indigo {
+  --bg: #3b34b4;
+  --a: #cfd2ff;
+  --b: #8b8ff5;
+  --c: #27218a;
+  --hi: #5fe0ff;
+}
+.n-blue {
+  --bg: #0b6e9e;
+  --a: #c9f1ff;
+  --b: #52bfe6;
+  --c: #074c70;
+  --hi: #ffd166;
+}
+.n-plum {
+  --bg: #93348c;
+  --a: #ffd9f3;
+  --b: #e387d3;
+  --c: #661f62;
+  --hi: #ffd166;
+}
+.n-navy {
+  --bg: #1b2a78;
+}
+.n-black {
+  --bg: #0a0a0c;
+}
+.n-site {
+  --bg: #0a0a0c;
+}
+.n-before {
+  --bg: #000;
+}
+.n-summer {
+  --bg: #100a1d;
+}
+.n-shot {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+}
+.n-shot > div {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.9cqw;
+  height: 3.8cqw;
+  padding-left: 1.8cqw;
+  background: #2b2b31;
+}
+.n-shot i {
+  width: 1.25cqw;
+  height: 1.25cqw;
+  border-radius: 50%;
+  background: #ff5f57;
+}
+.n-shot i:nth-child(2) {
+  background: #febc2e;
+}
+.n-shot i:nth-child(3) {
+  background: #28c840;
+}
+.n-shot span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 1.8cqw;
+  font-weight: 600;
+  color: #c9c9d2;
+}
+.n-shot img {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  object-fit: contain;
+  object-position: top;
+}
+.n-site::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid #34343d;
+  border-radius: inherit;
+}
+.n-tile:has(.n-site),
+.n-face {
+  border-radius: inherit;
+}
+
+.n-name {
+  position: absolute;
+  z-index: 1;
+  left: 1em;
+  top: 0.9em;
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.n-name svg {
+  width: 1.3em;
+  height: 1.3em;
+}
+.n-big {
+  position: absolute;
+  z-index: 1;
+  left: 1rem;
+  top: calc(0.9em + 1.5 * var(--n));
+  font-family: "Unbounded", sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+}
+/* A picture stands on the floor of its tile and never leaves it. */
+.n-art {
+  position: absolute;
+  left: 7%;
+  bottom: 0;
+  width: 86%;
+  height: calc(100% - 3.1 * var(--n));
+  overflow: visible;
+}
+.n-code {
+  height: calc(100% - 4.4 * var(--n));
+  bottom: 1.2em;
+}
+.n-verb .n-big {
+  font-size: min(15cqw, 3.4em);
+  top: calc(2.6 * var(--n));
+}
+.n-verb .n-art {
+  height: calc(100% - 3.4 * var(--n) - min(15cqw, 3.4 * var(--n)));
+}
+.n-stat .n-big {
+  font-size: min(30cqw, 38cqh);
+  top: calc(2.2 * var(--n));
+}
+.n-stat .n-art {
+  height: 46%;
+  bottom: 1em;
+}
+.n-fees {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 72%;
+}
+.n-fees {
+  clip-path: inset(
+    -10px calc((1 - clamp(0, (var(--in, 1) - 0.2) * 1.5, 1)) * 100%) 0 0
+  );
+}
+.n-art .n-year {
+  font-family: "Unbounded", sans-serif;
+  font-weight: 800;
+  font-size: 11px;
+}
+.n-art text:not(.n-year) {
+  font-family: "Unbounded", sans-serif;
+  font-weight: 800;
+  font-size: 41px;
+  letter-spacing: -0.04em;
+}
+
+/* Pieces come in one after another as their tile settles. */
+.n-up,
+.n-pop,
+.n-grow,
+.n-draw {
+  --t: clamp(0, (var(--in, 1) * 2.4 - var(--d, 0) * 0.23), 1);
+}
+.n-up {
+  transform: translateY(calc((1 - var(--t)) * 70px));
+  opacity: var(--t);
+}
+.n-pop {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(calc(0.3 + var(--t) * 0.7));
+  opacity: var(--t);
+}
+.n-grow {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  transform: scaleY(var(--t));
+}
+.n-draw {
+  stroke-dasharray: 1 1.2;
+  stroke-dashoffset: calc(1.1 - var(--t) * 1.1);
+}
+
+.n-state {
+  position: absolute;
+  z-index: 2;
+  left: 0.9em;
+  top: 2.7em;
+  padding: 0.4em 0.85em 0.4em 0.7em;
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  border-radius: 99px;
+  background: #0f0a24;
+  line-height: 1.2;
+}
+.n-state::before {
+  content: "";
+  width: 0.62em;
+  height: 0.62em;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px #ffd166;
+}
+.n-state[data-live]::before {
+  background: #4fe39a;
+  box-shadow: none;
+}
+
+/* The two homepages */
+
+/* What didn't match */
+.n-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  padding: 0 0.6em;
+  font-size: min(7.6cqw, 27cqh);
+  line-height: 1.1;
+}
+.n-logo :is(img, svg) {
+  width: 1.7em;
+  height: 1.7em;
+  flex: none;
+}
+.n-l1 {
+  --bg: #000;
+  font-size: min(12cqw, 34cqh);
+}
+.n-l2 {
+  --bg: #fcf8f5;
+  color: #5b4ad0;
+}
+.n-l3 {
+  --bg: #191c22;
+}
+.n-l3 svg {
+  color: #37c2d1;
+}
+.n-l4 {
+  --bg: #0a0d13;
+  font-weight: 500;
+}
+.n-mix1 {
+  background: linear-gradient(100deg, #33c6f3, #ab63d6);
+}
+.n-mix2 {
+  background: linear-gradient(100deg, #0d7a86, #6b3aa8);
+}
+.n-mix3 {
+  background: linear-gradient(100deg, #4ecad6, #c084e0);
+}
+.n-font {
+  display: grid;
+  place-items: center;
+  font-size: min(52cqw, 62cqh);
+  line-height: 1;
+}
+.n-f1 {
+  --bg: #0f0f0f;
+  font-family: "Old Inter", sans-serif;
+}
+.n-f2 {
+  --bg: #f1f1fc;
+  color: #17171a;
+  font-family: "Old Geist", sans-serif;
+}
+.n-f3 {
+  --bg: #2a2f3a;
+  font-family: system-ui, sans-serif;
+  font-weight: 600;
+}
+
+/* The brand */
+.n-type {
+  --bg: #fff;
+  color: #0a0a0c;
+  font-family: "Unbounded", sans-serif;
+}
+.n-type b {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: min(42cqw, 48cqh);
+  font-weight: 900;
+  letter-spacing: -0.05em;
+}
+.n-purple {
+  --bg: #6b3fd6;
+}
+.n-cyan {
+  --bg: #19c2e6;
+  color: #0a0a0c;
+}
+.n-red {
+  --bg: #d92d48;
+}
+:is(.n-purple, .n-red) .n-art {
+  bottom: 9%;
+  height: calc(91% - 3.1 * var(--n));
+}
+/* A wide tile has its picture beside the words instead of under them. */
+@container (aspect-ratio > 1.62) {
+  :is(.n-verb, .n-blue, .n-violet, .n-indigo) > .n-art {
+    left: 42%;
+    width: 55%;
+    height: calc(100% - 1.3 * var(--n));
+  }
+  .n-verb .n-big {
+    font-size: min(7.6cqw, 26cqh);
+  }
+}
+/* The card stands whole on its tile. */
+.n-navy .n-art {
+  bottom: 8%;
+  height: calc(92% - 5 * var(--n));
+}
+.n-type .n-name,
+:is(.n-purple, .n-cyan, .n-red) .n-name {
+  font-family: "Unbounded", sans-serif;
+}

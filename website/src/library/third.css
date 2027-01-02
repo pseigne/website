@@ -1,0 +1,605 @@
+/* Third round. Same rules as next.css: container units on children only. */
+
+/* A link that covers only its corner, for tiles with their own buttons */
+.d-tile > .d-open {
+  position: absolute;
+  z-index: 4;
+  top: 6px;
+  right: 6px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+}
+
+/* Songs, with years */
+.cell .d-dated > div {
+  bottom: 13cqh;
+  height: 50cqh;
+}
+.d-dated > ol {
+  position: absolute;
+  left: var(--pad);
+  right: var(--pad);
+  bottom: 3cqh;
+  height: 8cqh;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.d-dated li {
+  position: absolute;
+  translate: -50% 0;
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.d-dated li:first-child {
+  left: 0 !important;
+  translate: 0 0;
+}
+.d-dated li:last-child {
+  left: auto !important;
+  right: 0;
+  translate: 0 0;
+}
+
+/* The runner study */
+.d-factors > div,
+.d-sum h2 {
+  position: absolute;
+  left: var(--pad);
+  right: 52px;
+  top: var(--pad);
+  text-wrap: balance;
+}
+.board .d-tile.d-factors h2 {
+  font-size: min(12.2cqh, 6.9cqw);
+}
+.d-factors ul {
+  position: absolute;
+  left: var(--pad);
+  right: var(--pad);
+  bottom: var(--pad);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.d-factors button {
+  border: 0;
+  transition: scale 0.15s;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 13px 8px 10px;
+  border-radius: 99px;
+  background: var(--art-1);
+  color: var(--art-on);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+.board .d-tile.d-onefactor > p {
+  position: absolute;
+  left: var(--pad);
+  right: 56px;
+  top: var(--pad);
+  font-size: 17px;
+}
+.board .d-tile.d-onefactor h2 {
+  position: absolute;
+  left: var(--pad);
+  right: 30%;
+  top: 25cqh;
+  font-size: min(16cqh, 9cqw);
+}
+.board .d-tile.d-onefactor h2 small {
+  display: block;
+  margin-top: 8px;
+  font:
+    600 17px/1.25 var(--t-text),
+    sans-serif;
+  letter-spacing: 0;
+  word-spacing: 0;
+}
+.d-onefactor > .d-bigicon {
+  position: absolute;
+  right: 3cqw;
+  top: 21cqh;
+  width: 48cqh;
+  height: 48cqh;
+}
+.d-onefactor > div[role="group"] {
+  position: absolute;
+  left: var(--pad);
+  right: var(--pad);
+  bottom: 14px;
+  display: flex;
+  gap: 6px;
+}
+.d-onefactor button {
+  flex: 1;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 14px;
+  background: color-mix(in srgb, currentColor 18%, transparent);
+  color: inherit;
+}
+.d-onefactor button[aria-pressed="true"] {
+  background: #fff;
+  color: #17171a;
+}
+.d-sum > div {
+  position: absolute;
+  inset: 45cqh var(--pad) var(--pad);
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 8px;
+}
+.d-sum > div > span,
+.d-sum li {
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  border-radius: 16px;
+  font-weight: 750;
+  line-height: 1.1;
+}
+.d-sum > div > span {
+  background: #ffffff24;
+  font: 800 min(15cqh, 8cqw)/1 var(--t-head);
+  font-stretch: var(--t-stretch);
+}
+.d-sum ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.d-sum li {
+  border-radius: 12px;
+  background: var(--art-1);
+  color: var(--art-on);
+  font-size: 17px;
+}
+
+/* Small donors, with the story */
+.d-story .d-map {
+  width: 57cqw;
+  left: auto;
+  right: -0.5cqw;
+  top: 13cqh;
+  translate: none;
+}
+.d-story > div[aria-live] {
+  position: absolute;
+  z-index: 2;
+  left: var(--pad);
+  top: var(--pad);
+  width: 43%;
+}
+.board .d-tile.d-story h2 {
+  position: static;
+  font-size: min(12.4cqh, 7cqw);
+}
+.board .d-tile.d-story p {
+  margin: 9px 0 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+/* Tracker, cleaned up */
+.d-clean h2 {
+  position: absolute;
+  left: var(--pad);
+  width: 44%;
+  bottom: var(--pad);
+}
+.d-clean > div {
+  position: absolute;
+  left: 53%;
+  top: 19cqh;
+  right: 0;
+  bottom: 0;
+  padding: 5cqh 0 0 5cqw;
+  border-radius: 22px 0 0;
+  background: #17171a;
+  color: #fff;
+}
+.d-clean > div > b {
+  display: block;
+  font-size: 18px;
+  line-height: 1.2;
+}
+.d-clean > div > div {
+  height: 60cqh;
+  margin-top: 2.5cqh;
+  overflow: hidden;
+}
+.d-clean ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  translate: 0 calc(var(--from) * -20cqh);
+  transition: translate 0.25s ease-out;
+}
+.d-clean li {
+  display: flex;
+  align-items: center;
+  height: 20cqh;
+  gap: 4cqw;
+  font: 800 min(14cqh, 8cqw)/1 var(--t-head);
+  font-stretch: var(--t-stretch);
+  font-variant-numeric: tabular-nums;
+  transition: opacity 0.15s;
+}
+.d-clean li span {
+  width: 1.2em;
+  color: #ff9d66;
+}
+.d-clean li[data-out],
+.d-clean li[data-out] span {
+  color: #b9b9c0;
+}
+.d-clean li[data-first] {
+  border-top: 4px solid #ff7a3d;
+}
+.d-clean ol:has([data-at]) li:not([data-at]) {
+  opacity: 0.6;
+}
+.d-cutoff > div {
+  display: flex;
+  flex-direction: column;
+}
+.d-cutoff strong {
+  margin: auto 0 0;
+  font: 800 min(27cqh, 12.4cqw)/0.95 var(--t-head);
+  font-stretch: var(--t-stretch);
+  letter-spacing: -0.02em;
+}
+.d-cutoff > div > span {
+  margin: 1.5cqh 0 auto;
+  font-size: 18px;
+  font-weight: 650;
+}
+
+/* Syllabus */
+.board .d-tile.d-nobody h2 {
+  position: absolute;
+  left: var(--pad);
+  top: var(--pad);
+  width: 60%;
+  font-size: min(21.5cqh, 12.4cqw);
+}
+.board .d-tile.d-nobody p {
+  position: absolute;
+  left: var(--pad);
+  bottom: var(--pad);
+  width: 52%;
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 1.2;
+}
+.d-nobody > svg {
+  position: absolute;
+  right: -3cqw;
+  top: 27cqh;
+  width: 38cqw;
+  rotate: 9deg;
+}
+.board .d-tile.d-marker p {
+  position: absolute;
+  inset: 6cqh 46px auto var(--pad);
+  max-width: none;
+  font: 800 min(12.6cqh, 6.9cqw)/1.24 var(--t-head);
+  font-stretch: var(--t-stretch);
+  letter-spacing: -0.012em;
+  color: color-mix(in srgb, var(--text) 74%, transparent);
+}
+.d-marker mark {
+  padding: 0 0.14em;
+  border-radius: 0.16em;
+  background: #ffe04a;
+  color: #17171a;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.d-asks > button {
+  position: absolute;
+  inset: 0;
+  padding: var(--pad);
+  display: flex;
+  flex-direction: column;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+}
+.d-asks button > span {
+  max-width: 82%;
+  padding: 10px 17px;
+  border-radius: 22px 22px 22px 6px;
+  box-shadow: 0 1px 7px #0002;
+  background: #fff;
+  color: #17171a;
+  font-size: max(17px, min(8.6cqh, 21px));
+  font-weight: 700;
+  line-height: 1.2;
+}
+.d-asks button > b {
+  align-self: flex-end;
+  order: 1;
+  margin: auto 0 0;
+  padding: 0.12em 0.3em 0.16em;
+  border-radius: 0.3em 0.3em 0.08em 0.3em;
+  background: var(--art-1);
+  color: var(--art-on);
+  font: 800 min(32cqh, 14.5cqw)/1 var(--t-head);
+  font-stretch: var(--t-stretch);
+  letter-spacing: -0.02em;
+}
+.d-asks button > em {
+  margin: 12px 0 0 4px;
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.d-match h2 {
+  position: absolute;
+  left: var(--pad);
+  right: 52px;
+  top: var(--pad);
+}
+.board .d-tile.d-match h2 {
+  font-size: min(13cqh, 7.1cqw);
+}
+.d-match figure {
+  position: absolute;
+  left: 5cqw;
+  top: 37cqh;
+  height: 56cqh;
+  aspect-ratio: 100/130;
+  margin: 0;
+  rotate: -12deg;
+  transform-style: preserve-3d;
+  transition: 0.45s cubic-bezier(0.3, 0.9, 0.3, 1);
+  transition-property: rotate, left, top, height, transform;
+}
+.d-match figure:nth-child(2) {
+  left: 16cqw;
+  top: 34cqh;
+  rotate: 4deg;
+  transition-delay: 0.09s;
+}
+.d-match figure:nth-child(3) {
+  left: 27cqw;
+  top: 41cqh;
+  rotate: 15deg;
+  transition-delay: 0.18s;
+}
+.d-match figure svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  filter: drop-shadow(0 3px 6px #0003);
+}
+.d-match figure svg + svg {
+  transform: rotateY(180deg);
+}
+.d-match dl {
+  position: absolute;
+  right: var(--pad);
+  bottom: var(--pad);
+  width: 40%;
+  height: 62cqh;
+  margin: 0;
+  padding: 0 16px;
+  display: grid;
+  border-radius: 18px;
+  background: var(--art-1);
+  color: var(--art-on);
+}
+.d-match dl div {
+  align-content: center;
+}
+.d-match dl div + div {
+  border-top: 2px solid color-mix(in srgb, currentColor 26%, transparent);
+}
+.d-match dt {
+  font-size: 15px;
+  line-height: 1.15;
+}
+.d-match dd {
+  margin: 0;
+  font: 800 min(9.4cqh, 5.4cqw)/1.05 var(--t-head);
+  font-stretch: var(--t-stretch);
+}
+
+/* Coder Cards, 2026 */
+.d-looks h2 {
+  position: absolute;
+  z-index: 2;
+  left: var(--pad);
+  top: var(--pad);
+}
+.d-looks > div img {
+  position: absolute;
+  left: 28%;
+  top: 36cqh;
+  width: 44%;
+  border-radius: 10px;
+  box-shadow: 0 6px 22px #000a;
+}
+.d-looks > div img:nth-child(1) {
+  left: 1%;
+  rotate: -7deg;
+  top: 41cqh;
+}
+.d-looks > div img:nth-child(2) {
+  left: 55%;
+  rotate: 7deg;
+  top: 41cqh;
+}
+.d-year > img {
+  position: absolute;
+  left: -75%;
+  top: -66.5cqw;
+  width: 250%;
+  max-width: none;
+}
+.board .d-tile.d-year h2 {
+  position: absolute;
+  z-index: 2;
+  left: 14px;
+  bottom: 14px;
+  padding: 10px 16px 12px;
+  border-radius: 16px;
+  background: #fff;
+  color: #17171a;
+}
+
+/* Neon.ai, in its own brand */
+.cell .d-tile.d-tile.d-neon {
+  background: #0a0a0c !important;
+  color: #fff !important;
+}
+.d-flow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.board .d-tile.d-neon h2 {
+  font:
+    900 min(12.6cqh, 6.6cqw)/1.06 "Unbounded",
+    sans-serif;
+  letter-spacing: -0.035em;
+  word-spacing: 0;
+  text-wrap: balance;
+}
+.board .d-tile.d-neon h2 span {
+  display: block;
+  color: #8f68f0;
+}
+.d-emblem > img {
+  position: absolute;
+  right: 6cqw;
+  top: 13cqh;
+  height: 62cqh;
+}
+.board .d-tile.d-emblem h2 {
+  position: absolute;
+  left: var(--pad);
+  bottom: var(--pad);
+  font-size: min(13.6cqh, 6.6cqw);
+}
+.d-lockup {
+  position: absolute;
+  left: var(--pad);
+  top: var(--pad);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.d-lockup img {
+  height: 34px;
+}
+.d-lockup img + img {
+  height: 20px;
+}
+.board .d-tile.d-tagline h2 {
+  position: absolute;
+  left: var(--pad);
+  bottom: 22cqh;
+  font-size: min(16.6cqh, 9.3cqw);
+}
+.board .d-tile.d-tagline p {
+  position: absolute;
+  left: var(--pad);
+  bottom: var(--pad);
+  font-size: 17px;
+  font-weight: 650;
+}
+.d-pan > div {
+  position: absolute;
+  left: -4%;
+  top: -7cqh;
+  width: 112%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  rotate: -5deg;
+}
+.d-pan img {
+  width: 100%;
+  border-radius: 7px;
+  outline: 1px solid #ffffff2b;
+}
+.board .d-tile.d-guide h2 {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 16cqh var(--pad) var(--pad);
+  background: linear-gradient(transparent, #0a0a0c 52%);
+  font-size: min(11.4cqh, 6.1cqw);
+}
+.d-swatches > div {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template: 1.15fr 1fr / 1.35fr 1fr 1fr;
+}
+.board .d-tile.d-swatches h2 {
+  grid-column: 1/3;
+  align-self: center;
+  padding: 0 var(--pad);
+  font-size: min(13cqh, 7cqw);
+}
+.d-swatches i {
+  display: grid;
+  place-items: center;
+  font-style: normal;
+  background: #fff;
+}
+.d-swatches i img {
+  height: 38cqh;
+}
+.d-swatches i:nth-of-type(2) {
+  background: #6b3fd6;
+}
+.d-swatches i:nth-of-type(3) {
+  background: #19c2e6;
+}
+.d-swatches i:nth-of-type(4) {
+  background: #d92d48;
+}
+.d-swatches i b {
+  font:
+    900 min(27cqh, 14cqw)/1 "Unbounded",
+    sans-serif;
+  letter-spacing: -0.05em;
+}
+.d-swatches > .detail-indicator {
+  z-index: 2;
+  background: #17171a;
+}
+
+/* Phones: the tiles are narrower and taller. */
+:root:not(.board-wide) .flow .d-story .d-map {
+  width: 54cqw;
+  right: 0;
+  top: 24cqh;
+}

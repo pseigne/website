@@ -3,12 +3,63 @@ import assert from "node:assert/strict";
 import AxeBuilder from "@axe-core/playwright";
 
 const url = process.env.PORTFOLIO_URL || "http://127.0.0.1:5173";
-const browser = await chromium.launch({ channel: "chrome", headless: true });
+// Skips the opening question and shows the site's original tiles together.
+const allTiles = () => {
+  localStorage.setItem("portfolio-visitor-met", "1");
+  localStorage.setItem(
+    "portfolio-project-picks",
+    JSON.stringify(
+      Object.fromEntries(
+        "intro coder neon syllabus tools resume socials athletics projects contact education places songs methods process"
+          .split(" ")
+          .map((id) => [id, ""]),
+      ),
+    ),
+  );
+  localStorage.setItem(
+    "portfolio-look",
+    JSON.stringify({
+      visitor: "all",
+      hidden: [
+        "songs",
+        "study",
+        "ballot",
+        "methods",
+        "tracker",
+        "process",
+        "redesign",
+        "paces",
+        "time",
+        "history",
+        "archive",
+      ],
+      board: {
+        photo: [0, 0, 2, 2],
+        places: [2, 0, 1, 2],
+        education: [3, 0, 1, 2],
+        neon: [4, 0, 2, 2],
+        tools: [0, 2, 2, 1],
+        resume: [0, 3, 1, 1],
+        socials: [1, 3, 1, 1],
+        intro: [2, 2, 2, 2],
+        coder: [4, 2, 2, 2],
+        athletics: [0, 4, 2, 2],
+        syllabus: [2, 4, 2, 2],
+        projects: [4, 4, 1, 2],
+        contact: [5, 4, 1, 2],
+      },
+    }),
+  );
+};
+const browser = await chromium.launch(
+  process.env.PORTFOLIO_BROWSER ? {} : { channel: "chrome", headless: true },
+);
 try {
   const context = await browser.newContext({
     viewport: { width: 1366, height: 768 },
     reducedMotion: "no-preference",
   });
+  await context.addInitScript(allTiles);
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
@@ -29,36 +80,23 @@ try {
   );
   assert.equal(
     await greeting.evaluate((element) => getComputedStyle(element).fontWeight),
-    "900",
+    "800",
   );
   const biographyTop = await page
     .locator(".intro-copy > p")
     .evaluate((element) => element.getBoundingClientRect().top);
   await greeting.hover();
-  for (const style of ["serif", "hand", "italic", "original"]) {
-    await page.waitForFunction(
-      (style) =>
-        document.querySelector("#intro-title").dataset.typeStyle === style,
-      style,
-    );
-    assert.equal(
-      await page
-        .locator(".intro-copy > p")
-        .evaluate((element) => element.getBoundingClientRect().top),
-      biographyTop,
-      "Typeface changes keep the biography stable",
-    );
-    if (style === "italic")
-      assert.equal(
-        await greeting.evaluate(
-          (element) => getComputedStyle(element).fontStyle,
-        ),
-        "italic",
-      );
-    await page.screenshot({ path: `.portfolio-checks/greeting-${style}.png` });
-  }
   await page.waitForFunction(
-    () => !document.querySelector("#intro-title").dataset.typeStyle,
+    () =>
+      getComputedStyle(document.querySelector(".greeting-doug img")).opacity ===
+      "0",
+  );
+  assert.equal(
+    await page
+      .locator(".intro-copy > p")
+      .evaluate((element) => element.getBoundingClientRect().top),
+    biographyTop,
+    "Doug’s wave keeps the biography stable",
   );
   const socials = page.locator(".social-links");
   for (const [name, href] of [
@@ -138,16 +176,13 @@ try {
       getComputedStyle(document.querySelector(".photo-hover")).opacity === "0",
   );
   for (const theme of ["light", "dark"]) {
-    await page.evaluate(
-      (theme) => (document.documentElement.dataset.theme = theme),
-      theme,
-    );
+    await page.emulateMedia({ colorScheme: theme });
     await page.locator(".tool-dock li").nth(2).hover();
     await page.waitForTimeout(250);
     const matrix = await page
       .locator(".tool-dock li")
       .nth(2)
-      .locator("img")
+      .locator("svg")
       .evaluate((image) => {
         const transform = new DOMMatrixReadOnly(
           getComputedStyle(image).transform,
@@ -167,7 +202,7 @@ try {
       await page
         .locator(".tool-dock li")
         .nth(1)
-        .locator("img")
+        .locator("svg")
         .evaluate((image) => getComputedStyle(image).transform),
       "none",
     );
@@ -183,7 +218,7 @@ try {
       path: `.portfolio-checks/experience-hover-${theme}.png`,
     });
   }
-  await page.evaluate(() => (document.documentElement.dataset.theme = "light"));
+  await page.emulateMedia({ colorScheme: "light" });
   await page.locator(".places-tile").hover();
   await page.waitForFunction(
     () =>
@@ -273,7 +308,7 @@ try {
     await page
       .locator(".tool-dock li")
       .nth(2)
-      .locator("img")
+      .locator("svg")
       .evaluate((image) => getComputedStyle(image).transform),
     "none",
   );
@@ -316,6 +351,7 @@ try {
     isMobile: true,
     hasTouch: true,
   });
+  await touch.addInitScript(allTiles);
   const phone = await touch.newPage();
   await phone.goto(url);
   await phone.locator(".map-label").first().waitFor();
@@ -346,7 +382,7 @@ try {
   );
   await touch.close();
   console.log(
-    "PASS greeting font sequence/stable layout, social links, simple icon scale/social reveals, photo crossfade, trail replay, muted hover playback, reduced motion, touch fallback, and header accents",
+    "PASS Doug’s wave/stable layout, social links, simple icon scale/social reveals, photo crossfade, trail replay, muted hover playback, reduced motion, touch fallback, and header accents",
   );
 } finally {
   await browser.close();

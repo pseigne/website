@@ -1,47 +1,35 @@
-import { useEffect, useState } from "react";
-import {
-  Link,
-  NavLink,
-  Navigate,
-  useLocation,
-  useNavigate,
-} from "react-router-dom";
-import {
-  CourseworkDetails,
-  LanguageDetails,
-} from "./components/AcademicDetails";
+import { useEffect } from "react";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
+import { LanguageDetails } from "./components/AcademicDetails";
 import About from "./components/About";
 import Home from "./pages/Home";
 import ProjectDetail from "./pages/ProjectDetail";
 import DetailDialog from "./components/DetailDialog";
-import ProjectBrowser from "./components/ProjectBrowser";
-import { AthleticsContent } from "./components/PersonalDetails";
 import ResumePreview from "./components/ResumePreview";
-import NavigationPages from "./pages/NavigationPages";
-import ProjectExplorer from "./pages/ProjectExplorer";
-import { posts } from "./data/posts";
 import { projects } from "./data/projects";
+import Gallery from "./library/Gallery";
+import Versions from "./library/Versions";
+import Library from "./library/Library";
+import { useLook } from "./theme/useLook";
+import WindowMock from "./windows/WindowMock";
+import { WINDOW_IDS, windowAt, WINDOWS } from "./windows/content";
 import "./App.css";
 import "./TileArtwork.css";
 import "./BentoBoard.css";
+import "./board/board.css";
+import "./board/studio.css";
 
 export default function App() {
   const location = useLocation();
   const navigate = useNavigate();
-  const [theme, setTheme] = useState(
-    () => document.documentElement.dataset.theme || "light",
-  );
+  const look = useLook();
   const path = location.pathname;
-  const isExplorer = path === "/links" || path.startsWith("/links/");
-  const isBlog = path === "/blog" || path.startsWith("/blog/");
-  const isNavigationPage =
-    isBlog || isExplorer || path === "/archive";
-  const postSlug = path.startsWith("/blog/")
-    ? path.slice("/blog/".length)
-    : undefined;
-  const post = postSlug
-    ? posts.find((item) => item.slug === postSlug)
-    : undefined;
+  const opened = windowAt(path);
+  // All projects is the list beside a window. Its old addresses named a project.
+  const all = /^\/(?:projects|links(?:\/([^/]+).*)?)$/.exec(path);
+  const isLibrary = ["/tiles", "/tiles/ideas", "/tiles/versions"].includes(
+    path,
+  );
   const projectPath =
     path === "/projects/portfolio-v1"
       ? "/projects/portfolio-archive"
@@ -63,61 +51,26 @@ export default function App() {
   ].find((name) => path === `/languages/${name.toLowerCase()}`);
   const title =
     project?.name ??
-    post?.title ??
     (language
       ? `${language} projects`
       : path === "/education"
         ? "Education & coursework"
         : undefined) ??
-    (path === "/blog"
-      ? "Blog"
-      : isExplorer
-        ? "Links"
-        : path === "/archive"
-          ? "Website archive"
-          : path === "/about"
-            ? "About"
-            : path === "/projects"
-              ? "Selected work"
-              : path === "/athletics"
-                ? "Running"
-                : path === "/resume"
-                  ? "Résumé"
-                  : "Page not found");
+    (isLibrary
+      ? "Tile library"
+      : path === "/archive"
+        ? "Website archive"
+        : path === "/about"
+          ? "About"
+          : path === "/athletics"
+            ? "Running"
+            : path === "/resume"
+              ? "Résumé"
+              : "Page not found");
   useEffect(() => {
     document.title =
-      path === "/"
-        ? "Pierce Seigne"
-        : `${title} — Pierce Seigne`;
+      path === "/" ? "Pierce Seigne" : `${title} — Pierce Seigne`;
   }, [path, title]);
-  useEffect(() => {
-    const media = window.matchMedia("(prefers-color-scheme: dark)");
-    const sync = () => {
-      let preference: string | null = null;
-      try {
-        preference = localStorage.getItem("portfolio-theme");
-      } catch {
-        /* System theme remains available. */
-      }
-      if (!preference) {
-        const next = media.matches ? "dark" : "light";
-        document.documentElement.dataset.theme = next;
-        setTheme(next);
-      }
-    };
-    media.addEventListener("change", sync);
-    return () => media.removeEventListener("change", sync);
-  }, []);
-  function toggleTheme() {
-    const next = theme === "light" ? "dark" : "light";
-    document.documentElement.dataset.theme = next;
-    setTheme(next);
-    try {
-      localStorage.setItem("portfolio-theme", next);
-    } catch {
-      /* Theme still works without storage. */
-    }
-  }
   function closeDetail() {
     if (location.state?.fromPortfolio) navigate(-1);
     else navigate("/", { replace: true });
@@ -134,67 +87,54 @@ export default function App() {
       >
         Skip to content
       </a>
-      <div className="site-shell board-shell">
-        <header className="top-navigation">
-          <nav aria-label="Main navigation">
-            <NavLink
-              to="/"
-              end
-              className={!isNavigationPage ? "active" : undefined}
-            >
-              Home
-            </NavLink>
-            <NavLink to="/blog">Blog</NavLink>
-            <NavLink to="/links">Links</NavLink>
-          </nav>
-        </header>
-        {isExplorer ? (
-          <ProjectExplorer />
-        ) : isNavigationPage ? (
-          <NavigationPages
-            page={
-              isBlog
-                ? "blog"
-                : path === "/archive"
-                  ? "archive"
-                  : "links"
-            }
-            postSlug={postSlug}
-          />
+      <div className="site-shell board-shell home-shell">
+        {path === "/tiles" ? (
+          <Gallery look={look} />
+        ) : path === "/tiles/versions" ? (
+          <Versions look={look} />
+        ) : isLibrary ? (
+          <Library look={look} />
         ) : (
-          <Home theme={theme} onToggleTheme={toggleTheme} />
+          <Home look={look} />
         )}
       </div>
       {path === "/about-us" && <Navigate to="/about" replace />}
       {path === "/projects/brainforge-coder-cards" && (
         <Navigate to="/projects/coder-cards" state={location.state} replace />
       )}
-      {path !== "/" &&
+      {all && (
+        <Navigate
+          to={WINDOWS[windowAt(`/projects/${all[1]}`) ?? WINDOW_IDS[0]].path}
+          state={{ ...location.state, list: true }}
+          replace
+        />
+      )}
+      {opened && (
+        <WindowMock id={opened} tiles={look.tiles} onClose={closeDetail} />
+      )}
+      {!opened &&
+        !all &&
+        path !== "/" &&
         path !== "/about-us" &&
         path !== "/projects/brainforge-coder-cards" &&
-        !isNavigationPage && (
-        <DetailDialog title={title} onClose={closeDetail} routeKey={path}>
-          {path === "/about" ? (
-            <About />
-          ) : path === "/projects" ? (
-            <ProjectBrowser />
-          ) : path === "/athletics" ? (
-            <AthleticsContent />
-          ) : path === "/resume" ? (
-            <ResumePreview />
-          ) : path === "/education" ? (
-            <CourseworkDetails />
-          ) : language ? (
-            <LanguageDetails language={language} />
-          ) : project ? (
-            <ProjectDetail project={project} />
-          ) : (
-            <p>
-              This page isn’t here. <Link to="/">Return to the homepage.</Link>
-            </p>
-          )}
-        </DetailDialog>
-      )}
+        !isLibrary && (
+          <DetailDialog title={title} onClose={closeDetail} routeKey={path}>
+            {path === "/about" ? (
+              <About />
+            ) : path === "/resume" ? (
+              <ResumePreview />
+            ) : language ? (
+              <LanguageDetails language={language} />
+            ) : project ? (
+              <ProjectDetail project={project} />
+            ) : (
+              <p>
+                This page isn’t here.{" "}
+                <Link to="/">Return to the homepage.</Link>
+              </p>
+            )}
+          </DetailDialog>
+        )}
     </>
   );
 }

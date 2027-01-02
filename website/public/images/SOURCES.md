@@ -50,10 +50,35 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 - `june-2026-hero.webp`: screenshot of the Neon.ai homepage captured June 16, 2026 (`Desktop/20 Areas/26 Neon/Website/Original Website/`), resized to 1200px wide WebP.
 - `summer-2026-hero.webp`: screenshot of Pierce Seigne's first summer 2026 update to the Neon.ai homepage (`Desktop/40 Archive/41 Archived Projects/Neon.ai Website Redesign/`), resized to 1200px wide WebP.
 - `01-living-patent.webp` through `06-dimensional-patent.webp`: six homepage visual direction boards designed by Pierce Seigne (`Desktop/10 Projects/Neon.ai Website v2/`), resized to 1200px wide WebP.
+- `v2-home-dec-2026.webp`: screenshot of neon.ai/v2/home captured December 29, 2026, cropped to the headline and numbers.
 - `redesign-oct-2026.webp`: live capture of the redesigned Neon.ai homepage captured October 18, 2026, resized to 1200px wide WebP.
 
-## Blog posts (`../blog/`)
+## Running photos
 
-- `wireframe-v0.1-sketch.webp`: Pierce Seigne's hand-drawn phone wireframe sketch for Coder Cards from July 2026 (`Desktop/10 Projects/BrainForge Coder Card/`), resized to 1200px wide WebP.
-- `v0.2-aug13.webp`: Coder Cards version 0.2 bento-grid prototype from August 13, 2026 (`Desktop/10 Projects/BrainForge Coder Card/`), resized to 1200px wide WebP.
+- `running-race.webp`, `running-stride.webp`, `running-pack.webp`: stills from `athletics.mp4`.
+- `running-hanover.webp`: `../archive/v1/images/track2.JPG` from the first portfolio, resized to 1200px wide.
 
+## County maps (`counties/`)
+
+One shape per group of counties, drawn from [us-atlas](https://github.com/topojson/us-atlas) (ISC). The original county file from "Beyond the Ballot Box" was not available, so these were rebuilt in December 2026 from public records, following the paper's method:
+
+- Donations: [FEC individual contributions, 2023–24](https://www.fec.gov/data/browse-data/?tab=bulk-data), of $200 or less, to committees registered as Democratic or Republican, added up by ZIP code and then county.
+- Votes: [2024 presidential results by county](https://github.com/tonmcg/US_County_Level_Election_Results_08-24).
+- Population: Census estimates for 2018. ZIP codes to counties: the lookup in the R package choroplethr.
+- `vote`, `give`, `both` and `neither` split 3,112 counties at the median votes per person and the median donations per person. The paper used k-means, so a county can differ from the paper's groups.
+- `democrats` and `republicans`: the party whose committees received more of the small donations.
+- Connecticut reports votes by planning region, so its counties share the statewide turnout. Alaska reports by house district and is left out.
+
+## Neon.ai brand and the 2026 Coder Cards
+
+- `neon-brand/emblem.svg` and `neon-brand/wordmark.svg`: Neon's v2 logo files, unchanged. The `.webp` pages are highlights of the Neon AI brand guidelines (November 7, 2026), which the user made: the logo, the palette, the headline font (part of page 41) and the tagline.
+- `coder-card-2026.webp`, `coder-card-2026-rose.webp` and `coder-card-2026-mono.webp`: the user's own 2026 cards, exported December 18, 2026 and resized to 1200px wide.
+- `../fonts/unbounded-latin-wght-normal.woff2`: Unbounded, Neon's headline font, from Fontsource under the SIL Open Font License. Only the Neon tiles use it.
+- `resume-page.webp`: a small copy of `../resume/page-1.jpg`.
+
+## Project tiles
+
+- `tools/*.svg`: [Simple Icons v16.42.0](https://github.com/simple-icons/simple-icons), CC0; brand marks belong to their respective owners.
+- `study-dots.svg`: the runners in `src/data/runners.ts` by average winter temperature near campus and how much they improved. 126 of the 4,720 are past the top and bottom edges.
+- `../projects/syllabus/paper-*.webp`: the made-up syllabuses drawn by `src/windows/film/SyllabusFilmPapers.ts`.
+- `../projects/history/crowd.webp`: part of `../projects/covers/history.webp`.

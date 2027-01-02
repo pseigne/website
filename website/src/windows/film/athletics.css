@@ -1,0 +1,70 @@
+/* Running: the first two scenes have their words along the bottom, under the picture. */
+/* Drawn onto the canvas, so these only have to exist. */
+.f-reels {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  overflow: hidden;
+  opacity: 0.01;
+}
+.f-athletics .f-made {
+  overflow: hidden;
+  border-radius: 12px;
+  box-shadow: 0 26px 60px #0009;
+}
+.f-athletics .f-made img {
+  width: 100%;
+}
+.f-athletics .f-chapters:not(:hover, :has(:focus-visible)) {
+  background: none;
+}
+.f-athletics .f-list {
+  display: grid;
+  gap: clamp(4px, 1vh, 10px);
+  margin-top: clamp(12px, 2.6vh, 24px);
+}
+.f-athletics .f-list > div {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+}
+.f-athletics .f-list dt {
+  font: var(--t-w) clamp(30px, min(3.4cqw, 6.4vh), 52px) / 1 var(--t-head);
+  font-stretch: var(--t-stretch);
+  letter-spacing: -0.015em;
+}
+.f-athletics .f-list dd {
+  margin: 0;
+  font-size: clamp(18px, 2.8vh, 24px);
+  font-weight: 650;
+}
+.w-sheet .f-athletics .f-words section:nth-child(4) h2 {
+  font-size: clamp(32px, min(3.9cqw, 7.4vh), 60px);
+  line-height: 1.02;
+}
+@container film (min-width: 821px) {
+  .f-athletics .f-words section {
+    width: min(42%, 600px);
+  }
+  .f-athletics .f-words section:first-child {
+    width: auto;
+    right: 100px;
+    bottom: 60px;
+    justify-content: flex-end;
+  }
+  .f-athletics .f-words section:first-child .f-text {
+    max-width: 46em;
+  }
+}
+@container film (max-width: 820px) {
+  .w-sheet .f-athletics .f-words section:nth-child(2) h2 {
+    padding-right: 0;
+    font-size: clamp(29px, 8.5cqw, 52px);
+  }
+  .f-athletics .f-list {
+    margin-top: 10px;
+  }
+  .w-sheet .f-athletics .f-words section:nth-child(4) h2 {
+    font-size: clamp(27px, 7.8cqw, 48px);
+  }
+}

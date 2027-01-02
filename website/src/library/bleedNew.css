@@ -1,0 +1,1172 @@
+/* Buttons for the full bleed tiles, so they work with a finger too, and the designs in
+   designs/bleedNew.tsx. */
+:is(.b-types, .b-swatches, .b-parts, .b-picks, .b-stage-picks) {
+  position: absolute;
+  z-index: 4;
+  display: flex;
+}
+.b-types {
+  inset: auto 18px 18px;
+  gap: 6px;
+}
+.b-types button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 99px;
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition:
+    background 0.15s,
+    color 0.15s,
+    box-shadow 0.15s;
+}
+.b-types button {
+  background: var(--type);
+  color: #141a33;
+  box-shadow: 0 0 0 3px #1c2442;
+}
+.b-types button[data-dim] {
+  background: #3b4468;
+  color: #fff;
+}
+.b-types button[aria-pressed="true"] {
+  box-shadow:
+    0 0 0 3px #1c2442,
+    0 0 0 5px #fff;
+}
+.b-swatches {
+  top: 60px;
+  right: 18px;
+  bottom: 18px;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 7px;
+}
+.b-swatches button {
+  --dot: 30px;
+  flex: none;
+  width: var(--dot);
+  height: var(--dot);
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: var(--paint);
+  box-shadow: 0 0 0 2px #0c0718;
+  transition: scale 0.15s;
+}
+.b-swatches button[aria-pressed="true"] {
+  scale: 1.18;
+}
+.b-swatches button:nth-child(1) {
+  --paint: linear-gradient(55deg, #19c2e6 10%, #6b3fd6 50%, #d92d48 90%);
+}
+.b-swatches button:nth-child(2) {
+  --paint: #6b3fd6;
+}
+.b-swatches button:nth-child(3) {
+  --paint: #d92d48;
+}
+.b-swatches button:nth-child(4) {
+  --paint: #19c2e6;
+}
+.b-swatches button:nth-child(5) {
+  --paint: #0c0718;
+  border-color: #0c0718;
+  background: #fff;
+  box-shadow: 0 0 0 2px #fff;
+}
+/* One button over each part of the brand, and it grows with its part. */
+.b-parts {
+  inset: 52px -8% 0 48%;
+}
+.b-parts button {
+  flex: 1;
+  border: 0;
+  background: none;
+  transform: skewX(-9deg);
+  transition: flex-grow 0.35s cubic-bezier(0.3, 0.9, 0.3, 1);
+}
+.b-parts button[data-on] {
+  flex-grow: 5;
+}
+.b-parts button:focus-visible {
+  outline-offset: -6px;
+}
+.b-picks {
+  inset: auto 18px 18px;
+  gap: 8px;
+}
+.cell:not(.themed) .d-bleed .b-picks .p-picks,
+.cell.themed .d-bleed .b-picks .p-picks {
+  background: #7c2c0e;
+}
+.b-picks button {
+  color: #fff;
+}
+.b-picks button[aria-pressed="true"] {
+  background: #fff;
+  color: #7c2c0e;
+}
+.b-picks button:not([aria-pressed="true"]):hover {
+  background: #ffffff26;
+}
+.board .d-tile.d-bleed.d-bleed.b-clock h2 {
+  margin-bottom: 52px;
+}
+.b-round {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: #16243f;
+  transition: scale 0.15s;
+}
+.b-round:hover {
+  scale: 1.07;
+}
+.b-round svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* One number, where there is room for it */
+.board .d-tile.d-bleed .p-in .b-fact {
+  display: none;
+  margin: 12px 0 0;
+  max-width: 46cqw;
+}
+.b-fact dt {
+  font: 800 42px/1 var(--t-head);
+  font-stretch: var(--t-stretch);
+  letter-spacing: -0.02em;
+  color: var(--hi);
+}
+.b-fact dd {
+  margin: 4px 0 0;
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.2;
+}
+
+/* Experience with: the whole stripe is a button */
+.b-doors li button {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+}
+.b-doors li button:focus-visible {
+  outline-offset: -6px;
+}
+.b-doors li svg {
+  flex: none;
+  width: min(9.5cqw, 34cqh);
+  height: min(9.5cqw, 34cqh);
+}
+/* White is too faint on yellow. */
+.b-doors li:nth-child(3) button {
+  color: #17171a;
+}
+.b-doors li b {
+  display: none;
+  font-size: 19px;
+  font-weight: 750;
+  line-height: 1;
+}
+.b-doors li[data-on] b {
+  display: block;
+}
+
+/* What the sketch tiles share */
+.b-stage-picks {
+  inset: auto 18px 18px auto;
+}
+.cell .d-bleed .b-stage-picks .p-picks {
+  background: #17171a;
+  color: #fff;
+  box-shadow: 0 0 0 3px #17171a;
+}
+.b-stage-picks .p-picks {
+  flex: none;
+}
+.b-stage-picks .p-picks button {
+  flex: none;
+  height: 36px;
+  padding: 0 15px;
+}
+.b-stage-picks .p-picks button:hover {
+  background: #ffffff26;
+}
+.b-stage-picks .p-picks button[aria-pressed="true"] {
+  background: #fff;
+  color: #17171a;
+}
+.board .cell .d-tile.d-bleed:is(.b-steps, .b-line, .b-lineup, .b-donut) h2 {
+  position: absolute;
+  left: 22px;
+  top: 18px;
+  font-size: clamp(22px, 7.6cqw, 36px);
+  line-height: 1.02;
+}
+
+/* Sketch: a drawn circle that becomes the chart */
+.d-bleed.b-donut {
+  --bg: #fff;
+  --ink: #17171a;
+}
+.b-donut > div[data-built],
+.b-donut > div:first-of-type {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #fff;
+  transition: background 0.35s;
+}
+.b-donut > div[data-built] {
+  background: #a9dcc9;
+}
+.b-donut > div > svg {
+  position: absolute;
+  --size: max(66cqw, 128cqh);
+  width: var(--size);
+  height: var(--size);
+  right: -9cqw;
+  top: 50%;
+  translate: 0 -50%;
+}
+.b-donut circle {
+  fill: none;
+  stroke-width: 44;
+  transform: rotate(-90deg);
+  transform-origin: 100px 100px;
+  transition:
+    stroke-dasharray 0.55s cubic-bezier(0.3, 0.7, 0.3, 1),
+    stroke-dashoffset 0.55s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+.b-donut .b-pencil {
+  fill: none;
+  stroke: #17171a;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: opacity 0.35s;
+}
+.b-donut [data-built] .b-pencil {
+  opacity: 0;
+}
+.b-donut .b-stage-picks {
+  inset: auto auto 18px 18px;
+}
+
+/* Sketch: three steps */
+.b-steps > div:first-of-type {
+  position: absolute;
+  inset: 0;
+}
+.b-steps img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  clip-path: inset(0 0 0 100%);
+  transition: clip-path 0.45s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+.b-steps img[data-on] {
+  clip-path: inset(0);
+}
+.b-steps img:nth-child(1) {
+  object-position: 50% 34%;
+}
+.b-steps img:nth-child(2) {
+  object-position: 50% 26%;
+}
+.b-steps img:nth-child(3) {
+  object-position: 50% 24%;
+}
+.board .cell .d-tile.d-bleed.b-steps h2 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.b-steps .b-stage-picks {
+  inset: auto 14px 14px;
+  justify-content: center;
+}
+
+/* Sketch: a pencil with the drawing on one side and the chart on the other */
+.d-bleed.b-line {
+  --bg: #16243f;
+  --ink: #fff;
+}
+.b-chart,
+.b-chart svg,
+.b-drawing,
+.b-drawing > div,
+.b-drawing > div svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.b-drawing {
+  overflow: hidden;
+}
+.b-drawing > div {
+  background: #fff;
+  clip-path: inset(0 calc(100% - var(--at)) 0 0);
+  transition: clip-path 0.45s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+.board .cell .d-tile.d-bleed.b-line .b-drawing h2 {
+  color: #17171a;
+}
+.b-line path {
+  vector-effect: non-scaling-stroke;
+}
+.b-chart .b-fill {
+  fill: #3f8fe0;
+}
+.b-chart .b-top {
+  fill: none;
+  stroke: #cfe6ff;
+  stroke-width: 7;
+}
+.b-drawing > div path {
+  fill: none;
+  stroke: #17171a;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.b-drawing > div path + path {
+  stroke-width: 2.5;
+}
+.b-tip {
+  position: absolute;
+  left: var(--at);
+  top: var(--on);
+  height: max(78cqh, 46cqw);
+  aspect-ratio: 60/220;
+  transform: translate(-50%, 0) rotate(-142deg);
+  transform-origin: 50% 0;
+  transition:
+    left 0.45s cubic-bezier(0.3, 0.7, 0.3, 1),
+    top 0.45s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+.b-drawing[data-following] > * {
+  transition-duration: 0.08s;
+}
+
+/* Sketch: every version in a row, each bigger than the last */
+.d-bleed.b-lineup {
+  --bg: #b9c4fb;
+  --ink: #17173a;
+}
+.b-lineup > div {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.b-lineup img {
+  position: absolute;
+  bottom: -3cqh;
+  left: var(--left);
+  width: auto;
+  height: var(--tall);
+  max-width: none;
+  border-radius: 10px;
+  box-shadow: 0 0 0 3px #b9c4fb;
+  transform-origin: 50% 100%;
+  transition: scale 0.25s ease-out;
+}
+.b-lineup img[data-on] {
+  scale: 1.07;
+}
+.b-lineup img:nth-child(1) {
+  --left: 3cqw;
+  --tall: 32cqh;
+}
+.b-lineup img:nth-child(2) {
+  --left: 21cqw;
+  --tall: 47cqh;
+}
+.b-lineup img:nth-child(3) {
+  --left: 34cqw;
+  --tall: 58cqh;
+}
+.b-lineup img:nth-child(4) {
+  --left: 52cqw;
+  --tall: 72cqh;
+}
+.b-lineup img:nth-child(5) {
+  --left: 70cqw;
+  --tall: 96cqh;
+}
+
+/* Charlottesville: a map that zooms out */
+.d-bleed:is(.b-cville, .b-towns) {
+  --bg: #16335a;
+  --ink: #fff;
+}
+.b-cville > svg {
+  position: absolute;
+  inset: 76px 0 0;
+  width: 100%;
+  height: calc(100% - 76px);
+  overflow: visible;
+}
+.b-cville g {
+  transform-origin: 806.4px 291.9px;
+  transform: translate(-85.4px, -92px) scale(9);
+  transition: transform 0.9s cubic-bezier(0.5, 0, 0.2, 1);
+}
+.b-cville g[data-out] {
+  transform: none;
+}
+.b-cville path {
+  fill: #2b5a8f;
+  stroke: #16335a;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+.b-cville [data-state="51"] {
+  fill: #e57200;
+}
+.b-cville [data-state="50"] {
+  fill: #2fa36b;
+}
+.b-cville [data-state="55"] {
+  fill: #d0273a;
+}
+.b-cville .b-near {
+  fill: #f08a24;
+  stroke: #c65f00;
+  stroke-width: 2;
+  transition: opacity 0.5s;
+}
+.b-cville .b-home {
+  fill: #ffd34d;
+  stroke: #c65f00;
+  stroke-width: 2;
+}
+.b-cville [data-out] .b-near {
+  opacity: 0;
+}
+.b-cville .b-pin {
+  stroke: #16243f;
+  stroke-width: 24;
+  stroke-linecap: round;
+}
+.b-cville .b-was {
+  stroke: #fff;
+  stroke-width: 14;
+}
+.b-cville text {
+  font: 800 25px var(--t-head);
+  font-stretch: var(--t-stretch);
+  fill: #fff;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.b-cville text[data-out] {
+  opacity: 1;
+  transition: opacity 0.3s 0.5s;
+}
+.board .d-tile.d-bleed.d-bleed.b-cville h2 {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  max-width: calc(100% - 24px);
+  padding: 10px 14px 11px;
+  border-radius: 16px;
+  background: #16243f;
+  color: #fff;
+  font-size: 22px;
+  white-space: nowrap;
+  line-height: 1.05;
+}
+.b-cville h2 small {
+  display: block;
+  margin-top: 4px;
+  font: 650 16px/1.2 var(--t-text);
+  letter-spacing: 0;
+  word-spacing: 0;
+}
+.b-out {
+  position: absolute;
+  z-index: 4;
+  right: 12px;
+  bottom: 12px;
+}
+
+/* Charlottesville: three places */
+.b-towns ol {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.b-towns li {
+  position: relative;
+  flex: 0 1 0px;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  transition: flex-grow 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.b-towns li:last-child,
+.b-towns [data-out] li {
+  flex-grow: 1;
+}
+.b-towns li > div,
+.b-towns li svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.b-towns li > div {
+  transition: translate 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.b-towns [data-out] li > div {
+  translate: 21% 0;
+}
+.b-towns li b {
+  position: absolute;
+  left: 12px;
+  bottom: 10px;
+  padding: 7px 12px 8px;
+  border-radius: 12px;
+  background: #16243f;
+  color: #fff;
+  font: 800 20px/1 var(--t-head);
+  font-stretch: var(--t-stretch);
+  white-space: nowrap;
+}
+.b-towns ol:not([data-out]) li:not(:last-child) b {
+  visibility: hidden;
+}
+
+.b-towns .b-out {
+  top: 12px;
+  bottom: auto;
+}
+[data-live] .b-sweep .b-counties {
+  translate: -6px 0;
+}
+.b-sweep .b-counties {
+  transition:
+    opacity 0.2s,
+    translate 0.35s ease-out;
+}
+
+/* More work: pieces of each picture */
+.d-bleed:is(.b-snips, .b-wheel) {
+  --bg: #dfe4fb;
+  --ink: #17173a;
+}
+.board .d-tile.d-bleed.d-bleed:is(.b-snips, .b-wheel) h2 {
+  position: absolute;
+  left: 18px;
+  top: 16px;
+  font-size: min(14cqw, 30px);
+  line-height: 32px;
+  white-space: nowrap;
+}
+.b-snips > div {
+  position: absolute;
+  inset: 62px 0 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: 1fr;
+}
+.b-snips span {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--bg);
+}
+.b-snips span > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transition: scale 0.3s calc(var(--i) * 20ms) ease-out;
+}
+[data-live] .b-snips span > svg {
+  scale: 1.1;
+}
+.b-snip-map {
+  display: block;
+  width: 130px;
+  height: 78px;
+  mask: center / contain no-repeat;
+}
+
+/* More work: one at a time */
+.b-solo > div:first-of-type {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ink);
+}
+.b-solo > div > svg {
+  position: absolute;
+  --size: min(84cqw, 76cqh);
+  width: var(--size);
+  height: var(--size);
+  right: -18cqw;
+  bottom: -5cqh;
+  animation: b-pop 0.35s cubic-bezier(0.3, 0.9, 0.3, 1);
+  transition: rotate 0.25s ease-out;
+}
+[data-live] .b-solo > div > svg {
+  rotate: -5deg;
+}
+@keyframes b-pop {
+  from {
+    scale: 0.86;
+    opacity: 0;
+  }
+}
+.board .d-tile.d-bleed.d-bleed.b-solo h2 {
+  position: absolute;
+  left: 18px;
+  top: 16px;
+  right: 50px;
+  color: var(--ink);
+  font-size: min(14cqw, 34px);
+  line-height: 1;
+}
+.b-solo h2 small {
+  display: block;
+  margin-bottom: 7px;
+  font: 650 16px/1.2 var(--t-text);
+  letter-spacing: 0;
+  word-spacing: 0;
+}
+.b-arrows {
+  position: absolute;
+  z-index: 4;
+  left: 16px;
+  bottom: 16px;
+  display: flex;
+  gap: 8px;
+}
+.b-arrows .b-round {
+  background: var(--ink);
+  color: var(--bg);
+  box-shadow: 0 0 0 3px var(--bg);
+}
+
+/* More work: a wheel */
+.b-wheel > div {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.b-wheel > div > svg {
+  position: absolute;
+  --size: calc(200cqh - 108px);
+  width: var(--size);
+  height: var(--size);
+  left: calc(50% - var(--size) / 2);
+  top: 62px;
+}
+.board .cell .d-tile:is(.b-solo, .b-steps, .b-lineup) > .detail-indicator {
+  background: #fff;
+  color: #17171a;
+}
+.b-wheel g {
+  color: var(--ink);
+  transition: rotate 0.5s cubic-bezier(0.3, 0.8, 0.3, 1);
+}
+.board .d-tile.d-bleed.b-wheel > p {
+  position: absolute;
+  z-index: 2;
+  inset: auto 0 62px;
+  color: #fff;
+  font: 800 23px/1 var(--t-head);
+  font-stretch: var(--t-stretch);
+  text-align: center;
+  white-space: nowrap;
+}
+.b-wheel > .b-round {
+  position: absolute;
+  z-index: 4;
+  left: calc(50% - 21px);
+  bottom: 14px;
+}
+
+/* Words go from the top down, or sit at the bottom */
+.d-bleed.d-project .p-in {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.d-bleed .p-top {
+  flex: none;
+  width: calc(100% - var(--row) - 6px);
+}
+.board .d-tile.d-bleed.d-bleed:is(.b-paint, .b-clock, .b-type) h2 {
+  align-self: flex-start;
+  margin-top: auto;
+}
+.b-clock h2 small {
+  display: none;
+}
+.b-paint .b-fact dt {
+  color: inherit;
+}
+
+@container (max-aspect-ratio: 8/5) {
+  .b-donut > div > svg {
+    --size: 96cqh;
+    right: -14cqw;
+  }
+}
+@container (min-width: 331px) {
+  .b-solo > div > svg {
+    right: -5cqw;
+  }
+  .b-snips > div {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+@container (min-aspect-ratio: 2/1) and (min-height: 181px) {
+  .b-towns ol {
+    flex-direction: row;
+  }
+  .b-towns [data-out] li > div {
+    translate: 0;
+  }
+}
+/* A phone, and a small laptop */
+@container (max-width: 455px) {
+  .b-types {
+    gap: 5px;
+  }
+  .b-types button {
+    padding: 0 9px;
+    font-size: 14px;
+  }
+}
+@container (max-height: 240px) {
+  .b-swatches {
+    gap: 5px;
+  }
+  .b-swatches button {
+    --dot: 21px;
+    border-width: 2px;
+  }
+}
+/* Big: one number under the words */
+@container (min-height: 395px) and (min-width: 331px) {
+  .board .d-tile.d-bleed .p-in .b-fact {
+    display: block;
+  }
+  .b-sweep .b-counties {
+    inset: 50cqh -40cqw -18cqh 38cqw;
+  }
+}
+@container (min-aspect-ratio: 2/1) and (min-height: 181px) and (min-width: 500px) {
+  .board .d-tile.d-bleed.d-bleed.b-sweep h2 {
+    max-width: 8.6em;
+  }
+  .board .d-tile.d-bleed .p-in .b-fact {
+    display: flex;
+    align-items: baseline;
+    gap: 9px;
+    margin-top: 8px;
+  }
+  .b-paint .p-in .b-fact {
+    order: 0;
+  }
+  .b-fact dt {
+    font-size: 27px;
+    white-space: nowrap;
+  }
+  .b-fact dd {
+    margin: 0;
+    font-size: 15px;
+  }
+}
+/* One cell wide */
+@container (max-width: 330px) {
+  .d-bleed:is(.b-donut, .b-line, .b-lineup) h2 span {
+    display: block;
+  }
+  .b-stage-picks .p-picks button {
+    padding: 0 11px;
+  }
+  .b-steps .b-stage-picks {
+    inset: auto 6px 12px;
+  }
+  .b-steps .p-picks button {
+    padding: 0 7px;
+    font-size: 14px;
+  }
+}
+@container (max-width: 330px) and (min-height: 181px) {
+  .b-donut > div > svg {
+    --size: 104cqw;
+    right: -16cqw;
+    top: 64%;
+  }
+  .b-types {
+    flex-wrap: wrap;
+  }
+  .b-types button {
+    flex: 1 1 42%;
+    justify-content: center;
+    height: 32px;
+    font-size: 15px;
+  }
+  .b-sweep .b-counties {
+    inset: 51cqh -50cqw 6cqh 4cqw;
+  }
+  .board .d-tile.d-bleed.d-bleed.b-paint h2 {
+    margin-top: 4px;
+  }
+  .b-swatches {
+    inset: auto auto 18px 18px;
+    flex-direction: row;
+  }
+  .b-parts {
+    inset: 50% -12% 0;
+  }
+  .b-picks {
+    flex-direction: column;
+  }
+  .b-picks .p-picks {
+    flex: none;
+  }
+  .board .d-tile.d-bleed.d-bleed.b-clock h2 {
+    margin-bottom: 96px;
+  }
+}
+@container (max-aspect-ratio: 1/1) {
+  .b-doors li button {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 14px;
+    padding-left: 18px;
+  }
+  .b-doors li svg {
+    width: 8cqh;
+    height: 8cqh;
+  }
+  .b-doors li b {
+    display: block;
+  }
+}
+@container (max-width: 200px) {
+  .board .d-tile.d-bleed.d-bleed.b-cville h2 {
+    padding: 9px 11px;
+    font-size: 18px;
+  }
+  .b-towns li b {
+    font-size: 16px;
+  }
+}
+/* One cell tall: only the switches that fit */
+@container (max-height: 180px) {
+  :is(.b-types, .b-swatches, .b-picks) {
+    display: none;
+  }
+  .board .d-tile.d-bleed.d-bleed.b-clock h2 {
+    margin-bottom: 0;
+  }
+  .b-clock h2 small {
+    display: block;
+    margin-top: 6px;
+    font: 700 16px/1 var(--t-text);
+    letter-spacing: 0;
+    word-spacing: 0;
+    color: var(--hi);
+  }
+  .board .cell .d-tile.d-bleed:is(.b-steps, .b-line, .b-lineup, .b-donut) h2 {
+    top: 14px;
+    left: 18px;
+    font-size: 22px;
+  }
+  .b-stage-picks {
+    bottom: 12px;
+  }
+  .b-donut .b-stage-picks {
+    inset: auto auto 12px 15px;
+  }
+  .b-stage-picks .p-picks button {
+    height: 30px;
+  }
+  .b-lineup img:nth-child(2) {
+    --tall: 40cqh;
+  }
+  .b-lineup img:nth-child(3) {
+    --tall: 50cqh;
+  }
+  .b-lineup img:nth-child(4) {
+    --tall: 60cqh;
+  }
+  .b-cville > svg {
+    inset: 0;
+    height: 100%;
+  }
+  .b-cville text {
+    font-size: 32px;
+  }
+  .b-round {
+    width: 34px;
+    height: 34px;
+  }
+  .board .d-tile.d-bleed.d-bleed:is(.b-snips, .b-wheel) h2 {
+    top: 9px;
+    font-size: 22px;
+    line-height: 30px;
+  }
+  .b-snips > div {
+    top: 48px;
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .board .d-tile.d-bleed.d-bleed.b-solo h2 {
+    font-size: 22px;
+  }
+  .b-solo h2 small {
+    display: none;
+  }
+  .b-arrows {
+    left: 14px;
+    bottom: 12px;
+  }
+  .b-wheel > div > svg {
+    --size: calc(200cqh - 88px);
+    top: 46px;
+  }
+  .board .d-tile.d-bleed.b-wheel > p {
+    display: none;
+  }
+  .b-wheel > .b-round {
+    left: calc(50% - 16px);
+    bottom: 4px;
+    width: 32px;
+    height: 32px;
+  }
+}
+@container (max-height: 180px) and (min-width: 331px) {
+  .b-towns ol {
+    flex-direction: row;
+  }
+  .b-towns [data-out] li > div {
+    translate: 0;
+  }
+  .b-parts {
+    inset: 46px -8% 0 48%;
+  }
+}
+@container (max-height: 180px) and (max-width: 330px) {
+  .b-donut > div > svg {
+    --size: 130cqh;
+    right: -24cqw;
+  }
+  .b-cville > svg {
+    inset: 34px 0 0;
+    height: calc(100% - 34px);
+  }
+  .b-cville :is(h2 small, text) {
+    display: none;
+  }
+  .board .d-tile.d-bleed.d-bleed.b-cville h2 {
+    padding: 7px 11px 8px;
+    font-size: 18px;
+  }
+  .b-towns li b {
+    bottom: 6px;
+    padding: 5px 9px 6px;
+    border-radius: 9px;
+    font-size: 15px;
+  }
+  .b-parts {
+    inset: 48px -8% 0;
+  }
+}
+
+.b-fact {
+  align-self: flex-start;
+}
+@container (min-height: 181px) {
+  .d-bleed.b-donut h2 span {
+    display: block;
+  }
+}
+@container (max-width: 330px) and (min-height: 181px) {
+  .b-paint .b-art > span .b-emblem {
+    top: 53cqh;
+  }
+}
+@container (max-width: 210px) and (max-height: 225px) {
+  .board .d-tile.d-bleed.b-wheel > p {
+    display: none;
+  }
+}
+@container (max-height: 180px) {
+  .b-solo > div > svg {
+    --size: 104cqh;
+    right: 12cqw;
+    bottom: -16cqh;
+  }
+}
+@container (max-height: 180px) and (min-width: 331px) {
+  .b-cville > svg {
+    left: 30%;
+    width: 70%;
+  }
+}
+
+/* The smallest a tile gets, on a small laptop */
+@container (max-width: 215px) {
+  .b-types button {
+    height: 28px;
+    padding: 0 5px;
+    font-size: 14px;
+  }
+  .b-types {
+    inset: auto 12px 12px;
+  }
+  .b-steps .b-stage-picks {
+    inset: auto auto 12px 12px;
+  }
+  .b-steps .p-picks {
+    flex-direction: column;
+    border-radius: 20px;
+  }
+  .b-steps .p-picks button {
+    height: 30px;
+    padding: 0 14px;
+  }
+}
+@container (max-width: 200px) and (min-height: 181px) {
+  .board .d-tile.d-bleed.d-bleed.b-sweep h2 {
+    font-size: 20px;
+  }
+}
+@container (max-width: 200px) and (max-height: 180px) {
+  .b-steps .b-stage-picks,
+  .b-seasons h2 small {
+    display: none;
+  }
+  .board .d-tile.d-bleed.d-bleed.b-sweep h2 {
+    margin-top: 0;
+    font-size: 15px;
+    line-height: 1.05;
+  }
+}
+@container (max-height: 180px) and (max-width: 455px) and (min-width: 331px) {
+  .b-towns li b {
+    left: 6px;
+    padding: 5px 7px 6px;
+    font-size: 14px;
+  }
+}
+
+/* A short screen */
+@container (max-height: 225px) and (min-height: 181px) and (max-width: 330px) {
+  .board .d-tile.d-bleed.d-bleed.b-sweep h2 {
+    font-size: 20px;
+  }
+  .b-types button {
+    height: 28px;
+  }
+  .b-types {
+    bottom: 12px;
+  }
+}
+@container (max-height: 115px) and (max-width: 330px) {
+  .board .d-tile.d-bleed.d-bleed.b-sweep h2 {
+    margin-top: 0;
+    font-size: 15px;
+    line-height: 1.05;
+  }
+}
+@container (min-aspect-ratio: 2/1) and (min-height: 181px) and (max-height: 240px) and (min-width: 500px) {
+  .board .d-tile.d-bleed.d-bleed.b-sweep h2 {
+    font-size: 25px;
+  }
+  .b-types {
+    bottom: 12px;
+  }
+  .b-types button {
+    height: 32px;
+  }
+  .board .d-tile.d-bleed.b-bands .p-in .b-fact {
+    flex-wrap: wrap;
+    gap: 0 9px;
+    max-width: 38cqw;
+  }
+}
+
+@container (max-height: 225px) and (min-height: 181px) and (max-width: 330px) {
+  .board .d-tile.d-bleed.d-bleed.b-sweep h2 {
+    margin-top: 0;
+    font-size: 18px;
+  }
+}
+@container (min-aspect-ratio: 2/1) and (min-height: 181px) and (max-height: 240px) and (min-width: 500px) {
+  .board .d-tile.d-bleed.d-bleed.b-bands h2 {
+    font-size: 25px;
+  }
+}
+
+@container (max-width: 330px) and (min-height: 181px) {
+  .b-lineup img:nth-child(4) {
+    --tall: 64cqh;
+  }
+}
+@container (max-width: 215px) and (min-height: 181px) {
+  .board .d-tile.d-bleed.d-bleed:is(.b-bands, .b-paint) h2 {
+    margin-top: 0;
+    font-size: 18px;
+  }
+  .b-types {
+    inset: auto 8px 10px;
+  }
+  .b-types button {
+    flex: 1 1 auto;
+  }
+  .b-donut > div > svg {
+    top: 72%;
+  }
+}
+
+/* Focusing a button that runs past the edge must not scroll the tile sideways. */
+.board .d-tile.d-bleed.d-bleed {
+  overflow: clip;
+}
+@container (min-aspect-ratio: 2/1) and (min-height: 181px) and (min-width: 500px) {
+  .board .d-tile.d-bleed:is(.b-dots, .b-paint) .p-in .b-fact {
+    max-width: none;
+    white-space: nowrap;
+  }
+}

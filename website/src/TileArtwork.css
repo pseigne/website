@@ -57,67 +57,8 @@
 .project-tile:hover .coder-front {
   transform: translateY(-4px);
 }
-.art-browser {
-  overflow: hidden;
-  border-radius: 12px;
-  background: #fff;
-  border: 1px solid #dedee2;
-  box-shadow: 0 16px 28px #1c203321;
-}
-.art-browser-bar {
-  height: 24px;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 0 10px;
-  color: #53535c;
-  background: #fafafa;
-  border-bottom: 1px solid #ececef;
-  font-size: 9px;
-  font-weight: 550;
-}
-.browser-dots {
-  display: flex;
-  gap: 3px;
-}
-.browser-dots i {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: #d5d5da;
-}
 .neon-tile {
   display: block;
-}
-.neon-art {
-  position: absolute;
-  inset: 70px 0 0 0;
-  height: auto;
-  margin: 0;
-  padding: 0;
-  display: block;
-  overflow: visible;
-}
-.neon-browser {
-  position: absolute;
-  width: 410px;
-  right: -105px;
-  top: 12px;
-  transform: rotate(-9deg);
-  transform-origin: center;
-  transition: transform 650ms cubic-bezier(0.2, 0.7, 0.3, 1);
-}
-.neon-browser img {
-  width: 100%;
-  height: auto;
-  display: block;
-  border-radius: 0;
-}
-.project-tile:hover .neon-browser {
-  transform: rotate(-7deg) translateY(-4px);
-}
-.project-tile:hover .neon-browser img {
-  transform: none;
 }
 .neon-symbol {
   position: absolute;
@@ -143,7 +84,7 @@
   width: 42%;
 }
 .neon-tile .project-caption h2 {
-  font-size: 26px;
+  font-size: calc(26px * var(--t-h, 1));
   text-wrap: balance;
 }
 .neon-tile .project-caption p {
@@ -170,11 +111,11 @@
   margin-top: 25px;
 }
 .education-line h3 {
-  font-size: 15px;
+  font-size: calc(15px * var(--t-b, 1));
   line-height: 1.3;
 }
 .education-line span {
-  font-size: 12px;
+  font-size: max(12px, var(--t-min, 0px));
 }
 .education-art {
   position: absolute;
@@ -215,12 +156,12 @@
   object-fit: contain;
 }
 .education-book span {
-  font-size: 12px;
+  font-size: max(12px, var(--t-min, 0px));
   font-weight: 700;
   margin-top: auto;
 }
 .education-book i {
-  font-size: 9px;
+  font-size: max(9px, var(--t-min, 0px));
   font-style: normal;
   letter-spacing: 0.05em;
   margin-top: 8px;
@@ -242,7 +183,7 @@
 .all-projects-tile h2 {
   position: relative;
   margin-top: auto;
-  font-size: 27px;
+  font-size: calc(27px * var(--t-h, 1));
 }
 .route-art {
   display: block;
@@ -260,7 +201,7 @@
   margin-top: 6px;
 }
 .places-list li {
-  font-size: 13px;
+  font-size: max(13px, var(--t-min, 0px));
   padding-bottom: 14px;
 }
 .contact-tile {
@@ -273,102 +214,7 @@
   position: relative;
   z-index: 1;
 }
-.envelope-art {
-  position: relative;
-  width: 160px;
-  height: 180px;
-  transform: rotate(-13deg) translateY(35px);
-  pointer-events: none;
-}
-.envelope-note {
-  position: absolute;
-  inset: 0 12px 20px;
-  padding: 17px;
-  background: #fffdfa;
-  border-radius: 5px;
-  box-shadow: 0 6px 15px #0002;
-  color: #474a54;
-  font-family: Georgia, serif;
-  font-style: italic;
-  font-size: 19px;
-}
-.envelope-note span {
-  display: block;
-}
-.envelope-note span + span {
-  margin-top: 6px;
-  font-size: 13px;
-}
-.envelope-body {
-  position: absolute;
-  inset: 60px 0 0;
-  overflow: hidden;
-  border-radius: 5px;
-  background: #e1e5ec;
-  box-shadow:
-    0 12px 22px #0003,
-    inset 0 0 0 1px #fff9;
-}
-.envelope-body::before,
-.envelope-body::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-}
-.envelope-body::before {
-  background: #f1f3f7;
-  clip-path: polygon(0 0, 50% 57%, 0 100%);
-}
-.envelope-body::after {
-  background: #e9edf3;
-  clip-path: polygon(100% 0, 50% 57%, 100% 100%);
-}
-.envelope-flap {
-  position: absolute;
-  inset: 0;
-  background: #d2d8e2;
-  clip-path: polygon(0 0, 100% 0, 50% 58%);
-}
-.envelope-seal {
-  position: absolute;
-  z-index: 1;
-  left: calc(50% - 19px);
-  top: 48px;
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  background: #b6c4c6;
-  border: 2px solid #c9d4d5;
-  box-shadow: 0 2px 4px #37464e35;
-  color: #324a4e;
-  font-family: Georgia, serif;
-  font-size: 14px;
-}
-@media (max-width: 1199px) and (min-width: 1024px) {
-  .coder-scene {
-    top: 0;
-    right: 12px;
-  }
-  .neon-browser {
-    width: 370px;
-    right: -135px;
-  }
-  .neon-tile .project-caption h2 {
-    font-size: 24px;
-  }
-  .education-line {
-    width: 64%;
-  }
-  .education-line h3 {
-    font-size: 14px;
-  }
-  .contact-tile h2 {
-    font-size: 36px;
-  }
-}
-@media (max-width: 1023px) {
+:where(:root.board-under-1024) {
   .bento-grid {
     grid-template-rows: auto;
   }
@@ -390,23 +236,13 @@
   .neon-tile {
     min-height: 390px;
   }
-  .neon-browser {
-    width: 260px;
-    right: -90px;
-    top: 26px;
-  }
-  .neon-browser img {
-    height: 260px;
-    object-fit: cover;
-    object-position: 70% center;
-  }
   .neon-tile .project-caption {
     width: 43%;
     left: 25px;
     bottom: 25px;
   }
   .neon-tile .project-caption h2 {
-    font-size: 25px;
+    font-size: calc(25px * var(--t-h, 1));
   }
   .neon-symbol {
     left: 25px;
@@ -426,19 +262,13 @@
     min-height: 320px;
   }
   .contact-tile h2 {
-    font-size: 36px;
-  }
-  .envelope-art {
-    position: absolute;
-    right: 55px;
-    bottom: -10px;
-    width: 205px;
+    font-size: calc(36px * var(--t-h, 1));
   }
   .contact-actions {
     align-self: end;
   }
 }
-@media (max-width: 599px) {
+:where(:root:not(.board-650)) {
   .coder-tile {
     min-height: 455px;
   }
@@ -452,24 +282,19 @@
     right: 9px;
   }
   .coder-tile .project-caption h2 {
-    font-size: 30px;
+    font-size: calc(30px * var(--t-h, 1));
   }
   .neon-tile {
     min-height: 365px;
-  }
-  .neon-browser {
-    width: 260px;
-    right: -90px;
-    top: 18px;
   }
   .neon-tile .project-caption {
     width: 43%;
   }
   .neon-tile .project-caption h2 {
-    font-size: 24px;
+    font-size: calc(24px * var(--t-h, 1));
   }
   .neon-tile .project-caption p {
-    font-size: 12px;
+    font-size: max(12px, var(--t-min, 0px));
   }
   .neon-symbol {
     width: 55px;
@@ -491,38 +316,26 @@
     min-height: 350px;
   }
   .contact-tile h2 {
-    font-size: 32px;
-  }
-  .envelope-art {
-    width: 155px;
-    height: 160px;
-    right: -19px;
-    bottom: -13px;
+    font-size: calc(32px * var(--t-h, 1));
   }
 }
-@media (max-width: 359px) {
+:where(:root.board-under-360) {
   .coder-art {
     margin-left: -22px;
     margin-right: -22px;
   }
   .coder-tile .project-caption h2 {
-    font-size: 27px;
+    font-size: calc(27px * var(--t-h, 1));
   }
   .neon-tile .project-caption {
     left: 22px;
     width: 43%;
   }
   .neon-tile .project-caption h2 {
-    font-size: 22px;
-  }
-  .neon-browser {
-    right: -105px;
+    font-size: calc(22px * var(--t-h, 1));
   }
   .contact-tile h2 {
-    font-size: 29px;
-  }
-  .envelope-art {
-    right: -38px;
+    font-size: calc(29px * var(--t-h, 1));
   }
 }
 
@@ -569,14 +382,7 @@
   stroke: var(--surface);
   stroke-width: 6px;
 }
-@media (max-width: 1199px) and (min-width: 1024px) {
-  .education-art {
-    right: -35px;
-    transform: scale(0.9);
-    transform-origin: right center;
-  }
-}
-@media (max-width: 599px) {
+:where(:root:not(.board-650)) {
   .education-tile {
     min-height: 480px;
   }

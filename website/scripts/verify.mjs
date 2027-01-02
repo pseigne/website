@@ -6,10 +6,26 @@ import assert from "node:assert/strict";
 const url = process.env.PORTFOLIO_URL || "http://127.0.0.1:5173";
 const output = new URL("../../.portfolio-checks/", import.meta.url).pathname;
 await mkdir(output, { recursive: true });
+// Skips the opening question.
+// Skips the opening question and shows the tiles from before the library, which this checks.
+const met = () => {
+  localStorage.setItem("portfolio-visitor-met", "1");
+  localStorage.setItem(
+    "portfolio-final-picks",
+    JSON.stringify(
+      Object.fromEntries(
+        "intro coder neon tools resume socials athletics projects contact education places songs methods process"
+          .split(" ")
+          .map((id) => [id, ""]),
+      ),
+    ),
+  );
+};
 const browser = await chromium.launch({ channel: "chrome", headless: true });
 try {
   // A cold expansion must work without fetching another JavaScript module.
   const expansionContext = await browser.newContext();
+  await expansionContext.addInitScript(met);
   const expansionPage = await expansionContext.newPage();
   const expansionErrors = [];
   expansionPage.on("pageerror", (error) => expansionErrors.push(error.message));
@@ -26,9 +42,7 @@ try {
     await expansionPage.locator("#detail-title").textContent(),
     "Coder Cards",
   );
-  await expansionPage
-    .getByRole("heading", { name: "The problem" })
-    .waitFor();
+  await expansionPage.getByRole("heading", { name: "The problem" }).waitFor();
   assert.deepEqual(expansionErrors, []);
   await expansionPage.keyboard.press("Escape");
   await expansionPage.waitForFunction(() => !document.querySelector("dialog"));
@@ -44,6 +58,7 @@ try {
         colorScheme: theme,
         reducedMotion: "reduce",
       });
+      await context.addInitScript(met);
       const page = await context.newPage();
       const errors = [];
       page.on("pageerror", (error) => errors.push(error.message));
@@ -121,6 +136,7 @@ try {
         colorScheme: theme,
         reducedMotion: "reduce",
       });
+      await context.addInitScript(met);
       const page = await context.newPage();
       await page.goto(url);
       await page.evaluate(async () => {
@@ -143,7 +159,9 @@ try {
             document.documentElement.scrollWidth <= innerWidth,
           centered:
             Math.abs(intro.x + intro.width / 2 - innerWidth / 2) < 2 &&
-            Math.abs(intro.y + intro.height / 2 - (board.y + board.height / 2)) < 2,
+            Math.abs(
+              intro.y + intro.height / 2 - (board.y + board.height / 2),
+            ) < 2,
           tilesVisible: [...document.querySelectorAll(".tile")].every(
             (tile) => {
               const rect = tile.getBoundingClientRect();
@@ -161,6 +179,8 @@ try {
             ),
           ]
             .filter((element) => !element.closest('[aria-hidden="true"]'))
+            // One-cell tiles hide the copy they have no room for.
+            .filter((element) => element.checkVisibility())
             .filter((element) => {
               const rect = element.getBoundingClientRect();
               const tile = element.closest(".tile").getBoundingClientRect();
@@ -211,9 +231,11 @@ try {
     reducedMotion: "reduce",
     colorScheme: "light",
   });
+  await context.addInitScript(met);
   const page = await context.newPage();
   await page.goto(url);
-  await page.getByRole("button", { name: "Switch to dark mode" }).click();
+  await page.getByRole("button", { name: "Theme", exact: true }).click();
+  await page.getByRole("button", { name: "Dark page" }).click();
   await page.reload();
   assert.equal(await page.locator("html").getAttribute("data-theme"), "dark");
   const trigger = page.locator(".coder-tile");
@@ -305,7 +327,7 @@ try {
     await page.locator("main").textContent(),
     /Data Science|A little about me/,
   );
-  assert.equal(await page.locator(".top-navigation a").first().textContent(), "Home");
+  assert.equal(await page.locator("header nav").count(), 0, "No menu bar");
   for (const route of ["athletics", "projects/not-real"]) {
     await page.goto(`${url}/#/${route}`);
     await page.getByRole("dialog").waitFor();

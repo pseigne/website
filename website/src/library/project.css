@@ -1,0 +1,1477 @@
+/* Project tiles, all in one format. See designs/project.tsx.
+   Each one wears the strong color of the window it opens. */
+.d-project {
+  --bg: #141418;
+  --ink: #fff;
+  --hi: #8cbcf0;
+  --dim: color-mix(in srgb, var(--ink) 38%, var(--bg));
+  /* How far a picture goes past the padding, to the edge of the tile. */
+  --under: -20px;
+  --tag: color-mix(in srgb, var(--ink) 14%, transparent);
+}
+.d-project-study {
+  --bg: #17492f;
+  --hi: #b6e38c;
+}
+.d-project-ballot {
+  --bg: #1c2442;
+  --hi: #ffc14d;
+  --give: #ffc14d;
+  --vote: #d39aff;
+  --both: #58d6a7;
+  --neither: #93a2ea;
+}
+.d-project-tracker {
+  --bg: #b8481f;
+  --hi: #ffdf8f;
+}
+.d-project-syllabus {
+  --bg: #0d5e5a;
+  --hi: #9fe6d6;
+}
+.d-project-paces {
+  --bg: #ffd34d;
+  --ink: #2c1504;
+  --hi: #8a3a10;
+}
+.d-project-coder {
+  --bg: #dfe4fb;
+  --ink: #17173a;
+  --hi: #3a4db5;
+}
+.d-project-neon {
+  --bg: #1a1138;
+  --hi: #bda6f7;
+}
+.d-project-history {
+  --bg: #3b1420;
+  --hi: #ff8c70;
+}
+.d-project-time {
+  --bg: #b3141f;
+  --hi: #ffc9c4;
+}
+.d-project-archive {
+  --bg: #f7cfd9;
+  --ink: #3a0716;
+  --hi: #a5123f;
+}
+:root .cell:not(.themed) .d-project.d-project.d-project {
+  background: var(--bg);
+  color: var(--ink);
+}
+.cell.themed .d-project.d-project {
+  --bg: var(--surface);
+  --ink: var(--text);
+  --hi: var(--accent);
+  --give: var(--accent);
+  --both: var(--text);
+  --vote: color-mix(in srgb, var(--text) 58%, var(--surface));
+  --neither: color-mix(in srgb, var(--text) 26%, var(--surface));
+  --cold: var(--accent);
+  --warm: var(--accent);
+}
+
+/* Stacked: name, question, picture, and what I did when there is room */
+.p-in {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template:
+    "name" auto
+    "ask" auto
+    "pic" minmax(0, 1fr)
+    "more" auto / minmax(0, 1fr);
+  padding: var(--y) var(--x) 20px;
+}
+/* The name, the tools and the plus share one line and the same side margins. */
+.d-project > * {
+  --x: 24px;
+  --y: 16px;
+  --row: 32px;
+}
+.board .d-tile.d-project > .detail-indicator {
+  z-index: 5;
+  top: var(--y);
+  right: var(--x);
+  width: var(--row);
+  height: var(--row);
+  pointer-events: none;
+}
+.p-top {
+  grid-area: name;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: var(--row);
+  margin-right: calc(var(--row) + 6px);
+}
+.board .d-tile.d-project .p-name {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.p-name :is(svg, img) {
+  flex: none;
+  width: 21px;
+  height: 21px;
+}
+.p-name span + span {
+  display: none;
+}
+.board .d-tile.d-project h2 {
+  grid-area: ask;
+  margin-top: 4px;
+  font-size: clamp(24px, 7.1cqw, 33px);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+.p-pic {
+  grid-area: pic;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+}
+.p-more {
+  display: none;
+}
+.board .d-tile.d-project .p-ends {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 5px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.p-ends em,
+.p-dots em {
+  font-style: normal;
+}
+.p-ends b {
+  font-weight: inherit;
+}
+.p-ends span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+.p-ends svg {
+  flex: none;
+  width: 19px;
+  height: 19px;
+}
+.p-more dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 28px;
+  margin: 0;
+}
+.p-more dl > div {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.p-more dt {
+  flex: none;
+  font: 800 42px/1 var(--t-head);
+  font-stretch: var(--t-stretch);
+  letter-spacing: -0.02em;
+  word-spacing: 0.08em;
+  color: var(--hi);
+  font-variant-numeric: tabular-nums;
+}
+.p-more dd {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.2;
+}
+.d-project-songs dl > div:first-child dt {
+  color: color-mix(in srgb, var(--ink) 72%, var(--bg));
+}
+.board .d-tile.d-project .p-more p {
+  margin-top: 12px;
+  font-size: 17px;
+  font-weight: 450;
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+/* One that doesn't fit drops to a second line, which is hidden. */
+.p-tools {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+}
+.p-tools li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 9px;
+  border-radius: 20px;
+  background: var(--tag);
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.p-tools i {
+  width: 15px;
+  height: 15px;
+  background: var(--tool);
+  mask: center / contain no-repeat;
+}
+.cell.themed .p-tools i,
+:is(.d-project-paces, .d-project-coder, .d-project-archive) .p-tools i {
+  background: currentColor;
+}
+
+/* Swiping sideways reads these. Up and down still scrolls the page. */
+.board
+  .d-tile:is(
+    .d-project-songs,
+    .d-project-coder,
+    .d-project-study,
+    .d-project-tracker
+  ),
+.board
+  .d-tile:is(
+    .d-project-songs,
+    .d-project-coder,
+    .d-project-study,
+    .d-project-tracker
+  )
+  .d-whole {
+  touch-action: pan-y pinch-zoom;
+}
+
+/* Songs: a bar for every year */
+.p-bars {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: flex-end;
+  padding-top: 24px;
+}
+.p-bars i {
+  flex: 1;
+  height: calc(var(--h) * 100%);
+  margin: 0 0.45%;
+  border-radius: 3px;
+  background: var(--dim);
+  transform-origin: bottom;
+  transition: background 0.12s;
+}
+.p-bars i[data-after] {
+  background: var(--hi);
+}
+.p-bars i[data-at] {
+  background: var(--ink);
+}
+.p-bars span {
+  position: absolute;
+  left: calc(var(--x) * 100%);
+  top: 0;
+  bottom: 0;
+  border-left: 2px dashed var(--ink);
+}
+.p-bars span b {
+  position: absolute;
+  top: 0;
+  left: -1px;
+  padding: 4px 12px;
+  border-radius: 20px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 14px;
+  font-weight: 750;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.p-bars span[data-at] {
+  border-color: transparent;
+}
+.p-bars span[data-at] b {
+  /* Stays inside the bars at both ends. */
+  translate: calc(var(--x) * -100%) 0;
+}
+
+/* The runner study: a dot for everyone, and a flat line */
+.p-dots {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.p-dots i {
+  position: absolute;
+  inset: 0;
+  background: var(--hi);
+  opacity: 0.6;
+  mask: url(/images/study-dots.svg) center / 100% 100%;
+}
+.p-dots path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 5;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 100cqw;
+}
+
+/* Syllabuses: none alike, until they turn over */
+.p-papers {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  justify-content: space-between;
+  margin: 0 -24px var(--under) var(--left, -24px);
+  padding: 4px 14px 0;
+  overflow: hidden;
+  perspective: 900px;
+}
+.board .d-project .p-papers figure {
+  --w: 31%;
+  flex: 0 0 var(--w);
+  margin-right: calc((100% - 5 * var(--w)) / 4);
+  position: relative;
+  align-self: flex-start;
+  aspect-ratio: 680/880;
+  top: calc(10px + 5px * (var(--i) * 2 - 4) * (var(--i) * 2 - 4) / 8);
+  rotate: calc((var(--i) - 2) * 3deg);
+  transform-style: preserve-3d;
+  transition:
+    transform 0.6s calc(var(--i) * 60ms) ease-in-out,
+    rotate 0.6s calc(var(--i) * 60ms) ease-in-out,
+    top 0.6s calc(var(--i) * 60ms) ease-in-out;
+}
+.board .d-project .p-papers figure:last-child {
+  margin: 0;
+}
+.p-papers img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  border-radius: 6px;
+  box-shadow: 0 2px 10px #0003;
+  backface-visibility: hidden;
+}
+.p-papers img + img {
+  transform: rotateY(180deg);
+}
+.board [data-live] .d-project .p-papers figure {
+  transform: rotateY(180deg);
+  rotate: 0deg;
+  top: 10px;
+}
+
+/* Coder Cards: the card, out of the bottom of the tile */
+.p-card {
+  flex: 0 1 auto;
+  aspect-ratio: 1100/1027;
+  position: relative;
+  min-height: 0;
+  margin: 0 6px var(--under);
+  border-radius: 12px 12px 0 0;
+  overflow: hidden;
+  box-shadow: 0 10px 34px #0003;
+}
+.p-card img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  opacity: 0;
+}
+.p-card img[data-on] {
+  opacity: 1;
+}
+
+/* Neon: a wall of pages to drag */
+.d-project-neon {
+  --px: 0;
+  --py: 0;
+  transition:
+    --px 0.35s ease-out,
+    --py 0.35s ease-out;
+}
+.d-project-neon .p-pic {
+  margin: 14px -24px var(--under) var(--left, -24px);
+  overflow: hidden;
+  z-index: 4;
+}
+.d-project-neon .d-pan {
+  inset: 0;
+  border-radius: 0;
+}
+.d-project-neon .d-pan > div {
+  left: calc(-50cqw * var(--px) + 5cqw);
+  top: calc(4cqh - max(0px, 88cqw - 52cqh) * var(--py));
+}
+.d-project-neon .d-pan:focus-visible {
+  outline: 3px solid var(--hi);
+  outline-offset: -5px;
+}
+
+/* History: the people */
+.p-crowd {
+  flex: 1;
+  min-height: 0;
+  margin: 0 -24px var(--under) var(--left, -24px);
+  background: url(/projects/history/crowd.webp) center bottom / cover;
+  mask: linear-gradient(#0000, #000 30%);
+}
+
+.p-dots svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* The dots of one step of the winters stand out from the rest */
+.p-dots[data-read] i:first-child {
+  opacity: 0.3;
+}
+.p-dots i:first-child {
+  transition: opacity 0.2s;
+}
+.p-dots i + i {
+  --step: calc(100% / 6);
+  background: var(--hi);
+  opacity: 0;
+  clip-path: inset(
+    0 calc(100% - var(--step) * (var(--at) + 1)) 0 calc(var(--step) * var(--at))
+  );
+  transition:
+    clip-path 0.2s ease-out,
+    opacity 0.2s;
+}
+.p-dots[data-read] i + i {
+  opacity: 1;
+}
+.p-dots > b {
+  position: absolute;
+  top: -8px;
+  left: calc(var(--at) * 20%);
+  translate: calc(var(--at) * -20%) 0;
+  padding: 3px 11px;
+  border-radius: 20px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 13px;
+  font-weight: 750;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition:
+    left 0.2s ease-out,
+    translate 0.2s ease-out;
+}
+
+/* These fit the room they get, whatever the size of the tile: a picture with its controls
+   along the bottom, and the picture or the controls alone when both don't fit. */
+.board .d-tile.d-project {
+  container-name: tile;
+}
+.p-room {
+  container: room / size;
+  flex: 1;
+  min-height: 0;
+}
+.p-room > div {
+  height: 100%;
+}
+.p-picks {
+  position: relative;
+  z-index: 4;
+  flex: 1;
+  display: flex;
+  border-radius: 99px;
+  background: var(--tag);
+}
+/* White on a lighter orange is too faint. */
+.cell:not(.themed) .d-project-tracker .p-picks {
+  background: #0003;
+}
+.p-picks button {
+  flex: 1;
+  height: 38px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 99px;
+  background: none;
+  color: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: background 0.15s;
+}
+.p-picks button:hover {
+  background: var(--tag);
+}
+.p-picks button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+/* Donors: the map in four colors, and the four types under it */
+.p-county {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.p-map {
+  flex: 1;
+  position: relative;
+  min-height: 0;
+}
+.p-map i {
+  position: absolute;
+  inset: 0;
+  mask: center / contain no-repeat;
+  transition: opacity 0.2s;
+}
+.p-map i[data-dim] {
+  opacity: 0.16;
+}
+.p-county [data-group="both"] {
+  --type: var(--both);
+}
+.p-county [data-group="give"] {
+  --type: var(--give);
+}
+.p-county [data-group="vote"] {
+  --type: var(--vote);
+}
+.p-county [data-group="neither"] {
+  --type: var(--neither);
+}
+.p-county i {
+  background: var(--type);
+}
+.p-groups {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  justify-content: space-between;
+  margin: 0 -10px;
+}
+.p-groups button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 20px;
+  background: none;
+  color: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: background 0.15s;
+}
+.p-groups button i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+.p-groups button[data-on] {
+  background: var(--tag);
+}
+@container room (max-width: 350px) {
+  .p-groups {
+    display: grid;
+    grid-template-columns: auto auto;
+  }
+  .p-groups button {
+    height: 28px;
+  }
+}
+@container room (max-height: 110px) {
+  .p-groups {
+    display: none;
+  }
+}
+
+/* The tracker: one event's cutoff, and how it got faster */
+.p-cut {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+.board .d-tile.d-project .p-mark {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.board .d-tile.d-project .p-cut output {
+  font-size: clamp(38px, min(17cqw, 34cqh), 84px);
+  line-height: 0.9;
+  color: var(--hi);
+  font-variant-numeric: tabular-nums;
+}
+.p-seasons {
+  flex: 1;
+  position: relative;
+  min-height: 0;
+}
+.p-seasons svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.p-seasons path {
+  fill: none;
+  stroke: color-mix(in srgb, var(--ink) 45%, var(--bg));
+  stroke-width: 3;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.p-seasons i {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: 12px;
+  height: 12px;
+  margin: -6px;
+  border-radius: 50%;
+  background: var(--ink);
+  transition:
+    scale 0.15s ease-out,
+    top 0.25s ease-out;
+}
+.p-seasons i[data-at] {
+  scale: 1.7;
+  background: var(--hi);
+}
+.p-two {
+  display: flex;
+  gap: 8px;
+}
+/* Not tall: the chart goes next to the time */
+@container room (max-height: 175px) and (min-width: 283px) {
+  .p-cut {
+    display: grid;
+    grid-template:
+      "mark seasons" minmax(0, 1fr)
+      "two two" auto / auto minmax(0, 1fr);
+    gap: 10px 18px;
+  }
+  .p-two {
+    grid-area: two;
+  }
+  .board .d-tile.d-project .p-mark {
+    display: block;
+    align-self: center;
+  }
+  .p-mark span {
+    display: block;
+    margin-top: 5px;
+  }
+  .board .d-tile.d-project .p-cut output {
+    font-size: clamp(34px, min(12.5cqw, 36cqh), 56px);
+  }
+}
+@container room (max-height: 150px) and (max-width: 282px) {
+  .p-seasons {
+    display: none;
+  }
+}
+@container room (max-width: 282px) {
+  .board .d-tile.d-project .p-mark {
+    display: block;
+  }
+  .p-mark span {
+    display: block;
+    margin-top: 6px;
+  }
+  .p-two {
+    flex-direction: column;
+    gap: 6px;
+  }
+  .p-two .p-picks {
+    flex: none;
+  }
+}
+
+/* Splits: a goal, the lap that gets you there, and the race */
+.p-splits {
+  display: grid;
+  grid-template:
+    "goal track" minmax(0, 1fr)
+    "picks picks" auto / 1fr 1fr;
+  gap: 12px 20px;
+}
+.p-splits .p-picks {
+  grid-area: picks;
+}
+.p-goal {
+  grid-area: goal;
+  align-self: center;
+  position: relative;
+  z-index: 4;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.board .d-tile.d-project .p-goal output {
+  flex: 1 0 100%;
+  font-size: clamp(40px, min(20cqw, 34cqh), 104px);
+  line-height: 0.9;
+  font-variant-numeric: tabular-nums;
+}
+.p-goal button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--hi);
+  color: var(--bg);
+}
+.p-track {
+  grid-area: track;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.p-track path {
+  fill: none;
+  stroke: var(--hi);
+  stroke-width: 22;
+}
+.p-track path + path {
+  stroke: color-mix(in srgb, var(--bg) 55%, var(--hi));
+  stroke-width: 1.5;
+}
+.p-track circle {
+  fill: var(--bg);
+  offset-path: path("M64 14h72a50 50 0 0 1 0 100H64a50 50 0 0 1 0-100z");
+  offset-distance: 0%;
+  animation: p-lap 6s linear infinite paused;
+}
+[data-live] .p-track circle {
+  animation-play-state: running;
+}
+@keyframes p-lap {
+  to {
+    offset-distance: 100%;
+  }
+}
+.board .d-tile.d-project .p-lap {
+  grid-area: track;
+  place-self: center;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.p-lap b {
+  display: block;
+  font: 800 clamp(24px, min(8cqw, 15cqh), 46px) / 1 var(--t-head);
+  font-stretch: var(--t-stretch);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+/* No room for the track: the lap next to the goal */
+@container room ((max-height: 125px) or (max-width: 282px)) {
+  .p-track {
+    display: none;
+  }
+  .p-splits {
+    grid-template:
+      "goal track" minmax(0, 1fr)
+      "picks picks" auto / auto 1fr;
+    gap: 6px 14px;
+  }
+  .p-goal {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+  .p-goal output {
+    order: 1;
+  }
+  .p-goal button + button {
+    order: 2;
+  }
+  .p-goal button {
+    width: 36px;
+    height: 36px;
+  }
+  .board .d-tile.d-project .p-goal output {
+    flex: none;
+    font-size: 38px;
+  }
+}
+@container room (max-width: 282px) {
+  .p-splits {
+    grid-template:
+      "goal" auto
+      "track" minmax(0, 1fr)
+      "picks" auto / minmax(0, 1fr);
+  }
+  .p-goal {
+    justify-content: space-between;
+  }
+}
+@container room (max-height: 82px) {
+  .p-splits .p-picks {
+    display: none;
+  }
+}
+
+/* The headline leaves its right side free, so the picture starts up there. */
+@container tile (min-width: 331px) and (max-aspect-ratio: 2/1) and (min-height: 181px) and (max-height: 394px) {
+  .board .d-tile:is(.d-project-paces, .d-project-ballot) h2 {
+    max-width: 7.6em;
+  }
+  .p-splits > *,
+  .p-county .p-map {
+    --lift: calc(2.1 * clamp(24px, 7.9cqw, 33px));
+  }
+  .p-track {
+    height: calc(100% + var(--lift));
+  }
+  .p-track,
+  .board .d-tile.d-project .p-lap {
+    justify-self: end;
+    width: 43cqw;
+  }
+  .p-track,
+  .board .d-tile.d-project .p-lap,
+  .p-county .p-map {
+    margin-top: calc(var(--lift) * -1);
+  }
+  .p-track {
+    display: block;
+  }
+  .p-splits {
+    grid-template:
+      "goal track" minmax(0, 1fr)
+      "picks picks" auto / auto minmax(0, 1fr);
+    gap: 8px 16px;
+  }
+  .p-splits .p-picks {
+    display: flex;
+  }
+  .p-goal {
+    justify-content: start;
+  }
+  .p-goal {
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+  .p-goal output {
+    order: 1;
+  }
+  .p-goal button + button {
+    order: 2;
+  }
+  .p-goal button {
+    width: 38px;
+    height: 38px;
+  }
+  .board .d-tile.d-project .p-goal output {
+    flex: none;
+    font-size: clamp(34px, 11.5cqw, 50px);
+  }
+  .p-county {
+    flex-direction: row-reverse;
+    align-items: stretch;
+    gap: 6px;
+  }
+  .p-county .p-map {
+    flex: 0 0 46cqw;
+  }
+  .p-map i {
+    mask-position: right bottom;
+  }
+  .p-county .p-groups {
+    display: grid;
+    flex: 1;
+    grid-template-columns: auto;
+    align-content: space-evenly;
+    justify-items: start;
+    margin: -4px 0 -8px -10px;
+  }
+  .p-county .p-groups button {
+    height: min(30px, 26cqh);
+  }
+}
+@container tile (min-width: 331px) and (max-aspect-ratio: 2/1) and (min-height: 181px) and (max-height: 240px) {
+  .p-in {
+    padding-bottom: 14px;
+  }
+  .p-pic {
+    margin-top: 8px;
+  }
+  .p-picks button {
+    height: 30px;
+  }
+  .p-goal button {
+    width: 32px;
+    height: 32px;
+  }
+  .p-county .p-groups button {
+    font-size: 14px;
+  }
+  .p-cut {
+    row-gap: 6px;
+  }
+  .board .d-tile.d-project .p-cut output {
+    font-size: 32px;
+  }
+  .board .d-tile.d-project .p-mark {
+    font-size: 14px;
+  }
+  .p-mark span {
+    display: block;
+    margin-top: 2px;
+  }
+  .p-time {
+    gap: 8px;
+  }
+}
+
+/* One cell wide, or half of a short tile */
+@container tile ((max-width: 330px) or ((min-aspect-ratio: 2/1) and (max-width: 599px))) {
+  .p-dots em {
+    display: none;
+  }
+  .p-picks button {
+    height: 30px;
+    font-size: 14px;
+  }
+  .p-groups {
+    margin: 0 -5px;
+  }
+  .p-groups button {
+    gap: 5px;
+    padding: 0 4px;
+    font-size: 14px;
+  }
+  .p-cut {
+    gap: 6px;
+  }
+  .board .d-tile.d-project .p-cut output {
+    font-size: 36px;
+  }
+  .p-mark span {
+    margin-top: 2px;
+  }
+}
+@container room (max-width: 282px) and (max-height: 130px) {
+  .p-cut,
+  .p-two {
+    gap: 4px;
+  }
+  .p-two button {
+    height: 28px;
+  }
+}
+@container room (max-width: 282px) and (max-height: 114px) {
+  .p-two {
+    display: none;
+  }
+  .p-seasons {
+    display: block;
+  }
+  .p-splits {
+    gap: 4px;
+  }
+  .board .d-tile.d-project .p-goal output {
+    font-size: 32px;
+  }
+  .p-lap b {
+    display: inline;
+    font-size: 17px;
+  }
+}
+
+@container room (max-width: 282px) and (max-height: 85px) {
+  .p-seasons {
+    display: none;
+  }
+}
+@container tile (min-aspect-ratio: 2/1) and (max-height: 115px) {
+  .board .d-tile.d-project :is(.p-goal, .p-cut) output {
+    font-size: 30px;
+  }
+  .p-goal button {
+    width: 30px;
+    height: 30px;
+  }
+  .p-seasons {
+    display: none;
+  }
+}
+/* Time: a dot for every day, and what to measure */
+.p-time {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.p-time .p-picks {
+  flex: none;
+}
+.p-time-dots {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  animation: p-in 0.25s ease-out;
+}
+@keyframes p-in {
+  from {
+    opacity: 0;
+  }
+}
+.p-time-dots svg {
+  display: block;
+  width: 100%;
+}
+.p-time-dots circle {
+  fill: color-mix(in srgb, var(--ink) 30%, var(--bg));
+}
+.p-time-dots circle[data-is="past"] {
+  fill: var(--ink);
+}
+.p-time-dots circle[data-is="now"] {
+  fill: var(--hi);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+[data-live] .p-time-dots circle[data-is="now"] {
+  animation: p-now 1.4s ease-in-out infinite alternate;
+}
+@keyframes p-now {
+  to {
+    scale: 1.45;
+  }
+}
+
+/* The archive: five versions, held like a hand of cards */
+.p-sites {
+  flex: 1;
+  position: relative;
+  min-height: 0;
+  margin: 0 -24px var(--under) var(--left, -24px);
+  container-type: size;
+  overflow: hidden;
+}
+.p-sites figure {
+  --w: min(56cqw, 104cqh);
+  position: absolute;
+  left: calc(50% - var(--w) / 2);
+  top: calc(50% - var(--w) * 0.33);
+  width: var(--w);
+  aspect-ratio: 4/3;
+  transform-origin: 50% 210%;
+  rotate: calc(var(--i) * 8deg);
+  transition: rotate 0.25s ease-out;
+}
+[data-live] .p-sites figure {
+  rotate: calc(var(--i) * 9.5deg);
+}
+.p-sites img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  border-radius: 9px;
+  box-shadow: 0 4px 16px #3a071640;
+}
+
+/* Less room in the top line: the tools' icons without their words, then a shorter name */
+@container (max-width: 560px) {
+  [data-crowded] .p-tools li:last-child:has(i) {
+    width: 28px;
+    padding: 0;
+    justify-content: center;
+  }
+  [data-crowded] .p-tools li:last-child i + span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+@container (max-width: 455px) {
+  .p-tools li:has(i) {
+    width: 28px;
+    padding: 0;
+    justify-content: center;
+  }
+  .p-tools i + span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+@container (max-width: 400px) {
+  .board .d-tile.d-project .p-name {
+    font-size: 15px;
+  }
+  [data-crowded] .p-tools li:last-child {
+    display: none;
+  }
+  .p-top {
+    gap: 8px;
+  }
+  .p-tools {
+    gap: 4px;
+  }
+  .p-tools li:not(:has(i)) {
+    padding: 0 6px;
+  }
+}
+/* One cell wide */
+@container (max-width: 330px) {
+  .d-project > * {
+    --x: 18px;
+    --y: 12px;
+    --row: 30px;
+  }
+  .p-in {
+    padding-bottom: 16px;
+  }
+  .p-top {
+    margin-right: var(--row);
+  }
+  .p-tools,
+  .p-name span:not(span + span) {
+    display: none;
+  }
+  .p-name span + span {
+    display: inline;
+  }
+  .board .d-tile.d-project .p-name {
+    gap: 6px;
+  }
+  .board .d-tile.d-project h2 {
+    font-size: clamp(22px, 11.4cqw, 28px);
+  }
+  .p-more dd {
+    font-size: 16px;
+  }
+  .p-more dl > div {
+    display: block;
+  }
+  .p-more dt {
+    font-size: 34px;
+  }
+}
+@container (max-width: 330px) {
+  .p-bars span b {
+    translate: calc(var(--x) * -100%) 0;
+  }
+  .p-ends em {
+    display: none;
+  }
+  .board .d-project .p-papers figure {
+    --w: 44%;
+  }
+}
+/* Tall enough for the rest */
+/* The numbers go under the hand, so all of it shows. */
+@container tile (min-height: 395px) {
+  .p-sites {
+    overflow: visible;
+  }
+}
+@container tile (min-height: 395px) and (max-aspect-ratio: 2/1) {
+  .p-sites figure {
+    --w: min(56cqw, 88cqh);
+    top: 4%;
+  }
+}
+@container (min-height: 395px) {
+  .p-more {
+    grid-area: more;
+    display: block;
+    margin-top: 16px;
+  }
+  .d-project > .p-in {
+    --under: 0px;
+  }
+  .board .d-project .p-papers figure {
+    --w: 40%;
+  }
+}
+@container (min-height: 395px) and ((max-height: 470px) or (max-width: 330px)) {
+  .board .d-tile.d-project .p-more p {
+    display: none;
+  }
+}
+@container (min-height: 395px) and (min-width: 331px) {
+  .d-project > * {
+    --y: 20px;
+  }
+  .p-in {
+    padding-bottom: 26px;
+  }
+  .board .d-tile.d-project h2 {
+    margin-top: 8px;
+    font-size: clamp(30px, 8.5cqw, 46px);
+  }
+  .p-pic {
+    margin-top: 20px;
+  }
+}
+/* Wide and low: the words on the left, the picture on the right, the top line over both */
+@container (min-aspect-ratio: 2/1) {
+  .p-in {
+    grid-template:
+      "name name" auto
+      "ask pic" auto
+      "more pic" minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 24px;
+  }
+  .p-pic {
+    margin: 8px 0 0;
+  }
+  .d-project > .p-in {
+    --under: -20px;
+    --left: 0px;
+  }
+  .d-project-neon .d-pan > div {
+    top: calc(8cqh - max(0px, 60cqw - 52cqh) * var(--py));
+    left: calc(-56cqw * var(--px) + 2cqw);
+    width: 110cqw;
+  }
+  .p-papers {
+    align-items: center;
+  }
+  .board .d-project .p-papers figure {
+    align-self: auto;
+    --w: 38%;
+  }
+  .p-card {
+    margin-top: 0;
+  }
+}
+@container (min-aspect-ratio: 2/1) and (min-width: 600px) and (min-height: 180px) {
+  .p-more {
+    grid-area: more;
+    display: block;
+    align-self: end;
+    margin-top: 10px;
+  }
+  .p-more dt {
+    font-size: 32px;
+  }
+  .board .d-tile.d-project h2 {
+    font-size: clamp(22px, 4.2cqw, 46px);
+  }
+  /* Its longer headline stays on two lines. */
+  .board .d-tile.d-project.d-project-neon h2 {
+    font-size: clamp(22px, 4cqw, 33px);
+  }
+}
+@container (min-aspect-ratio: 2/1) and (max-height: 250px) {
+  .board .d-tile.d-project .p-more p {
+    display: none;
+  }
+}
+/* One row */
+@container (max-height: 180px) {
+  .d-project > * {
+    --x: 18px;
+    --y: 9px;
+    --row: 30px;
+  }
+  .p-in {
+    padding-bottom: 14px;
+  }
+  .p-tools {
+    display: none;
+  }
+  .board .d-tile.d-project h2 {
+    margin-top: 3px;
+    font-size: clamp(20px, 16.5cqh, 27px);
+  }
+  .p-bars span:not([data-at]) b {
+    display: none;
+  }
+  .p-bars {
+    padding-top: 0;
+  }
+}
+@container (min-aspect-ratio: 2/1) and (max-height: 180px) {
+  .p-in {
+    grid-template:
+      "name pic" auto
+      "ask pic" auto
+      "more pic" minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .p-top {
+    margin-right: 0;
+  }
+  .p-pic {
+    margin: 5px 0 0;
+    padding-right: 38px;
+  }
+  :is(.d-project-history, .d-project-neon) .p-pic {
+    margin-top: -9px;
+    padding: 0;
+  }
+  .p-papers {
+    margin-right: -38px;
+  }
+}
+@container (min-aspect-ratio: 2/1) and (max-height: 180px) and (max-width: 599px) {
+  .p-name span:not(span + span) {
+    display: none;
+  }
+  .p-name span + span {
+    display: inline;
+  }
+}
+/* Too narrow on the left for the whole name */
+@container (min-aspect-ratio: 2/1) and (max-width: 599px) {
+  .board .d-tile.d-project h2 {
+    font-size: clamp(20px, 13.5cqh, 27px);
+  }
+  .p-bars span b {
+    translate: calc(var(--x) * -100%) 0;
+  }
+  .p-ends em {
+    display: none;
+  }
+}
+@container (max-height: 180px) and (max-width: 330px) {
+  .p-pic {
+    display: none;
+  }
+}
+@container (max-height: 115px) {
+  .d-project > * {
+    --x: 16px;
+    --y: 11px;
+    --row: 20px;
+  }
+  .p-in {
+    padding-bottom: 12px;
+  }
+  .board .d-tile.d-project .p-name {
+    font-size: 14px;
+    min-height: 0;
+  }
+  .p-name :is(svg, img) {
+    width: 16px;
+    height: 16px;
+  }
+  .board .d-tile.d-project h2 {
+    margin-top: 4px;
+    font-size: 18px;
+  }
+}
+@container (max-height: 115px) and (max-width: 330px) {
+  .p-in {
+    grid-template: "ask" auto / minmax(0, 1fr);
+  }
+  .board .d-tile.d-project .p-name {
+    display: none;
+  }
+  .board .d-tile.d-project h2 {
+    margin: 0;
+    padding-right: 18px;
+  }
+}
+@container (max-height: 230px) and (max-width: 330px) {
+  .p-bars {
+    padding-top: 0;
+  }
+}
+/* A whole sentence as the headline */
+.board .d-tile.d-project [data-wordy] h2 {
+  font-size: clamp(18px, min(5.6cqw, 9.4cqh), 32px);
+  line-height: 1.14;
+}
+@container (max-height: 115px) {
+  .board .d-tile.d-project [data-wordy] h2 {
+    margin-top: 2px;
+    font-size: 14px;
+    line-height: 1.12;
+  }
+}
+@container (max-width: 400px) {
+  .p-bars span b {
+    translate: calc(var(--x) * -100%) 0;
+  }
+}
+/* Room for the choices under a headline of three lines */
+@container (max-width: 330px) and (min-height: 240px) and (max-height: 300px) {
+  .board .d-tile.d-project.d-project-tracker h2 {
+    font-size: 24px;
+  }
+  .d-project-tracker .p-pic {
+    margin-top: 8px;
+  }
+}
+@container tile (max-width: 200px) {
+  .d-project > * {
+    --row: 24px;
+  }
+  .board .d-tile.d-project .p-name {
+    font-size: 12px;
+  }
+  .p-name :is(svg, img) {
+    display: none;
+  }
+  .board .d-tile.d-project .p-goal output {
+    font-size: 30px;
+  }
+  .p-goal button {
+    width: 30px;
+    height: 30px;
+  }
+  .p-dots > b {
+    font-size: 12px;
+    padding: 3px 8px;
+  }
+}
+/* The smallest tile of time still shows its dots and its choices. */
+@container tile (min-height: 116px) and (max-height: 180px) and (max-width: 330px) {
+  .d-project-time .p-pic {
+    display: flex;
+    margin-top: 8px;
+  }
+  .p-time {
+    gap: 8px;
+  }
+}

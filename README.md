@@ -38,6 +38,21 @@ npm run build
 ```
 Build output is saved to `website/docs/`.
 
+## Movable homepage and themes
+
+The homepage is one board that fills the window, with no menu bar. Visitors can drag, resize and
+hide tiles. The round button on the introduction opens themes, undo, reset and the hidden tiles.
+All projects (`/links`) and the website archive open in a dialog over the board.
+Choices are saved in the visitor's browser. On phones the tiles stay in place.
+
+| To change | Edit |
+| --- | --- |
+| Theme colors, or add a theme | `website/src/theme/cardTheme.ts` (and its button hue in `appPalette.ts`) |
+| Where tiles start, their sizes and theme color | `website/src/board/tiles.ts` |
+| What a tile shows | `website/src/pages/homeTiles.tsx`, drawings in `components/TileDrawings.tsx` |
+| Dragging and how other tiles make room | `website/src/board/useBoardPointer.ts`, `grid.ts` |
+| Board, theme panel and themed tile styles | `website/src/board/board.css` |
+
 ## Live Deployment
 
 The live site is https://pierceseigne.com/ and the repository is https://github.com/pseigne/website.
@@ -62,8 +77,30 @@ Run the automated Playwright & Axe accessibility suite:
 ```bash
 npm --prefix website run dev &
 node website/scripts/verify.mjs
+node website/scripts/verify-board.mjs   # dragging, themes, and each visitor's tiles
+node website/scripts/verify-library.mjs # every design in the tile library, in every theme
+node website/scripts/verify-drag.mjs # drags every tile, and the parts that drag inside them
+node website/scripts/verify-sizes.mjs # every tile at ten sizes on three screens
 ```
 Visual audit screenshots are stored in `.portfolio-checks/`.
+
+## Tile library
+
+Open `/#/tiles` to see the final design for every homepage tile. "Earlier ideas" shows the rest. "Use" puts a design on the homepage in that browser only; "Copy my picks" copies the list.
+
+The designs are in `website/src/library/designs`: `third.tsx` is the newest round, `next-*.tsx` the second and the others the first. Their styles are in `third.css`, `next.css` and `library.css` next to it. `CHOSEN` in `website/src/library/index.ts` is what the homepage shows by default. When a tile is bigger than its usual size, `website/src/library/more.tsx` adds a line and a few facts beside or below the design; the words are all in `MORE` there, and `more.css` also holds how each design changes at unusual sizes. The "Tile library" button is in `website/src/pages/Home.tsx`; take it out before this goes live.
+
+How the final tiles respond is in `live.ts` (which tile is live, and scrubbing, following and holding), `Drag.tsx` (lines and pages you drag inside a tile) and `motion.css`. A tile is live while a mouse is over it, the keyboard is in it or, on a touch screen, it is near the middle of the page.
+
+The county map's data and how it was made are in `website/public/images/SOURCES.md`.
+
+## Who's visiting
+
+The homepage asks who is visiting once, then shows the tiles for that answer. The buttons on the introduction change it later.
+
+- `website/src/board/visitors.ts` holds the answers and where each one's tiles sit.
+- `website/src/components/StudioTiles.tsx` and `website/src/board/studio.css` hold the study and design tiles.
+- The type lives in the `--t-*` variables in `website/src/index.css`: headline and text fonts, headline size, weight and spacing, and the smallest text size.
 
 ## Project explorer and hosted apps
 

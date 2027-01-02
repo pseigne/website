@@ -1,0 +1,195 @@
+/* The tiles of the splits, time and history windows. neon.css has what they share. */
+.n-ink {
+  --bg: #17171a;
+  --a: #fff;
+  --b: #55555e;
+  --c: #2c2c32;
+  --hi: #ffd34d;
+}
+.n-clay {
+  --bg: #c2451f;
+  --a: #ffd9c7;
+  --b: #ef9270;
+  --c: #97310f;
+  --hi: #ffd34d;
+}
+.n-sea {
+  --bg: #14555c;
+  --a: #c4ecea;
+  --b: #57a5a6;
+  --c: #0c3b41;
+  --hi: #ffd34d;
+}
+.n-night {
+  --bg: #0d0a0b;
+  --a: #f3eeee;
+  --b: #6d6466;
+  --c: #4a4345;
+  --hi: #ff2b36;
+}
+.n-stone {
+  --bg: #6b5a4a;
+  --a: #f0e4cf;
+  --b: #b49f84;
+  --c: #47392d;
+  --hi: #f0b84a;
+}
+.n-wine {
+  --bg: #7d2238;
+  --a: #fbe3d3;
+  --b: #c56a78;
+  --c: #561225;
+  --hi: #f0b84a;
+}
+.n-navy2 {
+  --bg: #1b2f66;
+  --a: #e6edff;
+  --b: #7d95d8;
+  --c: #101f49;
+  --hi: #ffc247;
+}
+.n-azure {
+  --bg: #1d63c4;
+  --a: #dcebff;
+  --b: #7fb1f2;
+  --c: #124489;
+  --hi: #ffc247;
+}
+.n-brick {
+  --bg: #b8392f;
+  --a: #ffe2da;
+  --b: #ec8d7d;
+  --c: #86221b;
+  --hi: #ffc247;
+}
+.n-huge .n-big {
+  font-size: min(27cqw, 46cqh, calc(100cqh - 4.7 * var(--n)));
+  top: calc(2.3 * var(--n));
+}
+/* A picture that stands clear of every edge */
+.n-face .t-whole {
+  bottom: 8%;
+  height: calc(92% - 3.1 * var(--n));
+}
+.n-face > .t-whole:first-child {
+  height: 84%;
+}
+.n-face .t-low {
+  bottom: 14%;
+  height: 48%;
+}
+.t-start {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.t-dash {
+  transform-origin: 150px 0;
+  transform: scaleX(clamp(0, (var(--in, 1) - 0.3) * 1.6, 1));
+}
+.t-along {
+  position: absolute;
+  left: 1em;
+  right: 1em;
+  bottom: 1em;
+  height: 0.75em;
+  border-radius: 1em;
+  background: linear-gradient(var(--hi), var(--hi)) 0 0 /
+    calc(var(--part) * var(--in, 1) * 100%) 100% no-repeat var(--c);
+}
+.t-races {
+  position: absolute;
+  inset: calc(3 * var(--n)) 1em 1em;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.6em;
+  font-size: min(1.5em, 5cqw);
+}
+.t-races b {
+  display: grid;
+  place-items: center;
+  border-radius: 0.6em;
+  background: var(--c);
+}
+.t-races [data-on] {
+  background: var(--hi);
+  color: #17171a;
+}
+.n-face .t-week {
+  bottom: 5%;
+  height: calc(95% - 3.2 * var(--n));
+}
+.n-face .t-week text {
+  font-size: 19px;
+}
+.n-face .t-dots {
+  bottom: 7%;
+  height: calc(93% - 3.2 * var(--n));
+}
+.t-dot {
+  opacity: clamp(0.12, (var(--in, 1) * 3 - var(--d, 0) * 0.32), 1);
+}
+.n-word {
+  display: grid;
+  place-items: center;
+  font-family: "Unbounded", sans-serif;
+  font-size: min(21cqw, 30cqh);
+  font-weight: 800;
+}
+.n-share .n-big {
+  font-size: min(11cqw, 24cqh);
+  top: calc(2.4 * var(--n));
+}
+.n-face .t-accused {
+  left: 1em;
+  width: calc(100% - 2em);
+  bottom: 1em;
+  height: calc(100% - 3.8 * var(--n) - min(14cqw, 30cqh));
+}
+.n-face .t-family {
+  bottom: 5%;
+  height: calc(95% - 3.2 * var(--n));
+}
+.t-tip {
+  transform-origin: 180px 60px;
+  transform: rotate(calc(var(--in, 1) * 9deg));
+}
+.n-art text.t-to {
+  font-family: inherit;
+  font-size: 25px;
+  letter-spacing: 0;
+}
+.n-face .t-senate {
+  bottom: calc(3.4 * var(--n));
+  height: calc(100% - 6.8 * var(--n));
+}
+.n-face .t-senate text {
+  font-size: 66px;
+}
+.t-key {
+  position: absolute;
+  left: 1em;
+  right: 1em;
+  bottom: 1em;
+  display: flex;
+  justify-content: center;
+  gap: 1.6em;
+}
+.t-key span {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+}
+.t-key i {
+  width: 0.85em;
+  height: 0.85em;
+  border-radius: 50%;
+}
+.n-may .n-big {
+  right: 1rem;
+  top: calc(2.8 * var(--n));
+  font-family: inherit;
+  font-size: min(9.5cqw, 1.9em);
+  letter-spacing: -0.01em;
+}

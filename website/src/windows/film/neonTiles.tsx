@@ -1,0 +1,223 @@
+// Every tile in the Neon window: one flat color, a small name, one big thing to look at.
+import type { CSSProperties } from "react";
+import type { Faces } from "./Tiles";
+import {
+  BrainCircuit,
+  CalendarDays,
+  Code,
+  FileCheck2,
+  GraduationCap,
+  IdCard,
+  MessagesSquare,
+  Award,
+  Coins,
+  ShieldCheck,
+  Type,
+} from "lucide-react";
+import {
+  Art,
+  Table,
+  Anvil,
+  House,
+  Cap,
+  Badges,
+  Reading,
+  Typing,
+  Seals,
+  Year,
+  Fees,
+  MiniCard,
+  Name,
+  Shot,
+  State,
+  Drawn,
+} from "./neonArt";
+
+const EMBLEM = "/images/neon-brand/emblem.svg";
+const CCAI = { Icon: MessagesSquare, name: "CCAI", children: <Table /> };
+const BRAIN = { Icon: BrainCircuit, name: "BrainForge", children: <Anvil /> };
+const PRIVATE = { Icon: ShieldCheck, name: "Private AI", children: <House /> };
+const ADVISING = { Icon: GraduationCap, name: "Advising", children: <Cap /> };
+const CODING = { Icon: Code, name: "Code", children: <Typing /> };
+
+/** Every face a tile can show: its color, and what is on it. */
+export const FACES: Faces = {
+  old: ["site before", <Shot of="live/before" />],
+  home: ["site summer", <Shot of="summer-2026-hero" />],
+
+  ccai: ["violet", <Drawn {...CCAI} />],
+  brain: ["blue", <Drawn {...BRAIN} />],
+  private: ["indigo", <Drawn {...PRIVATE} />],
+  advising: ["blue", <Drawn {...ADVISING} />],
+  experts: [
+    "violet",
+    <Drawn Icon={IdCard} name="AI experts">
+      <Badges />
+    </Drawn>,
+  ],
+  review: [
+    "plum",
+    <Drawn Icon={FileCheck2} name="Document review">
+      <Reading />
+    </Drawn>,
+  ],
+  code: ["indigo", <Drawn {...CODING} />],
+
+  convene: ["violet verb", <Drawn {...CCAI} verb="Convene" />],
+  forge: ["blue verb", <Drawn {...BRAIN} verb="Forge" />],
+  own: ["indigo verb", <Drawn {...PRIVATE} verb="Own" />],
+
+  patents: [
+    "violet stat",
+    <Drawn Icon={Award} name="Patents" verb="17">
+      <Seals />
+    </Drawn>,
+  ],
+  founded: [
+    "plum",
+    <Drawn Icon={CalendarDays} name="Founded">
+      <Year />
+    </Drawn>,
+  ],
+  fees: [
+    "blue stat",
+    <Drawn Icon={Coins} name="Fees per token" verb="$0">
+      <Fees />
+    </Drawn>,
+  ],
+
+  cards: [
+    "navy",
+    <Drawn Icon={IdCard} name="Coder Cards">
+      <MiniCard />
+      <State live />
+    </Drawn>,
+  ],
+  advisingLive: [
+    "blue",
+    <>
+      <Drawn {...ADVISING} />
+      <State live />
+    </>,
+  ],
+  codeSoon: [
+    "indigo",
+    <>
+      <Drawn {...CODING} />
+      <State />
+    </>,
+  ],
+
+  // What the old site and demos looked like next to each other
+  logoSite: [
+    "logo l1",
+    <>
+      <img src={EMBLEM} alt="" />
+      Neon.ai
+    </>,
+  ],
+  logoCompare: [
+    "logo l2",
+    <>
+      <img src={EMBLEM} alt="" />
+      LLM Comparison Tool
+    </>,
+  ],
+  logoShield: [
+    "logo l3",
+    <>
+      <ShieldCheck />
+      Cybersecurity Advisor
+    </>,
+  ],
+  logoPlain: ["logo l4", "neon.ai"],
+  mix1: ["mix1", null],
+  mix2: ["mix2", null],
+  mix3: ["mix3", null],
+  font1: ["font f1", "Aa"],
+  font2: ["font f2", "Aa"],
+  font3: ["font f3", "Aa"],
+
+  // The guidelines
+  emblem: ["black", null],
+  type: [
+    "type",
+    <>
+      <Name Icon={Type}>Unbounded</Name>
+      <b>Aa</b>
+    </>,
+  ],
+  purple: [
+    "purple",
+    <>
+      <div className="n-name">Buttons</div>
+      <Art box="0 0 200 120">
+        <g className="n-pop">
+          <rect x="14" y="20" width="150" height="58" rx="29" fill="#fff" />
+          <path
+            d="M44 49h64M96 37l13 12l-13 12"
+            fill="none"
+            stroke="#6b3fd6"
+            strokeWidth="8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </g>
+        <path
+          className="n-up"
+          style={{ "--d": 2 } as CSSProperties}
+          d="M138 56l46 18l-20 8l-9 20z"
+          fill="#0a0a0c"
+          stroke="#fff"
+          strokeWidth="5"
+          strokeLinejoin="round"
+        />
+      </Art>
+    </>,
+  ],
+  cyan: [
+    "cyan",
+    <>
+      <div className="n-name">Data</div>
+      <Art box="0 0 200 120">
+        {[36, 62, 48, 84, 112].map((tall, i) => (
+          <rect
+            key={i}
+            className="n-grow"
+            style={{ "--d": i } as CSSProperties}
+            x={8 + i * 38}
+            y={120 - tall}
+            width="30"
+            height={tall}
+            rx="6"
+            fill={i === 4 ? "#0a0a0c" : "#0a0a0c59"}
+          />
+        ))}
+      </Art>
+    </>,
+  ],
+  red: [
+    "red",
+    <>
+      <div className="n-name">Errors</div>
+      <Art box="0 0 200 130">
+        <g className="n-pop" strokeLinecap="round" strokeLinejoin="round">
+          <path
+            d="M100 18L164 112H36Z"
+            fill="#fff"
+            stroke="#fff"
+            strokeWidth="18"
+          />
+          <path d="M100 48v28M100 98v.1" stroke="#d92d48" strokeWidth="13" />
+        </g>
+      </Art>
+    </>,
+  ],
+
+  // The other pages, as they are on the live site
+  pagePlatform: ["site", <Shot of="live/platform" at="/platform" />],
+  pageBrain: ["site", <Shot of="live/brainforge" at="/platform/brainforge" />],
+  pageCcai: ["site", <Shot of="live/ccai" at="/platform/ccai" />],
+  pageSolutions: ["site", <Shot of="live/solutions" at="/solutions" />],
+  pageResearch: ["site", <Shot of="live/research" at="/research" />],
+};

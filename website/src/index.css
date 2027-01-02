@@ -17,6 +17,44 @@
 }
 
 @font-face {
+  font-family: "Archivo";
+  src: url("/fonts/archivo-latin-wdth-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+/* Neon.ai's headline font, for its own tiles only. */
+@font-face {
+  font-family: "Unbounded";
+  src: url("/fonts/unbounded-latin-wght-normal.woff2") format("woff2");
+  font-weight: 200 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Gabarito";
+  src: url("/fonts/gabarito-latin-wght-normal.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
+}
+
+/* The site's type. Every font size reads these, so change the type here. */
+:root {
+  --t-head: "Archivo";
+  --t-stretch: 75%;
+  --t-text: "Gabarito";
+  /* Headlines: how much larger, how heavy, and the letter and word spacing. */
+  --t-h: 1.16;
+  --t-w: 800;
+  --t-lk: 0.6;
+  --t-ls: -0.018em;
+  --t-ws: 0.09em;
+  --t-stroke: 0;
+  /* The smallest text. */
+  --t-min: 14px;
+  font-optical-sizing: auto;
+}
+
+@font-face {
   font-family: "Greeting Garamond";
   src: url("/fonts/eb-garamond.ttf") format("truetype");
   font-weight: 600;

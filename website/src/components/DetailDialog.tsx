@@ -25,9 +25,7 @@ export default function DetailDialog({
       if (trigger?.isConnected && trigger !== document.body)
         trigger.focus({ preventScroll: true });
       else
-        document
-          .querySelector<HTMLElement>('.top-navigation a[href="#/"]')
-          ?.focus({ preventScroll: true });
+        document.getElementById("main-content")?.focus({ preventScroll: true });
     };
   }, []);
   useEffect(() => {

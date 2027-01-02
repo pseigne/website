@@ -1,0 +1,77 @@
+/* The words stand in the infield, or above a picture that takes the full width. */
+.f-paces .f-words section:nth-child(1) {
+  top: 24%;
+}
+.f-paces .f-words section:nth-child(2),
+.f-paces .f-words section:nth-child(4),
+.f-paces .f-words section:nth-child(5) {
+  top: clamp(24px, 5.4vh, 56px);
+  bottom: auto;
+  width: auto;
+  right: 100px;
+  max-width: 1000px;
+}
+.f-paces .f-words section:nth-child(3) {
+  left: var(--in-left);
+  width: var(--in-width);
+}
+.f-paces .f-words section:nth-child(n + 6) {
+  width: min(33%, 460px);
+}
+.f-paces .f-words section:nth-child(7) {
+  width: min(28.5%, 420px);
+}
+.f-paces .f-text {
+  text-wrap: balance;
+}
+.f-paces .f-prop {
+  border-radius: 16px;
+  box-shadow: 0 30px 60px #3b0c0459;
+}
+@container film (max-width: 820px) {
+  .f-paces .f-words section:nth-child(n) {
+    top: 34px;
+    left: 20px;
+    right: 20px;
+    width: auto;
+  }
+  .f-paces .f-words section:nth-child(3) {
+    top: 17%;
+    left: var(--in-left);
+    right: auto;
+    width: var(--in-width);
+  }
+  .w-sheet .f-paces .f-words section:nth-child(3) h2 {
+    padding-right: 0;
+    font-size: calc(var(--in-width) * 0.155);
+  }
+  .f-paces .f-words section:nth-child(3) .f-text {
+    font-size: clamp(15px, calc(var(--in-width) * 0.075), 17px);
+  }
+  /* Both buttons on one line leaves room for the pictures. */
+  .f-paces .f-words section:nth-child(7) {
+    flex-flow: row wrap;
+    justify-content: flex-start;
+    column-gap: 8px;
+  }
+  .f-paces .f-words section:nth-child(7) > :is(h2, .f-text) {
+    flex-basis: 100%;
+  }
+  .w-sheet .f-paces .w-action {
+    padding-inline: 11px;
+    font-size: 14px;
+  }
+}
+/* The track comes close to the words on the summary. */
+@container film (min-width: 821px) {
+  .f-paces .f-summary {
+    width: min(33%, 520px);
+  }
+}
+/* A tall window has the runner under the words, not behind them. */
+@container film (min-width: 821px) and (max-aspect-ratio: 1/1) {
+  .f-paces .f-words section:first-child {
+    top: 37%;
+    justify-content: flex-start;
+  }
+}

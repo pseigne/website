@@ -1,0 +1,176 @@
+/* Every version of this website, in one browser window. */
+.a-browser {
+  border-radius: 14px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 34px 80px #3d0a1f4d;
+}
+.a-stack {
+  position: absolute;
+  inset: 0;
+}
+.a-stack img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4/3;
+}
+.a-bar {
+  container-type: inline-size;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1.1%;
+  aspect-ratio: 1/0.046;
+  padding: 0 2%;
+  background: #27242a;
+}
+.a-bar i {
+  width: 1.5%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #ff5f57;
+}
+.a-bar i:nth-child(2) {
+  background: #febc2e;
+}
+.a-bar i:nth-child(3) {
+  background: #28c840;
+}
+.a-bar span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: max(11px, 2.3cqw);
+  font-weight: 650;
+}
+.a-view {
+  container-type: size;
+  position: relative;
+  aspect-ratio: 4/3;
+  overflow: hidden;
+}
+.a-view :is(img, i, svg),
+.a-photo,
+.a-name,
+.a-pages,
+.a-tiles,
+.a-tiles > div {
+  position: absolute;
+}
+.a-pages,
+.a-tiles {
+  inset: 0;
+}
+.a-pages > img {
+  left: 0;
+  top: 0;
+  width: 100%;
+}
+.a-pages > i {
+  left: 27.78%;
+  top: 0;
+  width: 44.44%;
+  height: 5.93%;
+}
+.a-photo,
+.a-tiles > div {
+  overflow: hidden;
+}
+.a-photo > *,
+.a-name > img,
+.a-tiles i {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background-repeat: no-repeat;
+}
+.a-photo > img {
+  object-fit: cover;
+  object-position: 50% 20%;
+}
+.a-name > img:first-child {
+  object-fit: contain;
+}
+.a-tiles > div {
+  border-radius: 1.55cqw;
+  will-change: transform;
+}
+.a-count {
+  position: absolute;
+  inset: 87.6% 0 auto;
+  color: #212529;
+  font-size: 2.8cqw;
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: center;
+}
+.a-view .a-bear {
+  left: 0;
+  bottom: 0;
+  width: 7.5%;
+  transform-origin: 40% 100%;
+}
+.a-view .a-hand {
+  left: 5%;
+  bottom: 5%;
+  width: 4.6%;
+  fill: #111;
+  stroke: #fff;
+  stroke-width: 1.4;
+}
+.a-prize {
+  position: absolute;
+  left: 50%;
+  top: 9%;
+  width: 56%;
+  padding: 3.2cqw 3.4cqw 2.6cqw;
+  border-radius: 2cqw;
+  background: #f4f3f5;
+  color: #17171a;
+  box-shadow: 0 2.4cqw 6cqw #0005;
+  font-size: max(11px, 2.5cqw);
+  font-weight: 600;
+  line-height: 1.38;
+  overflow-wrap: anywhere;
+}
+.a-prize b {
+  display: block;
+  width: fit-content;
+  margin: 1.6cqw 0 0 auto;
+  padding: 0.7cqw 3cqw;
+  border-radius: 1cqw;
+  background: #1a73e8;
+  color: #fff;
+}
+
+/* Every version in a row, on a phone. The one in the window stands out. */
+.a-row {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+.a-row img {
+  width: 100%;
+  aspect-ratio: 4/3;
+  border-radius: 6px;
+  opacity: 0.45;
+  transition:
+    opacity 0.25s ease,
+    box-shadow 0.25s ease;
+}
+.a-row [data-on] {
+  opacity: 1;
+  box-shadow:
+    0 0 0 2px var(--hero),
+    0 0 0 5px var(--hero-ink);
+}
+@container film (min-width: 821px) {
+  .a-row {
+    display: none;
+  }
+}

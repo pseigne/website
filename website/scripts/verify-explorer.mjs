@@ -1,65 +1,130 @@
-import { chromium } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
-import assert from 'node:assert/strict';
-import { mkdir, readFile } from 'node:fs/promises';
-const url = process.env.PORTFOLIO_URL || 'http://127.0.0.1:5173';
-const directorySource = await readFile(new URL('../src/data/directory.ts', import.meta.url), 'utf8');
-const expectedDirectoryCount = (directorySource.match(/\{\s*slug:\s*"/g) || []).length;
-await mkdir('.portfolio-checks', { recursive: true });
-const browser = await chromium.launch({ channel: 'chrome', headless: true });
+// All projects: the list beside a window, how it moves between windows, and its old addresses.
+import { chromium } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+import assert from "node:assert/strict";
+const url = process.env.PORTFOLIO_URL || "http://127.0.0.1:5173";
+const browser = await chromium.launch(
+  process.env.PORTFOLIO_BROWSER ? {} : { channel: "chrome" },
+);
+const COUNT = 13;
+
+async function check([width, height, colorScheme]) {
+  const context = await browser.newContext({
+    viewport: { width, height },
+    colorScheme,
+    reducedMotion: "reduce",
+  });
+  await context.addInitScript(() => {
+    localStorage["portfolio-visitor-met"] = "1";
+  });
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  const small = width < 900;
+  const list = page.locator(".w-list");
+  const title = (name) =>
+    page.locator("#window-title", { hasText: name }).waitFor();
+  const opener = page.getByRole("button", {
+    name: "All projects",
+    exact: true,
+  });
+  const scene = () =>
+    page.evaluate(() => {
+      const sheet = document.querySelector(".w-sheet");
+      return sheet.scrollTop / sheet.clientHeight;
+    });
+
+  // The old address opens the first window with the list.
+  await page.goto(`${url}/#/links`);
+  await title("Coder Cards");
+  await list.waitFor();
+  assert.equal(await list.getByRole("listitem").count(), COUNT);
+  const audit = await new AxeBuilder({ page })
+    .include(".w-list")
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+    .analyze();
+  assert.deepEqual(
+    audit.violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
+    [],
+  );
+
+  // Picking one replaces the window. On a small screen the list gets out of the way.
+  await list.getByRole("link", { name: "Website Archive" }).click();
+  await title("Website Archive");
+  assert.match(page.url(), /#\/archive$/);
+  assert.equal(await list.count(), small ? 0 : 1);
+  if (small) {
+    await opener.click();
+    assert.equal(
+      await page.evaluate(() => document.activeElement.textContent),
+      "Website Archive",
+    );
+    await page.keyboard.press("Escape");
+    assert.equal(
+      await page.locator("dialog").count(),
+      1,
+      "Only the list closes",
+    );
+  } else {
+    assert.equal(
+      await list.locator("[aria-current]").textContent(),
+      "Website Archive",
+    );
+    // Hiding the list keeps the film where it was.
+    await page.evaluate(() => {
+      const sheet = document.querySelector(".w-sheet");
+      sheet.scrollTop = sheet.clientHeight * 3.6;
+    });
+    const before = await scene();
+    await list.getByRole("button", { name: "Hide all projects" }).click();
+    assert.ok(Math.abs((await scene()) - before) < 0.01, "Same place");
+  }
+  assert.equal(await list.count(), 0);
+  assert.ok(await opener.evaluate((e) => e === document.activeElement));
+  await page.getByRole("link", { name: /^Next project/ }).click();
+  await title("TikTok");
+  assert.equal(await list.count(), 0, "It stays hidden");
+  assert.ok(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  );
+
+  // From a tile, a window opens by itself, and closing goes back to the homepage.
+  await page.goto(`${url}/#/`);
+  await page.waitForFunction(() => !document.querySelector("dialog"));
+  await page.locator('a[href="#/projects/coder-cards"]').first().focus();
+  await page.keyboard.press("Enter");
+  await title("Coder Cards");
+  assert.equal(await list.count(), 0);
+  await opener.click();
+  await list.getByRole("link", { name: "Neon.ai Website" }).click();
+  await title("Neon.ai Website");
+  await page.getByRole("button", { name: "Close" }).click();
+  await page.waitForFunction(() => !document.querySelector("dialog"));
+  assert.match(page.url(), /#\/$/);
+
+  for (const [old, now] of [
+    ["/links/time-progress/app", "/projects/time-progress"],
+    ["/links/portfolio-archive", "/archive"],
+    ["/projects", "/projects/coder-cards"],
+  ]) {
+    await page.goto(`${url}/#${old}`);
+    await page.waitForURL(`**/#${now}`);
+  }
+  assert.deepEqual(errors, []);
+  await context.close();
+  console.log(`PASS all projects ${width}x${height} ${colorScheme}`);
+}
 try {
-  for (const [width, theme] of [[320,'light'],[375,'dark'],[768,'light'],[1440,'light'],[1440,'dark']]) {
-    const context = await browser.newContext({viewport:{width,height:1000},colorScheme:theme,reducedMotion:'reduce'});
-    const page = await context.newPage();
-    const errors=[];page.on('pageerror',error=>errors.push(error.message));
-    await page.goto(`${url}/#/links`);
-    await page.getByRole('heading',{name:'Coder Cards',exact:true}).waitFor();
-    assert.equal(await page.locator('iframe').count(),0,'Previews load only when selected');
-    if(width<768) await page.getByRole('button',{name:'Projects'}).click();
-    const nav=page.getByRole('navigation',{name:'Browse projects'});
-    assert.equal(await nav.getByRole('link').count(),expectedDirectoryCount);
-    assert.deepEqual(await nav.locator('h2').allTextContents(),['Web Apps','Websites','Data Analysis','Policy Writing','Writing']);
-    await nav.getByRole('link',{name:'Time Progress',exact:true}).click();
-    await page.getByRole('heading',{name:'Time Progress',exact:true}).waitFor();
-    if(width<768) assert.equal(await page.locator('#project-directory').isVisible(),false);
-    await page.getByRole('link',{name:'Try app',exact:true}).click();
-    await page.locator('iframe').waitFor();
-    assert.match(page.url(),/links\/time-progress\/app$/);
-    assert.equal(await page.getByRole('link',{name:'Open separately'}).getAttribute('href'),'/time-progress-visualizer/');
-    await page.screenshot({path:`.portfolio-checks/explorer-${width}-${theme}.png`,fullPage:true});
-    // Return to the case study and audit the portfolio's navigation rather than third-party embedded apps.
-    await page.getByRole('link',{name:'Case study',exact:true}).click();
-    await page.waitForURL('**/#/links/time-progress');
-    assert.equal(await page.locator('iframe').count(),1,'Visited preview remains mounted');
-    await page.locator('.explorer-preview').waitFor({state:'hidden'});
-    assert.equal(await page.locator('.explorer-preview').isVisible(),false);
-    const audit=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();
-    assert.deepEqual(audit.violations.map(v=>({id:v.id,targets:v.nodes.map(n=>n.target)})),[],`${width}/${theme} accessibility`);
-    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,`${width}/${theme} overflow`);
-    if(width<768){
-      await page.getByRole('button',{name:'Projects'}).click();
-      await page.keyboard.press('Escape');
-      assert.equal(await page.getByRole('button',{name:'Projects'}).evaluate(el=>el===document.activeElement),true);
-    }
-    assert.deepEqual(errors,[]);
-    console.log(`PASS explorer ${width}px ${theme}: navigation, routes, lazy previews, accessibility`);
-    await context.close();
-  }
-  const page=await browser.newPage();
-  await page.goto(`${url}/#/links/running-utilities/app`);
-  const frame=page.frameLocator('iframe[title="Running Utilities: Try app"]').frameLocator('iframe[title="Weekly Mileage Planner"]');
-  await frame.locator('#goal-mileage').waitFor();
-  const input=frame.locator('#goal-mileage');
-  await input.fill('77');
-  await page.getByRole('navigation',{name:'Browse projects'}).getByRole('link',{name:'NCAA TF Qualification Monitor'}).click();
-  await page.getByRole('link',{name:'Try app',exact:true}).click();
-  await page.getByRole('navigation',{name:'Browse projects'}).getByRole('link',{name:'Running Utilities'}).click();
-  await page.getByRole('link',{name:'Try app',exact:true}).click();
-  assert.equal(await input.inputValue(),'77','Input retained across project switching');
-  for(const path of ['/syllabus-analyzer/','/ncaa-indoor-qualification/','/time-progress-visualizer/','/documents/resource-allocation.pdf','/documents/song-duration.pdf','/documents/spanish-inquisition.pdf','/documents/crypto-key-actors-memo.pdf','/documents/resource-allocation-analysis.html']){
-    const response=await page.request.get(url+path);
-    assert.equal(response.status(),200,path);
-    assert.ok(!response.headers()['content-type']?.includes('text/html')||path.endsWith('/')||path.endsWith('.html'),path);
-  }
-  console.log('PASS embedded app input persistence and hosted project/document URLs');
-} finally { await browser.close(); }
+  await Promise.all(
+    [
+      [375, 667, "dark"],
+      [768, 1024, "light"],
+      [974, 1120, "light"],
+      [1440, 900, "dark"],
+    ].map(check),
+  );
+} finally {
+  await browser.close();
+}

@@ -45,7 +45,7 @@ export const projects: Project[] = [
     role: "Product design & frontend development",
     featuredOrder: 1,
     summary:
-      "I came up with Coder Cards, sketched it, built the first prototype, and designed the frontend with a small team at Neon.ai. Developers have made nearly 1,000 unique cards since it launched in early September 2026.",
+      "I came up with Coder Cards, sketched it, built the first prototype, and designed the frontend with a small team at Neon.ai. It launched in early September 2026.",
     stack: [],
     links: [{ label: "Generate your card", url: "https://codercards.ai/" }],
     image: "/images/coder-card.webp",
@@ -91,8 +91,8 @@ export const projects: Project[] = [
             src: "/projects/coder-cards/card01-jul22.webp",
             alt: "Early July prototype showing a tall gradient persona card with minimal data",
             caption: "Early prototype, July: one big persona, not much data.",
-            width: 844,
-            height: 1630,
+            width: 800,
+            height: 1614,
           },
           {
             src: "/projects/coder-cards/v0.2-aug13.webp",
@@ -104,14 +104,16 @@ export const projects: Project[] = [
           {
             src: "/projects/coder-cards/v0.7-aug27.webp",
             alt: "Coder Cards version 0.7 from late August with pastel tiles and prominent headline numbers",
-            caption: "v0.5–v0.7, late August: pastel tiles, the number as the headline.",
+            caption:
+              "v0.5–v0.7, late August: pastel tiles, the number as the headline.",
             width: 1200,
             height: 753,
           },
           {
             src: "/projects/coder-cards/loading-state-v0.1-aug28.webp",
             alt: "Terminal-style loading console showing repository analysis progress",
-            caption: "Loading state, August 28: a terminal-style progress console.",
+            caption:
+              "Loading state, August 28: a terminal-style progress console.",
             width: 1200,
             height: 1096,
           },
@@ -130,7 +132,7 @@ export const projects: Project[] = [
       },
       {
         title: "Launch and outcome",
-        text: "Coder Cards launched in early September 2026 at [codercards.ai](https://codercards.ai/). Since then developers have generated nearly 1,000 unique cards. Anyone can sign in with GitHub, make a card, and then copy the image, download it, or post it to X and Reddit.\n\nThe card shown here is an example output; its scores and predictions are product-generated descriptions, not independently verified measures of ability.",
+        text: "Coder Cards launched in early September 2026 at [codercards.ai](https://codercards.ai/). Anyone can sign in with GitHub, make a card, and then copy the image, download it, or post it to X and Reddit.\n\nThe card shown here is an example output; its scores and predictions are product-generated descriptions, not independently verified measures of ability.",
         columns: 2,
         images: [
           {
@@ -285,7 +287,7 @@ export const projects: Project[] = [
     role: "Design & development",
     featuredOrder: 3,
     summary:
-      "A qualification tracker that helps athletes and fans follow NCAA standings and the times on the bubble.",
+      "An archive of NCAA qualifying lists that shows who made nationals and the time it took each season.",
     stack: ["Python", "Pandas", "JavaScript"],
     image: "/images/tfrrs.webp",
     imageAlt:
@@ -293,7 +295,7 @@ export const projects: Project[] = [
     markdown: "/projects/tfrrs-monitor.md",
     links: [
       {
-        label: "Open tracker",
+        label: "Open the archive",
         url: "https://pierceseigne.com/ncaa-indoor-qualification/",
       },
     ],
@@ -310,7 +312,8 @@ export const projects: Project[] = [
       "Turns course syllabi into an organized view of schedules, grading, staff, and course expectations.",
     stack: ["React", "Python", "Flask"],
     image: "/images/syllabus.webp",
-    imageAlt: "Syllabus Analyzer showing the CS571 demo course overview, with course information, an AI-generated summary and learning outcomes",
+    imageAlt:
+      "Syllabus Analyzer showing the CS571 demo course overview, with course information, an AI-generated summary and learning outcomes",
     markdown: "/projects/syllabus-analyzer.md",
     links: [
       {
@@ -329,6 +332,16 @@ export const projects: Project[] = [
     summary:
       "Built a regression workflow around 58 million rows of Federal Election Commission data to study political donor behavior.",
     stack: ["Python", "SQL", "Regression"],
+    sections: [
+      {
+        title: "What I found",
+        text: "Education was the strongest predictor of small-dollar donations, nearly twice as important as median household income, the next strongest.\n\n- **Democrats:** education stayed the strongest driver.\n- **Republicans:** homeownership was the main driver.\n- **Both:** older counties gave more.",
+      },
+      {
+        title: "How I tested it",
+        text: "I joined FEC contributions of $200 or less to Census, housing and 2024 turnout data. A random forest ranked the predictors, a best subset regression compared all 255 variable combinations, and k-means sorted 3,097 counties into four groups.",
+      },
+    ],
     links: [
       {
         label: "Read the research",
@@ -346,6 +359,16 @@ export const projects: Project[] = [
     summary:
       "Looked at how temperature, altitude, and school selectivity relate to year-over-year improvement across more than 70,000 NCAA Division I distance performances.",
     stack: ["Python", "scikit-learn", "OLS"],
+    sections: [
+      {
+        title: "What I found",
+        text: "Nothing I tested predicted who improved. Across 7,105 athlete and event records from 151 schools, temperature, altitude and school selectivity all had correlations with yearly improvement below 0.03.",
+      },
+      {
+        title: "What that means",
+        text: "Runners did get faster: the median 5k runner improved about 7.6 seconds a year. Where they trained just didn't explain how much. Correlation can't rule out effects that cancel each other out, so I'd want training data next.",
+      },
+    ],
     links: [
       { label: "View source", url: "https://github.com/pseigne/tffrs-scraper" },
     ],
@@ -361,7 +384,8 @@ export const projects: Project[] = [
       "A small browser utility for seeing how far you are through a day, month, year, or custom period.",
     stack: ["JavaScript", "HTML", "CSS"],
     image: "/images/time.webp",
-    imageAlt: "Time Progress Visualizer showing 2026 as a grid of dots, with the elapsed days filled in red",
+    imageAlt:
+      "Time Progress Visualizer showing 2026 as a grid of dots, with the elapsed days filled in red",
     markdown: "/projects/time-progress.md",
     links: [
       {
@@ -381,7 +405,8 @@ export const projects: Project[] = [
       "Two training tools: a weekly mileage planner and a calculator that turns a goal time into lap splits.",
     stack: ["JavaScript", "HTML", "CSS"],
     image: "/images/running.webp",
-    imageAlt: "Weekly Mileage Planner charting a week of training against a 55-mile goal",
+    imageAlt:
+      "Weekly Mileage Planner charting a week of training against a 55-mile goal",
     markdown: "/projects/running-utilities.md",
     links: [
       {
@@ -411,29 +436,6 @@ export const projects: Project[] = [
     links: [{ label: "Visit the archive", url: "/#/archive" }],
   },
   {
-    slug: "crypto-key-actors-memo",
-    languages: [],
-    name: "Who Decides on Crypto: Key Actors in Congress and the White House",
-    year: "2026",
-    category: "writing",
-    role: "Policy memo",
-    summary:
-      "A map of the legislators and executive-branch officials shaping federal crypto market-structure policy, and where each one stands.",
-    stack: ["Public policy", "Memo", "UVA"],
-    links: [
-      {
-        label: "Read the memo",
-        url: "/documents/crypto-key-actors-memo.pdf",
-      },
-    ],
-    sections: [
-      {
-        title: "About this memo",
-        text: "Policy memos from my master’s in public policy at UVA. Each one is written for a specific decision-maker and has to fit a tight word limit, which forces you to decide what actually matters.",
-      },
-    ],
-  },
-  {
     slug: "medieval-history-capstone",
     languages: [],
     name: "A Heresy of Blood",
@@ -461,6 +463,16 @@ export const projects: Project[] = [
     summary:
       "Explored whether the rise of short-form audio trends is associated with changing song lengths.",
     stack: ["Python", "Spotify API", "Economics"],
+    sections: [
+      {
+        title: "What I found",
+        text: "Songs on Billboard's year-end Hot 100 averaged 232 seconds in the earlier years and 197 seconds from 2019 on. That is 35 seconds shorter (t = 17.2, 1,978 songs).",
+      },
+      {
+        title: "What it can't tell you",
+        text: "The drop lines up with TikTok's arrival, but songs were already getting shorter before 2018. The timing fits; it doesn't prove TikTok caused it.",
+      },
+    ],
     links: [
       {
         label: "Read the research",
@@ -475,4 +487,3 @@ export const featuredProjects = projects
   .sort((a, b) => (a.featuredOrder ?? 0) - (b.featuredOrder ?? 0));
 export const featuredCount = featuredProjects.length;
 export const projectCount = projects.length;
-

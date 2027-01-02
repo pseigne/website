@@ -1,0 +1,1063 @@
+/* The designs in designs/bleedLatest.tsx, and the ballot map and Charlottesville again. */
+
+/* A part of the brand. It measures its own box, so it is never cut off. */
+.b-piece {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+.b-piece .b-emblem {
+  --size: min(64cqw, 64cqh);
+  width: var(--size);
+  height: var(--size);
+}
+.b-piece b {
+  font:
+    900 min(42cqw, 56cqh) / 1 "Unbounded",
+    sans-serif;
+  white-space: nowrap;
+}
+.b-piece .b-tagline {
+  font-size: max(14px, min(15.5cqw, 30cqh));
+  line-height: 1.12;
+  text-align: left;
+}
+.b-piece img {
+  width: min(86cqw, 166cqh);
+  height: auto;
+  border-radius: 6px;
+}
+
+/* Neon: four blocks */
+.b-blocks {
+  position: absolute;
+  z-index: 4;
+}
+.b-blocks button {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+}
+.b-blocks button:focus-visible {
+  outline-offset: -6px;
+}
+.b-blocks button:nth-child(1),
+.b-pages .b-art > div:nth-child(1) {
+  background: #fff;
+  color: #0c0718;
+}
+.b-blocks button:nth-child(2),
+.b-pages .b-art > div:nth-child(2) {
+  background: #19c2e6;
+  color: #0c0718;
+}
+.b-blocks button:nth-child(3),
+.b-pages .b-art > div:nth-child(3) {
+  background: #6b3fd6;
+  color: #fff;
+}
+.b-blocks button:nth-child(4),
+.b-pages .b-art > div:nth-child(4) {
+  background: #d92d48;
+  color: #fff;
+}
+.b-quad .b-blocks {
+  inset: 56px 0 0 47cqw;
+  display: grid;
+  grid-template: 1fr 1fr / 1fr 1fr;
+  transition:
+    grid-template-columns 0.35s cubic-bezier(0.3, 0.9, 0.3, 1),
+    grid-template-rows 0.35s cubic-bezier(0.3, 0.9, 0.3, 1);
+}
+.b-quad .b-blocks[data-at="0"] {
+  grid-template: 1.5fr 1fr / 1.5fr 1fr;
+}
+.b-quad .b-blocks[data-at="1"] {
+  grid-template: 1.5fr 1fr / 1fr 1.5fr;
+}
+.b-quad .b-blocks[data-at="2"] {
+  grid-template: 1fr 1.5fr / 1.5fr 1fr;
+}
+.b-quad .b-blocks[data-at="3"] {
+  grid-template: 1fr 1.5fr / 1fr 1.5fr;
+}
+.board .d-tile.d-bleed.d-bleed.b-quad h2 {
+  max-width: 43cqw;
+  font-size: clamp(20px, 5.6cqw, 27px);
+}
+.b-row .b-blocks {
+  inset: 46% 0 0;
+  display: flex;
+}
+.b-row .b-blocks button {
+  flex: 1;
+  transition: flex-grow 0.35s cubic-bezier(0.3, 0.9, 0.3, 1);
+}
+.b-row .b-blocks button[data-on] {
+  flex-grow: 1.9;
+}
+.board .d-tile.d-bleed.d-bleed.b-row h2 {
+  max-width: none;
+  font-size: clamp(20px, 5.9cqw, 28px);
+}
+
+/* Neon: one part at a time */
+.b-pages .b-art {
+  isolation: isolate;
+}
+.b-pages .b-art > div {
+  clip-path: inset(0 0 0 100%);
+  transition: clip-path 0s 0.4s;
+}
+.b-pages .b-art > div[data-on] {
+  z-index: 1;
+  clip-path: inset(0);
+  transition: clip-path 0.4s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+.b-pages .b-piece {
+  inset: 50px 3cqw 10px 47cqw;
+}
+.b-pages .b-piece .b-emblem {
+  --size: min(86cqw, 86cqh);
+}
+.b-pages .b-piece img {
+  width: min(100cqw, 200cqh);
+  border-radius: 10px;
+}
+.b-pages .p-in {
+  color: var(--ink);
+  transition: color 0.3s;
+}
+.b-pages:has(.b-art:is([data-at="0"], [data-at="1"])) > * {
+  --ink: #0c0718;
+  --bg: #fff;
+}
+.b-pages:has(.b-art[data-at="1"]) > * {
+  --bg: #19c2e6;
+}
+.b-pages:has(.b-art[data-at="2"]) > * {
+  --bg: #6b3fd6;
+}
+.b-pages:has(.b-art[data-at="3"]) > * {
+  --bg: #d92d48;
+}
+.b-pages .b-fact dt {
+  color: inherit;
+}
+.b-pages .b-stage-picks {
+  inset: auto auto 16px 16px;
+}
+.board .d-tile.d-bleed.d-bleed.b-pages h2 {
+  max-width: 43cqw;
+  font-size: clamp(20px, 5.9cqw, 28px);
+}
+
+/* Before and after */
+.board .cell .d-tile.d-bleed:is(.b-words, .b-moves, .b-deck) h2 {
+  position: absolute;
+  z-index: 2;
+  left: 22px;
+  top: 19px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 700 17px/24px var(--t-text);
+  letter-spacing: 0;
+  word-spacing: 0;
+  color: var(--ink);
+}
+.d-bleed:is(.b-words, .b-moves, .b-deck) .b-stage-picks {
+  inset: auto auto 16px 16px;
+}
+:is(.b-words, .b-moves) h2 .b-emblem {
+  width: 22px;
+  height: 22px;
+}
+.d-bleed.b-words {
+  --bg: #19c2e6;
+  --ink: #0c0718;
+}
+.b-words::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #6b3fd6;
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.45s cubic-bezier(0.5, 0, 0.2, 1);
+}
+.b-words[data-after]::before {
+  clip-path: inset(0);
+  transition-delay: 0.45s;
+}
+.b-words[data-after] > * {
+  --ink: #fff;
+}
+.b-words > p {
+  position: absolute;
+  inset: 50px 22px 62px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  margin: 0;
+  white-space: nowrap;
+}
+.b-words > p.b-wordy {
+  color: #0c0718;
+  font-size: min(6.3cqw, 13cqh);
+  font-weight: 600;
+  line-height: 1.24;
+  transition: opacity 0.1s 0.2s;
+}
+.b-wordy span {
+  position: relative;
+}
+.b-wordy span::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 52%;
+  height: 0.13em;
+  border-radius: 9px;
+  background: #d92d48;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.15s ease-out;
+}
+.b-words[data-after] .b-wordy span::after {
+  transform: none;
+  transition: transform 0.2s ease-out;
+}
+.b-words[data-after] .b-wordy span:nth-child(2)::after {
+  transition-delay: 0.13s;
+}
+.b-words[data-after] .b-wordy span:nth-child(3)::after {
+  transition-delay: 0.26s;
+}
+.b-words[data-after] > p.b-wordy {
+  opacity: 0;
+  transition: opacity 0.15s 0.6s;
+}
+.b-words > p.b-few {
+  color: #fff;
+  font:
+    900 min(8.7cqw, 20cqh) / 1.14 "Unbounded",
+    sans-serif;
+  letter-spacing: -0.03em;
+  opacity: 0;
+  translate: 0 10px;
+  transition: opacity 0.1s;
+}
+.b-few span + span {
+  color: #d3c2ff;
+}
+.b-words[data-after] > p.b-few {
+  opacity: 1;
+  translate: 0;
+  transition:
+    opacity 0.25s 0.7s,
+    translate 0.35s 0.7s ease-out;
+}
+
+/* The page as plain shapes. Each has a place on the old page and on the new one. */
+.d-bleed.b-moves {
+  --bg: #0c0718;
+  --ink: #fff;
+}
+.b-moves > div:first-of-type {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #0c0718;
+}
+.b-moves > div > .b-emblem {
+  position: absolute;
+  --size: 58cqh;
+  width: var(--size);
+  height: var(--size);
+  left: calc(50% - var(--size) / 2);
+  top: 20%;
+  color: #3f2a85;
+}
+.b-moves > div > :is(u, .b-emblem) {
+  transition:
+    left 0.6s cubic-bezier(0.5, 0, 0.2, 1),
+    top 0.6s cubic-bezier(0.5, 0, 0.2, 1),
+    width 0.6s cubic-bezier(0.5, 0, 0.2, 1),
+    height 0.6s cubic-bezier(0.5, 0, 0.2, 1),
+    background 0.6s,
+    color 0.6s;
+}
+.b-moves > div > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.b-moves > div > svg path {
+  fill: none;
+  stroke: #6b3fd6;
+  stroke-width: 5;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 400;
+  stroke-dashoffset: 400;
+  transition: stroke-dashoffset 0.5s;
+}
+.b-moves > div > svg path:nth-child(2) {
+  stroke: #19c2e6;
+}
+.b-moves > div > svg path:nth-child(4) {
+  stroke: #d92d48;
+}
+.b-moves u {
+  position: absolute;
+  left: var(--l);
+  top: var(--t);
+  width: var(--w);
+  height: var(--high);
+  border-radius: 99px;
+  background: var(--c, #fff);
+  --high: 7%;
+}
+.b-moves u:nth-of-type(1) {
+  --l: 27%;
+  --t: 27%;
+  --w: 46%;
+  --high: 7%;
+  --c: #fff;
+}
+.b-moves u:nth-of-type(2) {
+  --l: 30%;
+  --t: 37%;
+  --w: 40%;
+  --high: 7%;
+  --c: #fff;
+}
+.b-moves u:nth-of-type(3) {
+  --l: 36%;
+  --t: 47%;
+  --w: 28%;
+  --high: 7%;
+  --c: #fff;
+}
+.b-moves u:nth-of-type(4) {
+  --l: 33%;
+  --t: 58%;
+  --w: 34%;
+  --high: 3%;
+  --c: #8d86a3;
+}
+.b-moves u:nth-of-type(5) {
+  --l: 36%;
+  --t: 63.5%;
+  --w: 28%;
+  --high: 3%;
+  --c: #8d86a3;
+}
+.b-moves u:nth-of-type(6) {
+  --l: 35%;
+  --t: 71%;
+  --w: 14%;
+  --high: 8%;
+  --c: #8a4fd8;
+}
+.b-moves u:nth-of-type(7) {
+  --l: 51%;
+  --t: 71%;
+  --w: 14%;
+  --high: 8%;
+  --c: #8a4fd8;
+}
+.b-moves u:nth-of-type(8) {
+  --l: 58%;
+  --t: 8%;
+  --w: 7%;
+  --high: 3%;
+  --c: #8d86a3;
+}
+.b-moves u:nth-of-type(9) {
+  --l: 67%;
+  --t: 8%;
+  --w: 7%;
+  --high: 3%;
+  --c: #8d86a3;
+}
+.b-moves u:nth-of-type(10) {
+  --l: 76%;
+  --t: 8%;
+  --w: 7%;
+  --high: 3%;
+  --c: #8d86a3;
+}
+.b-moves u:nth-of-type(11) {
+  --l: 42%;
+  --t: 90%;
+  --w: 8%;
+  --high: 4%;
+  --c: #5d5675;
+}
+.b-moves u:nth-of-type(12) {
+  --l: 56%;
+  --t: 90%;
+  --w: 8%;
+  --high: 4%;
+  --c: #5d5675;
+}
+.b-moves u:nth-of-type(13) {
+  --l: 70%;
+  --t: 90%;
+  --w: 8%;
+  --high: 4%;
+  --c: #5d5675;
+}
+.b-moves[data-after] u:nth-of-type(1) {
+  --l: 5%;
+  --t: 22%;
+  --w: 52%;
+  --high: 11%;
+  --c: #fff;
+}
+.b-moves[data-after] u:nth-of-type(2) {
+  --l: 5%;
+  --t: 36%;
+  --w: 58%;
+  --high: 11%;
+  --c: #8f63f5;
+}
+.b-moves[data-after] u:nth-of-type(3) {
+  --l: 5%;
+  --t: 51%;
+  --w: 37%;
+  --high: 3.6%;
+  --c: #b9b4c9;
+}
+.b-moves[data-after] u:nth-of-type(4) {
+  --l: 5%;
+  --t: 57%;
+  --w: 31%;
+  --high: 3.6%;
+  --c: #b9b4c9;
+}
+.b-moves[data-after] u:nth-of-type(5) {
+  --l: 5%;
+  --t: 57%;
+  --w: 20%;
+  --high: 3.6%;
+  --c: #b9b4c9;
+}
+.b-moves[data-after] u:nth-of-type(6) {
+  --l: 5%;
+  --t: 65%;
+  --w: 19%;
+  --high: 9%;
+  --c: #6b3fd6;
+}
+.b-moves[data-after] u:nth-of-type(7) {
+  --l: 26%;
+  --t: 65%;
+  --w: 19%;
+  --high: 9%;
+  --c: #3a3350;
+}
+.b-moves[data-after] u:nth-of-type(8) {
+  --l: 66%;
+  --t: 73%;
+  --w: 8%;
+  --high: 10%;
+  --c: #19c2e6;
+}
+.b-moves[data-after] u:nth-of-type(9) {
+  --l: 77%;
+  --t: 73%;
+  --w: 8%;
+  --high: 10%;
+  --c: #19c2e6;
+}
+.b-moves[data-after] u:nth-of-type(10) {
+  --l: 88%;
+  --t: 73%;
+  --w: 8%;
+  --high: 10%;
+  --c: #19c2e6;
+}
+.b-moves[data-after] u:nth-of-type(11) {
+  --l: 66%;
+  --t: 87%;
+  --w: 8%;
+  --high: 3.5%;
+  --c: #b9b4c9;
+}
+.b-moves[data-after] u:nth-of-type(12) {
+  --l: 77%;
+  --t: 87%;
+  --w: 8%;
+  --high: 3.5%;
+  --c: #b9b4c9;
+}
+.b-moves[data-after] u:nth-of-type(13) {
+  --l: 88%;
+  --t: 87%;
+  --w: 8%;
+  --high: 3.5%;
+  --c: #b9b4c9;
+}
+.board .cell .d-tile.b-moves h2 {
+  transition: padding 0.5s;
+}
+.board .cell .d-tile.b-moves[data-after] h2 {
+  padding-left: 30px;
+}
+.b-moves[data-after] > div > .b-emblem {
+  --size: 22px;
+  left: 22px;
+  top: 20px;
+  color: #19c2e6;
+}
+.b-moves[data-after] > div > svg path {
+  stroke-dashoffset: 0;
+  transition-delay: 0.25s;
+}
+
+/* Three homepages, whole, one in front of the others */
+.d-bleed.b-deck {
+  --bg: #6b3fd6;
+  --ink: #fff;
+}
+.b-deck > div:first-of-type {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.b-deck img {
+  position: absolute;
+  --wide: min(68cqw, 104cqh);
+  width: var(--wide);
+  height: calc(var(--wide) * 0.69);
+  object-fit: cover;
+  object-position: 50% 0;
+  right: 28px;
+  bottom: 16px;
+  border-radius: 12px;
+  box-shadow: 0 0 0 3px #6b3fd6;
+  transition:
+    translate 0.45s cubic-bezier(0.3, 0.8, 0.3, 1),
+    scale 0.45s cubic-bezier(0.3, 0.8, 0.3, 1);
+}
+.b-deck img[data-place="front"] {
+  z-index: 3;
+}
+.b-deck img[data-place="left"] {
+  translate: -8% 0;
+  scale: 0.88;
+}
+.b-deck img[data-place="right"] {
+  translate: 8% 0;
+  scale: 0.88;
+}
+.b-deck .p-picks {
+  flex-direction: column;
+  border-radius: 21px;
+}
+
+/* Ballot: the whole country, always */
+.b-sweep .b-counties.b-counties {
+  inset: 56px 12px 54px 43cqw;
+}
+
+/* Charlottesville: Virginia, then the whole country */
+.b-cville .b-cville-map,
+.b-cville > svg {
+  inset: 92px 8px 42px;
+  width: calc(100% - 16px);
+  height: calc(100% - 134px);
+}
+.b-cville g {
+  transform-origin: 806.4px 291.9px;
+  transform: translate(-318px, 20px) scale(5.2);
+}
+.b-cville text {
+  font-size: 66px;
+}
+.b-cville .b-near {
+  stroke-width: 1.2;
+}
+.b-cville .b-pin {
+  stroke-width: 20;
+}
+.b-cville [data-out] .b-home {
+  opacity: 0;
+}
+.b-cville [data-state] {
+  stroke-width: 1;
+}
+.b-cville [data-out] .b-pin {
+  stroke-width: 9;
+}
+.b-cville::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 112px;
+  background: linear-gradient(#000 38%, #0009 72%, #0000);
+  pointer-events: none;
+}
+.board .d-tile.d-bleed.d-bleed.b-cville h2 {
+  z-index: 2;
+  left: 18px;
+  top: 16px;
+  padding: 0;
+  background: none;
+  font-size: 24px;
+}
+
+/* Other sizes. First, one cell wide: words on top, picture below. */
+@container (max-width: 330px) and (min-height: 181px) {
+  .board .d-tile.d-bleed.d-bleed:is(.b-quad, .b-row, .b-pages) h2 {
+    max-width: none;
+    font-size: min(9.4cqw, 21px);
+  }
+  .b-quad .b-blocks {
+    inset: 49% 0 0;
+  }
+  .b-row .b-blocks {
+    inset: 54% 0 0;
+  }
+  .b-pages .b-piece {
+    inset: 46% 9cqw 62px;
+  }
+  .b-pages .b-stage-picks {
+    inset: auto 8px 12px;
+  }
+  .b-pages .p-picks {
+    flex: 1;
+  }
+  .b-pages .b-stage-picks .p-picks button {
+    flex: 1;
+    padding: 0;
+    font-size: 14px;
+  }
+  .b-words > p.b-wordy {
+    font-size: max(14px, 7.3cqw);
+    white-space: normal;
+  }
+  .b-words > p.b-few {
+    font-size: 11.6cqw;
+    white-space: normal;
+  }
+  .b-moves u:nth-of-type(n + 8):nth-of-type(-n + 10) {
+    opacity: 0;
+  }
+  .b-moves[data-after] u:nth-of-type(n + 8) {
+    opacity: 0;
+  }
+  .b-deck img {
+    --wide: 84cqw;
+    right: 8cqw;
+    bottom: auto;
+    top: 25%;
+  }
+  .b-deck .p-picks {
+    flex-direction: row;
+  }
+  .d-bleed.b-deck .b-stage-picks {
+    inset: auto 0 14px;
+    justify-content: center;
+  }
+  .b-deck .b-stage-picks .p-picks button {
+    padding: 0 9px;
+  }
+  .board .d-tile.d-bleed.d-bleed.b-sweep h2 {
+    max-width: none;
+    font-size: min(9.4cqw, 21px);
+  }
+  .b-sweep .b-counties.b-counties {
+    inset: 100px 10px 84px;
+  }
+}
+@container (max-width: 215px) and (min-height: 181px) {
+  .b-sweep .b-types {
+    display: none;
+  }
+  .b-sweep .b-counties.b-counties {
+    inset: 50% 10px 12px;
+  }
+  .b-pages .b-stage-picks {
+    display: none;
+  }
+  .b-pages .b-piece {
+    bottom: 14px;
+  }
+  .b-deck .b-stage-picks .p-picks button {
+    padding: 0 5px;
+    font-size: 14px;
+  }
+}
+/* One cell tall */
+@container (max-height: 180px) {
+  .board .cell .d-tile.d-bleed:is(.b-words, .b-moves, .b-deck) h2 {
+    left: 18px;
+    top: 12px;
+    font-size: 16px;
+  }
+  .b-words > p {
+    inset: 42px 18px 12px;
+  }
+  .b-pages .b-piece {
+    inset: 44px 4cqw 8px 60cqw;
+  }
+  .b-pages .b-stage-picks {
+    inset: auto auto 10px 14px;
+  }
+  .b-moves[data-after] > div > .b-emblem {
+    left: 18px;
+    top: 13px;
+  }
+  .b-moves u:nth-of-type(n + 11),
+  .b-moves[data-after] u:nth-of-type(n + 8) {
+    opacity: 0;
+  }
+  .b-moves u:nth-of-type(1) {
+    --t: 32%;
+  }
+  .b-moves u:nth-of-type(2) {
+    --t: 43%;
+  }
+  .b-moves u:nth-of-type(3) {
+    --t: 54%;
+  }
+  .b-moves[data-after] u:nth-of-type(1) {
+    --t: 35%;
+  }
+  .b-moves[data-after] u:nth-of-type(2) {
+    --t: 50%;
+  }
+  .b-moves[data-after] u:nth-of-type(3) {
+    --t: 68%;
+  }
+  .b-moves[data-after] u:nth-of-type(n + 4):nth-of-type(-n + 5) {
+    --t: 76%;
+  }
+  .b-moves[data-after] u:nth-of-type(n + 6):nth-of-type(-n + 7) {
+    --t: 85%;
+  }
+  .b-deck img {
+    --wide: 104cqh;
+    right: 76px;
+  }
+  .b-cville::after {
+    height: 62px;
+  }
+}
+@container (max-height: 180px) and (min-width: 331px) {
+  .board .d-tile.d-bleed.d-bleed:is(.b-quad, .b-row, .b-pages) h2 {
+    max-width: 44cqw;
+    font-size: clamp(15px, 15cqh, 21px);
+  }
+  :is(.b-quad, .b-row) .b-blocks {
+    inset: 46px 0 0 50cqw;
+  }
+  .b-quad .b-blocks[data-at] {
+    grid-template: 1fr / repeat(4, 1fr);
+  }
+  .b-quad .b-blocks button:nth-child(4),
+  .b-row .b-blocks button:nth-child(4),
+  .b-pages .b-stage-picks {
+    display: none;
+  }
+  .b-quad .b-blocks[data-at] {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  :is(.b-words, .b-moves) .b-stage-picks.b-stage-picks.b-stage-picks {
+    inset: auto 14px 10px auto;
+  }
+  .b-deck .p-picks {
+    flex-direction: row;
+  }
+  .d-bleed.b-deck .b-stage-picks {
+    inset: auto auto 10px 14px;
+  }
+  .b-words > p.b-wordy {
+    font-size: min(4.6cqw, 15cqh);
+  }
+  .b-words > p.b-few {
+    font-size: min(6.4cqw, 22cqh);
+  }
+  .b-sweep .b-counties.b-counties {
+    inset: 10px 130px 10px 42cqw;
+  }
+  .b-cville > svg {
+    inset: 8px 50px 8px 42cqw;
+    width: calc(58cqw - 50px);
+    height: calc(100% - 16px);
+  }
+}
+@container (max-height: 180px) and (max-width: 330px) {
+  .board .d-tile.d-bleed.d-bleed:is(.b-quad, .b-row, .b-pages) h2,
+  .d-bleed:is(.b-words, .b-moves, .b-deck, .b-pages)
+    .b-stage-picks.b-stage-picks,
+  .b-quad .b-blocks button:nth-child(4),
+  .b-row .b-blocks button:nth-child(4) {
+    display: none;
+  }
+  :is(.b-quad, .b-row) .b-blocks {
+    inset: 46px 0 0;
+  }
+  .b-quad .b-blocks[data-at] {
+    grid-template: 1fr / repeat(3, 1fr);
+  }
+  .b-pages .b-piece {
+    inset: 44px 20cqw 10px;
+  }
+  .b-words > p.b-wordy {
+    font-size: 6.4cqw;
+  }
+  .b-words > p.b-few {
+    font-size: 10.4cqw;
+  }
+  .b-moves u:nth-of-type(n + 8) {
+    opacity: 0;
+  }
+  .b-deck img {
+    --wide: 94cqh;
+    right: calc(50% - var(--wide) / 2);
+    bottom: 8px;
+  }
+  .b-sweep .b-counties.b-counties {
+    inset: 30cqh -44cqw -50cqh 55cqw;
+  }
+  .b-cville > svg {
+    inset: 40px 30px 4px 8px;
+    width: calc(100% - 38px);
+    height: calc(100% - 44px);
+  }
+}
+/* Large */
+@container (min-height: 395px) and (min-width: 331px) {
+  .b-row .b-blocks {
+    inset: 50% 0 0;
+  }
+  .b-sweep .b-counties.b-counties {
+    inset: 44% 12px 64px;
+  }
+  .b-pages .b-piece {
+    inset: 34% 12cqw 74px 30cqw;
+  }
+  .b-deck img {
+    --wide: 88cqw;
+    right: 6cqw;
+    bottom: auto;
+    top: 62px;
+  }
+  .b-deck .p-picks {
+    flex-direction: row;
+  }
+}
+/* Wide */
+@container (min-aspect-ratio: 2/1) and (min-height: 181px) and (min-width: 500px) {
+  .b-sweep .b-counties.b-counties {
+    inset: 50px 20px 16px 52cqw;
+  }
+  .b-row .b-blocks {
+    inset: 52% 0 0;
+  }
+}
+/* A phone, and a small laptop */
+@container (max-width: 455px) and (min-width: 331px) and (min-height: 181px) {
+  .b-deck img {
+    --wide: min(61cqw, 96cqh);
+    right: 20px;
+  }
+  .b-pages .b-piece {
+    bottom: 62px;
+  }
+}
+@container (min-height: 395px) and (min-width: 331px) {
+  .b-sweep .b-counties.b-counties {
+    inset: 42% 12px 64px 35cqw;
+  }
+  .b-sweep .b-fact dt {
+    font-size: 31px;
+  }
+  .b-pages .b-piece {
+    inset: 30% 6cqw 74px 50cqw;
+  }
+}
+/* Where the map sits beside the words, the fade goes that way too. */
+@container (min-aspect-ratio: 3/2) and (min-width: 331px) {
+  .b-cville::after {
+    height: 100%;
+    background: linear-gradient(90deg, #000 14%, #0009 30%, #0000 46%);
+  }
+  .b-cville > svg {
+    inset: 10px 62px 10px 42cqw;
+    width: calc(58cqw - 62px);
+    height: calc(100% - 20px);
+  }
+  .b-cville text {
+    font-size: 46px;
+  }
+}
+/* A short screen */
+@container (max-height: 240px) and (min-height: 181px) {
+  .b-row .b-blocks {
+    inset: 55% 0 0;
+  }
+  .b-moves u:nth-of-type(1) {
+    --t: 24%;
+  }
+  .b-moves u:nth-of-type(2) {
+    --t: 33%;
+  }
+  .b-moves u:nth-of-type(3) {
+    --t: 42%;
+  }
+  .b-moves u:nth-of-type(4) {
+    --t: 51%;
+  }
+  .b-moves u:nth-of-type(5) {
+    --t: 56%;
+  }
+  .b-moves u:nth-of-type(6) {
+    --t: 62%;
+  }
+  .b-moves u:nth-of-type(7) {
+    --t: 62%;
+  }
+  .b-moves[data-after] u:nth-of-type(1) {
+    --t: 25%;
+  }
+  .b-moves[data-after] u:nth-of-type(2) {
+    --t: 37.5%;
+  }
+  .b-moves[data-after] u:nth-of-type(3) {
+    --t: 50%;
+  }
+  .b-moves[data-after] u:nth-of-type(4) {
+    --t: 55%;
+  }
+  .b-moves[data-after] u:nth-of-type(5) {
+    --t: 55%;
+  }
+  .b-moves[data-after] u:nth-of-type(6) {
+    --t: 61%;
+  }
+  .b-moves[data-after] u:nth-of-type(7) {
+    --t: 61%;
+  }
+}
+@container (min-aspect-ratio: 3/2) and (min-width: 331px) and (max-width: 455px) {
+  .b-cville > svg {
+    inset: 50px 12px 10px 36cqw;
+    width: calc(64cqw - 12px);
+    height: calc(100% - 60px);
+  }
+  .b-cville text {
+    font-size: 58px;
+  }
+}
+@container (min-aspect-ratio: 3/2) and (min-width: 331px) and (max-width: 455px) and (max-height: 180px) {
+  .b-cville > svg {
+    inset: 8px 50px 8px 42cqw;
+    width: calc(58cqw - 50px);
+    height: calc(100% - 16px);
+  }
+  .b-cville text {
+    display: none;
+  }
+}
+@container (max-width: 200px) {
+  .board .d-tile.d-bleed.d-bleed.b-cville h2 {
+    left: 14px;
+    font-size: 19px;
+  }
+}
+@container (min-aspect-ratio: 3/2) and (max-aspect-ratio: 2/1) and (min-width: 456px) {
+  .b-cville > svg {
+    inset: 46px 14px 20px 36cqw;
+    width: calc(64cqw - 14px);
+    height: calc(100% - 66px);
+  }
+}
+/* The other two states take their colors once you can see them. */
+.b-cville g:not([data-out]) :is([data-state="50"], [data-state="55"]) {
+  fill: #2b5a8f;
+}
+.b-cville g:not([data-out]) .b-was {
+  opacity: 0;
+}
+/* A block too narrow for two words on a line */
+@container (max-width: 100px) {
+  .b-piece .b-tagline {
+    font-size: max(14px, 21cqw);
+  }
+  .b-piece .b-tagline span {
+    display: block;
+  }
+}
+@container (min-aspect-ratio: 2/1) and (min-height: 181px) and (max-height: 240px) and (min-width: 500px) {
+  .board .d-tile.d-bleed.d-bleed:is(.b-row, .b-pages) h2 {
+    font-size: 22px;
+  }
+  .board .d-tile.d-bleed:is(.b-row, .b-pages) .p-in .b-fact {
+    margin-top: 3px;
+  }
+  :is(.b-row, .b-pages) .b-fact dt {
+    font-size: 21px;
+  }
+  .b-row .b-blocks {
+    inset: 58% 0 0;
+  }
+  .d-bleed.b-pages .b-stage-picks {
+    bottom: 10px;
+  }
+}
+/* The smallest has room for the new headline only. */
+@container (max-width: 215px) and (max-height: 180px) {
+  .b-words > p.b-wordy {
+    display: none;
+  }
+  .b-words > p.b-few,
+  .b-words[data-after] > p.b-few {
+    inset: 40px 14px 8px;
+    color: var(--ink);
+    font-size: 14px;
+    opacity: 1;
+    translate: 0;
+    transition: color 0.3s 0.4s;
+  }
+  .b-words .b-few span + span {
+    color: inherit;
+  }
+}
+@container (max-width: 215px) and (max-height: 180px) {
+  :is(.b-quad, .b-row) .b-blocks button:nth-child(3) {
+    display: none;
+  }
+  .b-quad .b-blocks[data-at] {
+    grid-template: 1fr / 1fr 1fr;
+  }
+}
+@container (max-height: 115px) and (max-width: 330px) {
+  .board .d-tile.d-project.d-bleed:is(.b-quad, .b-row, .b-pages) .p-name {
+    display: flex;
+  }
+}
+/* One cell in a narrow window */
+@container (max-width: 330px) and (min-height: 181px) {
+  .b-deck img {
+    --wide: min(84cqw, (100cqh - 128px) / 0.69);
+    right: calc(50% - var(--wide) / 2);
+    top: 54px;
+  }
+}
+@container (max-width: 160px) {
+  .b-cville h2 span {
+    display: none;
+  }
+}

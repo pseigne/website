@@ -1,0 +1,247 @@
+// The cinematic window: one picture that your scrolling plays like a film.
+import {
+  Fragment,
+  useEffect,
+  useRef,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
+import { ChevronDown } from "lucide-react";
+import type { CssVars } from "../../theme/look";
+import { ProjectLink } from "../parts";
+import type { WindowId } from "../content";
+import {
+  clamp,
+  out,
+  sceneLength,
+  seg,
+  setFloor,
+  still,
+  useDraw,
+  useFilm,
+  type Draw,
+} from "./engine";
+import { CHAPTERS, CONCLUSIONS, restsIn, SHOWS } from "./ends";
+import { Conclusion, Summary } from "./Ends";
+import { BLOCK_COLORS, SCENES } from "./scenes";
+import SongFilm from "./SongFilm";
+import CardFilm from "./CardFilm";
+import NeonFilm from "./NeonFilm";
+import SchoolFilm from "./SchoolFilm";
+import StudyFilm from "./StudyFilm";
+import BallotFilm from "./BallotFilm";
+import TrackerFilm from "./TrackerFilm";
+import SyllabusFilm from "./SyllabusFilm";
+import RunningFilm from "./RunningFilm";
+import SplitsFilm from "./SplitsFilm";
+import TimeFilm from "./TimeFilm";
+import HistoryFilm from "./HistoryFilm";
+import ArchiveFilm from "./ArchiveFilm";
+
+const PICTURES = {
+  songs: SongFilm,
+  coder: CardFilm,
+  neon: NeonFilm,
+  education: SchoolFilm,
+  study: StudyFilm,
+  ballot: BallotFilm,
+  tracker: TrackerFilm,
+  syllabus: SyllabusFilm,
+  athletics: RunningFilm,
+  paces: SplitsFilm,
+  time: TimeFilm,
+  history: HistoryFilm,
+  archive: ArchiveFilm,
+};
+
+export default function Film({
+  id,
+  tiles,
+}: {
+  id: WindowId;
+  /** Each tile's colors on the homepage. */
+  tiles: Record<string, CssVars | undefined>;
+}) {
+  const stage = useRef<HTMLDivElement>(null);
+  const picture = useRef<HTMLDivElement>(null);
+  const summary = useRef<HTMLElement>(null);
+  const words = useRef<HTMLDivElement>(null);
+  const conclusion = useRef<HTMLElement>(null);
+  const dots = useRef<HTMLOListElement>(null);
+  const hint = useRef<HTMLDivElement>(null);
+  const draws = useRef<Set<Draw>>(new Set());
+  const scenes = SCENES[id];
+  const chapters = CHAPTERS[id];
+  const ending = scenes.length + 1;
+  const Picture = PICTURES[id];
+  useFilm(stage, draws, chapters, scenes.length, SHOWS[id]);
+  useDraw(draws, ({ whole: { p }, open, words: said }) => {
+    const show = (element: HTMLElement, i: number, amount = 1) => {
+      const d = p - i;
+      const shown = clamp(1.25 - Math.abs(d) * 3.2) * amount;
+      element.style.opacity = String(shown);
+      element.style.transform = `translate3d(0, ${-d * 130}px, 0)`;
+      element.style.pointerEvents = shown > 0.5 ? "auto" : "none";
+      return shown;
+    };
+    // Its lines come in one after another, and go the same way.
+    const front = summary.current!;
+    front.style.visibility = p < 0.6 ? "visible" : "hidden";
+    [...front.children].forEach((child, i) => {
+      const come = out(open, 0.25 + i * 0.1, 0.7 + i * 0.1);
+      const go = clamp((p - i * 0.035) / 0.3);
+      const { style } = child as HTMLElement;
+      style.opacity = String(come * (1 - go));
+      style.transform = `translate3d(0, ${(1 - come) * 36 - go * go * 90}px, 0)`;
+    });
+    [...words.current!.children].forEach((child, i) =>
+      show(child as HTMLElement, i + 1, said(i)),
+    );
+    if (conclusion.current) show(conclusion.current, ending);
+    const seen = 1 - seg(p, ending - 0.8, ending - 0.3);
+    picture.current!.style.opacity = String(seen);
+    picture.current!.style.visibility = seen ? "visible" : "hidden";
+    [...dots.current!.children].forEach((child, i) => {
+      const on = Math.round(p) === i;
+      child.firstElementChild!.toggleAttribute("data-on", on);
+      if (on) child.firstElementChild!.setAttribute("aria-current", "step");
+      else child.firstElementChild!.removeAttribute("aria-current");
+    });
+    hint.current!.style.opacity = String(
+      clamp(1 - p * 5) * clamp(open * 2 - 1),
+    );
+  });
+  // The next window starts with its own color under it.
+  useEffect(() => {
+    const element = stage.current!;
+    return () => setFloor(element, "");
+  }, []);
+  const rests = restsIn(id);
+  // A stop that only leaves time for the words is not a step of its own.
+  const steps = rests
+    .filter(({ scene, stop }) => !stop || !chapters[scene].beat)
+    .map(({ at }) => at);
+  const scrollTo = (at: number) => {
+    const sheet = stage.current!.closest(".w-sheet")!;
+    sheet.scrollTo({
+      top: at * sheet.clientHeight * sceneLength(),
+      behavior: still() ? "auto" : "smooth",
+    });
+  };
+  const goTo = (chapter: number) =>
+    scrollTo(rests.find(({ scene }) => scene === chapter)!.at);
+  const onKeyDown = (event: KeyboardEvent) => {
+    const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[
+      event.key
+    ];
+    if (!step) return;
+    event.preventDefault();
+    const sheet = stage.current!.closest(".w-sheet")!;
+    const from = sheet.scrollTop / (sheet.clientHeight * sceneLength());
+    const to =
+      step > 0
+        ? steps.find((at) => at > from + 0.05)
+        : steps.findLast((at) => at < from - 0.05);
+    if (to !== undefined) scrollTo(to);
+  };
+  return (
+    <div
+      className="f-track"
+      // School colors stay put when the theme changes.
+      data-school={id === "education" ? "uw" : undefined}
+      style={{
+        height: `calc(var(--sheet-h) * (${rests.at(-1)!.at} * var(--scene) + 1))`,
+      }}
+      onKeyDown={onKeyDown}
+    >
+      {/* Where a swipe ends on a phone */}
+      {steps.map((at) => (
+        <i
+          key={at}
+          className="f-snap"
+          style={{ top: `calc(var(--sheet-h) * ${at} * var(--scene))` }}
+        />
+      ))}
+      <div className={`f-stage f-${id}`} ref={stage}>
+        <div className="f-picture" ref={picture}>
+          <Picture draws={draws} />
+        </div>
+        <Summary id={id} ref={summary} />
+        <div className="f-words" ref={words}>
+          {scenes.map((scene, i) => {
+            return (
+              <section
+                key={scene.title}
+                onFocus={(event) => {
+                  // Tabbing to a link in a later scene goes there.
+                  if (event.target instanceof HTMLAnchorElement) goTo(i + 1);
+                }}
+              >
+                {scene.crest && <img src={scene.crest} alt="" />}
+                {scene.when && <b>{scene.when}</b>}
+                <h2>{scene.title}</h2>
+                <Text>{scene.text}</Text>
+                {scene.list && (
+                  <dl className="f-list">
+                    {scene.list.map(([big, small]) => (
+                      <div key={big + small}>
+                        <dt>{big}</dt>
+                        <dd>{small}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
+                {scene.sources && (
+                  <p className="f-sources">
+                    {scene.sources.length > 1 ? "Sources" : "Source"}:{" "}
+                    {scene.sources.map(([who, title, rest], n) => (
+                      <Fragment key={title}>
+                        {n > 0 && "; "}
+                        {who}, <cite>{title}</cite> {rest}
+                      </Fragment>
+                    ))}
+                  </p>
+                )}
+                {scene.projects && (
+                  <ul className="f-projects">
+                    {scene.projects.map((slug) => (
+                      <li key={slug}>
+                        <i style={{ background: BLOCK_COLORS[slug][0] }} />
+                        <ProjectLink slug={slug} />
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            );
+          })}
+        </div>
+        {CONCLUSIONS[id] && (
+          <Conclusion
+            id={id}
+            tiles={tiles}
+            ref={conclusion}
+            onFocus={() => goTo(ending)}
+          />
+        )}
+        <nav className="f-chapters" aria-label="Chapters">
+          <ol className="f-dots" ref={dots}>
+            {chapters.map(({ name }, i) => (
+              <li key={name}>
+                <button onClick={() => goTo(i)}>
+                  <span>{name}</span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        </nav>
+        <div className="f-hint" ref={hint} aria-hidden="true">
+          Scroll <ChevronDown size={18} />
+        </div>
+      </div>
+    </div>
+  );
+}
+const Text = ({ children }: { children: ReactNode }) => (
+  <div className="f-text">{children}</div>
+);

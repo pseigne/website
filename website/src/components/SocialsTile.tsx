@@ -16,7 +16,7 @@ export function LinkedInMark() {
   );
 }
 
-function XMark() {
+export function XMark() {
   return (
     <svg
       width="20"
