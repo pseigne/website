@@ -92,15 +92,10 @@ try {
       hasTouch: true,
     }),
     check("Tokyo Night", {}, "Tokyo Night"),
-    ...[
-      "Track",
-      "Vermont",
-      "UVA",
-      "Wisconsin",
-      "Mono",
-      "Code Dark",
-      "Code Light",
-    ].map((t) => check(t, {}, t)),
+    ...["Track", "Vermont", "UVA", "Wisconsin", "Mono", "VS Code"].map((t) =>
+      check(t, {}, t),
+    ),
+    check("VS Code in the dark", { colorScheme: "dark" }, "VS Code"),
   ]);
   const failed = results.filter((r) => r.status === "rejected");
   if (failed.length)
