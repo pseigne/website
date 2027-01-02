@@ -587,6 +587,10 @@
   --bg: #dfe4fb;
   --ink: #17173a;
 }
+:root[data-theme="dark"] .cell:not(.themed) .d-bleed:is(.b-snips, .b-wheel) {
+  --bg: #2b3570;
+  --ink: #fff;
+}
 .board .d-tile.d-bleed.d-bleed:is(.b-snips, .b-wheel) h2 {
   position: absolute;
   left: 18px;

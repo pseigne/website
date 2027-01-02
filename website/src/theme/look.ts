@@ -7,7 +7,6 @@ import {
   marksOn,
   resolveTheme,
   SLOT_IDS,
-  themeTone,
   type PageMode,
   type Slot,
   type ThemeId,
@@ -16,34 +15,23 @@ import { composite } from "./color";
 import { editsOf } from "./edits";
 import { contrast } from "./readable";
 
-/** What the visitor picked: follow the default, or always light or dark. */
+/** What the visitor picked: follow their device, or always light or dark. */
 export type Mode = "auto" | PageMode;
 export type CssVars = Record<`--${string}`, string>;
 
-/**
- * A theme that is always light or dark wins, then the visitor's choice. Auto
- * follows their system for Classic and is light for the other themes.
- */
-export function pageMode(
-  theme: ThemeId,
-  mode: Mode,
-  systemDark: boolean,
-): PageMode {
-  const tone = themeTone(theme);
-  if (tone !== "auto") return tone;
-  if (mode !== "auto") return mode;
-  return theme === "classic" && systemDark ? "dark" : "light";
-}
+/** The visitor's choice, or else what their device is set to. The same in every theme. */
+export const pageMode = (mode: Mode, systemDark: boolean): PageMode =>
+  mode !== "auto" ? mode : systemDark ? "dark" : "light";
 
 /** Variables for the whole page. */
 export function pageVars(id: ThemeId, mode: PageMode): CssVars {
-  const theme = resolveTheme(id);
+  const theme = resolveTheme(id, mode);
   const app = appPalette(id, mode);
   const vars: CssVars = {};
   for (const [role, value] of Object.entries(app))
     vars[`--app-${role}`] = value;
   if (theme) {
-    const page = theme.page[mode];
+    const { page } = theme;
     Object.assign(vars, {
       "--canvas": page.bg,
       "--surface": page.surface,
@@ -77,8 +65,11 @@ export const slotOf = (id: ThemeId, tile: TileId) =>
   TILES[tile].slot && (editsOf(id).wears?.[tile] ?? TILES[tile].slot);
 
 /** Each tile's variables, or undefined where the site's own colors stay: Classic, and the two photo tiles. */
-export function tileVars(id: ThemeId): Partial<Record<TileId, CssVars>> {
-  const theme = resolveTheme(id);
+export function tileVars(
+  id: ThemeId,
+  mode: PageMode,
+): Partial<Record<TileId, CssVars>> {
+  const theme = resolveTheme(id, mode);
   if (!theme) return {};
   const made: Partial<Record<Slot, CssVars>> = {};
   const wearing = (slot: Slot) => {
@@ -120,17 +111,17 @@ const CLASSIC_DOTS = {
 
 /** A theme's circle in the panel: the page, then three dots. */
 export function themeDots(id: ThemeId, mode: PageMode): string[] {
-  const theme = resolveTheme(id);
+  const theme = resolveTheme(id, mode);
   if (!theme) return CLASSIC_DOTS[mode];
   return [
-    theme.page[mode].bg,
+    theme.page.bg,
     ...(["lilac", "rose", "teal"] as const).map((slot) => theme.slots[slot].bg),
   ];
 }
 
 /** Four colors for the button on the introduction. */
 export function buttonColors(id: ThemeId, mode: PageMode): string[] {
-  const theme = resolveTheme(id);
+  const theme = resolveTheme(id, mode);
   if (!theme) {
     return mode === "dark"
       ? ["#20333d", "#232326", "#2b3a2a", "#34363b"]

@@ -11,6 +11,7 @@ import Gallery from "./library/Gallery";
 import Themes from "./library/Themes";
 import Versions from "./library/Versions";
 import Library from "./library/Library";
+import Options from "./options/Options";
 import { usePresses } from "./motion";
 import { useLook } from "./theme/useLook";
 import WindowMock from "./windows/WindowMock";
@@ -36,6 +37,7 @@ export default function App() {
     "/tiles/ideas",
     "/tiles/versions",
     "/tiles/themes",
+    "/options",
   ].includes(path);
   const projectPath =
     path === "/projects/portfolio-v1"
@@ -101,6 +103,8 @@ export default function App() {
           <Themes look={look} />
         ) : path === "/tiles/versions" ? (
           <Versions look={look} />
+        ) : path === "/options" ? (
+          <Options look={look} />
         ) : isLibrary ? (
           <Library look={look} />
         ) : (
