@@ -130,14 +130,26 @@ try {
       await send("touchEnd");
       await page.waitForTimeout(900);
     };
-    await swipe(0, -240);
-    assert.equal((await at())[0], 3, "Swiping up goes on");
-    await swipe(-170, 0);
-    assert.equal((await at())[0], 4, "Swiping left goes on");
-    await swipe(0, 240);
-    assert.equal((await at())[0], 3, "Swiping down goes back");
-    await swipe(0, -60, 200);
+    await swipe(-200, 0);
+    assert.equal((await at())[0], 3, "Swiping left goes on");
+    await swipe(-170, 40);
+    assert.equal((await at())[0], 4, "In a bit of an arc, too");
+    await swipe(200, 0);
+    assert.equal((await at())[0], 3, "Swiping right goes back");
+    await swipe(-50, 0, 200);
     assert.equal((await at())[0], 3, "A short one stays");
+    await swipe(0, -240);
+    assert.equal((await at())[0], 3, "Up does nothing");
+    // The window is a sheet: a short pull down springs back.
+    const sheetTop = () =>
+      page.evaluate(
+        () => document.querySelector(".w-dialog").getBoundingClientRect().top,
+      );
+    const rest = await sheetTop();
+    assert.ok(rest > 10 && rest < 40, `The page shows above it: ${rest}`);
+    await swipe(0, 90, 200);
+    assert.equal(await sheetTop(), rest, "A short pull springs back");
+    assert.equal((await at())[0], 3, "And stays at its place");
     const top = await page.evaluate(
       () => document.querySelector(".w-sheet").scrollTop,
     );
@@ -163,6 +175,62 @@ try {
     }),
   );
   assert.deepEqual(failed, []);
+
+  // Every kind of window goes away when it is pulled down, and leaves the page as it was.
+  {
+    const context = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+    });
+    const page = await context.newPage();
+    await page.addInitScript(() => {
+      localStorage["portfolio-visitor-met"] = "1";
+    });
+    const touch = await context.newCDPSession(page);
+    const pull = async (x, y, by, flick) => {
+      const send = (type, at) =>
+        touch.send("Input.dispatchTouchEvent", {
+          type,
+          touchPoints: at === undefined ? [] : [{ x, y: at }],
+        });
+      await send("touchStart", y);
+      for (let i = 1; i <= 8; i++) {
+        await send("touchMove", y + (by * i) / 8);
+        await page.waitForTimeout(flick ? 8 : 20);
+      }
+      if (!flick) await page.waitForTimeout(150);
+      await send("touchEnd");
+    };
+    for (const [path, name] of [
+      ["/projects/coder-cards", "story"],
+      ["/photo", "photo"],
+      ["/about", "about"],
+      ["/resume", "resume"],
+    ])
+      for (const flick of [true, false]) {
+        await page.goto(`${url}/#/`);
+        await page.locator('[data-tile="photo"]').waitFor();
+        await page.evaluate(() => scrollTo(0, 500));
+        const was = await page.evaluate(() => scrollY);
+        await page.evaluate((to) => {
+          location.hash = to;
+        }, `#${path}`);
+        await page.locator("dialog").waitFor();
+        await page.waitForTimeout(600);
+        const top = await page.evaluate(
+          () => document.querySelector("dialog").getBoundingClientRect().top,
+        );
+        await pull(190, top + 60, flick ? 170 : 420, flick);
+        await page
+          .waitForFunction(() => !document.querySelector("dialog"), null, {
+            timeout: 3000,
+          })
+          .catch(() => assert.fail(`${name}, ${flick}: it did not close`));
+        assert.equal(await page.evaluate(() => scrollY), was, name);
+      }
+    await context.close();
+  }
 
   // The photo tile opens the photo, and pressing it shows the other one.
   for (const viewport of [

@@ -1,0 +1,79 @@
+/* On a phone every window is a sheet from the foot of the screen (sheet.ts). */
+.sheet-grab {
+  display: none;
+}
+@media (max-width: 700px) {
+  :is(.w-dialog.w-dialog.w-dialog, .detail-dialog.detail-dialog) {
+    /* The page behind it stays in sight above it. */
+    --sheet-gap: calc(env(safe-area-inset-top, 0px) + 18px);
+    inset: auto 0 0;
+    width: 100%;
+    max-width: none;
+    height: calc(100dvh - var(--sheet-gap));
+    max-height: calc(100dvh - var(--sheet-gap));
+    margin: 0;
+    border: 0;
+    border-radius: 24px 24px 0 0;
+    transform: translateY(var(--sheet-y, 0px));
+    transition: transform 0.42s cubic-bezier(0.22, 0.9, 0.24, 1);
+    animation: none;
+  }
+  /* Short ones are only as tall as what they say. */
+  .detail-dialog.detail-dialog {
+    height: auto;
+  }
+  :is(.w-dialog, .detail-dialog)[data-dragging] {
+    transition: none;
+    will-change: transform;
+  }
+  :is(.w-dialog, .detail-dialog)::backdrop {
+    background: #111116;
+    opacity: calc(0.55 * var(--sheet-scrim, 1));
+    backdrop-filter: none;
+    animation: sheet-scrim-in 0.3s ease-out;
+    transition: opacity 0.3s;
+  }
+  :is(.w-dialog, .detail-dialog)[data-dragging]::backdrop {
+    transition: none;
+  }
+  :is(.w-dialog, .detail-dialog)[data-closing]::backdrop {
+    opacity: 0;
+    transition: opacity var(--sheet-out, 0.24s) ease-out;
+  }
+  .w-dialog.w-dialog[data-closing] {
+    background-color: var(--canvas);
+  }
+  /* What belongs to the sheet moves with it. */
+  .w-dialog.w-dialog[data-closing] > .w-bar {
+    opacity: 1;
+  }
+  .w-dialog > .w-bar {
+    animation: none;
+  }
+  .sheet-grab {
+    position: absolute;
+    z-index: 7;
+    top: 6px;
+    left: 50%;
+    display: block;
+    width: 38px;
+    height: 4px;
+    margin-left: -19px;
+    border-radius: 9px;
+    background: currentColor;
+    opacity: 0.42;
+    pointer-events: none;
+  }
+}
+@keyframes sheet-scrim-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: reduce) {
+  :is(.w-dialog.w-dialog.w-dialog, .detail-dialog.detail-dialog),
+  :is(.w-dialog, .detail-dialog)::backdrop {
+    animation: none;
+    transition: none;
+  }
+}

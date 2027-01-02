@@ -1024,7 +1024,7 @@
 }
 @media (max-width: 700px) {
   .w-dialog:has(.f-track) {
-    --sheet-h: calc(100dvh - 64px);
+    --sheet-h: calc(100dvh - var(--sheet-gap) - 64px);
     padding: 0 0 64px;
   }
   /* Nothing scrolls. Taps and swipes move the story (swipes.ts). */
@@ -1054,9 +1054,9 @@
       pointer-events: none;
     }
   }
-  /* The window covers the page, so blurring it is work nobody sees. */
-  .w-dialog:has(.f-track)::backdrop {
-    backdrop-filter: none;
+  /* Under the handle */
+  .f-dots button {
+    padding-top: 16px;
   }
   .f-hint span {
     display: none;

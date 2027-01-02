@@ -107,6 +107,10 @@
     padding: 0;
     background: var(--canvas);
   }
+  .p-sheet > .sheet-grab {
+    top: 8px;
+    color: #17171a;
+  }
   .p-sheet {
     display: flex;
     flex-direction: column;

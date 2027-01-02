@@ -2,7 +2,9 @@
 import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { bringBack, popBack, popOut } from "../motion";
+import { isBeside, useSheet } from "../sheet";
 import "./windows.css";
+import "../sheet.css";
 import "./photo.css";
 
 const PHOTOS = [
@@ -28,7 +30,7 @@ export default function PhotoWindow({ onClose }: { onClose: () => void }) {
   const gone = useRef(false);
   const closing = useRef(false);
   const [at, setAt] = useState(0);
-  const close = () => {
+  const close = (speed = 0) => {
     if (closing.current) return;
     closing.current = true;
     popBack(
@@ -39,8 +41,12 @@ export default function PhotoWindow({ onClose }: { onClose: () => void }) {
         if (!gone.current) onClose();
       },
       "photo",
+      false,
+      speed,
     );
   };
+  const next = () => setAt((at + 1) % PHOTOS.length);
+  useSheet(dialog, close, next);
   useEffect(() => {
     gone.current = false;
     const element = dialog.current!;
@@ -60,7 +66,6 @@ export default function PhotoWindow({ onClose }: { onClose: () => void }) {
       if (trigger?.isConnected) trigger.focus({ preventScroll: true });
     };
   }, []);
-  const next = () => setAt((at + 1) % PHOTOS.length);
   return (
     <dialog
       ref={dialog}
@@ -71,7 +76,11 @@ export default function PhotoWindow({ onClose }: { onClose: () => void }) {
         close();
       }}
       onClick={(event) => {
-        if (event.target === dialog.current) close();
+        if (
+          event.target === dialog.current ||
+          isBeside(dialog.current!, event.clientX, event.clientY)
+        )
+          close();
       }}
       onKeyDown={(event) => {
         if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
@@ -80,7 +89,8 @@ export default function PhotoWindow({ onClose }: { onClose: () => void }) {
       }}
     >
       <figure className="p-sheet" ref={sheet}>
-        <button className="w-close" onClick={close} aria-label="Close">
+        <i className="sheet-grab" />
+        <button className="w-close" onClick={() => close()} aria-label="Close">
           <X size={20} aria-hidden="true" />
         </button>
         {/* The buttons under it do the same for a keyboard. */}
