@@ -1048,3 +1048,16 @@
     display: flex;
   }
 }
+/* One cell in a narrow window */
+@container (max-width: 330px) and (min-height: 181px) {
+  .b-deck img {
+    --wide: min(84cqw, (100cqh - 128px) / 0.69);
+    right: calc(50% - var(--wide) / 2);
+    top: 54px;
+  }
+}
+@container (max-width: 160px) {
+  .b-cville h2 span {
+    display: none;
+  }
+}
