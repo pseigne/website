@@ -360,7 +360,7 @@
   opacity: 0.13;
 }
 .b-sweep .b-counties {
-  inset: 20cqh -16cqw -26cqh 32cqw;
+  inset: 20cqh -28cqw -26cqh 44cqw;
 }
 .board .d-tile.d-bleed.d-bleed.b-sweep h2 {
   max-width: 5.6em;
@@ -407,6 +407,9 @@
   inset: 22% 3% 4% 48%;
   background: currentColor;
   mask: right center / contain no-repeat;
+}
+.b-four .b-art span:nth-child(-n + 2) i {
+  top: 36%;
 }
 .b-four .b-art:has([data-on]) span:not([data-on]) i {
   opacity: 0;
@@ -1528,7 +1531,7 @@
     grid-row: 2;
   }
   .b-sweep .b-counties {
-    inset: 46cqh -50cqw 4cqh 4cqw;
+    inset: 52cqh -50cqw 2cqh 4cqw;
   }
   .b-sweep .b-art p {
     left: 18px;
@@ -1760,7 +1763,7 @@
     top: 18%;
   }
   .b-sweep .b-counties {
-    inset: 40cqh -24cqw -12cqh 26cqw;
+    inset: 46cqh -28cqw -16cqh 30cqw;
   }
   .b-zoom .b-art::after {
     clip-path: polygon(0 0, 62% 0, 46% 100%, 0 100%);
@@ -1837,10 +1840,16 @@
   .b-four .b-art span i {
     left: 56%;
   }
+  .b-four .b-art span:nth-child(-n + 2) i {
+    top: 46%;
+  }
+  .b-zoom .b-art::after {
+    clip-path: polygon(0 0, 63% 0, 48% 100%, 0 100%);
+  }
 }
 @container (min-width: 331px) and (max-width: 455px) and (max-height: 240px) {
   .b-sweep .b-counties {
-    inset: 18cqh -30cqw -30cqh 42cqw;
+    inset: 24cqh -34cqw -36cqh 46cqw;
   }
 }
 @container (max-height: 240px) and (min-height: 181px) {
