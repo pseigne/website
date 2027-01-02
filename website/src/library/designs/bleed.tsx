@@ -17,7 +17,7 @@ import {
   SEASONS,
 } from "../../windows/film/trackerData";
 import { WINDOWS } from "../../windows/content";
-import { useScrub } from "../live";
+import { byMouse, useScrub } from "../live";
 import { Stage, times, vars, type Design } from "../kit";
 import { Picks, Top, WINTERS } from "./project";
 import * as Icons from "./projectIcons";
@@ -31,6 +31,7 @@ type Events = Partial<
 /** Keeps --mx and --my under the pointer, from 0 to 1, until it leaves. */
 export const follow: Events = {
   onPointerMove: (event: PointerEvent<HTMLElement>) => {
+    if (!byMouse(event)) return;
     const tile = event.currentTarget;
     const box = tile.getBoundingClientRect();
     tile.dataset.follow = "";
@@ -231,7 +232,9 @@ const NeonType = () => (
       </>
     }
     events={{
-      onPointerMove: ({ currentTarget, clientX, clientY }) => {
+      onPointerMove: (event) => {
+        if (!byMouse(event)) return;
+        const { currentTarget, clientX, clientY } = event;
         const { width } = currentTarget.getBoundingClientRect();
         for (const letter of currentTarget.querySelectorAll<HTMLElement>(
           "h2 i",
@@ -306,9 +309,7 @@ function BallotSweep() {
               data-dim={(at !== null && at !== i) || undefined}
               aria-pressed={kept === i}
               onClick={() => setKept(kept === i ? null : i)}
-              onPointerEnter={(event) =>
-                event.pointerType === "mouse" && setOver(i)
-              }
+              onPointerEnter={(event) => byMouse(event) && setOver(i)}
               onPointerLeave={() => setOver(null)}
             >
               {name}
@@ -328,7 +329,9 @@ function BallotFour() {
       {...ballot}
       cls="b-four"
       events={{
-        onPointerMove: ({ currentTarget, clientX, clientY }) => {
+        onPointerMove: (event) => {
+          if (!byMouse(event)) return;
+          const { currentTarget, clientX, clientY } = event;
           const box = currentTarget
             .querySelector(".b-art > div")!
             .getBoundingClientRect();

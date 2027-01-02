@@ -1,5 +1,5 @@
-// What makes tiles respond. A tile is "live" while a mouse is over it, while the
-// keyboard is in it, or, on a touch screen, while it is near the middle of the page.
+// What makes tiles respond. A tile is "live" while a mouse is over it or while the keyboard
+// is in it. Touch screens have no hover at all: there, tiles respond only to taps.
 import {
   useEffect,
   useRef,
@@ -7,6 +7,19 @@ import {
   type MouseEvent,
   type PointerEvent,
 } from "react";
+
+/** Puts "mouse" on the page while there is one, which every hover style waits for. */
+export function watchForMouse() {
+  const mouse = matchMedia("(hover: hover) and (pointer: fine)");
+  const mark = () =>
+    document.documentElement.classList.toggle("mouse", mouse.matches);
+  mark();
+  mouse.addEventListener("change", mark);
+}
+/** A finger that moves over a tile is scrolling, not pointing. */
+export const byMouse = (event: { pointerType: string }) =>
+  event.pointerType === "mouse" &&
+  document.documentElement.classList.contains("mouse");
 
 const cellOf = (target: EventTarget | null) =>
   target instanceof Element ? target.closest<HTMLElement>(".cell") : null;
@@ -18,16 +31,21 @@ export function useLiveTiles() {
     const { signal } = all;
     let over: HTMLElement | null = null;
     let focused: HTMLElement | null = null;
-    let middle: HTMLElement[] = [];
-    let frame = 0;
+    // Closing a window puts the focus back on its tile. After a tap that is not the keyboard.
+    let typing = false;
+    addEventListener("keydown", () => (typing = true), {
+      signal,
+      capture: true,
+    });
+    addEventListener("pointerdown", () => (typing = false), {
+      signal,
+      capture: true,
+    });
     const mark = () => {
       document
         .querySelectorAll<HTMLElement>(".cell")
         .forEach((cell) =>
-          cell.toggleAttribute(
-            "data-live",
-            cell === over || cell === focused || middle.includes(cell),
-          ),
+          cell.toggleAttribute("data-live", cell === over || cell === focused),
         );
     };
     addEventListener(
@@ -35,8 +53,7 @@ export function useLiveTiles() {
       (event) => {
         // While a tile is moved or resized, the ones it passes over stay still.
         if (document.documentElement.matches(".moving, .resizing")) return;
-        const cell =
-          event.pointerType === "mouse" ? cellOf(event.target) : null;
+        const cell = byMouse(event) ? cellOf(event.target) : null;
         if (cell === over) return;
         over = cell;
         mark();
@@ -55,7 +72,8 @@ export function useLiveTiles() {
       "focusin",
       (event) => {
         const target = event.target as Element;
-        focused = target.matches(":focus-visible") ? cellOf(target) : null;
+        focused =
+          typing && target.matches(":focus-visible") ? cellOf(target) : null;
         mark();
       },
       { signal },
@@ -68,34 +86,7 @@ export function useLiveTiles() {
       },
       { signal },
     );
-    if (matchMedia("(hover: none)").matches) {
-      const look = () => {
-        frame = 0;
-        middle = [...document.querySelectorAll<HTMLElement>(".cell")].filter(
-          (cell) => {
-            const { top, height } = cell.getBoundingClientRect();
-            const center = (top + height / 2) / innerHeight;
-            return center > 0.25 && center < 0.72;
-          },
-        );
-        mark();
-      };
-      addEventListener(
-        "scroll",
-        () => (frame ||= requestAnimationFrame(look)),
-        {
-          signal,
-          passive: true,
-        },
-      );
-      // Changing visitor swaps the tiles without scrolling.
-      addEventListener("click", () => setTimeout(look, 400), { signal });
-      setTimeout(look, 700);
-    }
-    return () => {
-      all.abort();
-      cancelAnimationFrame(frame);
-    };
+    return () => all.abort();
   }, []);
 }
 
@@ -116,28 +107,17 @@ const where = (event: PointerEvent<HTMLElement>, within = "") => {
  * The steps span the tile, or the element with data-scrub in it. */
 export function useScrub(count: number, axis: "x" | "y" = "x") {
   const [at, setAt] = useState<number | null>(null);
-  // Where a finger landed, until it is clearly going sideways, not scrolling.
-  const landed = useRef<[number, number] | null>(null);
   const clear = () => setAt(null);
   return [
     at,
     {
-      onPointerDown: (event: PointerEvent<HTMLElement>) => {
-        landed.current =
-          event.pointerType === "touch" ? [event.clientX, event.clientY] : null;
-      },
       onPointerMove: (event: PointerEvent<HTMLElement>) => {
-        if (landed.current) {
-          const dx = Math.abs(event.clientX - landed.current[0]);
-          const dy = Math.abs(event.clientY - landed.current[1]);
-          if (dx < 6 || dx < dy) return;
-          landed.current = null;
-        }
+        if (!byMouse(event)) return;
         // On a control, it's that control the pointer is for.
         if ((event.target as Element).closest("button:not([data-part])"))
           return clear();
         const { x, y } = where(event, "[data-scrub]");
-        const along = axis === "x" || event.pointerType === "touch" ? x : y;
+        const along = axis === "x" ? x : y;
         setAt(Math.min(count - 1, Math.floor(along * count)));
       },
       onPointerLeave: clear,
@@ -155,10 +135,10 @@ export function useOver() {
     setKept,
     {
       onPointerMove: (event: PointerEvent<HTMLElement>) => {
-        if (event.pointerType === "mouse") setOver(true);
+        if (byMouse(event)) setOver(true);
       },
       onPointerLeave: (event: PointerEvent<HTMLElement>) => {
-        if (event.pointerType !== "mouse") return;
+        if (!byMouse(event)) return;
         setOver(false);
         setKept(null);
       },

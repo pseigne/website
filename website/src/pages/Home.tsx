@@ -5,6 +5,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type CSSProperties,
   type KeyboardEvent,
   type MouseEvent,
 } from "react";
@@ -19,7 +20,6 @@ import * as m from "motion/react-m";
 import { Trash2 } from "lucide-react";
 import { gsap } from "gsap";
 import { useGSAP } from "@gsap/react";
-import { useFlow } from "../motion";
 import { useLiveTiles } from "../library/live";
 import ThemePanel, { ThemeButton } from "../board/ThemePanel";
 import {
@@ -28,7 +28,6 @@ import {
   COLS,
   FIT_ROWS,
   homeBoard,
-  reading,
   rowsOf,
 } from "../board/grid";
 import { TILE_IDS, TILES, type Rect, type TileId } from "../board/tiles";
@@ -47,6 +46,7 @@ import {
   SideColors,
 } from "../options/ThemePlace";
 import { visitorLook } from "../theme/useLook";
+import Shelves from "../phone/Shelves";
 
 gsap.registerPlugin(useGSAP);
 
@@ -70,31 +70,18 @@ const MET_KEY = "portfolio-visitor-met";
 const STILL = { duration: 0, delay: 0 };
 /** Tiles that come in bubble up a little past their size. */
 const BUBBLE = { type: "spring", stiffness: 420, damping: 21 } as const;
-/** The phone's order until the visitor rearranges the board. */
-const PHONE_ORDER: TileId[] = [
-  "intro",
-  "photo",
-  "coder",
-  "neon",
-  "songs",
-  "study",
-  "tools",
-  "resume",
-  "socials",
-  "athletics",
-  "syllabus",
-  "education",
-  "places",
-  "time",
-  "projects",
-  "contact",
-];
-/** The introduction, the three best tiles, then the résumé, then the rest. */
-const phoneOrder = (ids: TileId[]): TileId[] => {
-  const early: TileId[] = ["intro", "resume", "socials"];
-  const rest = ids.filter((id) => !early.includes(id));
-  return ["intro", ...rest.slice(0, 3), "resume", "socials", ...rest.slice(3)];
-};
+/** Scrolls to the topic one of Doug's buttons is about. */
+function goToShelf(id: VisitorId) {
+  const shelf = document.getElementById(
+    `shelf-${id === "all" ? "design" : id}`,
+  );
+  if (!shelf) return;
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  scrollBy({
+    top: shelf.getBoundingClientRect().top - 70,
+    behavior: still ? "auto" : "smooth",
+  });
+}
 const same = (a: unknown, b: unknown) =>
   JSON.stringify(a) === JSON.stringify(b);
 
@@ -193,6 +180,11 @@ export default function Home({
   const meet = (id: VisitorId) => {
     if (id === look.visitor) return;
     change(visitorLook(id), `Showing ${VISITORS[id].short.toLowerCase()}`);
+  };
+  // On a phone every topic is already on the page, so Doug's buttons go there.
+  const onVisitor = (id: VisitorId) => {
+    if (!wide) goToShelf(id);
+    meet(id);
   };
   const rows = rowsOf(board);
   const boardW = (windowW - 2 * MARGIN) / scale;
@@ -391,7 +383,7 @@ export default function Home({
       ),
     onDoug: place === "doug" ? () => setAsks(!asks) : state.pressDoug,
     visitor: look.visitor,
-    onVisitor: meet,
+    onVisitor,
   };
   const tiles = homeTiles(controls);
   const fits = new Set<TileId>(["photo"]);
@@ -418,10 +410,6 @@ export default function Home({
     );
     return () => clearTimeout(timer);
   }, [set]);
-  const flow = (look.board ? phoneOrder(reading(board)) : PHONE_ORDER).filter(
-    (id) => shown.includes(id),
-  );
-  useFlow(page, wide ? "" : flow.join(), !wide);
   /** Where the More work tile opens the missing tiles. */
   const openMore = (event: MouseEvent) => {
     if (
@@ -556,30 +544,32 @@ export default function Home({
           </div>
         </main>
       ) : (
-        <main
-          ref={page}
-          id="main-content"
-          tabIndex={-1}
-          className="bento-grid board flow"
-          onClickCapture={openMore}
-        >
-          {flow.map((id) => (
-            <div
-              key={id}
-              data-tile={id}
-              className={cellClass(id)}
-              style={state.tiles[id]}
-            >
-              {id === "projects" && count}
-              <div className="cell-body">{tiles[id]}</div>
-            </div>
-          ))}
+        <main ref={page} id="main-content" tabIndex={-1} className="phone">
+          <Shelves
+            visitor={look.visitor}
+            tile={(id, size) => (
+              <div
+                key={id}
+                data-tile={id}
+                className={cellClass(id)}
+                style={
+                  {
+                    ...state.tiles[id],
+                    ...(size && { "--w": size[0], "--h": size[1] }),
+                  } as CSSProperties
+                }
+              >
+                <div className="cell-body">{tiles[id]}</div>
+              </div>
+            )}
+          />
         </main>
       )}
 
       {place === "once" && <OfferOnce {...themes} />}
       {place === "float" && <FloatButton {...themes} />}
-      {choices && (
+      {/* On a phone every tile is already on a shelf. */}
+      {choices && wide && (
         <MoreTiles
           more={more}
           look={state}
@@ -615,7 +605,7 @@ export default function Home({
             undo: undoAndSay,
             redo: redoAndSay,
             reset,
-            restore,
+            restore: wide ? restore : undefined,
           }}
         />
       )}

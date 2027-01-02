@@ -354,12 +354,6 @@
   opacity: 1;
 }
 
-/* Swiping sideways reads the bars or the list; up and down still scrolls */
-.board .d-tile:is(.d-dated, .d-clean, .d-hero26),
-.board .d-tile:is(.d-dated, .d-clean, .d-hero26) .d-whole {
-  touch-action: pan-y pinch-zoom;
-}
-
 /* Songs */
 .d-dated i {
   height: calc(var(--h) * 100%);
@@ -841,24 +835,9 @@
   }
 }
 
-/* Touch screens have no mouse to follow, so these play once on their own. */
-@media (hover: none) {
-  [data-live] .d-shapes > a :is(svg, b) {
-    translate: 0 -5cqh;
-  }
-  [data-live] .d-shapes > a span {
-    opacity: 1;
-  }
-  .d-crests img {
-    transition: height 0.3s;
-  }
-  [data-live] .d-crests img {
-    height: 15cqh;
-  }
-  [data-live] .d-crests h2 small {
-    height: 1.3em;
-    opacity: 1;
-  }
+/* Without hover, a touch screen shows from the start what a mouse would bring out. */
+:root:not(.mouse) .d-grab > img {
+  height: 38cqh;
 }
 @media (prefers-reduced-motion: reduce) {
   .cell .d-tile,

@@ -123,7 +123,8 @@ export default function ThemePanel({
     undo: () => void;
     redo: () => void;
     reset: () => void;
-    restore: (id: TileId) => void;
+    /** Left out on a phone, where every tile is always on the page. */
+    restore?: (id: TileId) => void;
   };
 }) {
   const { look, mode, page, dougFound, change, setMode, setPreview } = state;
@@ -301,14 +302,14 @@ export default function ThemePanel({
               Reset
             </button>
           </div>
-          {look.hidden.length > 0 && (
+          {home.restore && look.hidden.length > 0 && (
             <div className="panel-more" role="group" aria-label="More tiles">
               {look.hidden.map((id) => (
                 <button
                   key={id}
                   type="button"
                   className="bar-button"
-                  onClick={() => home.restore(id)}
+                  onClick={() => home.restore?.(id)}
                 >
                   <Plus size={14} aria-hidden="true" />
                   {TILES[id].name}

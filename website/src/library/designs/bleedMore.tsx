@@ -3,7 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { mapLocations, usStates } from "../../data/usMap";
 import { tools } from "../../data/tools";
-import { useScrub } from "../live";
+import { byMouse, useScrub } from "../live";
 import { Stage, times, vars, type Design } from "../kit";
 import { follow, stateOf } from "./bleed";
 import * as Icons from "./projectIcons";
@@ -48,7 +48,9 @@ function DrawnIn() {
     <Stage
       {...process}
       cls="d-bleed b-drawn"
-      onPointerMove={({ currentTarget, clientX, clientY }) => {
+      onPointerMove={(event) => {
+        if (!byMouse(event)) return;
+        const { currentTarget, clientX, clientY } = event;
         const box = currentTarget
           .querySelector(".b-sheet")!
           .getBoundingClientRect();

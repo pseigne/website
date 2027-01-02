@@ -12,6 +12,7 @@ import {
   Vote,
 } from "lucide-react";
 import DetailIndicator from "../../components/DetailIndicator";
+import { byMouse } from "../live";
 import { clock, SECONDS } from "../../data/songs";
 import { Say, Shell, times, type Design } from "../kit";
 
@@ -33,6 +34,7 @@ const area = (from: number, to: number) =>
 function SongLine() {
   const [at, setAt] = useState<number | null>(null);
   const move = (event: PointerEvent<HTMLDivElement>) => {
+    if (!byMouse(event)) return;
     const box = event.currentTarget.getBoundingClientRect();
     const i = Math.round(((event.clientX - box.left) / box.width) * 20);
     setAt(Math.max(0, Math.min(20, i)));
