@@ -19,7 +19,6 @@ import * as m from "motion/react-m";
 import { Trash2 } from "lucide-react";
 import { gsap } from "gsap";
 import { useGSAP } from "@gsap/react";
-import { useFlow } from "../motion";
 import { useLiveTiles } from "../library/live";
 import ThemePanel, { ThemeButton } from "../board/ThemePanel";
 import {
@@ -28,7 +27,6 @@ import {
   COLS,
   FIT_ROWS,
   homeBoard,
-  reading,
   rowsOf,
 } from "../board/grid";
 import { TILE_IDS, TILES, type Rect, type TileId } from "../board/tiles";
@@ -40,9 +38,7 @@ import { chosenFor, designsOf, usePicks } from "../library";
 import Welcome from "../components/Welcome";
 import { LAYOUTS, VISITORS, type VisitorId } from "../board/visitors";
 import { visitorLook } from "../theme/useLook";
-import PhoneLayout from "../phone/PhoneLayout";
-import LayoutSwitch from "../phone/LayoutSwitch";
-import { comparing, isFramed, usePhoneLayout } from "../phone/layouts";
+import Shelves from "../phone/Shelves";
 
 gsap.registerPlugin(useGSAP);
 
@@ -64,31 +60,18 @@ const SPRING = {
 const STILL = { duration: 0, delay: 0 };
 /** Tiles that come in bubble up a little past their size. */
 const BUBBLE = { type: "spring", stiffness: 420, damping: 21 } as const;
-/** The phone's order until the visitor rearranges the board. */
-const PHONE_ORDER: TileId[] = [
-  "intro",
-  "photo",
-  "coder",
-  "neon",
-  "songs",
-  "study",
-  "tools",
-  "resume",
-  "socials",
-  "athletics",
-  "syllabus",
-  "education",
-  "places",
-  "time",
-  "projects",
-  "contact",
-];
-/** The introduction, the three best tiles, then the résumé, then the rest. */
-const phoneOrder = (ids: TileId[]): TileId[] => {
-  const early: TileId[] = ["intro", "resume", "socials"];
-  const rest = ids.filter((id) => !early.includes(id));
-  return ["intro", ...rest.slice(0, 3), "resume", "socials", ...rest.slice(3)];
-};
+/** Scrolls to the topic one of Doug's buttons is about. */
+function goToShelf(id: VisitorId) {
+  const shelf = document.getElementById(
+    `shelf-${id === "all" ? "design" : id}`,
+  );
+  if (!shelf) return;
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  scrollBy({
+    top: shelf.getBoundingClientRect().top - 70,
+    behavior: still ? "auto" : "smooth",
+  });
+}
 const same = (a: unknown, b: unknown) =>
   JSON.stringify(a) === JSON.stringify(b);
 
@@ -152,8 +135,6 @@ export default function Home({ look: state }: { look: LookState }) {
   );
   const board = useMemo(() => look.board ?? homeBoard(), [look.board]);
   const [asking, setAsking] = useState(() => {
-    // Doug already asks in the first tile of every phone layout.
-    if (comparing && innerWidth < MIN_WIDTH.mouse) return false;
     // A link straight to a window shows that window, not the question.
     if (!/^#?\/?$/.test(location.hash)) return false;
     try {
@@ -188,16 +169,9 @@ export default function Home({ look: state }: { look: LookState }) {
     if (id === state.look.visitor) return;
     change(visitorLook(id), `Showing ${VISITORS[id].short.toLowerCase()}`);
   };
-  // Phone mockups: in some layouts Doug's buttons go to a topic that is already on the page.
-  const phone = usePhoneLayout();
-  const mocked = !wide && phone !== "today";
-  const [guide, setGuide] = useState<((id: VisitorId) => void) | null>(null);
-  const onGuide = useCallback(
-    (go: ((id: VisitorId) => void) | null) => setGuide(() => go),
-    [],
-  );
+  // On a phone every topic is already on the page, so Doug's buttons go there.
   const onVisitor = (id: VisitorId) => {
-    if (mocked) guide?.(id);
+    if (!wide) goToShelf(id);
     meet(id);
   };
   const rows = rowsOf(board);
@@ -418,10 +392,6 @@ export default function Home({ look: state }: { look: LookState }) {
     );
     return () => clearTimeout(timer);
   }, [set]);
-  const flow = (look.board ? phoneOrder(reading(board)) : PHONE_ORDER).filter(
-    (id) => shown.includes(id),
-  );
-  useFlow(page, wide ? "" : flow.join(), !wide && !mocked);
   const current = active?.plan?.board ?? board;
   const stageH = Math.max(rows, rowsOf(current)) * cellH - GAP;
   const move = reduced ? STILL : SPRING;
@@ -539,19 +509,9 @@ export default function Home({ look: state }: { look: LookState }) {
             </AnimatePresence>
           </div>
         </main>
-      ) : phone !== "today" ? (
-        <main
-          ref={page}
-          id="main-content"
-          tabIndex={-1}
-          className="phone"
-          data-layout={phone}
-        >
-          <PhoneLayout
-            key={phone}
-            layout={phone}
-            visitor={look.visitor}
-            onGuide={onGuide}
+      ) : (
+        <main ref={page} id="main-content" tabIndex={-1} className="phone">
+          <Shelves
             tile={(id, size) => (
               <div
                 key={id}
@@ -569,27 +529,8 @@ export default function Home({ look: state }: { look: LookState }) {
             )}
           />
         </main>
-      ) : (
-        <main
-          ref={page}
-          id="main-content"
-          tabIndex={-1}
-          className="bento-grid board flow"
-        >
-          {flow.map((id) => (
-            <div
-              key={id}
-              data-tile={id}
-              className={cellClass(id)}
-              style={state.tiles[id]}
-            >
-              <div className="cell-body">{tiles[id]}</div>
-            </div>
-          ))}
-        </main>
       )}
 
-      {comparing && !wide && !isFramed && <LayoutSwitch />}
       {active && !active.edge && active.id !== "intro" && (
         <div
           ref={bin}
@@ -600,7 +541,8 @@ export default function Home({ look: state }: { look: LookState }) {
           {active.overBin ? "Release to hide" : "Drag here to hide"}
         </div>
       )}
-      {asking && (
+      {/* On a phone, Doug asks in the first tile. */}
+      {asking && wide && (
         <Welcome
           visitor={look.visitor}
           onPreview={setPeek}
@@ -621,7 +563,7 @@ export default function Home({ look: state }: { look: LookState }) {
             undo: undoAndSay,
             redo: redoAndSay,
             reset,
-            restore,
+            restore: wide ? restore : undefined,
           }}
         />
       )}

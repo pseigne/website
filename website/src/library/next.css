@@ -110,7 +110,6 @@
 .d-plot {
   position: absolute;
   inset: 40cqh 0 0;
-  touch-action: pan-y;
 }
 .d-plot > svg {
   width: 100%;

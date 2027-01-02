@@ -1,6 +1,7 @@
 // Tiles for the two things I want to be hired for: frontend design and statistics.
 import { useState, type PointerEvent, type ReactNode } from "react";
 import { Link } from "react-router-dom";
+import { byMouse } from "../library/live";
 import {
   Activity,
   ChartLine,
@@ -69,6 +70,7 @@ export function Songs() {
   const line = SECONDS.map((s, i) => `${sx(i)} ${sy(s)}`).join("L");
   const i = at ?? 20;
   const move = (event: PointerEvent<HTMLDivElement>) => {
+    if (!byMouse(event)) return;
     const box = event.currentTarget.getBoundingClientRect();
     setAt(
       Math.max(
