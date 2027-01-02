@@ -1,6 +1,7 @@
 // How things move across the site: presses give a little, the choice in a row of buttons
 // slides to the next one, and a window comes out of its tile and goes back into it.
 import { useEffect } from "react";
+import { isSheet, slideDown, slideUp } from "./sheet";
 
 const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -170,8 +171,12 @@ const tileOf = (id?: string, moved = false) =>
   !moved && opener?.isConnected
     ? opener
     : document.querySelector<HTMLElement>(`.board > .cell[data-tile="${id}"]`);
-const onScreen = ({ top, bottom, height }: DOMRect) =>
-  height > 0 && bottom > 40 && top < innerHeight - 40;
+const onScreen = ({ top, bottom, left, right, height }: DOMRect) =>
+  height > 0 &&
+  bottom > 40 &&
+  top < innerHeight - 40 &&
+  right > 40 &&
+  left < innerWidth - 40;
 
 /** The window drawn as small as the tile, and cut to its shape. */
 function asTile(sheet: HTMLElement, from: DOMRect) {
@@ -225,6 +230,7 @@ function copyOf(cell: HTMLElement, from: DOMRect, into: HTMLElement) {
 /** A window pops out of the tile that was pressed. */
 export function popOut(dialog: HTMLElement, sheet: HTMLElement, id?: string) {
   if (still()) return;
+  if (isSheet()) return slideUp(dialog);
   // React runs this twice while developing: start again from nothing.
   sheet.getAnimations().forEach((old) => old.cancel());
   const cell = tileOf(id);
@@ -272,9 +278,12 @@ export function popBack(
   done: () => void,
   id?: string,
   moved?: boolean,
+  /** How fast a finger was pulling a phone's sheet down. */
+  speed = 0,
 ) {
   bringBack();
   if (still()) return done();
+  if (isSheet()) return slideDown(dialog, speed, done);
   dialog.toggleAttribute("data-closing", true);
   const cell = tileOf(id, moved);
   const at = cell?.getBoundingClientRect();

@@ -211,6 +211,7 @@ export default function Film({
         data-stops={steps.length}
         onClick={onTap}
       >
+        <i className="sheet-grab" />
         <div className="f-picture" ref={picture}>
           <Picture draws={draws} />
         </div>

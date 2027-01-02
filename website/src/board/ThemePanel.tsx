@@ -13,7 +13,6 @@ import {
   isTheme,
   THEME_IDS,
   themeName,
-  themeTone,
   type ThemeId,
 } from "../theme/cardTheme";
 import { buttonColors, themeDots, type Mode } from "../theme/look";
@@ -21,7 +20,7 @@ import { TILES, type TileId } from "./tiles";
 import type { LookState } from "../theme/useLook";
 
 const MODES: { id: Mode; name: string; face: React.ReactNode }[] = [
-  { id: "auto", name: "Auto", face: "Auto" },
+  { id: "auto", name: "Auto, the same as your device", face: "Auto" },
   {
     id: "light",
     name: "Light page",
@@ -85,6 +84,32 @@ export function ThemeCircle({
   );
 }
 
+/** Follow the device, or stay light or dark. */
+export function ModeSwitch({
+  mode,
+  onPick,
+}: {
+  mode: Mode;
+  onPick: (mode: Mode) => void;
+}) {
+  return (
+    <div className="mode-switch" role="group" aria-label="Light or dark mode">
+      {MODES.map(({ id, name, face }) => (
+        <button
+          key={id}
+          type="button"
+          aria-label={name}
+          title={name}
+          aria-pressed={mode === id}
+          onClick={() => onPick(id)}
+        >
+          {face}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export default function ThemePanel({
   look: state,
   onClose,
@@ -112,7 +137,6 @@ export default function ThemePanel({
     (id) => id !== "doug" || dougFound,
   );
   if (isTheme("draft")) themes.push("draft");
-  const fixed = themeTone(look.theme) !== "auto";
 
   // Beside the introduction, so the tile and Doug stay in view; under the button when there is no room.
   useLayoutEffect(() => {
@@ -213,29 +237,7 @@ export default function ThemePanel({
         <h2>
           Theme<span> · {themeName(look.theme)}</span>
         </h2>
-        <div
-          className="mode-switch"
-          role="group"
-          aria-label="Light or dark page"
-          title={
-            fixed
-              ? `${themeName(look.theme)} is always ${themeTone(look.theme)}`
-              : undefined
-          }
-        >
-          {MODES.map(({ id, name, face }) => (
-            <button
-              key={id}
-              type="button"
-              disabled={fixed}
-              aria-label={name}
-              aria-pressed={!fixed && mode === id}
-              onClick={() => setMode(id)}
-            >
-              {face}
-            </button>
-          ))}
-        </div>
+        <ModeSwitch mode={mode} onPick={setMode} />
       </div>
       <div className="theme-grid" role="radiogroup" aria-label="Theme">
         {themes.map((id, index) => {

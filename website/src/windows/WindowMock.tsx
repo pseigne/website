@@ -9,6 +9,7 @@ import {
 import { Link, useLocation } from "react-router-dom";
 import { ChevronLeft, ChevronRight, PanelLeft, X } from "lucide-react";
 import { bringBack, passBy, popBack, popOut } from "../motion";
+import { isBeside, isSheet, useSheet } from "../sheet";
 import type { CssVars } from "../theme/look";
 import type { TileId } from "../board/tiles";
 import { WINDOW_IDS, WINDOWS, type WindowId } from "./content";
@@ -16,6 +17,7 @@ import { hasRoom, useRoom } from "./room";
 import Sidebar from "./Sidebar";
 import Film from "./film/Film";
 import "./windows.css";
+import "../sheet.css";
 import "./film/film.css";
 
 const Step = ({ id, by }: { id: WindowId; by: 1 | -1 }) => {
@@ -75,7 +77,7 @@ export default function WindowMock({
   const opened = useRef(id);
   const gone = useRef(false);
   const closing = useRef(false);
-  const close = () => {
+  const close = (speed = 0) => {
     if (closing.current) return;
     closing.current = true;
     popBack(
@@ -87,8 +89,10 @@ export default function WindowMock({
       },
       id,
       id !== first,
+      speed,
     );
   };
+  useSheet(dialog, close);
   useEffect(() => {
     gone.current = false;
     const element = dialog.current!;
@@ -137,7 +141,14 @@ export default function WindowMock({
         else close();
       }}
       onClick={(event) => {
-        if (event.target === dialog.current) close();
+        if (event.target !== dialog.current) return;
+        // Next to the buttons under a phone's sheet is still on the sheet.
+        if (
+          isSheet() &&
+          !isBeside(dialog.current, event.clientX, event.clientY)
+        )
+          return;
+        close();
       }}
     >
       {listed && (
@@ -165,7 +176,7 @@ export default function WindowMock({
           ) as CSSProperties)
         }
       >
-        <button className="w-close" onClick={close} aria-label="Close">
+        <button className="w-close" onClick={() => close()} aria-label="Close">
           <X size={20} aria-hidden="true" />
         </button>
         <Film key={id} id={id} tiles={tiles} />

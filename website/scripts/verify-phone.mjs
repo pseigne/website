@@ -67,6 +67,16 @@ const phone = async (device, colorScheme) => {
     assert(Math.abs(y - 70) < 30, `${name} goes to its shelf: ${y}`);
   }
 
+  // A page that opens for one visitor has their shelf first.
+  const first = () => page.locator(".ph-shelf").first().getAttribute("id");
+  assert.equal(await first(), "shelf-design", "Shelves stay put under Doug");
+  await page.reload();
+  await page.locator(".ph-row").first().waitFor();
+  await page.waitForTimeout(1200);
+  assert.equal(await first(), "shelf-data", "The visitor's shelf is first");
+  await page.evaluate(() => scrollTo(0, 250));
+  await page.waitForTimeout(300);
+
   // A swipe over a chart moves the row, and the chart stays as it is.
   const plain = (id) =>
     tile(id).evaluate((el) => el.querySelector(".tile").outerHTML);

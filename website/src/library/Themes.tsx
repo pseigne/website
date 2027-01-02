@@ -12,14 +12,12 @@ import {
   Check,
   Copy,
   House,
-  Moon,
   RotateCcw,
   Shuffle,
-  Sun,
   TriangleAlert,
   Undo2,
 } from "lucide-react";
-import { ThemeCircle } from "../board/ThemePanel";
+import { ModeSwitch, ThemeCircle } from "../board/ThemePanel";
 import { TILE_IDS, TILES, type Size, type TileId } from "../board/tiles";
 import {
   LAYOUTS,
@@ -35,7 +33,6 @@ import {
   SLOT_IDS,
   THEME_IDS,
   themeName,
-  themeTone,
   type PageMode,
   type Slot,
   type ThemeId,
@@ -43,6 +40,7 @@ import {
 import { checkTheme, shuffled } from "../theme/check";
 import {
   canUndoEdit,
+  editsIn,
   editsOf,
   editTheme,
   resetTheme,
@@ -74,13 +72,18 @@ const homeSizes = new Map(FINALS.map(([id, w, h]) => [id, [w, h] as Size]));
 /** Everything changed in a theme, in words that can go into cardTheme.ts. */
 function describe(id: ThemeId) {
   if (id === "classic") return "";
-  const { from, colors = {}, page, wears = {}, shift } = editsOf(id);
-  const lines = SLOT_IDS.flatMap((slot) => {
-    if (!colors[slot] && !shift && !from) return [];
-    const { bg, ink, accent } = colorsOf(id, slot);
-    return `Color ${numberOf(slot)} (${slot}): tile ${bg}, text ${ink}, accent ${accent}`;
+  const { from, wears = {}, shift } = editsOf(id);
+  const lines = (["light", "dark"] as const).flatMap((mode) => {
+    const { colors = {}, page } = editsIn(id, mode);
+    const all = shift || from;
+    const some = SLOT_IDS.flatMap((slot) => {
+      if (!colors[slot] && !all) return [];
+      const { bg, ink, accent } = colorsOf(id, slot, mode);
+      return `Color ${numberOf(slot)} (${slot}): tile ${bg}, text ${ink}, accent ${accent}`;
+    });
+    if (page || all) some.push(`Page: ${pageColor(id, mode)}`);
+    return some.length ? [`In ${mode} mode`, ...some] : [];
   });
-  if (page || shift || from) lines.push(`Page: ${pageColor(id)}`);
   for (const [tile, slot] of Object.entries(wears) as [TileId, Slot][])
     lines.push(
       `${TILES[tile].name} (${tile}) wears color ${numberOf(slot)} (${slot})`,
@@ -248,15 +251,29 @@ export default function Themes({ look }: { look: LookState }) {
   const edit = editsOf(theme);
   const changed = Object.keys(edit).some((key) => key !== "from");
   const own = theme === "classic" ? null : theme;
-  const colors = own && resolveTheme(own)!;
-  const problems = checkTheme(theme);
+  const colors = own && resolveTheme(own, page)!;
+  const other: PageMode = page === "dark" ? "light" : "dark";
+  const problems = [
+    ...checkTheme(theme, page).map((problem) => ({ ...problem, mode: page })),
+    ...checkTheme(theme, other).map(({ slot, text }) => ({
+      slot,
+      text: `In ${other} mode: ${text}`,
+      mode: other,
+    })),
+  ];
+  /** What was changed by hand in the version on show. */
+  const mine = editsIn(theme, page);
+  const [colorsKey, pageKey] =
+    page === "dark"
+      ? (["darkColors", "darkPage"] as const)
+      : (["colors", "page"] as const);
 
   const setColor = (part: keyof Color, value?: string) => {
-    const next: Color = { ...edit.colors?.[slot], [part]: value };
+    const next: Color = { ...mine.colors?.[slot], [part]: value };
     if (value === undefined) delete next[part];
-    const all = { ...edit.colors, [slot]: next };
+    const all = { ...mine.colors, [slot]: next };
     if (!Object.keys(next).length) delete all[slot];
-    editTheme(theme, `${slot} ${part}`, { colors: all });
+    editTheme(theme, `${page} ${slot} ${part}`, { [colorsKey]: all });
   };
   const wear = (tile: TileId, next: Slot) => {
     const wears = { ...edit.wears, [tile]: next };
@@ -288,7 +305,7 @@ export default function Themes({ look }: { look: LookState }) {
   const row = { "--row": `${(tall - GAP) / 2}px` } as CSSProperties;
   const tiles = look.tiles;
   /** One kind of visitor's homepage. Its own variables, so that it can show any theme. */
-  const home = (id: ThemeId, mine = tiles, vars?: CSSProperties) => (
+  const home = (id: ThemeId, wearing = tiles, vars?: CSSProperties) => (
     <div className="tl-home" style={{ ...row, ...vars }}>
       {(Object.entries(LAYOUTS[visitor]) as [TileId, number[]][]).map(
         ([tile, [x, y, w, h]]) => (
@@ -301,7 +318,7 @@ export default function Themes({ look }: { look: LookState }) {
               id={tile}
               size={[w, h]}
               wide
-              colors={mine[tile]}
+              colors={wearing[tile]}
               controls={controls}
             />
           </div>
@@ -319,14 +336,12 @@ export default function Themes({ look }: { look: LookState }) {
   };
   /** A theme's variables for part of the page. Classic has none, so it clears this theme's. */
   const varsFor = (id: ThemeId) => {
-    const tone = themeTone(id);
-    const at: PageMode = tone === "auto" ? page : tone;
     const cleared = Object.fromEntries(
       TILE_IDS.flatMap((tile) =>
         ["", "-ink", "-hi"].map((part) => [`--of-${tile}${part}`, "initial"]),
       ),
     );
-    return { at, vars: { ...cleared, ...pageVars(id, at) } as CSSProperties };
+    return { ...cleared, ...pageVars(id, page) } as CSSProperties;
   };
 
   return (
@@ -351,7 +366,7 @@ export default function Themes({ look }: { look: LookState }) {
         {own && colors ? (
           <>
             <section aria-label="Colors">
-              <h2>Nine colors</h2>
+              <h2>Nine colors in {page} mode</h2>
               <div className="tl-slots">
                 {SLOT_IDS.map((id) => (
                   <button
@@ -374,7 +389,7 @@ export default function Themes({ look }: { look: LookState }) {
                 value={colors.slots[slot].bg}
                 onChange={(color) => setColor("bg", color)}
                 onAuto={
-                  edit.colors?.[slot]?.bg ? () => setColor("bg") : undefined
+                  mine.colors?.[slot]?.bg ? () => setColor("bg") : undefined
                 }
               />
               <ColorField
@@ -383,7 +398,7 @@ export default function Themes({ look }: { look: LookState }) {
                 value={colors.slots[slot].ink}
                 onChange={(color) => setColor("ink", color)}
                 onAuto={
-                  edit.colors?.[slot]?.ink ? () => setColor("ink") : undefined
+                  mine.colors?.[slot]?.ink ? () => setColor("ink") : undefined
                 }
               />
               <ColorField
@@ -392,7 +407,7 @@ export default function Themes({ look }: { look: LookState }) {
                 value={colors.slots[slot].accent}
                 onChange={(color) => setColor("accent", color)}
                 onAuto={
-                  edit.colors?.[slot]?.accent
+                  mine.colors?.[slot]?.accent
                     ? () => setColor("accent")
                     : undefined
                 }
@@ -405,11 +420,16 @@ export default function Themes({ look }: { look: LookState }) {
               </p>
               <ColorField
                 label="Page"
-                value={pageColor(own)}
-                onChange={(color) => editTheme(theme, "page", { page: color })}
+                value={pageColor(own, page)}
+                onChange={(color) =>
+                  editTheme(theme, `${page} page`, { [pageKey]: color })
+                }
                 onAuto={
-                  edit.page
-                    ? () => editTheme(theme, "page auto", { page: undefined })
+                  mine.page
+                    ? () =>
+                        editTheme(theme, `${page} page auto`, {
+                          [pageKey]: undefined,
+                        })
                     : undefined
                 }
               />
@@ -459,7 +479,10 @@ export default function Themes({ look }: { look: LookState }) {
                   {problems.map((problem) => (
                     <li key={problem.text}>
                       <button
-                        onClick={() => problem.slot && setSlot(problem.slot)}
+                        onClick={() => {
+                          if (problem.slot) setSlot(problem.slot);
+                          if (problem.mode !== page) setMode(problem.mode);
+                        }}
                       >
                         <TriangleAlert size={17} aria-hidden="true" />
                         {problem.text}
@@ -542,20 +565,7 @@ export default function Themes({ look }: { look: LookState }) {
             onPick={setView}
           />
           <span className="tl-side">
-            {themeTone(theme) === "auto" && (
-              <button
-                className="bar-button icon"
-                aria-label={page === "dark" ? "Light page" : "Dark page"}
-                aria-pressed={mode === "dark"}
-                onClick={() => setMode(page === "dark" ? "light" : "dark")}
-              >
-                {page === "dark" ? (
-                  <Sun size={17} aria-hidden="true" />
-                ) : (
-                  <Moon size={17} aria-hidden="true" />
-                )}
-              </button>
-            )}
+            <ModeSwitch mode={mode} onPick={setMode} />
             <Link className="bar-button" to="/tiles">
               Final tiles
             </Link>
@@ -658,21 +668,21 @@ export default function Themes({ look }: { look: LookState }) {
             data-home={(wide && one === "home") || undefined}
           >
             {themes.map((id) => {
-              const { at, vars } = varsFor(id);
-              const mine = tileVars(id);
+              const vars = varsFor(id);
+              const wearing = tileVars(id, page);
               const draw = (which: TileId, room: Size) => (
                 <FinalTile
                   id={which}
                   size={room}
                   wide={wide}
-                  colors={mine[which]}
+                  colors={wearing[which]}
                   controls={controls}
                 />
               );
               const tile = one === "home" ? (wide ? null : "coder") : one;
               const [w, h] = tile ? homeSizes.get(tile)! : [0, 0];
               return (
-                <figure key={id} style={vars} data-theme={at}>
+                <figure key={id} style={vars}>
                   {tile ? (
                     <div
                       className="tl-one"
@@ -700,7 +710,7 @@ export default function Themes({ look }: { look: LookState }) {
                       still
                       label={`The homepage in ${themeName(id)}`}
                     >
-                      {home(id, mine)}
+                      {home(id, wearing)}
                     </Fit>
                   )}
                   <figcaption>

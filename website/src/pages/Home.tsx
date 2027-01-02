@@ -7,6 +7,7 @@ import {
   useState,
   type CSSProperties,
   type KeyboardEvent,
+  type MouseEvent,
 } from "react";
 import {
   AnimatePresence,
@@ -37,6 +38,14 @@ import { Room } from "../library/more";
 import { chosenFor, designsOf, usePicks } from "../library";
 import Welcome from "../components/Welcome";
 import { LAYOUTS, VISITORS, type VisitorId } from "../board/visitors";
+import { PEEK, STRIP, type Choices } from "../options/choices";
+import MoreTiles from "../options/MoreTiles";
+import {
+  DougAsks,
+  FloatButton,
+  OfferOnce,
+  SideColors,
+} from "../options/ThemePlace";
 import { visitorLook } from "../theme/useLook";
 import Shelves from "../phone/Shelves";
 
@@ -95,7 +104,14 @@ function zoomOf(id: TileId, w: number, h: number, fits: boolean) {
   return Math.max(0.74, Math.min(1.75, w / homeW, h / homeH));
 }
 
-export default function Home({ look: state }: { look: LookState }) {
+export default function Home({
+  look: state,
+  choices,
+}: {
+  look: LookState;
+  /** Only at /#/options, where they are being compared. */
+  choices?: Choices;
+}) {
   const { change, undo, redo } = state;
   useLiveTiles();
   // The answer being pointed at in the welcome, shown but not saved.
@@ -113,7 +129,16 @@ export default function Home({ look: state }: { look: LookState }) {
   const [panelOpen, setPanelOpen] = useState(false);
   const closePanel = useCallback(() => setPanelOpen(false), []);
 
-  const [windowW, windowH] = useWindowSize();
+  const place = choices?.place ?? "button";
+  const more = choices?.more ?? "panel";
+  const [asks, setAsks] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+
+  const [windowW, innerH] = useWindowSize();
+  const windowH =
+    innerH -
+    (choices ? STRIP : 0) -
+    (more === "scroll" || more === "drawer" ? PEEK : 0);
   const [touch] = useState(() => matchMedia("(pointer: coarse)").matches);
   const reduced = useReducedMotion();
   const wide = windowW >= (touch ? MIN_WIDTH.touch : MIN_WIDTH.mouse);
@@ -355,15 +380,21 @@ export default function Home({ look: state }: { look: LookState }) {
   });
 
   const picks = usePicks();
+  const themes = {
+    look: state,
+    open: panelOpen,
+    onOpen: () => setPanelOpen(!panelOpen),
+  };
   const controls = {
-    themeButton: (
-      <ThemeButton
-        look={state}
-        open={panelOpen}
-        onClick={() => setPanelOpen(!panelOpen)}
-      />
-    ),
-    onDoug: state.pressDoug,
+    themeButton:
+      place === "doug" ? (
+        asks && <DougAsks {...themes} />
+      ) : place === "side" ? (
+        <SideColors {...themes} />
+      ) : place === "float" ? null : (
+        <ThemeButton look={state} open={panelOpen} onClick={themes.onOpen} />
+      ),
+    onDoug: place === "doug" ? () => setAsks(!asks) : state.pressDoug,
     visitor: look.visitor,
     onVisitor,
   };
@@ -392,6 +423,20 @@ export default function Home({ look: state }: { look: LookState }) {
     );
     return () => clearTimeout(timer);
   }, [set]);
+  /** Where the More work tile opens the missing tiles. */
+  const openMore = (event: MouseEvent) => {
+    if (
+      more !== "gallery" ||
+      !(event.target as Element).closest("[data-tile=projects] a")
+    )
+      return;
+    event.preventDefault();
+    event.stopPropagation();
+    setMoreOpen(true);
+  };
+  const count = more === "gallery" && look.hidden.length > 0 && (
+    <span className="o-count">+{look.hidden.length}</span>
+  );
   const current = active?.plan?.board ?? board;
   const stageH = Math.max(rows, rowsOf(current)) * cellH - GAP;
   const move = reduced ? STILL : SPRING;
@@ -404,6 +449,7 @@ export default function Home({ look: state }: { look: LookState }) {
           id="main-content"
           tabIndex={-1}
           style={{ height: stageH * scale }}
+          onClickCapture={openMore}
         >
           <div
             className="bento-grid board free"
@@ -479,6 +525,7 @@ export default function Home({ look: state }: { look: LookState }) {
                           }
                     }
                   >
+                    {id === "projects" && count}
                     <div className="cell-body">
                       {fits.has(id) ? (
                         <Room id={id} w={w} h={h} grows={grows.has(id)}>
@@ -512,6 +559,7 @@ export default function Home({ look: state }: { look: LookState }) {
       ) : (
         <main ref={page} id="main-content" tabIndex={-1} className="phone">
           <Shelves
+            visitor={look.visitor}
             tile={(id, size) => (
               <div
                 key={id}
@@ -531,6 +579,22 @@ export default function Home({ look: state }: { look: LookState }) {
         </main>
       )}
 
+      {place === "once" && <OfferOnce {...themes} />}
+      {place === "float" && <FloatButton {...themes} />}
+      {/* On a phone every tile is already on a shelf. */}
+      {choices && wide && (
+        <MoreTiles
+          more={more}
+          look={state}
+          ids={look.hidden}
+          wide={wide}
+          controls={controls}
+          cell={{ h: cellH, scale }}
+          onAdd={restore}
+          open={moreOpen}
+          onOpen={setMoreOpen}
+        />
+      )}
       {active && !active.edge && active.id !== "intro" && (
         <div
           ref={bin}

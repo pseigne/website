@@ -1,9 +1,8 @@
-// On a phone, a finger pulls the story along: up or to the left goes on, the other way goes back.
+// On a phone, a finger pulls the story along: to the left goes on, to the right goes back.
+// Pulling down puts the window away (sheet.ts).
 import { useEffect, useRef, type RefObject } from "react";
+import { isSideways, SLOP } from "../../sheet";
 import { clamp, mix, swiped, type Story } from "./engine";
-
-/** How far a finger goes before it is a swipe and not a tap, in pixels. */
-const SLOP = 9;
 
 export function useSwipes(
   stage: RefObject<HTMLElement | null>,
@@ -22,7 +21,6 @@ export function useSwipes(
     const element = stage.current!;
     let from: { x: number; y: number; step: number; lead: number } | null =
       null;
-    let sideways = false;
     let moved = 0;
     let time = 0;
     /** In steps per second. */
@@ -50,14 +48,13 @@ export function useSwipes(
       event.stopPropagation();
       if (!from || !event.isPrimary) return;
       const x = from.x - event.clientX;
-      const y = from.y - event.clientY;
       const { steps } = latest.current;
       if (!dragged.current) {
+        const y = from.y - event.clientY;
         if (Math.hypot(x, y) < SLOP) return;
         dragged.current = true;
-        sideways = Math.abs(x) > Math.abs(y);
+        if (!isSideways(x, y)) return void (from = null);
         from.x = event.clientX;
-        from.y = event.clientY;
         // It may still be moving, so the finger takes it from where it is.
         const now = story.current!.place();
         const i = Math.max(
@@ -70,10 +67,9 @@ export function useSwipes(
         time = event.timeStamp;
         return;
       }
-      const room =
-        (sideways ? element.clientWidth : element.clientHeight) * 0.6;
+      const room = element.clientWidth * 0.6;
       const next = clamp(
-        from.lead + (sideways ? x : y) / room,
+        from.lead + x / room,
         Math.max(-1, -from.step),
         Math.min(1, steps.length - 1 - from.step),
       );

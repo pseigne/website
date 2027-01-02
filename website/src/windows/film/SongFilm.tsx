@@ -1,5 +1,6 @@
 // One line per second of a song. The song is cut short, then its lines regroup into
 // a chart: 21 years, 11 lines each.
+import { byMouse } from "../../library/live";
 import { useEffect, useRef, type RefObject } from "react";
 import { clock, SECONDS } from "../../data/songs";
 import { AFTER, BEFORE } from "../parts";
@@ -312,6 +313,7 @@ export default function SongFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
       role="img"
       aria-label="A song drawn as 232 lines, one per second, loses its last 35. The lines then become a chart of the average hit each year, from 4:10 in 2004 to 3:21 in 2024."
       onPointerMove={(event) =>
+        byMouse(event) &&
         point(event.clientX - event.currentTarget.getBoundingClientRect().left)
       }
       onPointerLeave={() => point(null)}

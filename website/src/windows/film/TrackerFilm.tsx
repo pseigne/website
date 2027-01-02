@@ -1,5 +1,6 @@
 // One race. The 50 fastest milers of 2026 come to the line, the race shrinks into the
 // page I built, and then every season's cutoff runs it. Turned upright, that race is a chart.
+import { byMouse } from "../../library/live";
 import { useRef, type RefObject } from "react";
 import { clamp, mix, out, seg, still, useDraw, type Draw } from "./engine";
 import { Browser } from "./props";
@@ -662,6 +663,7 @@ export default function TrackerFilm({
         role="img"
         aria-label="The 50 fastest men’s milers of 2026 drawn as dots in one race, with the line at 16th place. Later the cutoff of every season from 2013 to 2026 runs the same race, and the race turns into a chart of the cutoffs: 3:57.78 in 2021, 3:55.89 in 2022 and 3:53.90 in 2026 for the men’s mile."
         onPointerMove={(event) =>
+          byMouse(event) &&
           point(
             event.clientX - event.currentTarget.getBoundingClientRect().left,
           )
