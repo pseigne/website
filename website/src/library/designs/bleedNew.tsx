@@ -416,7 +416,9 @@ const SNIPS: [work: (typeof WORK)[number], art: ReactNode][] = [
         y={58 - (s - 197) * 0.75}
         width="7.400"
         height="90"
-        fill={i > 10 ? "var(--hi)" : "#5b6472"}
+        fill={
+          i > 10 ? "var(--hi)" : "color-mix(in srgb, var(--ink) 34%, var(--bg))"
+        }
       />
     )),
   ],
@@ -429,7 +431,11 @@ const SNIPS: [work: (typeof WORK)[number], art: ReactNode][] = [
         cy="92"
         r={22 + i * 17}
         fill="none"
-        stroke={i === 3 ? "var(--hi)" : "#ffffff80"}
+        stroke={
+          i === 3
+            ? "var(--hi)"
+            : "color-mix(in srgb, var(--ink) 50%, transparent)"
+        }
         strokeWidth={i === 3 ? 9 : 2}
       />
     )),
@@ -455,13 +461,17 @@ const SNIPS: [work: (typeof WORK)[number], art: ReactNode][] = [
         cx={(i % 10) * 12 + 6}
         cy={Math.floor(i / 10) * 12 + 4}
         r="4.300"
-        fill={i < 38 ? "#fff" : "#ffffff4d"}
+        fill={
+          i < 38
+            ? "var(--ink)"
+            : "color-mix(in srgb, var(--ink) 30%, transparent)"
+        }
       />
     )),
   ],
   [
     RUN,
-    <g key="track" fill="none" stroke="#8a3a10" strokeWidth="7">
+    <g key="track" fill="none" stroke="var(--hi)" strokeWidth="7">
       <rect x="14" y="16" width="130" height="52" rx="26" />
       <rect x="27" y="29" width="104" height="26" rx="13" strokeWidth="3" />
     </g>,
@@ -479,7 +489,7 @@ const SNIPS: [work: (typeof WORK)[number], art: ReactNode][] = [
           opacity="0.75"
         />
       ))}
-      <path d="M0 38 120 45" stroke="#fff" strokeWidth="4" />
+      <path d="M0 38 120 45" stroke="var(--ink)" strokeWidth="4" />
     </g>,
   ],
   [
@@ -488,7 +498,7 @@ const SNIPS: [work: (typeof WORK)[number], art: ReactNode][] = [
       <path d="M26 14h68v80H26z" fill="#fff" />
       <path
         d="M36 28h30M36 41h48M36 52h48M36 63h34"
-        stroke="#0d5e5a"
+        stroke="var(--snip-page, #0d5e5a)"
         strokeWidth="5"
       />
     </g>,
@@ -508,7 +518,7 @@ const SNIPS: [work: (typeof WORK)[number], art: ReactNode][] = [
           <i
             className="b-snip-map"
             style={{
-              background: fill,
+              background: `var(--snip-${type}, ${fill})`,
               maskImage: `url(/images/counties/${type}.svg)`,
             }}
           />

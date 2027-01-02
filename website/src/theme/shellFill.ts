@@ -12,11 +12,12 @@ const MIN_DELTA_E = 0.03;
 const STEP = 0.004;
 const MAX_SHIFT = 0.4;
 
-function deltaE(a: string, b: string) {
+/** How different two colors look. A higher `light` counts lightness for more, as color blind people do. */
+export function deltaE(a: string, b: string, light = 1) {
   const [one, two] = [a, b].map((hex) => {
     const { l, c, h } = hexToOklch(hex);
     const rad = (h * Math.PI) / 180;
-    return [l, c * Math.cos(rad), c * Math.sin(rad)];
+    return [l * light, c * Math.cos(rad), c * Math.sin(rad)];
   });
   return Math.hypot(...one.map((v, i) => v - two[i]));
 }

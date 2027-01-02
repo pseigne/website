@@ -4,14 +4,17 @@ import { TILES, TILE_IDS, type TileId } from "../board/tiles";
 import { appPalette } from "./appPalette";
 import {
   CLASSIC_ROLES,
+  marksOn,
   resolveTheme,
   SLOT_IDS,
-  THEMES,
   themeTone,
   type PageMode,
+  type Slot,
   type ThemeId,
 } from "./cardTheme";
 import { composite } from "./color";
+import { editsOf } from "./edits";
+import { contrast } from "./readable";
 
 /** What the visitor picked: follow the default, or always light or dark. */
 export type Mode = "auto" | PageMode;
@@ -57,32 +60,54 @@ export function pageVars(id: ThemeId, mode: PageMode): CssVars {
     vars[`--s-${slot}-accent`] = roles.accent;
     vars[`--s-${slot}-soft`] = roles.accentSoft;
   }
+  // What each tile wears, for the small pictures of them in "More work".
+  if (theme)
+    for (const tile of TILE_IDS) {
+      const slot = slotOf(id, tile);
+      if (!slot) continue;
+      vars[`--of-${tile}`] = theme.slots[slot].bg;
+      vars[`--of-${tile}-ink`] = theme.slots[slot].ink;
+      vars[`--of-${tile}-hi`] = theme.slots[slot].accent;
+    }
   return vars;
 }
+
+/** The slot a tile wears, with any change made at /#/tiles/themes. Null for a photo. */
+export const slotOf = (id: ThemeId, tile: TileId) =>
+  TILES[tile].slot && (editsOf(id).wears?.[tile] ?? TILES[tile].slot);
 
 /** Each tile's variables, or undefined where the site's own colors stay: Classic, and the two photo tiles. */
 export function tileVars(id: ThemeId): Partial<Record<TileId, CssVars>> {
   const theme = resolveTheme(id);
   if (!theme) return {};
+  const made: Partial<Record<Slot, CssVars>> = {};
+  const wearing = (slot: Slot) => {
+    const roles = theme.slots[slot];
+    const vars: CssVars = {
+      "--surface": roles.bg,
+      "--text": roles.ink,
+      "--muted": roles.muted,
+      "--soft": roles.chip,
+      "--line": roles.line,
+      "--accent": roles.accent,
+      "--accent-2": roles.accent2,
+      "--accent-soft": roles.accentSoft,
+      "--knockout": roles.knockout,
+      "--paper": roles.paper,
+      "--fold": composite(roles.accentSoft, 0.6, roles.bg),
+    };
+    // For charts and maps with more than one group.
+    marksOn(theme, roles.bg, roles.accent, 4).forEach((mark, i) => {
+      vars[`--mark-${i + 1}`] = mark;
+      vars[`--mark-${i + 1}-ink`] =
+        contrast(mark, "#ffffff") > 4.5 ? "#ffffff" : "#111114";
+    });
+    return vars;
+  };
   return Object.fromEntries(
     TILE_IDS.flatMap((tile) => {
-      const { slot } = TILES[tile];
-      if (!slot) return [];
-      const roles = theme.slots[slot];
-      const vars: CssVars = {
-        "--surface": roles.bg,
-        "--text": roles.ink,
-        "--muted": roles.muted,
-        "--soft": roles.chip,
-        "--line": roles.line,
-        "--accent": roles.accent,
-        "--accent-2": roles.accent2,
-        "--accent-soft": roles.accentSoft,
-        "--knockout": roles.knockout,
-        "--paper": roles.paper,
-        "--fold": composite(roles.accentSoft, 0.6, roles.bg),
-      };
-      return [[tile, vars]];
+      const slot = slotOf(id, tile);
+      return slot ? [[tile, (made[slot] ??= wearing(slot))]] : [];
     }),
   );
 }
@@ -96,15 +121,9 @@ const CLASSIC_DOTS = {
 export function themeDots(id: ThemeId, mode: PageMode): string[] {
   const theme = resolveTheme(id);
   if (!theme) return CLASSIC_DOTS[mode];
-  const spec = THEMES[id];
-  const page = theme.page[mode].bg;
-  if ("dots" in spec) return [page, ...spec.dots];
-  const role = theme.tone === "dark" ? "accent" : "bg";
   return [
-    page,
-    ...(["butter", "rose", "sage"] as const).map(
-      (slot) => theme.slots[slot][role],
-    ),
+    theme.page[mode].bg,
+    ...(["lilac", "rose", "teal"] as const).map((slot) => theme.slots[slot].bg),
   ];
 }
 
@@ -116,10 +135,7 @@ export function buttonColors(id: ThemeId, mode: PageMode): string[] {
       ? ["#20333d", "#232326", "#2b3a2a", "#34363b"]
       : ["#e1eaf0", "#f0f0f3", "#cfddee", "#1c1c1f"];
   }
-  const spec = THEMES[id];
-  if ("dots" in spec) return [...spec.dots, theme.slots.midnight.bg];
-  const role = theme.tone === "dark" ? "accent" : "bg";
-  return (["lilac", "teal", "sage", "butter"] as const).map(
-    (slot) => theme.slots[slot][role],
+  return (["lilac", "rose", "teal", "midnight"] as const).map(
+    (slot) => theme.slots[slot].bg,
   );
 }

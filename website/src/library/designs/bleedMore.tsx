@@ -332,8 +332,29 @@ export const WORK: [
   ["Time", Icons.Calendar, "#b3141f", "#fff", "#ffc9c4"],
   ["Archive", Icons.Browser, "#f7cfd9", "#3a0716", "#a5123f"],
 ];
-export const paint = ([, , bg, ink, hi]: (typeof WORK)[number], i: number) =>
-  vars({ "--bg": bg, "--ink": ink, "--hi": hi, "--i": i });
+/** The tile each one is, in the order of WORK. A theme gives the piece that tile's colors. */
+const TILE_OF = [
+  "songs",
+  "study",
+  "paces",
+  "ballot",
+  "tracker",
+  "syllabus",
+  "coder",
+  "history",
+  "time",
+  "archive",
+];
+export const paint = (work: (typeof WORK)[number], i: number) => {
+  const [, , bg, ink, hi] = work;
+  const of = `--of-${TILE_OF[WORK.indexOf(work)]}`;
+  return vars({
+    "--bg": `var(${of}, ${bg})`,
+    "--ink": `var(${of}-ink, ${ink})`,
+    "--hi": `var(${of}-hi, ${hi})`,
+    "--i": i,
+  });
+};
 const Mosaic = () => (
   <Stage {...all} cls="d-bleed b-mosaic">
     <div aria-hidden="true">

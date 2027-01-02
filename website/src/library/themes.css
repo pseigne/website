@@ -1,0 +1,332 @@
+/* The final tiles in a theme. Everything here is under .cell.themed, so Classic keeps
+   the colors each design was drawn with.
+   A tile wears one of the theme's colors edge to edge: --surface, --text and --accent.
+   Parts that need more than one color use the theme's others: --mark-1 to --mark-4
+   stand out on that tile, and --s-lilac, --s-rose and the rest are the nine slots.
+   Photos and screenshots stay as they are. See theme/look.ts. */
+.cell.cell.themed .d-tile.d-bleed.d-bleed {
+  --bg: var(--surface);
+  --ink: var(--text);
+  --hi: var(--accent);
+}
+.cell.cell.themed .d-tile.d-bleed .d-whole:focus-visible {
+  outline-color: var(--text);
+}
+/* Dark, or the accent itself, were ways to tell tiles apart. A theme's colors do that. */
+.cell.cell.cell.themed .d-tile.d-tile[data-tone]:not(.d-bleed) {
+  background: var(--surface) !important;
+  color: var(--text) !important;
+  --art-1: var(--accent);
+  --art-on: var(--knockout);
+}
+.cell.cell.themed .d-tile > .detail-indicator {
+  background: color-mix(in srgb, var(--text) 14%, transparent);
+  color: var(--text) !important;
+}
+
+/* Neon: the logo, and the parts of the brand, in the theme's colors */
+.themed .b-paint .b-art > span:nth-child(1) {
+  background: var(--surface);
+}
+.themed .b-paint .b-art > span:nth-child(1) .b-emblem {
+  background: linear-gradient(55deg, var(--text) 18%, var(--accent) 80%);
+}
+.themed
+  :is(
+    .b-paint .b-art > span:nth-child(2),
+    .b-blocks button:nth-child(3),
+    .b-pages .b-art > div:nth-child(3)
+  ) {
+  background: var(--s-lilac);
+  color: var(--s-lilac-ink);
+}
+.themed
+  :is(
+    .b-paint .b-art > span:nth-child(3),
+    .b-blocks button:nth-child(4),
+    .b-pages .b-art > div:nth-child(4)
+  ) {
+  background: var(--s-rose);
+  color: var(--s-rose-ink);
+}
+.themed
+  :is(
+    .b-paint .b-art > span:nth-child(4),
+    .b-blocks button:nth-child(2),
+    .b-pages .b-art > div:nth-child(2)
+  ) {
+  background: var(--s-amber);
+  color: var(--s-amber-ink);
+}
+.themed
+  :is(
+    .b-paint .b-art > span:nth-child(5),
+    .b-blocks button:nth-child(1),
+    .b-pages .b-art > div:nth-child(1)
+  ) {
+  background: var(--s-butter);
+  color: var(--s-butter-ink);
+}
+.themed .b-paint .b-art > span:nth-child(2) .b-emblem {
+  color: var(--s-lilac-accent);
+}
+.themed .b-paint .b-art > span:nth-child(3) .b-emblem {
+  color: var(--s-rose-accent);
+}
+.themed .b-paint:has([data-at="0"]) > * {
+  --bg: var(--surface);
+  --ink: var(--text);
+}
+.themed .b-paint:has([data-at="1"]) > * {
+  --bg: var(--s-lilac);
+  --ink: var(--s-lilac-ink);
+}
+.themed .b-paint:has([data-at="2"]) > * {
+  --bg: var(--s-rose);
+  --ink: var(--s-rose-ink);
+}
+.themed .b-paint:has([data-at="3"]) > * {
+  --bg: var(--s-amber);
+  --ink: var(--s-amber-ink);
+}
+.themed .b-paint:has([data-at="4"]) > * {
+  --bg: var(--s-butter);
+  --ink: var(--s-butter-ink);
+}
+.themed .d-tile .b-swatches button {
+  border-color: #fff;
+  background: var(--paint);
+  box-shadow: 0 0 0 2px #111114;
+}
+.themed .b-swatches button:nth-child(1) {
+  --paint: linear-gradient(55deg, var(--text) 18%, var(--accent) 80%);
+}
+.themed .b-swatches button:nth-child(2) {
+  --paint: var(--s-lilac);
+}
+.themed .b-swatches button:nth-child(3) {
+  --paint: var(--s-rose);
+}
+.themed .b-swatches button:nth-child(4) {
+  --paint: var(--s-amber);
+}
+.themed .b-swatches button:nth-child(5) {
+  --paint: var(--s-butter);
+}
+
+/* Donors: four kinds of counties */
+.cell.themed .d-project.d-project {
+  --give: var(--mark-1);
+  --both: var(--mark-2);
+  --vote: var(--mark-3);
+  --neither: var(--mark-4);
+}
+.themed .d-bleed [data-group="give"] {
+  --type: var(--mark-1);
+  --on-type: var(--mark-1-ink);
+}
+.themed .d-bleed [data-group="both"] {
+  --type: var(--mark-2);
+  --on-type: var(--mark-2-ink);
+}
+.themed .d-bleed [data-group="vote"] {
+  --type: var(--mark-3);
+  --on-type: var(--mark-3-ink);
+}
+.themed .d-bleed [data-group="neither"] {
+  --type: var(--mark-4);
+  --on-type: var(--mark-4-ink);
+}
+.themed .b-types button {
+  color: var(--on-type);
+  box-shadow: 0 0 0 3px var(--bg);
+}
+.themed .b-types button[data-dim] {
+  background: color-mix(in srgb, var(--ink) 22%, var(--bg));
+  color: var(--ink);
+}
+.themed .b-types button[aria-pressed="true"] {
+  box-shadow:
+    0 0 0 3px var(--bg),
+    0 0 0 5px var(--ink);
+}
+
+/* Runner study, NCAA tracker */
+.themed .b-dots .b-art path {
+  stroke: var(--ink);
+}
+.cell.themed .d-tile.d-bleed.d-bleed.b-dots h2 {
+  text-shadow: 0 0 14px var(--bg);
+}
+.themed .b-bend .b-art svg > circle:first-child {
+  stroke: var(--mark-1);
+}
+.themed .b-bend .b-art svg circle {
+  stroke: color-mix(in srgb, var(--bg) 50%, transparent);
+}
+.themed .b-bend .b-art svg line {
+  stroke: var(--bg);
+}
+.themed .b-bend .b-art svg g path {
+  stroke: var(--bg);
+}
+.themed .b-bend .b-art svg g path[data-out] {
+  stroke: color-mix(in srgb, var(--bg) 45%, var(--mark-1));
+}
+
+/* The Inquisition: the same crowd, in the tile's color */
+.themed .p-crowd {
+  background-color: var(--bg);
+  background-blend-mode: luminosity;
+}
+
+/* Sketch to launch, before and after */
+.cell.cell.themed .d-bleed .b-stage-picks .p-picks {
+  background: var(--text);
+  color: var(--surface);
+  box-shadow: 0 0 0 3px var(--text);
+}
+.themed .b-stage-picks .p-picks button:hover {
+  background: color-mix(in srgb, var(--surface) 20%, transparent);
+}
+.themed .d-tile .b-stage-picks .p-picks button[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--text);
+}
+
+/* Location */
+.themed .b-cville path {
+  fill: color-mix(in srgb, var(--text) 24%, var(--surface));
+  stroke: var(--surface);
+}
+.themed .b-cville.b-cville [data-state="50"],
+.themed .b-cville.b-cville [data-state="55"] {
+  fill: var(--mark-2);
+}
+.themed .b-cville g:not([data-out]) :is([data-state="50"], [data-state="55"]) {
+  fill: color-mix(in srgb, var(--text) 24%, var(--surface));
+}
+.themed .b-cville [data-state="51"],
+.themed .b-cville .b-near {
+  fill: var(--mark-1);
+  stroke: var(--surface);
+}
+.themed .b-cville .b-home {
+  fill: var(--text);
+  stroke: var(--surface);
+}
+.themed .b-cville .b-pin {
+  stroke: var(--surface);
+}
+.themed .b-cville .b-was {
+  stroke: var(--text);
+}
+.themed .b-cville text {
+  fill: var(--text);
+}
+.cell.cell.themed .d-tile.d-bleed.d-bleed.b-cville h2 {
+  color: var(--text);
+}
+.themed .b-cville::after {
+  background: linear-gradient(
+    var(--surface) 38%,
+    color-mix(in srgb, var(--surface) 60%, transparent) 72%,
+    transparent
+  );
+}
+@container (min-aspect-ratio: 3/2) and (min-width: 331px) {
+  .themed .b-cville::after {
+    background: linear-gradient(
+      90deg,
+      var(--surface) 14%,
+      color-mix(in srgb, var(--surface) 60%, transparent) 30%,
+      transparent 46%
+    );
+  }
+}
+.themed .b-round {
+  background: var(--text);
+  color: var(--surface);
+}
+
+/* More work: each piece in the color its own tile wears */
+.themed .b-snips {
+  --snip-page: var(--of-syllabus);
+  --snip-give: var(--of-ballot-hi);
+  --snip-both: color-mix(in srgb, var(--of-ballot-ink) 82%, var(--of-ballot));
+  --snip-vote: color-mix(in srgb, var(--of-ballot-hi) 50%, var(--of-ballot));
+  --snip-neither: color-mix(
+    in srgb,
+    var(--of-ballot-ink) 30%,
+    var(--of-ballot)
+  );
+}
+
+/* Education: a school in each half. Both crests read on the signature and the darkest color. */
+.cell.cell.themed .d-crests > div {
+  background: var(--s-lilac);
+  color: var(--s-lilac-ink);
+}
+.cell.cell.themed .d-crests > div[data-school="uva"] {
+  background: var(--s-midnight);
+  color: var(--s-midnight-ink);
+}
+.cell.cell.themed .d-crests > .detail-indicator {
+  background: color-mix(in srgb, var(--s-lilac-ink) 14%, transparent);
+  color: var(--s-lilac-ink) !important;
+}
+
+/* Experience with: a door in every color */
+.themed .b-doors li {
+  background: var(--door);
+}
+.themed .b-doors li button,
+.themed .b-doors li:nth-child(3) button {
+  color: var(--on-door);
+}
+.themed .b-doors li:nth-child(1) {
+  --door: var(--s-indigo);
+  --on-door: var(--s-indigo-ink);
+}
+.themed .b-doors li:nth-child(2) {
+  --door: var(--s-amber);
+  --on-door: var(--s-amber-ink);
+}
+.themed .b-doors li:nth-child(3) {
+  --door: var(--s-lilac);
+  --on-door: var(--s-lilac-ink);
+}
+.themed .b-doors li:nth-child(4) {
+  --door: var(--s-teal);
+  --on-door: var(--s-teal-ink);
+}
+.themed .b-doors li:nth-child(5) {
+  --door: var(--s-rose);
+  --on-door: var(--s-rose-ink);
+}
+.themed .b-doors li:nth-child(6) {
+  --door: var(--s-sage);
+  --on-door: var(--s-sage-ink);
+}
+
+/* Links */
+.cell.cell.themed .d-columns a {
+  background: var(--s-midnight);
+  color: var(--s-midnight-ink);
+}
+.cell.cell.themed .d-columns a[data-id="linkedin"] {
+  background: var(--s-indigo);
+  color: var(--s-indigo-ink);
+}
+.cell.cell.themed .d-columns a[data-id="x"] {
+  background: var(--s-sage);
+  color: var(--s-sage-ink);
+}
+.cell.cell.themed .d-grab > svg {
+  background: var(--text);
+  color: var(--surface);
+}
+.cell.cell.themed .d-race > span:last-child {
+  background: #fff !important;
+  color: #17171a !important;
+}

@@ -1,18 +1,21 @@
 /**
- * The site's color themes, from Coder Cards. Every tile belongs to one of nine
- * palette slots (butter, sage, lilac, ...), and a theme gives each slot a full
- * set of roles: a surface and the inks and accents that read on it. look.ts
- * turns them into CSS variables.
+ * The site's color themes. A theme is nine poster colors, one per slot, and every
+ * tile wears one of them from edge to edge (board/tiles.ts says which). Each color
+ * has its background, its text and one accent. The quieter roles are mixed from
+ * those, and look.ts turns them all into CSS variables.
  *
- * Roles are generated: each has a fixed OKLCH lightness and chroma for a light
- * or a dark tile, and only the hue moves, so text stays readable. A theme's
- * tone is `auto` (the page behind the tiles may be light or dark), `light` or
- * `dark` (always that, tiles included).
+ * The slots have the same job in every theme: `lilac` is the theme's signature
+ * color, `rose` its second, `sage` a deep one, `midnight` the darkest, `butter`
+ * the lightest, `sky` a light one, and `teal`, `amber` and `indigo` tell neighbors
+ * apart.
  *
- * To change a theme's colors, edit THEMES at the end of this file.
+ * To change a theme, edit THEMES at the end of this file, or try colors at
+ * /#/tiles/themes and press Copy.
  */
 import { composite, hexToOklch, oklchToHex } from "./color";
-import { distinctFill } from "./shellFill";
+import { draftFrom, editsOf, type Color, type Shift } from "./edits";
+import { contrast, readable } from "./readable";
+import { deltaE as apart, distinctFill } from "./shellFill";
 
 export const SLOT_IDS = [
   "butter",
@@ -107,25 +110,19 @@ const ROLE_TARGETS = {
   },
 } as const;
 
-/** Every role for a tile of color `bg`. `vivid` scales the accents' chroma on top of `chroma`. */
-function rolesOn(
-  bg: string,
-  tone: PageMode,
-  h: number,
-  chroma = 1,
-  vivid = 1,
-): Roles {
+/** Every role for a tile of color `bg`. */
+function rolesOn(bg: string, tone: PageMode, h: number, chroma = 1): Roles {
   const t = ROLE_TARGETS[tone];
-  const role = ([l, c]: readonly [number, number], scale = 1) =>
-    oklchToHex({ l, c: c * chroma * scale, h });
+  const role = ([l, c]: readonly [number, number]) =>
+    oklchToHex({ l, c: c * chroma, h });
   const ink = role(t.ink);
-  const accent = role(t.accent, vivid);
+  const accent = role(t.accent);
   return {
     bg,
     ink,
     muted: role(t.muted),
     accent,
-    accent2: role(t.accent2, vivid),
+    accent2: role(t.accent2),
     accentSoft: composite(accent, t.soft, bg),
     chip: composite(ink, t.chip, bg),
     line: composite(ink, t.line, bg),
@@ -140,335 +137,325 @@ function pagesFor(
   h: number,
   chroma: number,
   slots: Record<Slot, Roles>,
-  lightBg?: string,
+  /** The color chosen for the page: the dark one, for a theme that is always dark. */
+  own: string,
 ) {
   const color = (l: number, c: number) => oklchToHex({ l, c: c * chroma, h });
   const light: Page = {
-    bg: lightBg ?? color(0.935, 0.012),
+    bg: own,
     surface: color(0.97, 0.01),
     ink: color(0.3, 0.012),
     muted: color(0.5, 0.015),
     line: color(0.86, 0.012),
   };
   const dark: Page = {
-    bg: color(0.17, 0.025),
+    bg: tone === "dark" ? own : color(0.17, 0.025),
     surface: color(0.22, 0.025),
     ink: color(0.9, 0.012),
     muted: color(0.72, 0.02),
     line: color(0.3, 0.02),
   };
   const tiles = SLOT_IDS.map((slot) => slots[slot].bg);
-  const apart = (page: Page) => ({ ...page, bg: distinctFill(page.bg, tiles) });
+  const moved = (page: Page) => ({ ...page, bg: distinctFill(page.bg, tiles) });
   return {
-    light: apart(tone === "dark" ? dark : light),
-    dark: apart(tone === "light" ? light : dark),
+    light: moved(tone === "dark" ? dark : light),
+    dark: moved(tone === "light" ? light : dark),
   };
 }
 
-/** Exact colors: a surface per slot, and any roles to use instead of the generated ones. */
-type Painted = {
+type Spec = {
   name: string;
-  tiles: Record<Slot, [bg: string, own?: Partial<Roles>]>;
-  /** The page's color and the hue its text and controls take. */
-  page: [bg: string, hue: number];
-  /** One hue for every tile's text and accents, instead of each tile's own. */
-  inkHue?: number;
-  /** The three dots on the theme's circle. */
-  dots: [string, string, string];
-};
-/** Generated from hues. */
-type Generated = {
-  name: string;
+  /** Editor themes are always light or always dark. */
   tone?: Tone;
-  hues?: Record<Slot, number>;
-  /** Scales every chroma; 0 for grays. */
-  chroma?: number;
-  /** One hue under every tile (an editor's background), the accents keeping their own. */
-  surface?: { hue: number; chroma: number };
-  vivid?: number;
-};
-type Spec = { name: string } | Painted | Generated;
-
-function paint({ tiles, inkHue, page: [pageBg, pageHue] }: Painted): Theme {
-  const slots = slotMap((slot) => {
-    const [bg, own] = tiles[slot];
-    const { l, c, h } = hexToOklch(bg);
-    return {
-      ...rolesOn(
-        bg,
-        l < 0.56 ? "dark" : "light",
-        inkHue ?? (c < 0.02 ? pageHue : h),
-      ),
-      ...own,
-    };
-  });
-  return {
-    tone: "auto",
-    slots,
-    page: pagesFor("auto", pageHue, 1, slots, pageBg),
-  };
-}
-
-function generate({
-  tone = "auto",
-  hues,
-  chroma = 1,
-  surface,
-  vivid = 1,
-}: Generated): Theme {
-  const slots = slotMap((slot) => {
-    const h = hues?.[slot] ?? 0;
-    const bgHue = surface?.hue ?? h;
-    const bgChroma = chroma * (surface?.chroma ?? 1);
-    const deep = isDarkSlot(slot);
-    const classic = CLASSIC_LCH[slot];
-    const bg =
-      tone === "dark"
-        ? oklchToHex({
-            l: deep ? 0.22 : 0.3,
-            c: (deep ? 0.055 : 0.05) * bgChroma,
-            h: bgHue,
-          })
-        : oklchToHex({
-            l: deep ? Math.min(classic.l, 0.42) : classic.l,
-            c: classic.c * bgChroma,
-            h: bgHue,
-          });
-    return rolesOn(
-      bg,
-      tone === "dark" || deep ? "dark" : "light",
-      h,
-      chroma,
-      vivid,
-    );
-  });
-  const pageHue = surface?.hue ?? hues?.lilac ?? 0;
-  return {
-    tone,
-    slots,
-    page: pagesFor(tone, pageHue, chroma * (surface?.chroma ?? 1), slots),
-  };
-}
-
-/** A code editor's theme: its background under every tile, its syntax colors as the accents. */
-function editor(
-  name: string,
-  tone: PageMode,
-  bg: string,
-  vivid: number,
-  colors: Record<Slot, string>,
-): Generated {
-  const { h, c } = hexToOklch(bg);
-  return {
-    name,
-    tone,
-    vivid,
-    surface: { hue: Math.round(h), chroma: c < 0.01 ? 0 : 0.6 },
-    hues: slotMap((slot) => Math.round(hexToOklch(colors[slot]).h)),
-  };
-}
-
-const DOUG = {
-  accent2: "#F58A1F",
-  accentSoft: "#FFC93C",
-  paper: "#FFFBEA",
-  knockout: "#FFFDF5",
+  /** The page's color, and the hue of its text and lines. */
+  page: [bg: string, hue: number];
+  /** Background, accent, and the text where the usual near black or near white is not right. */
+  tiles: Record<Slot, [bg: string, accent: string, ink?: string]>;
 };
 
-export const THEMES = {
+const NAMES = {
   /** The website's own colors: no theme at all. */
-  classic: { name: "Classic" },
-  // `tiles` gives each slot an exact color. The second value replaces generated roles.
-  // Track: the red surface, white lanes, the infield, the sand pit and the sky.
-  track: {
-    name: "Track",
-    page: ["#F6E7E0", 35],
-    dots: ["#B3412C", "#FFFFFF", "#6FA868"],
-    tiles: {
-      lilac: ["#B3412C", { accent: "#FFFFFF", muted: "#FFE4DA" }],
-      rose: ["#E58F75", { muted: "#4A241A", accent: "#54220F" }],
-      indigo: ["#F3C9BA"],
-      amber: ["#F1DFBB", { accent: "#8E2F1D", accent2: "#C9583F" }],
-      butter: [
-        "#FFFCF8",
-        {
-          accent: "#A63A26",
-          accent2: "#D9694F",
-          accentSoft: "#F3C9BA",
-          paper: "#FBEDE6",
-        },
-      ],
-      teal: ["#A5CB98"],
-      sky: ["#C3DFEF"],
-      sage: ["#2F6B45", { accent: "#FFFFFF", muted: "#DCEBDD" }],
-      midnight: ["#2B1D1A", { accent: "#F5A48E" }],
-    },
-  },
-  // Vermont: the Green Mountains, from spruce to spring meadow.
-  vermont: {
-    name: "Vermont",
-    page: ["#EDF3E8", 145],
-    dots: ["#1F5C40", "#8FBE7F", "#D9E8BF"],
-    tiles: {
-      lilac: ["#1F5C40", { accent: "#BFE3A6", muted: "#DCEBDD" }],
-      rose: ["#8FBE7F", { muted: "#303C2C" }],
-      indigo: ["#BBD9A6"],
-      amber: ["#DCE9C3"],
-      butter: ["#F8FBF1", { accentSoft: "#D3E6C2", paper: "#EDF4E2" }],
-      teal: ["#A6CFB4"],
-      sky: ["#CDE2D7"],
-      sage: ["#3A6B35", { accent: "#D9EFB8", muted: "#DCEBDD" }],
-      midnight: ["#102C20", { accent: "#A9D68F" }],
-    },
-  },
-  // UVA: brand.virginia.edu's UVA Blue #232D4B and UVA Orange #E57200, with their 25% tints.
-  uva: {
-    name: "UVA",
-    page: ["#EDEFF3", 268],
-    dots: ["#232D4B", "#E57200", "#F9DCBF"],
-    tiles: {
-      lilac: ["#232D4B", { accent: "#FF9A3D", muted: "#C8CBD2" }],
-      rose: [
-        "#E57200",
-        {
-          ink: "#0F1528",
-          muted: "#151C33",
-          accent: "#1A2340",
-          accent2: "#232D4B",
-          accentSoft: "#F39A47",
-        },
-      ],
-      indigo: ["#C8CBD2", { accent: "#232D4B" }],
-      amber: ["#F9DCBF", { accent: "#232D4B", accent2: "#E57200" }],
-      butter: [
-        "#FFFFFF",
-        {
-          accent: "#232D4B",
-          accent2: "#E57200",
-          accentSoft: "#F9DCBF",
-          paper: "#F4F5F8",
-        },
-      ],
-      teal: ["#C8CBD2", { accent: "#232D4B", accent2: "#E57200" }],
-      sky: [
-        "#F9DCBF",
-        { accent: "#8A3F00", accent2: "#E57200", accentSoft: "#F5BC85" },
-      ],
-      sage: ["#3C4C7C", { accent: "#FFB56B" }],
-      midnight: ["#141B30", { accent: "#FF9A3D" }],
-    },
-  },
-  // Wisconsin: brand.wisc.edu's Badger Red #C5050C, Dark Red #9B0000, white, Light Gray #E1E5E7 and Black #121212.
-  wisconsin: {
-    name: "Wisconsin",
-    page: ["#EEF0F1", 27],
-    dots: ["#C5050C", "#FFFFFF", "#121212"],
-    tiles: {
-      lilac: [
-        "#C5050C",
-        { ink: "#FFFFFF", accent: "#FFFFFF", muted: "#FFE9E8" },
-      ],
-      rose: ["#F6CFCD", { accent: "#9B0000", accent2: "#C5050C" }],
-      indigo: ["#D3D9DC", { accent: "#9B0000" }],
-      amber: [
-        "#FFFFFF",
-        {
-          accent: "#C5050C",
-          accent2: "#C5050C",
-          accentSoft: "#F6CFCD",
-          paper: "#F5F6F7",
-        },
-      ],
-      butter: [
-        "#FFFFFF",
-        {
-          accent: "#C5050C",
-          accent2: "#C5050C",
-          accentSoft: "#E1E5E7",
-          paper: "#F5F6F7",
-        },
-      ],
-      teal: [
-        "#D3D9DC",
-        { accent: "#B00008", accent2: "#C5050C", accentSoft: "#BCC5CA" },
-      ],
-      sky: [
-        "#F6CFCD",
-        { accent: "#9B0000", accent2: "#C5050C", accentSoft: "#EFA9A6" },
-      ],
-      sage: ["#9B0000", { accent: "#FFFFFF" }],
-      midnight: ["#121212", { accent: "#FF9791" }],
-    },
-  },
-  mono: { name: "Mono", chroma: 0 },
-  tokyoNight: editor("Tokyo Night", "dark", "#1A1B26", 1.2, {
-    butter: "#E0AF68",
-    sage: "#9ECE6A",
-    lilac: "#BB9AF7",
-    teal: "#73DACA",
-    amber: "#FF9E64",
-    rose: "#F7768E",
-    sky: "#7DCFFF",
-    indigo: "#7AA2F7",
-    midnight: "#7AA2F7",
-  }),
-  vscodeDark: editor("VS Code Dark", "dark", "#1E1E1E", 1.2, {
-    butter: "#DCDCAA",
-    sage: "#6A9955",
-    lilac: "#C586C0",
-    teal: "#4EC9B0",
-    amber: "#CE9178",
-    rose: "#D16969",
-    sky: "#9CDCFE",
-    indigo: "#569CD6",
-    midnight: "#569CD6",
-  }),
-  vscodeLight: editor("VS Code Light", "light", "#F3F3F3", 1.6, {
-    butter: "#795E26",
-    sage: "#098658",
-    lilac: "#AF00DB",
-    teal: "#267F99",
-    amber: "#A31515",
-    rose: "#CD3131",
-    sky: "#0070C1",
-    indigo: "#0000FF",
-    midnight: "#0000FF",
-  }),
-  // Doug the Duck: his yellow, pond blue for the ink and orange for the details.
-  doug: {
-    name: "Doug",
-    page: ["#ECEAE1", 95],
-    inkHue: 250,
-    dots: ["#FAE05E", "#FDD763", "#2E516D"],
-    tiles: {
-      lilac: ["#F7ECA1", DOUG],
-      rose: ["#FDD763", DOUG],
-      indigo: ["#F8EB85", DOUG],
-      amber: ["#FADC78", DOUG],
-      butter: ["#FAE05E", DOUG],
-      teal: ["#F5F0B9", DOUG],
-      sky: ["#F5E78F", DOUG],
-      sage: ["#2E516D"],
-      midnight: ["#13253B"],
-    },
-  },
-} satisfies Record<string, Spec>;
+  classic: "Classic",
+  track: "Track",
+  vermont: "Vermont",
+  uva: "UVA",
+  wisconsin: "Wisconsin",
+  mono: "Mono",
+  tokyoNight: "Tokyo Night",
+  vscodeDark: "VS Code Dark",
+  vscodeLight: "VS Code Light",
+  doug: "Doug",
+  /** Only exists once someone starts one at /#/tiles/themes. */
+  draft: "My draft",
+} as const;
+export type ThemeId = keyof typeof NAMES;
 
-export type ThemeId = keyof typeof THEMES;
-export const THEME_IDS = Object.keys(THEMES) as ThemeId[];
+const THEMES: Record<Exclude<ThemeId, "classic" | "draft">, Spec> = {
+  // A meet: the red surface, white lanes, the infield, the sky and the sun.
+  track: {
+    name: NAMES.track,
+    page: ["#FBE9DF", 40],
+    tiles: {
+      lilac: ["#C8351D", "#FFD9A0"],
+      rose: ["#FF8A5C", "#6B1406"],
+      sage: ["#1F5B3A", "#B9E48A"],
+      midnight: ["#1B2238", "#FF9F7A"],
+      butter: ["#FFFDF8", "#C8351D"],
+      sky: ["#A9D8F5", "#0C4A78"],
+      teal: ["#7CC36B", "#0F4023"],
+      amber: ["#FFD34D", "#8F290B"],
+      indigo: ["#2566A8", "#FFE08A"],
+    },
+  },
+  // The Green Mountains, from spruce to spring meadow.
+  vermont: {
+    name: NAMES.vermont,
+    page: ["#E6F1DA", 135],
+    tiles: {
+      lilac: ["#14573A", "#BDE88F"],
+      rose: ["#6DBB5E", "#0C3A20"],
+      sage: ["#27713F", "#D8F59B"],
+      midnight: ["#0B2A1E", "#8FD694"],
+      butter: ["#FBFEF2", "#27713F"],
+      sky: ["#B7E0CB", "#14573A"],
+      teal: ["#0E6B66", "#B5F0DC"],
+      amber: ["#CBE86B", "#2A5A12"],
+      indigo: ["#4FAE90", "#06281F", "#06281F"],
+    },
+  },
+  // UVA Blue #232D4B and UVA Orange #E57200 from brand.virginia.edu, and shades of the two.
+  uva: {
+    name: NAMES.uva,
+    page: ["#E6EAF4", 268],
+    tiles: {
+      lilac: ["#232D4B", "#FF9A3D"],
+      rose: ["#E57200", "#1B2340", "#0F1528"],
+      sage: ["#3F5AA3", "#FFD1A1"],
+      midnight: ["#0F1630", "#FF9A3D"],
+      butter: ["#FFFFFF", "#B85600"],
+      sky: ["#BCCBEF", "#232D4B"],
+      teal: ["#FFD1A1", "#8A3F00"],
+      amber: ["#FFA24A", "#232D4B", "#0F1528"],
+      indigo: ["#6C8FE3", "#0D1536", "#0A1024"],
+    },
+  },
+  // brand.wisc.edu's Badger Red #C5050C, Dark Red #9B0000, white and Black #121212, and shades of them.
+  wisconsin: {
+    name: NAMES.wisconsin,
+    page: ["#EEF0F1", 27],
+    tiles: {
+      lilac: ["#C5050C", "#FFD4D0", "#FFFFFF"],
+      rose: ["#F59A98", "#7A0000"],
+      sage: ["#9B0000", "#FFB9B3", "#FFFFFF"],
+      midnight: ["#121212", "#FF7A73"],
+      butter: ["#FFFFFF", "#C5050C"],
+      sky: ["#D3DADE", "#9B0000"],
+      teal: ["#3B4248", "#FFB0AB"],
+      amber: ["#FBCBC8", "#A80008"],
+      indigo: ["#A9B3B9", "#7A0000"],
+    },
+  },
+  mono: {
+    name: NAMES.mono,
+    page: ["#F0F0F1", 0],
+    tiles: {
+      lilac: ["#2A2A2D", "#C9C9CE", "#FFFFFF"],
+      rose: ["#98989D", "#2C2C2F", "#0A0A0B"],
+      sage: ["#525257", "#DCDCE0", "#FFFFFF"],
+      midnight: ["#0A0A0B", "#B9B9BF", "#FFFFFF"],
+      butter: ["#FFFFFF", "#5A5A5F", "#0A0A0B"],
+      sky: ["#D6D6DA", "#48484C", "#0A0A0B"],
+      teal: ["#6B6B70", "#E9E9EC", "#FFFFFF"],
+      amber: ["#BEBEC3", "#3A3A3E", "#0A0A0B"],
+      indigo: ["#3E3E42", "#CDCDD2", "#FFFFFF"],
+    },
+  },
+  // The editor's syntax colors as whole tiles, on its background.
+  tokyoNight: {
+    name: NAMES.tokyoNight,
+    tone: "dark",
+    page: ["#16161E", 282],
+    tiles: {
+      lilac: ["#BB9AF7", "#3B1D7A", "#16161E"],
+      rose: ["#F7768E", "#5A0B20", "#16161E"],
+      sage: ["#24283B", "#9ECE6A"],
+      midnight: ["#2C3250", "#7DCFFF"],
+      butter: ["#C0CAF5", "#2F3FA0", "#16161E"],
+      sky: ["#7DCFFF", "#0B4468", "#16161E"],
+      teal: ["#73DACA", "#0A4A42", "#16161E"],
+      amber: ["#FF9E64", "#6A2500", "#16161E"],
+      indigo: ["#3D59A1", "#FFD08A"],
+    },
+  },
+  vscodeDark: {
+    name: NAMES.vscodeDark,
+    tone: "dark",
+    page: ["#181818", 0],
+    tiles: {
+      lilac: ["#0070C1", "#CFEBFF"],
+      rose: ["#CE9178", "#561E0D", "#181818"],
+      sage: ["#264F3C", "#7FE0B0"],
+      midnight: ["#303034", "#9CDCFE"],
+      butter: ["#DCDCAA", "#5B4A00", "#181818"],
+      sky: ["#9CDCFE", "#0A4A75", "#181818"],
+      teal: ["#4EC9B0", "#05453A", "#181818"],
+      amber: ["#C586C0", "#43103F", "#181818"],
+      indigo: ["#4B3A78", "#DCDCAA"],
+    },
+  },
+  vscodeLight: {
+    name: NAMES.vscodeLight,
+    tone: "light",
+    page: ["#EDEDED", 250],
+    tiles: {
+      lilac: ["#0070C1", "#CFEBFF"],
+      rose: ["#AF00DB", "#FBD3FF"],
+      sage: ["#087A50", "#C9FFE4"],
+      midnight: ["#1F1F1F", "#4FC1FF"],
+      butter: ["#FFFFFF", "#0000FF"],
+      sky: ["#BFE0F7", "#0451A5"],
+      teal: ["#22748C", "#CFF6FF"],
+      amber: ["#F8DC6B", "#795E26"],
+      indigo: ["#A31515", "#FFD0C8"],
+    },
+  },
+  // Doug the Duck: his yellow and his orange beak, on a pond.
+  doug: {
+    name: NAMES.doug,
+    page: ["#FFF0A3", 100],
+    tiles: {
+      lilac: ["#FFDE3B", "#9A3B00", "#12283F"],
+      rose: ["#FF9A2E", "#5A2500", "#12283F"],
+      sage: ["#1F5F8B", "#FFE15A"],
+      midnight: ["#12283F", "#FFD23F"],
+      butter: ["#FFFEF8", "#B84A00", "#12283F"],
+      sky: ["#A6DDF2", "#0F4C73", "#12283F"],
+      teal: ["#3BA9CC", "#0A2F47", "#0B1D30"],
+      amber: ["#FFC41F", "#7A2C00", "#12283F"],
+      indigo: ["#17456B", "#FFC46B"],
+    },
+  },
+};
+
+export const THEME_IDS = (Object.keys(NAMES) as ThemeId[]).filter(
+  (id) => id !== "draft",
+);
+export const themeName = (id: ThemeId) => NAMES[id];
 export const isTheme = (id: unknown): id is ThemeId =>
-  typeof id === "string" && Object.hasOwn(THEMES, id);
+  typeof id === "string" &&
+  Object.hasOwn(NAMES, id) &&
+  (id !== "draft" || draftFrom() !== null);
+
+/** A theme as written here. A draft starts from one of the others. */
+function specOf(id: Exclude<ThemeId, "classic">): Spec {
+  if (id !== "draft") return THEMES[id];
+  return THEMES[(draftFrom() ?? "track") as keyof typeof THEMES];
+}
+
+const deep = (bg: string) => contrast(bg, "#ffffff") > contrast(bg, "#111111");
+
+/** A color after the theme's three sliders. */
+function shifted(color: string, { hue = 0, strength = 1, light = 0 }: Shift) {
+  const { l, c, h } = hexToOklch(color);
+  return oklchToHex({
+    l: Math.min(0.99, Math.max(0.04, l + light)),
+    c: c * strength,
+    h: (h + hue + 360) % 360,
+  });
+}
+
+/** A slot's three colors, with any changes made at /#/tiles/themes. `auto` is what the text and accent are until someone picks their own. */
+export function colorsOf(
+  id: Exclude<ThemeId, "classic">,
+  slot: Slot,
+): Required<Color> & { auto: { ink: string; accent: string } } {
+  const { tiles, page } = specOf(id);
+  const [bg, hi, text] = tiles[slot];
+  const { colors, shift } = editsOf(id);
+  const own = colors?.[slot];
+  const ground = own?.bg ?? (shift ? shifted(bg, shift) : bg);
+  const { h, c } = hexToOklch(ground);
+  const made = () =>
+    rolesOn(
+      ground,
+      deep(ground) ? "dark" : "light",
+      c < 0.02 ? page[1] : h,
+      id === "mono" && c < 0.02 ? 0 : 1,
+    ).ink;
+  // On another background the text and the accent move until they can be read.
+  const moved = ground !== bg;
+  const auto = {
+    ink: text && (!moved || contrast(text, ground) >= 7) ? text : made(),
+    accent: moved ? readable(shift ? shifted(hi, shift) : hi, ground, 4.5) : hi,
+  };
+  return {
+    bg: ground,
+    ink: own?.ink ?? auto.ink,
+    accent: own?.accent ?? auto.accent,
+    auto,
+  };
+}
 
 /** The full theme, or null for Classic. */
 export function resolveTheme(id: ThemeId): Theme | null {
-  const spec: Spec = THEMES[id];
   if (id === "classic") return null;
-  return "tiles" in spec ? paint(spec) : generate(spec);
+  const { tone = "auto", page } = specOf(id);
+  const pageHue = page[1];
+  const slots = slotMap((slot): Roles => {
+    const { bg, ink, accent } = colorsOf(id, slot);
+    const { c, h } = hexToOklch(bg);
+    const gray = id === "mono" && c < 0.02;
+    const roles = rolesOn(
+      bg,
+      deep(bg) ? "dark" : "light",
+      c < 0.02 ? pageHue : h,
+      gray ? 0 : 1,
+    );
+    return {
+      ...roles,
+      ink,
+      accent,
+      muted: readable(composite(ink, 0.78, bg), bg, 4.5),
+      accent2: composite(accent, 0.62, bg),
+      accentSoft: composite(accent, 0.24, bg),
+      chip: composite(ink, deep(bg) ? 0.14 : 0.1, bg),
+      line: composite(ink, 0.16, bg),
+      knockout: readable(bg, accent, 4.5),
+    };
+  });
+  return {
+    tone,
+    slots,
+    page: pagesFor(tone, pageHue, id === "mono" ? 0 : 1, slots, pageColor(id)),
+  };
 }
 
-export function themeTone(id: ThemeId): Tone {
-  const spec: Spec = THEMES[id];
-  return "tone" in spec ? (spec.tone ?? "auto") : "auto";
+export const themeTone = (id: ThemeId): Tone =>
+  id === "classic" ? "auto" : (specOf(id).tone ?? "auto");
+
+/** What the theme's page is set to, before it is nudged away from the tiles. */
+export function pageColor(id: Exclude<ThemeId, "classic">) {
+  const { page, shift } = editsOf(id);
+  const [own] = specOf(id).page;
+  return page ?? (shift ? shifted(own, { ...shift, light: 0 }) : own);
+}
+
+/** `count` colors from the theme that can be told apart from each other and from `bg`. */
+export function marksOn(
+  theme: Theme,
+  bg: string,
+  first: string,
+  count: number,
+) {
+  const options = SLOT_IDS.map((slot) => theme.slots[slot].bg);
+  const marks = [first];
+  while (marks.length < count) {
+    const score = (color: string) =>
+      Math.min(...marks.map((mark) => apart(mark, color, 1.6))) *
+      (contrast(color, bg) < 2.4 ? 0.1 : 1);
+    marks.push(options.reduce((a, b) => (score(b) > score(a) ? b : a)));
+  }
+  return marks;
 }
 
 /** The roles the small Coder Cards take under Classic. */

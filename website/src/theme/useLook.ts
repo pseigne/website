@@ -17,6 +17,7 @@ import {
 } from "../board/tiles";
 import { LAYOUTS, type VisitorId } from "../board/visitors";
 import { isTheme, themeTone, type ThemeId } from "./cardTheme";
+import { useThemeEdits } from "./edits";
 import { pageMode, pageVars, tileVars, type Mode } from "./look";
 
 /** Everything a visitor can change about the homepage. Undo covers all of it. */
@@ -206,8 +207,13 @@ export function useLook() {
 
   const theme = preview ?? look.theme;
   const page = pageMode(theme, mode, isSystemDark);
-  const vars = useMemo(() => pageVars(theme, page), [theme, page]);
-  const tiles = useMemo(() => tileVars(theme), [theme]);
+  const edits = useThemeEdits();
+  // `edits` is what resolveTheme reads, so a change there draws the theme again.
+  const [vars, tiles] = useMemo(
+    () => [pageVars(theme, page), tileVars(theme)],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [theme, page, edits],
+  );
 
   useLayoutEffect(() => {
     const root = document.documentElement;

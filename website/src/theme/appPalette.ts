@@ -3,8 +3,8 @@
  * generated from one hue per theme the same way cardTheme.ts does it. Mono and
  * Classic have no hue and use plain ink on paper.
  */
-import { composite, oklchToHex } from "./color";
-import type { PageMode, ThemeId } from "./cardTheme";
+import { composite, hexToOklch, oklchToHex } from "./color";
+import { colorsOf, type PageMode, type ThemeId } from "./cardTheme";
 
 type AppRole =
   | "accent"
@@ -69,7 +69,8 @@ const TARGETS: Record<PageMode, Record<AppRole, [number, number]>> = {
 };
 
 export function appPalette(theme: ThemeId, mode: PageMode) {
-  const h = HUES[theme];
+  const h =
+    theme === "draft" ? hexToOklch(colorsOf(theme, "lilac").bg).h : HUES[theme];
   const roles = Object.fromEntries(
     Object.entries(TARGETS[mode]).map(([role, [l, c]]) => [
       role,

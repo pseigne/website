@@ -95,7 +95,7 @@
   }
 }
 
-/* What they share. They keep their own colors in every theme. */
+/* What they share. themes.css gives them a theme's colors. */
 .board .cell .d-tile.d-bleed.d-bleed.d-bleed {
   background: var(--bg);
   color: var(--ink);
@@ -114,26 +114,6 @@
 }
 .d-bleed.d-project > * {
   --tag: color-mix(in srgb, var(--ink) 16%, var(--bg));
-}
-.cell.themed .d-project-neon.d-bleed {
-  --bg: #0c0718;
-  --ink: #fff;
-  --hi: #bda6f7;
-}
-.cell.themed .d-project-ballot.d-bleed {
-  --bg: #1c2442;
-  --ink: #fff;
-  --hi: #ffc14d;
-}
-.cell.themed .d-project-tracker.d-bleed {
-  --bg: #b8481f;
-  --ink: #fff;
-  --hi: #ffdf8f;
-}
-.cell.themed .d-project-study.d-bleed {
-  --bg: #17492f;
-  --ink: #fff;
-  --hi: #b6e38c;
 }
 .b-art,
 .b-art > * {

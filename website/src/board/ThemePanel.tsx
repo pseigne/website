@@ -9,7 +9,13 @@ import {
 import { createPortal } from "react-dom";
 import { Dices, Moon, Plus, Redo2, RotateCcw, Sun, Undo2 } from "lucide-react";
 import { Link } from "react-router-dom";
-import { THEME_IDS, THEMES, themeTone, type ThemeId } from "../theme/cardTheme";
+import {
+  isTheme,
+  THEME_IDS,
+  themeName,
+  themeTone,
+  type ThemeId,
+} from "../theme/cardTheme";
 import { buttonColors, themeDots, type Mode } from "../theme/look";
 import { TILES, type TileId } from "./tiles";
 import type { LookState } from "../theme/useLook";
@@ -59,7 +65,7 @@ export function ThemeButton({
   );
 }
 
-function ThemeCircle({
+export function ThemeCircle({
   colors: [page, ...dots],
   checked,
 }: {
@@ -101,7 +107,10 @@ export default function ThemePanel({
     null,
   );
   // Doug stays a surprise until someone presses him.
-  const themes = THEME_IDS.filter((id) => id !== "doug" || dougFound);
+  const themes: ThemeId[] = THEME_IDS.filter(
+    (id) => id !== "doug" || dougFound,
+  );
+  if (isTheme("draft")) themes.push("draft");
   const fixed = themeTone(look.theme) !== "auto";
 
   // Beside the introduction, so the tile and Doug stay in view; under the button when there is no room.
@@ -167,7 +176,7 @@ export default function ThemePanel({
     return () => setPreview(null);
   }, [setPreview]);
 
-  const pick = (id: ThemeId, words = `${THEMES[id].name} theme`) => {
+  const pick = (id: ThemeId, words = `${themeName(id)} theme`) => {
     setPreview(null);
     if (id !== look.theme) change({ theme: id, before: null }, words);
   };
@@ -201,7 +210,7 @@ export default function ThemePanel({
     >
       <div className="panel-head">
         <h2>
-          Theme<span> · {THEMES[look.theme].name}</span>
+          Theme<span> · {themeName(look.theme)}</span>
         </h2>
         <div
           className="mode-switch"
@@ -209,7 +218,7 @@ export default function ThemePanel({
           aria-label="Light or dark page"
           title={
             fixed
-              ? `${THEMES[look.theme].name} is always ${themeTone(look.theme)}`
+              ? `${themeName(look.theme)} is always ${themeTone(look.theme)}`
               : undefined
           }
         >
@@ -248,7 +257,7 @@ export default function ThemePanel({
               }
             >
               <ThemeCircle colors={themeDots(id, page)} checked={checked} />
-              <span>{THEMES[id].name}</span>
+              <span>{themeName(id)}</span>
             </button>
           );
         })}

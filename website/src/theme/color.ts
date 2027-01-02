@@ -57,3 +57,9 @@ export function composite(top: string, alpha: number, bottom: string) {
   const under = channels(bottom);
   return toHex(channels(top).map((v, i) => v * alpha + under[i] * (1 - alpha)));
 }
+
+/** Relative luminance, from 0 to 1. */
+export function luminance(hex: string) {
+  const [r, g, b] = channels(hex).map((v) => toLinear(v / 255));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
