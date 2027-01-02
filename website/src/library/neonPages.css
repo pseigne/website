@@ -507,11 +507,15 @@
   }
 }
 @container (min-height: 241px) and (max-height: 394px) and (min-width: 331px) and (max-width: 400px) {
-  .n-new nav span:nth-child(n + 5),
   .n-stats div:nth-child(3) {
     display: none;
   }
   .n-stats {
     grid-template-columns: 1fr 1fr;
+  }
+}
+@container (min-width: 331px) and (max-width: 440px) {
+  .n-new nav span:nth-child(n + 5) {
+    display: none;
   }
 }

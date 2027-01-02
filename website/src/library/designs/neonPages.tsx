@@ -3,7 +3,14 @@
 import { useLayoutEffect, useRef } from "react";
 import NeonBackground from "../../windows/film/NeonBackground";
 
-const LOGOS = "/projects/neon-ai/pages/";
+const LOGOS: Record<string, string> = {
+  spatialpoint: "/projects/neon-ai/pages/spatialpoint.webp",
+  cu: "/projects/neon-ai/pages/cu.webp",
+  futurewise: "/projects/neon-ai/pages/futurewise.webp",
+  vocs: "/projects/neon-ai/pages/vocs.webp",
+  atom: "/projects/neon-ai/pages/atom.webp",
+  collegio: "/projects/neon-ai/pages/collegio.webp",
+};
 /** Where the old page's stars are, on its 1200 by 838 screen. */
 const STARS =
   "896 63 792 67 918 72 979 106 443 112 659 119 873 133 339 134 334 135 721 150 1006 162 638 165 468 166 463 167 997 182 677 188 723 188 721 193 927 232 117 264 224 268 939 324 962 379 19 406 928 420 742 456 1007 464 721 469 760 470 268 476 796 478 750 480 362 482 68 483 387 484 865 491 696 495 924 498 881 511 439 528 317 535 960 556 863 562 322 650"
@@ -38,7 +45,7 @@ const Companies = ({ names }: { names: string[] }) => (
       <img
         key={name}
         data-m={name}
-        src={`${LOGOS}${name}.webp`}
+        src={LOGOS[name]}
         alt=""
         draggable={false}
       />

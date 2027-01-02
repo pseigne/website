@@ -1,0 +1,120 @@
+/* Motion that belongs to no one part of the site. The rest is in motion.ts. */
+
+/* A tile that has become a window */
+.cell[data-away] {
+  visibility: hidden;
+}
+.tile-copy.tile-copy {
+  position: fixed;
+  z-index: 30;
+  display: block;
+  margin: 0;
+  padding: 0;
+  pointer-events: none;
+}
+
+/* Windows */
+.w-dialog::backdrop {
+  animation: backdrop-in 0.28s ease-out;
+}
+/* A phone's window has a page of its own color behind it. */
+.w-dialog {
+  animation: page-in 0.3s 0.1s ease-out backwards;
+}
+.w-dialog[data-closing] {
+  background-color: #0000;
+  transition: background-color 0.2s;
+}
+@keyframes page-in {
+  from {
+    background-color: #0000;
+  }
+}
+:is(.w-dialog, .detail-dialog)[data-closing]::backdrop {
+  opacity: 0;
+  transition: opacity 0.26s ease-out;
+}
+.w-bar {
+  animation: bar-in 0.5s 0.18s cubic-bezier(0.2, 0.9, 0.2, 1) backwards;
+}
+.w-dialog[data-closing] > :is(.w-bar, .w-list, .w-shade) {
+  opacity: 0;
+  transition: opacity 0.14s;
+}
+@keyframes bar-in {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+}
+.w-shade {
+  animation: backdrop-in 0.2s ease-out;
+}
+.w-sheet {
+  transition: background-color 0.35s;
+}
+.w-list li a,
+.w-list :is(footer a, header button),
+.w-bar > * {
+  transition:
+    background-color 0.16s,
+    color 0.16s;
+}
+.w-list li .w-icon {
+  transition: scale 0.3s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.w-list li a[aria-current] .w-icon {
+  scale: 1.1;
+}
+
+/* The background of the choice, on its way to the next button */
+.sliding {
+  isolation: isolate;
+}
+.slide-thumb {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* Small answers from the icons in buttons */
+@media (hover: hover) {
+  :is(.w-close, .dialog-toolbar .icon-button) svg {
+    transition: rotate 0.35s cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
+  :is(.w-close, .dialog-toolbar .icon-button):hover svg {
+    rotate: 90deg;
+  }
+  .w-bar > * svg {
+    transition: translate 0.25s cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
+  .w-bar > a:first-child:hover svg {
+    translate: -3px 0;
+  }
+  .w-bar > a:last-child:hover svg {
+    translate: 3px 0;
+  }
+  .w-list li a:hover .w-icon {
+    scale: 1.1;
+  }
+  .w-action svg {
+    transition: translate 0.25s cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
+  .w-action:hover svg {
+    translate: 2px -2px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .w-dialog,
+  .w-dialog::backdrop,
+  .w-bar,
+  .w-shade {
+    animation: none;
+  }
+  .w-list *,
+  .w-bar *,
+  .w-close svg,
+  .icon-button svg {
+    transition: none;
+  }
+}

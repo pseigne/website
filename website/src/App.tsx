@@ -11,6 +11,7 @@ import Gallery from "./library/Gallery";
 import Themes from "./library/Themes";
 import Versions from "./library/Versions";
 import Library from "./library/Library";
+import { usePresses } from "./motion";
 import { useLook } from "./theme/useLook";
 import WindowMock from "./windows/WindowMock";
 import { WINDOW_IDS, windowAt, WINDOWS } from "./windows/content";
@@ -19,11 +20,13 @@ import "./TileArtwork.css";
 import "./BentoBoard.css";
 import "./board/board.css";
 import "./board/studio.css";
+import "./motion.css";
 
 export default function App() {
   const location = useLocation();
   const navigate = useNavigate();
   const look = useLook();
+  usePresses();
   const path = location.pathname;
   const opened = windowAt(path);
   // All projects is the list beside a window. Its old addresses named a project.
