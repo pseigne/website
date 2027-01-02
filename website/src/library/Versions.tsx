@@ -12,16 +12,17 @@ import { useLiveTiles } from "./live";
 import SizeSwitch from "./SizeSwitch";
 import { GAP, SIZES, useTileSize } from "./useTileSize";
 
-const ROWS: [TileId, string, ...Size][] = [
-  ["neon", "Neon brand identity", 2, 2],
-  ["tracker", "NCAA tracker", 2, 2],
-  ["ballot", "Beyond the Ballot Box", 2, 2],
-  ["study", "Runner study", 2, 2],
-  ["process", "From sketch to launch", 2, 2],
-  ["redesign", "Before and after", 2, 2],
-  ["places", "Location", 1, 2],
-  ["projects", "More work", 1, 2],
-  ["tools", "Experience with", 2, 1],
+/** The open ones first, then the ones that are picked. Letters stay with a design. */
+const ROWS: [TileId, string, shown: string, ...Size][] = [
+  ["process", "From sketch to launch", "donut steps pencil lineup", 2, 2],
+  ["places", "Location", "cville towns", 1, 2],
+  ["projects", "More work", "mosaic snips solo wheel", 1, 2],
+  ["neon", "Neon brand identity", "bands paint", 2, 2],
+  ["ballot", "Beyond the Ballot Box", "sweep", 2, 2],
+  ["study", "Runner study", "dots", 2, 2],
+  ["tools", "Experience with", "doors", 2, 1],
+  ["tracker", "NCAA tracker", "clock seasons bend", 2, 2],
+  ["redesign", "Before and after", "lens slices replace", 2, 2],
 ];
 
 export default function Versions({ look }: { look: LookState }) {
@@ -43,13 +44,13 @@ export default function Versions({ look }: { look: LookState }) {
       <header className="library-top">
         <h1>New versions</h1>
         <p>
-          Three ideas for each tile. Point at one to see what it does, and press
-          Use to try it on the homepage.
+          Point at a tile or tap its buttons to see what it does, and press Use
+          to try it on the homepage.
         </p>
         {wide && <SizeSwitch size={size} onSize={setSize} />}
       </header>
       <div className="versions-page">
-        {ROWS.map(([id, name, ...home]) => {
+        {ROWS.map(([id, name, shown, ...home]) => {
           const [w, h] = (wide && size[1]) || home;
           return (
             <section
@@ -63,8 +64,9 @@ export default function Versions({ look }: { look: LookState }) {
               </header>
               <div className="versions" data-w={w}>
                 {FIFTH[id]!.map((design, i) => {
+                  if (!shown.split(" ").includes(design.id)) return null;
                   const used = chosenFor(id, picks) === design.id;
-                  const title = `${"ABC"[i]}. ${design.name}`;
+                  const title = `${"ABCDEFG"[i]}. ${design.name}`;
                   return (
                     <figure
                       key={design.id}

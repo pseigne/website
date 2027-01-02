@@ -8,16 +8,24 @@ const browser = await chromium.launch(
   process.env.PORTFOLIO_BROWSER ? {} : { channel: "chrome", headless: true },
 );
 
-const open = async (visitor, options, look) => {
+// The Neon design whose pages you can drag around.
+const PAGES = { neon: "project" };
+
+const open = async (visitor, options, look, picks) => {
   const context = await browser.newContext({
     viewport: { width: 1440, height: 900 },
     ...options,
   });
-  await context.addInitScript((look) => {
-    localStorage.setItem("portfolio-visitor-met", "1");
-    if (look && !localStorage.getItem("portfolio-look"))
-      localStorage.setItem("portfolio-look", JSON.stringify(look));
-  }, look);
+  await context.addInitScript(
+    ([look, picks]) => {
+      localStorage.setItem("portfolio-visitor-met", "1");
+      if (look && !localStorage.getItem("portfolio-look"))
+        localStorage.setItem("portfolio-look", JSON.stringify(look));
+      if (picks)
+        localStorage.setItem("portfolio-project-picks", JSON.stringify(picks));
+    },
+    [look, picks],
+  );
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
@@ -88,7 +96,12 @@ const moves = async (visitor) => {
 };
 
 const parts = async () => {
-  const { page, tile, value, saved, errors } = await open("Design");
+  const { page, tile, value, saved, errors } = await open(
+    "Design",
+    {},
+    null,
+    PAGES,
+  );
   const box = await tile("neon").boundingBox();
   const at = (fx, fy) => [box.x + box.width * fx, box.y + box.height * fy];
   const before = await saved();
@@ -178,11 +191,16 @@ const holds = async () => {
 };
 
 const touch = async () => {
-  const { page, tile, value, context, errors } = await open("Design", {
-    viewport: { width: 390, height: 844 },
-    isMobile: true,
-    hasTouch: true,
-  });
+  const { page, tile, value, context, errors } = await open(
+    "Design",
+    {
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+    },
+    null,
+    PAGES,
+  );
   const cdp = await context.newCDPSession(page);
   const send = (type, ...points) =>
     cdp.send("Input.dispatchTouchEvent", {

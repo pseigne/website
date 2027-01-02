@@ -125,7 +125,7 @@ function Project({
 }
 
 /** A row of choices, one of them on. They sit along the bottom of a tile. */
-function Picks<T extends string>({
+export function Picks<T extends string>({
   label,
   options,
   value,

@@ -32,6 +32,7 @@ import {
 } from "./designs/third";
 import { POSTERS } from "./designs/bleed";
 import { MORE_POSTERS } from "./designs/bleedMore";
+import { NEW_POSTERS } from "./designs/bleedNew";
 import { PROJECTS } from "./designs/project";
 import {
   contactDesigns,
@@ -61,6 +62,9 @@ import {
 export const FIFTH: Partial<Record<TileId, Design[]>> = {
   ...POSTERS,
   ...MORE_POSTERS,
+  process: [...MORE_POSTERS.process, ...NEW_POSTERS.process],
+  places: [...MORE_POSTERS.places, ...NEW_POSTERS.places],
+  projects: [...MORE_POSTERS.projects, ...NEW_POSTERS.projects],
 };
 /** Every project in one format, with a question as the headline. */
 export const FOURTH: Partial<Record<TileId, Design[]>> = PROJECTS;
@@ -123,13 +127,13 @@ export type Picks = Partial<Record<TileId, string>>;
 /** What the homepage shows until someone picks something else. */
 export const CHOSEN: Picks = {
   songs: "project",
-  study: "project",
-  ballot: "project",
+  study: "dots",
+  ballot: "sweep",
   tracker: "project",
   syllabus: "project",
   paces: "project",
   coder: "project",
-  neon: "project",
+  neon: "paint",
   history: "project",
   time: "project",
   archive: "project",
@@ -140,8 +144,8 @@ export const CHOSEN: Picks = {
   process: "notebook",
   redesign: "split",
   methods: "shapes",
-  projects: "fan",
-  tools: "apps",
+  projects: "mosaic",
+  tools: "doors",
   resume: "grab",
   socials: "columns",
   contact: "copy",

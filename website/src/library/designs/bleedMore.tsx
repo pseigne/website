@@ -16,12 +16,12 @@ const design = (
 ): Design => ({ id, name, why, grows: true, render });
 
 /* Sketch to launch */
-const process = {
+export const process = {
   to: "/projects/coder-cards",
   about: "From sketch to launch",
   hue: "purple",
 } as const;
-const CARDS = "/projects/coder-cards/";
+export const CARDS = "/projects/coder-cards/";
 /** Each box I drew, and the tile it became: left, top, right, bottom, in a 900 by 565
  * sketch and an 880 by 660 card. */
 type Box = [l: number, t: number, r: number, b: number];
@@ -182,10 +182,10 @@ const Replace = () => (
 );
 
 /* Location */
-const place = { about: "Location", hue: "green" } as const;
+export const place = { about: "Location", hue: "green" } as const;
 const zone = { timeZone: "America/New_York" } as const;
 /** Minutes since midnight in Charlottesville. */
-function useMinutes() {
+export function useMinutes() {
   const read = () => {
     const [h, m] = new Date()
       .toLocaleTimeString("en-GB", zone)
@@ -200,7 +200,7 @@ function useMinutes() {
   }, []);
   return minutes;
 }
-const clockAt = (minutes: number) => {
+export const clockAt = (minutes: number) => {
   const h = Math.floor(minutes / 60) % 24;
   return `${h % 12 || 12}:${String(minutes % 60).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
 };
@@ -309,8 +309,12 @@ const Route = () => (
 );
 
 /* More work */
-const all = { to: "/links", about: "all projects", hue: "indigo" } as const;
-const WORK: [
+export const all = {
+  to: "/links",
+  about: "all projects",
+  hue: "indigo",
+} as const;
+export const WORK: [
   name: string,
   icon: () => ReactNode,
   bg: string,
@@ -328,7 +332,7 @@ const WORK: [
   ["Time", Icons.Calendar, "#b3141f", "#fff", "#ffc9c4"],
   ["Archive", Icons.Browser, "#f7cfd9", "#3a0716", "#a5123f"],
 ];
-const paint = ([, , bg, ink, hi]: (typeof WORK)[number], i: number) =>
+export const paint = ([, , bg, ink, hi]: (typeof WORK)[number], i: number) =>
   vars({ "--bg": bg, "--ink": ink, "--hi": hi, "--i": i });
 const Mosaic = () => (
   <Stage {...all} cls="d-bleed b-mosaic">
@@ -396,17 +400,26 @@ const Logo = ({ tool: { box = 24, d } }: { tool: Tool }) => (
 );
 function Doors() {
   const [at, scrub] = useScrub(tools.length);
+  const [kept, setKept] = useState(0);
+  const shown = at ?? kept;
   return (
     <Stage {...skills} cls="d-bleed b-doors" {...scrub}>
       <ul>
         {tools.map((tool, i) => (
           <li
             key={tool.id}
-            data-on={i === at || undefined}
+            data-on={i === shown || undefined}
             style={vars({ "--tool": tool.color })}
           >
-            <Logo tool={tool} />
-            <b>{tool.name}</b>
+            <button
+              data-part
+              aria-label={tool.name}
+              aria-pressed={i === shown}
+              onClick={() => setKept(i)}
+            >
+              <Logo tool={tool} />
+              <b>{tool.name}</b>
+            </button>
           </li>
         ))}
       </ul>
@@ -549,7 +562,7 @@ export const MORE_POSTERS = {
     design(
       "doors",
       "Color doors",
-      "A full height stripe for each tool. The one you point at opens with its name.",
+      "A full height stripe for each tool. Point at one or tap it to see its name.",
       () => <Doors />,
     ),
     design(

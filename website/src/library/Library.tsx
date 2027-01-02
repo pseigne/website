@@ -25,6 +25,7 @@ import "./motion.css";
 import "./more.css";
 import "./project.css";
 import "./bleed.css";
+import "./bleedNew.css";
 import "./edges.css";
 
 const GROUPS: { name: string; about: string; tiles: TileId[] }[] = [

@@ -22,6 +22,8 @@ const home = Object.fromEntries(
   ),
 );
 const ALL = Object.keys(home);
+/** Pictures that fill the tile at every size, so a bigger one is a bigger picture. */
+const PICTURES = ["projects", "tools"];
 /** These show their facts inside the design, once there is room for them. */
 const PROJECTS =
   "songs study ballot tracker syllabus paces coder neon time history archive".split(
@@ -151,7 +153,7 @@ const sizes = async (viewport) => {
           ? (w > 2 && h > 1) || (w === 2 && h > 2 && viewport.height > 625)
           : w > home[id][0] || h > home[id][1];
         const either = PROJECTS.includes(id) && h === 3;
-        if (!either && room !== facts > 0)
+        if (!PICTURES.includes(id) && !either && room !== facts > 0)
           wrong.push(`${name}: ${facts} facts`);
       }
     }
@@ -166,7 +168,7 @@ const versions = async (viewport) => {
   await page.goto(`${url}/#/tiles/versions`);
   await page.locator(".versions figure").first().waitFor();
   await page.evaluate(() => document.fonts.ready);
-  assert.equal(await page.locator(".versions > figure").count(), 27);
+  assert.equal(await page.locator(".versions > figure").count(), 21);
   const sizes =
     viewport.width < 700
       ? [""]

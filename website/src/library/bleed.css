@@ -365,26 +365,6 @@
 .board .d-tile.d-bleed.d-bleed.b-sweep h2 {
   max-width: 5.6em;
 }
-.b-sweep h2 b {
-  font-weight: inherit;
-  color: var(--type);
-}
-.b-sweep .b-art p {
-  position: absolute;
-  inset: auto auto 24px 24px;
-  display: flex;
-  gap: 7px;
-}
-.b-sweep .b-art p span {
-  width: 13px;
-  height: 13px;
-  border-radius: 9px;
-  background: var(--type);
-  transition: width 0.25s ease-out;
-}
-.b-sweep .b-art p span[data-on] {
-  width: 30px;
-}
 
 /* Ballot: a corner for each type */
 .b-four .b-art > div {
@@ -490,34 +470,6 @@
   letter-spacing: -0.035em;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-}
-.b-clock h2 small {
-  word-spacing: 0;
-  display: block;
-  margin-top: 12px;
-  font-family: var(--t-text);
-  font-stretch: normal;
-  font-weight: 700;
-  font-size: 20px;
-  line-height: 1;
-  letter-spacing: 0;
-  color: var(--hi);
-}
-.b-clock .b-art p {
-  inset: auto 24px 24px auto;
-  display: flex;
-  gap: 6px;
-}
-.b-clock .b-art p span {
-  width: 9px;
-  height: 9px;
-  border-radius: 9px;
-  background: #ffffff80;
-  transition: width 0.25s ease-out;
-}
-.b-clock .b-art p span[data-on] {
-  width: 24px;
-  background: var(--hi);
 }
 
 /* Tracker: a lane for every season */
@@ -656,23 +608,6 @@
   stroke: #fff;
   stroke-width: 6;
   vector-effect: non-scaling-stroke;
-}
-.b-dots .b-art b {
-  position: absolute;
-  bottom: 18px;
-  left: calc(24px + (100% - 48px) * var(--at) / 5);
-  translate: calc(var(--at) * -20%) 0;
-  padding: 7px 14px;
-  border-radius: 20px;
-  background: #fff;
-  color: #17492f;
-  font-size: 16px;
-  font-weight: 750;
-  line-height: 1.2;
-  white-space: nowrap;
-  transition:
-    left 0.2s ease-out,
-    translate 0.2s ease-out;
 }
 .board .d-tile.d-bleed.d-bleed.b-dots h2 {
   text-shadow: 0 0 14px #17492f;
@@ -1323,26 +1258,6 @@
 .b-one svg {
   fill: currentColor;
 }
-.b-doors svg {
-  width: min(9.5cqw, 34cqh);
-  height: min(9.5cqw, 34cqh);
-  transition: translate 0.25s ease-out;
-}
-.b-doors li[data-on] svg {
-  translate: 0 -12px;
-}
-.b-doors b {
-  position: absolute;
-  bottom: 18%;
-  font-size: 17px;
-  font-weight: 750;
-  line-height: 1;
-  opacity: 0;
-  transition: opacity 0.2s;
-}
-.b-doors li[data-on] b {
-  opacity: 1;
-}
 .b-one > div {
   position: absolute;
   inset: 0;
@@ -1486,22 +1401,11 @@
   .b-doors ul {
     flex-direction: column;
   }
-  .b-doors svg {
-    width: 9cqh;
-    height: 9cqh;
-  }
-  .b-doors li[data-on] svg {
-    translate: 0;
-  }
   .b-doors li {
     display: flex;
     align-items: center;
     gap: 14px;
     padding-left: 18px;
-  }
-  .b-doors b {
-    position: static;
-    opacity: 1;
   }
 }
 /* One cell wide, two or more tall: words on top, picture below */
@@ -1533,10 +1437,6 @@
   .b-sweep .b-counties {
     inset: 52cqh -50cqw 2cqh 4cqw;
   }
-  .b-sweep .b-art p {
-    left: 18px;
-    bottom: 18px;
-  }
   .b-four .b-art > div {
     grid-template: repeat(4, 1fr) / 1fr !important;
   }
@@ -1551,11 +1451,6 @@
   }
   .board .d-tile.d-bleed.d-bleed.b-clock h2 {
     font-size: 25cqw;
-  }
-  .b-clock .b-art p {
-    left: 18px;
-    right: auto;
-    top: 52px;
   }
   .b-seasons .b-art > div {
     top: 45%;
@@ -1592,14 +1487,8 @@
     translate: 0 -50%;
     font-size: 16px;
   }
-  .b-sweep .b-art p {
-    display: none;
-  }
   .b-dots .b-art > div {
     top: 46%;
-  }
-  .b-dots .b-art b {
-    bottom: 12px;
   }
   .b-winters .b-art span {
     height: calc(var(--tall) * 0.5);
@@ -1699,9 +1588,6 @@
   .board .d-tile.d-bleed.d-bleed.b-clock h2 {
     font-size: min(20cqw, 34cqh);
   }
-  .b-clock .b-art p {
-    display: none;
-  }
   .b-clock .b-art u {
     opacity: 0.5;
   }
@@ -1711,15 +1597,6 @@
   }
   .b-four .b-art > div {
     grid-template: 1fr 1fr / 1fr 1fr !important;
-  }
-  .b-dots .b-art b {
-    left: 18px;
-    bottom: auto;
-    top: -14px;
-    translate: none;
-  }
-  .b-dots:has([data-read]) h2 {
-    opacity: 0;
   }
   .b-one p {
     display: none;
@@ -1827,10 +1704,6 @@
   }
 }
 @container (max-height: 180px) {
-  .b-clock h2 small {
-    margin-top: 8px;
-    font-size: 17px;
-  }
 }
 @container (min-width: 331px) and (max-width: 455px) and (min-height: 181px) {
   .b-four .b-art span:nth-child(n) b {
@@ -1897,10 +1770,6 @@
 @container (max-height: 115px) and (min-width: 331px) {
   .board .d-tile.d-bleed.d-bleed.b-clock h2 {
     font-size: 32px;
-  }
-  .b-clock h2 small {
-    margin-top: 5px;
-    font-size: 14px;
   }
 }
 @container (max-width: 200px) {

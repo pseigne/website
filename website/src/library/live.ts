@@ -134,13 +134,34 @@ export function useScrub(count: number, axis: "x" | "y" = "x") {
           landed.current = null;
         }
         // On a control, it's that control the pointer is for.
-        if ((event.target as Element).closest("button")) return clear();
+        if ((event.target as Element).closest("button:not([data-part])"))
+          return clear();
         const { x, y } = where(event, "[data-scrub]");
         const along = axis === "x" || event.pointerType === "touch" ? x : y;
         setAt(Math.min(count - 1, Math.floor(along * count)));
       },
       onPointerLeave: clear,
       onPointerCancel: clear,
+    },
+  ] as const;
+}
+
+/** On while a mouse is over the tile, or as its button last left it. */
+export function useOver() {
+  const [over, setOver] = useState(false);
+  const [kept, setKept] = useState<boolean | null>(null);
+  return [
+    kept ?? over,
+    setKept,
+    {
+      onPointerMove: (event: PointerEvent<HTMLElement>) => {
+        if (event.pointerType === "mouse") setOver(true);
+      },
+      onPointerLeave: (event: PointerEvent<HTMLElement>) => {
+        if (event.pointerType !== "mouse") return;
+        setOver(false);
+        setKept(null);
+      },
     },
   ] as const;
 }

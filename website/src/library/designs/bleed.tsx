@@ -6,6 +6,7 @@ import {
   type PointerEvent,
   type ReactNode,
 } from "react";
+import { useNavigate } from "react-router-dom";
 import { usStates } from "../../data/usMap";
 import {
   clockOf,
@@ -18,7 +19,7 @@ import {
 import { WINDOWS } from "../../windows/content";
 import { useScrub } from "../live";
 import { Stage, times, vars, type Design } from "../kit";
-import { Top, WINTERS } from "./project";
+import { Picks, Top, WINTERS } from "./project";
 import * as Icons from "./projectIcons";
 
 type Events = Partial<
@@ -57,8 +58,10 @@ function Poster({
   to,
   top,
   ask,
+  fact,
   events = {},
   at,
+  controls,
   children,
 }: {
   id: string;
@@ -66,8 +69,12 @@ function Poster({
   to: string;
   top: ComponentProps<typeof Top>;
   ask?: ReactNode;
+  /** One number, for a tile with room for it. */
+  fact?: [big: string, label: string];
   events?: Events;
   at?: number;
+  /** Buttons, over everything else. They work the same with a finger. */
+  controls?: ReactNode;
   children: ReactNode;
 }) {
   return (
@@ -84,7 +91,14 @@ function Poster({
       <div className="p-in" data-at={at} data-crowded>
         <Top {...top} />
         {ask && <h2>{ask}</h2>}
+        {fact && (
+          <dl className="p-more b-fact">
+            <dt>{fact[0]}</dt>
+            <dd>{fact[1]}</dd>
+          </dl>
+        )}
       </div>
+      {controls}
     </Stage>
   );
 }
@@ -96,14 +110,45 @@ const neon = {
   top: {
     icon: () => <i className="b-emblem" />,
     name: "Neon.ai Website",
+    short: "Neon.ai",
     tools: ["React", "TypeScript"],
   } satisfies ComponentProps<typeof Top>,
 };
 const IDENTITY = "Redesigned Neon AI’s Website and Brand Identity";
+const VISITORS: [string, string] = ["Thousands", "of visitors a month"];
+const PARTS = ["The website", "The logo", "The font", "The line", "The color"];
 function NeonBands() {
   const [at, scrub] = useScrub(5);
+  const [kept, setKept] = useState(1);
+  const open = useNavigate();
+  const shown = at ?? kept;
   return (
-    <Poster {...neon} cls="b-bands" ask={IDENTITY} events={scrub}>
+    <Poster
+      {...neon}
+      cls="b-bands"
+      ask={IDENTITY}
+      fact={VISITORS}
+      events={scrub}
+      controls={
+        <div className="b-parts" role="group" aria-label="Parts of the brand">
+          {PARTS.map((part, i) => (
+            <button
+              key={part}
+              data-part
+              data-on={shown === i || undefined}
+              aria-label={part}
+              aria-pressed={shown === i}
+              // The one that is open goes to the project, like the rest of the tile.
+              onClick={() =>
+                shown === i
+                  ? open(neon.to, { state: { fromPortfolio: true } })
+                  : setKept(i)
+              }
+            />
+          ))}
+        </div>
+      }
+    >
       <div data-scrub>
         {[
           <img
@@ -121,7 +166,7 @@ function NeonBands() {
           </b>,
           <i key="gradient" className="b-emblem" />,
         ].map((part, i) => (
-          <span key={i} data-on={(at ?? 1) === i || undefined}>
+          <span key={i} data-on={shown === i || undefined}>
             {part}
           </span>
         ))}
@@ -129,14 +174,18 @@ function NeonBands() {
     </Poster>
   );
 }
+const PAINTS = ["Gradient", "Purple", "Red", "Blue", "White"];
 function NeonPaint() {
   const [at, scrub] = useScrub(5);
+  const [kept, setKept] = useState(0);
+  const shown = at ?? kept;
   return (
     <Poster
       {...neon}
       cls="b-paint"
       ask={IDENTITY}
-      at={at ?? 0}
+      fact={VISITORS}
+      at={shown}
       events={{
         ...scrub,
         onPointerMove: (event) => {
@@ -144,9 +193,21 @@ function NeonPaint() {
           scrub.onPointerMove(event);
         },
       }}
+      controls={
+        <div className="b-swatches" role="group" aria-label="Brand color">
+          {PAINTS.map((name, i) => (
+            <button
+              key={name}
+              aria-label={name}
+              aria-pressed={shown === i}
+              onClick={() => setKept(i)}
+            />
+          ))}
+        </div>
+      }
     >
       {times(5, (i) => (
-        <span key={i} data-on={i <= (at ?? 0) || undefined}>
+        <span key={i} data-on={i <= shown || undefined}>
           <i className="b-emblem" />
         </span>
       ))}
@@ -223,22 +284,40 @@ const Counties = ({ lit }: { lit?: number | null }) =>
     />
   ));
 function BallotSweep() {
-  const [at, scrub] = useScrub(4);
+  const [over, setOver] = useState<number | null>(null);
+  const [kept, setKept] = useState<number | null>(null);
+  const at = over ?? kept;
   return (
     <Poster
       {...ballot}
       cls="b-sweep"
-      ask={
-        at === null ? QUESTION : <b data-group={TYPES[at][0]}>{TYPES[at][1]}</b>
+      ask={QUESTION}
+      fact={["58 million", "rows of donations"]}
+      controls={
+        <div
+          className="b-types"
+          role="group"
+          aria-label="Show the counties that do"
+        >
+          {TYPES.map(([type, name], i) => (
+            <button
+              key={type}
+              data-group={type}
+              data-dim={(at !== null && at !== i) || undefined}
+              aria-pressed={kept === i}
+              onClick={() => setKept(kept === i ? null : i)}
+              onPointerEnter={(event) =>
+                event.pointerType === "mouse" && setOver(i)
+              }
+              onPointerLeave={() => setOver(null)}
+            >
+              {name}
+            </button>
+          ))}
+        </div>
       }
-      events={scrub}
     >
       <Counties lit={at} />
-      <p>
-        {TYPES.map(([type], i) => (
-          <span key={type} data-group={type} data-on={i === at || undefined} />
-        ))}
-      </p>
     </Poster>
   );
 }
@@ -309,8 +388,10 @@ const tracker = {
   } satisfies ComponentProps<typeof Top>,
 };
 function TrackerClock() {
-  const [at, scrub] = useScrub(CUTOFFS.length);
-  const event = CUTOFFS[at ?? 0];
+  const [who, setWho] = useState<"Men" | "Women">("Men");
+  const [length, setLength] = useState<"Mile" | "5000m">("Mile");
+  const name = `${who}’s ${length === "Mile" ? "mile" : length}`;
+  const event = CUTOFFS.find((one) => one.name === name)!;
   return (
     <Poster
       {...tracker}
@@ -318,19 +399,30 @@ function TrackerClock() {
       ask={
         <>
           {clockOf(event.times[SEASONS - 1])}
-          <small>{event.name}</small>
+          {/* Only where there is no room for the switches. */}
+          <small>{name}</small>
         </>
       }
-      events={scrub}
+      controls={
+        <div className="b-picks">
+          <Picks
+            label="Who"
+            options={["Men", "Women"]}
+            value={who}
+            onPick={setWho}
+          />
+          <Picks
+            label="Event"
+            options={["Mile", "5000m"]}
+            value={length}
+            onPick={setLength}
+          />
+        </div>
+      }
     >
       {times(7, (i) => (
         <u key={i} />
       ))}
-      <p>
-        {CUTOFFS.map(({ name }, i) => (
-          <span key={name} data-on={i === (at ?? 0) || undefined} />
-        ))}
-      </p>
     </Poster>
   );
 }
@@ -430,10 +522,47 @@ const study = {
   } satisfies ComponentProps<typeof Top>,
 };
 const FASTER = "Do weather and school make you faster?";
+const WEATHER = [
+  ["Cold", 0, Icons.Snow],
+  ["Mild", 3, null],
+  ["Warm", 5, Icons.Sun],
+] as const;
 function StudyDots() {
-  const [at, scrub] = useScrub(WINTERS.length);
+  const [over, scrub] = useScrub(WINTERS.length);
+  const [kept, setKept] = useState<number | null>(null);
+  const at = over ?? kept;
   return (
-    <Poster {...study} cls="b-dots" ask={FASTER} events={scrub}>
+    <Poster
+      {...study}
+      cls="b-dots"
+      ask={
+        at === null ? (
+          FASTER
+        ) : (
+          <>
+            {WINTERS[at][0]}°F winters:
+            <br />
+            {WINTERS[at][1]} sec faster a year
+          </>
+        )
+      }
+      fact={["9.5%", "explained by the best model"]}
+      events={scrub}
+      controls={
+        <div className="b-weather" role="group" aria-label="Winters">
+          {WEATHER.map(([name, step, Icon]) => (
+            <button
+              key={name}
+              aria-pressed={kept === step}
+              onClick={() => setKept(kept === step ? null : step)}
+            >
+              {Icon && <Icon />}
+              {name}
+            </button>
+          ))}
+        </div>
+      }
+    >
       <div
         data-read={at !== null || undefined}
         style={vars({ "--at": at ?? 2 })}
@@ -443,11 +572,6 @@ function StudyDots() {
         <svg viewBox="0 0 100 100" preserveAspectRatio="none">
           <path d="M-2 49L102 54" />
         </svg>
-        {at !== null && (
-          <b>
-            {WINTERS[at][0]}°F, {WINTERS[at][1]} sec faster
-          </b>
-        )}
       </div>
     </Poster>
   );
@@ -531,13 +655,13 @@ export const POSTERS = {
     design(
       "bands",
       "Parts of the brand",
-      "Move across to open each part: the site, the logo, the font and the line.",
+      "Move across or tap to open each part: the site, the logo, the font and the line.",
       () => <NeonBands />,
     ),
     design(
       "paint",
       "One logo, every color",
-      "Each brand color washes over the tile from wherever your mouse is.",
+      "Each brand color washes over the tile. Move across it, or press a color.",
       () => <NeonPaint />,
     ),
     design(
@@ -551,7 +675,7 @@ export const POSTERS = {
     design(
       "sweep",
       "Big map",
-      "Move across to go through the four types. The question turns into the answer.",
+      "Press one of the four types to leave only its counties lit.",
       () => <BallotSweep />,
     ),
     design(
@@ -571,7 +695,7 @@ export const POSTERS = {
     design(
       "clock",
       "Just the time",
-      "One huge cutoff. Move across to change the event, no buttons.",
+      "One huge cutoff, with two switches for the event.",
       () => <TrackerClock />,
     ),
     design(
@@ -591,7 +715,7 @@ export const POSTERS = {
     design(
       "dots",
       "Every runner, edge to edge",
-      "All the dots fill the tile. Move across to compare winters.",
+      "All the dots fill the tile. Move across or press a button to compare winters.",
       () => <StudyDots />,
     ),
     design(
