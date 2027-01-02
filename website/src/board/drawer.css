@@ -1,0 +1,143 @@
+.drawer {
+  position: fixed;
+  z-index: 29;
+  inset: auto 0 0;
+  height: var(--peek);
+  transition: translate 0.25s cubic-bezier(0.3, 0.9, 0.3, 1);
+}
+.drawer[data-away] {
+  translate: 0 120%;
+}
+.drawer > ul {
+  display: grid;
+  justify-content: center;
+  gap: 10px;
+  margin: 0;
+  padding: 10px 20px 0;
+  list-style: none;
+}
+.drawer:not([data-open]) > ul {
+  height: 100%;
+  overflow: clip;
+  /* Where the page scrolls, its tiles go under here. */
+  background: linear-gradient(transparent, var(--canvas) 10px);
+  cursor: pointer;
+  animation: drawer-peek 0.3s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.drawer > ul > li {
+  min-width: 0;
+  transition: translate 0.22s cubic-bezier(0.3, 0.9, 0.3, 1);
+}
+.drawer .board.bento-grid {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 200px;
+  margin: 0;
+  padding: 0;
+}
+.drawer .cell {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.drawer-handle {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 14px;
+  translate: -50%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 14px 0 18px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--app-ink);
+  color: var(--app-paper);
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 6px 20px -4px #0009;
+}
+@media (hover: hover) {
+  /* The whole row comes up a little, and the tile under the mouse more. */
+  .drawer:not([data-open]):hover > ul > li {
+    translate: 0 -3px;
+  }
+  .drawer:not([data-open]) > ul > li:hover {
+    translate: 0 -9px;
+  }
+}
+
+.drawer[data-open] {
+  height: auto;
+  max-height: calc(100dvh - 60px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: 32px 32px 0 0;
+  background: var(--app-paper);
+  color: var(--app-ink);
+  box-shadow: 0 -24px 70px -12px #0008;
+  animation: drawer-open 0.38s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+.drawer[data-open] .drawer-handle {
+  position: sticky;
+  top: 12px;
+  margin-top: 12px;
+}
+.drawer[data-open] > ul {
+  gap: 16px 10px;
+  padding: 14px 20px 22px;
+}
+.drawer > ul > li > p {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  padding: 4px 0 0 6px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.drawer > ul > li > p button {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 40px;
+  padding: 0 12px 0 9px;
+  border: 0;
+  border-radius: 99px;
+  background: none;
+  color: inherit;
+  font-weight: 700;
+}
+.drawer > ul > li > p button:hover {
+  background: var(--app-tint-strong);
+  color: var(--app-tint-ink);
+}
+/* Messages stand on the drawer, not behind it. */
+:root:has(.drawer) .board-toast {
+  bottom: 74px;
+  z-index: 31;
+}
+@keyframes drawer-open {
+  from {
+    translate: 0 70%;
+  }
+}
+@keyframes drawer-peek {
+  from {
+    translate: 0 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .drawer,
+  .drawer > ul > li,
+  .drawer > ul {
+    animation: none !important;
+    transition: none;
+  }
+}

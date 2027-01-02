@@ -6,7 +6,6 @@ import {
   useRef,
   useState,
   type KeyboardEvent,
-  type MouseEvent,
 } from "react";
 import {
   AnimatePresence,
@@ -39,8 +38,8 @@ import { Room } from "../library/more";
 import { chosenFor, designsOf, usePicks } from "../library";
 import Welcome from "../components/Welcome";
 import { LAYOUTS, VISITORS, type VisitorId } from "../board/visitors";
-import { PEEK, STRIP, type Choices } from "../options/choices";
-import MoreTiles from "../options/MoreTiles";
+import Drawer, { PEEK } from "../board/Drawer";
+import { STRIP, type Place } from "../options/choices";
 import {
   DougAsks,
   FloatButton,
@@ -119,11 +118,11 @@ function zoomOf(id: TileId, w: number, h: number, fits: boolean) {
 
 export default function Home({
   look: state,
-  choices,
+  place,
 }: {
   look: LookState;
-  /** Only at /#/options, where they are being compared. */
-  choices?: Choices;
+  /** Where the themes live. Only at /#/options, where that is being compared. */
+  place?: Place;
 }) {
   const { change, undo, redo } = state;
   useLiveTiles();
@@ -142,19 +141,15 @@ export default function Home({
   const [panelOpen, setPanelOpen] = useState(false);
   const closePanel = useCallback(() => setPanelOpen(false), []);
 
-  const place = choices?.place ?? "button";
-  const more = choices?.more ?? "panel";
   const [asks, setAsks] = useState(false);
-  const [moreOpen, setMoreOpen] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
 
   const [windowW, innerH] = useWindowSize();
-  const windowH =
-    innerH -
-    (choices ? STRIP : 0) -
-    (more === "scroll" || more === "drawer" ? PEEK : 0);
   const [touch] = useState(() => matchMedia("(pointer: coarse)").matches);
   const reduced = useReducedMotion();
   const wide = windowW >= (touch ? MIN_WIDTH.touch : MIN_WIDTH.mouse);
+  const drawer = wide && look.hidden.length > 0;
+  const windowH = innerH - (place ? STRIP : 0) - (drawer ? PEEK : 0);
   // The first tiles are already in place; only ones added later fade in.
   const [settled, setSettled] = useState(false);
   useEffect(() => {
@@ -317,6 +312,21 @@ export default function Home({
     change({ hidden, board: same(next, homeBoard()) ? null : next }, words);
     say(words, true);
   };
+  /** From the drawer: the page goes to where the tile landed. */
+  const add = (id: TileId) => {
+    restore(id);
+    setDrawerOpen(false);
+    setTimeout(
+      () =>
+        document
+          .querySelector(`main .cell[data-tile="${id}"]`)
+          ?.scrollIntoView({
+            block: "center",
+            behavior: reduced ? "auto" : "smooth",
+          }),
+      60,
+    );
+  };
   const reset = () => {
     state.reset();
     setPanelOpen(false);
@@ -435,20 +445,6 @@ export default function Home({
     (id) => shown.includes(id),
   );
   useFlow(page, wide ? "" : flow.join(), !wide);
-  /** Where the More work tile opens the missing tiles. */
-  const openMore = (event: MouseEvent) => {
-    if (
-      more !== "gallery" ||
-      !(event.target as Element).closest("[data-tile=projects] a")
-    )
-      return;
-    event.preventDefault();
-    event.stopPropagation();
-    setMoreOpen(true);
-  };
-  const count = more === "gallery" && look.hidden.length > 0 && (
-    <span className="o-count">+{look.hidden.length}</span>
-  );
   const current = active?.plan?.board ?? board;
   const stageH = Math.max(rows, rowsOf(current)) * cellH - GAP;
   const move = reduced ? STILL : SPRING;
@@ -460,8 +456,10 @@ export default function Home({
           ref={page}
           id="main-content"
           tabIndex={-1}
-          style={{ height: stageH * scale }}
-          onClickCapture={openMore}
+          style={{
+            height: stageH * scale,
+            marginBottom: drawer ? PEEK : undefined,
+          }}
         >
           <div
             className="bento-grid board free"
@@ -537,7 +535,6 @@ export default function Home({
                           }
                     }
                   >
-                    {id === "projects" && count}
                     <div className="cell-body">
                       {fits.has(id) ? (
                         <Room id={id} w={w} h={h} grows={grows.has(id)}>
@@ -574,7 +571,6 @@ export default function Home({
           id="main-content"
           tabIndex={-1}
           className="bento-grid board flow"
-          onClickCapture={openMore}
         >
           {flow.map((id) => (
             <div
@@ -583,7 +579,6 @@ export default function Home({
               className={cellClass(id)}
               style={state.tiles[id]}
             >
-              {id === "projects" && count}
               <div className="cell-body">{tiles[id]}</div>
             </div>
           ))}
@@ -592,17 +587,16 @@ export default function Home({
 
       {place === "once" && <OfferOnce {...themes} />}
       {place === "float" && <FloatButton {...themes} />}
-      {choices && (
-        <MoreTiles
-          more={more}
-          look={state}
+      {drawer && (
+        <Drawer
           ids={look.hidden}
-          wide={wide}
+          look={state}
           controls={controls}
-          cell={{ h: cellH, scale }}
-          onAdd={restore}
-          open={moreOpen}
-          onOpen={setMoreOpen}
+          width={windowW}
+          open={drawerOpen}
+          away={active !== null}
+          onOpen={setDrawerOpen}
+          onAdd={add}
         />
       )}
       {active && !active.edge && active.id !== "intro" && (
@@ -636,7 +630,8 @@ export default function Home({
             undo: undoAndSay,
             redo: redoAndSay,
             reset,
-            restore,
+            // Bigger screens have the drawer.
+            restore: wide ? undefined : restore,
           }}
         />
       )}

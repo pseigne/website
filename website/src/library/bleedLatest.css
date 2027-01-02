@@ -725,3 +725,12 @@
     line-height: 1;
   }
 }
+/* The lowest a tile gets before the page scrolls */
+@container (min-width: 331px) and (min-height: 181px) and (max-height: 205px) {
+  .board .d-tile.d-bleed.d-bleed.b-row h2 {
+    font-size: 21px;
+  }
+  .b-row .b-blocks {
+    inset: 60% 0 0;
+  }
+}

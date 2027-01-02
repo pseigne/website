@@ -39,13 +39,65 @@ const audit = async (page, name) => {
   );
 };
 
+/** The More work tile was just taken off the page, so it is in the drawer. */
+async function drawer(page) {
+  const box = page.getByRole("region", { name: "More tiles" });
+  const handle = box.locator(".drawer-handle");
+  const isOpen = async (open) =>
+    assert.equal(await handle.getAttribute("aria-expanded"), String(open));
+  const missing = await box.locator(":scope > ul > li").count();
+  await box.locator(":scope:not([data-away])").waitFor();
+  assert.equal((await handle.innerText()).trim(), `${missing} more`);
+  const last = () =>
+    page.evaluate(() =>
+      Math.max(
+        ...[...document.querySelectorAll("main .cell")].map(
+          (cell) => cell.getBoundingClientRect().bottom,
+        ),
+      ),
+    );
+  assert.ok((await last()) < 900 - 50, "The drawer covers no tile");
+
+  await box
+    .locator("li")
+    .first()
+    .click({ position: { x: 30, y: 20 } });
+  await isOpen(true);
+  assert.equal(await page.locator("dialog").count(), 0, "It only opens");
+  await page.keyboard.press("Escape");
+  await isOpen(false);
+  await handle.click();
+  await page.mouse.click(700, 20);
+  await isOpen(false);
+  await page.waitForTimeout(700);
+  if (await page.locator("dialog").count()) {
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(() => !document.querySelector("dialog"));
+  }
+
+  await handle.click();
+  await page.waitForTimeout(500);
+  await box.locator('[data-tile="history"] h2').click({ force: true });
+  await page.locator("dialog.w-dialog").waitFor();
+  await page.waitForTimeout(600);
+  await page.keyboard.press("Escape");
+  await page.waitForFunction(() => !document.querySelector("dialog"));
+  await isOpen(true);
+
+  await box.getByRole("button", { name: "Add Projects to the page" }).click();
+  await page.locator("main [data-tile=projects]").waitFor();
+  await isOpen(false);
+  assert.equal(await box.locator(":scope > ul > li").count(), missing - 1);
+  console.log("PASS drawer: opens, closes, shows a story, adds a tile");
+}
+
 async function arranging() {
   const { context, page, errors } = await open();
   const saved = () =>
     page.evaluate(() =>
       JSON.parse(localStorage.getItem("portfolio-look") ?? "null"),
     );
-  const cell = (id) => page.locator(`[data-tile=${id}]`);
+  const cell = (id) => page.locator(`main [data-tile=${id}]`);
   const button = (name) => page.getByRole("button", { name, exact: true });
   const drag = async (from, to) => {
     await page.mouse.move(...from);
@@ -97,15 +149,9 @@ async function arranging() {
   await page.locator(".board-bin[data-over]").waitFor();
   await page.mouse.up();
   await page.waitForFunction(
-    () => !document.querySelector("[data-tile=projects]"),
+    () => !document.querySelector("main [data-tile=projects]"),
   );
-  await button("Theme").click();
-  await page
-    .getByRole("group", { name: "More tiles" })
-    .getByRole("button", { name: "Projects" })
-    .click();
-  await cell("projects").waitFor();
-  await page.keyboard.press("Escape");
+  await drawer(page);
 
   await drag(await middle("neon"), [300, 300]);
   await page.keyboard.press("Escape");
@@ -190,7 +236,7 @@ async function phone() {
     isMobile: true,
     hasTouch: true,
   });
-  assert.equal(await page.locator(".board.free").count(), 0);
+  assert.equal(await page.locator("main .board.free").count(), 0);
   await page.getByRole("button", { name: "Theme", exact: true }).tap();
   await page.getByRole("radio", { name: "UVA" }).tap();
   const panel = await page.locator(".theme-panel").boundingBox();
@@ -212,8 +258,8 @@ async function visitors() {
   const pick = (name) => page.getByRole("button", { name }).click();
   await pick(/hiring for data/);
   await page.locator("dialog").waitFor({ state: "detached" });
-  await page.locator('[data-tile="ballot"]').waitFor();
-  assert.equal(await page.locator('[data-tile="athletics"]').count(), 0);
+  await page.locator('main [data-tile="ballot"]').waitFor();
+  assert.equal(await page.locator('main [data-tile="athletics"]').count(), 0);
   for (const [name, tile, count] of [
     ["Design", "process", 13],
     ["Running", "paces", 12],
@@ -224,16 +270,16 @@ async function visitors() {
       .locator(".visitor-chips")
       .getByRole("button", { name, exact: true })
       .click();
-    await page.locator(`[data-tile="${tile}"]`).waitFor();
+    await page.locator(`main [data-tile="${tile}"]`).waitFor();
     await page.waitForFunction(
-      (count) => document.querySelectorAll(".board .cell").length === count,
+      (count) => document.querySelectorAll("main .cell").length === count,
       count,
     );
     await page.waitForTimeout(400);
     await audit(page, `${name} tiles`);
   }
   await page.reload();
-  await page.locator('[data-tile="methods"]').waitFor();
+  await page.locator('main [data-tile="methods"]').waitFor();
   assert.equal(await page.locator("dialog").count(), 0, "It asks only once");
   assert.deepEqual(errors, []);
   await context.close();

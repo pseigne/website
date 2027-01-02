@@ -204,7 +204,7 @@ export function useBoardPointer(config: Config) {
 
     const down = (event: PointerEvent) => {
       const pressed = event.target as HTMLElement;
-      const cell = pressed.closest<HTMLElement>(".board.free > .cell");
+      const cell = pressed.closest<HTMLElement>("main .board.free > .cell");
       if (
         !cell ||
         g ||

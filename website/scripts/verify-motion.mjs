@@ -21,7 +21,10 @@ const open = async (options) => {
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto(url);
   await page.waitForTimeout(1300);
-  const tile = (id) => page.locator(`.board > .cell[data-tile="${id}"]`);
+  const tile = (id) =>
+    page.locator(
+      `main.board > .cell[data-tile="${id}"], main .board > .cell[data-tile="${id}"]`,
+    );
   const scale = (locator) =>
     locator.evaluate((el) => +getComputedStyle(el).scale || 1);
   const visitor = (name) =>
@@ -98,7 +101,7 @@ const mouse = async () => {
   }
   await clean("switching");
   await page.waitForTimeout(600);
-  const off = await page.$$eval(".board > .cell", (cells) =>
+  const off = await page.$$eval("main .cell", (cells) =>
     cells
       .filter((cell) => {
         const { opacity, transform } = getComputedStyle(cell);
@@ -124,7 +127,7 @@ const phone = async () => {
   );
   assert(moving > 1, "Tiles move on a phone too");
   await clean("phone switch");
-  const ids = await page.$$eval(".board > .cell", (cells) =>
+  const ids = await page.$$eval("main .cell", (cells) =>
     cells.map((cell) => cell.dataset.tile),
   );
   assert(ids.every(Boolean), "The tiles that left are gone");

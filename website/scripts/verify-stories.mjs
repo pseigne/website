@@ -210,7 +210,7 @@ try {
     ])
       for (const flick of [true, false]) {
         await page.goto(`${url}/#/`);
-        await page.locator('[data-tile="photo"]').waitFor();
+        await page.locator('main [data-tile="photo"]').waitFor();
         await page.evaluate(() => scrollTo(0, 500));
         const was = await page.evaluate(() => scrollY);
         await page.evaluate((to) => {
@@ -247,7 +247,7 @@ try {
       localStorage["portfolio-visitor-met"] = "1";
     });
     await page.goto(`${url}/#/`);
-    await page.locator('[data-tile="photo"] .photo-open').click();
+    await page.locator('main [data-tile="photo"] .photo-open').click();
     const title = page.locator("#photo-title");
     assert.equal(await title.textContent(), "Me and my coaches");
     const audit = await new AxeBuilder({ page })

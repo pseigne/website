@@ -36,7 +36,7 @@ const open = async (visitor, options, look, picks) => {
       .getByRole("button", { name: visitor })
       .click();
   await page.waitForTimeout(900);
-  const tile = (id) => page.locator(`.cell[data-tile="${id}"]`);
+  const tile = (id) => page.locator(`main .cell[data-tile="${id}"]`);
   const value = (id, name = "--px") =>
     tile(id)
       .locator(".d-tile")
@@ -53,7 +53,7 @@ const open = async (visitor, options, look, picks) => {
 const moves = async (visitor) => {
   const { page, tile, errors } = await open(visitor);
   const home = page.url();
-  const ids = await page.$$eval(".board.free > .cell", (cells) =>
+  const ids = await page.$$eval("main .board.free > .cell", (cells) =>
     cells.map((cell) => cell.dataset.tile),
   );
   for (const id of ids) {
@@ -269,7 +269,7 @@ const switches = async () => {
       .getByRole("button", { name: visitor })
       .click();
     await page.waitForTimeout(1000);
-    const boxes = await page.$$eval(".board.free > .cell", (cells) =>
+    const boxes = await page.$$eval("main .board.free > .cell", (cells) =>
       cells.map((cell) => {
         const { left, right, top, bottom } = cell.getBoundingClientRect();
         return { id: cell.dataset.tile, left, right, top, bottom };

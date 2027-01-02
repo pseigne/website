@@ -73,7 +73,7 @@ const show = async (page, ids, [w, h], theme = "classic") => {
     ],
   );
   await page.reload();
-  await page.locator(".board.free").waitFor();
+  await page.locator("main .board.free").waitFor();
   await page.evaluate(() => document.fonts.ready);
 };
 const open = async (viewport, colorScheme = "light") => {
@@ -211,7 +211,7 @@ const looks = async (theme, colorScheme) => {
   for (let i = 0; i < ALL.length; i += 6) {
     await show(page, ALL.slice(i, i + 6), [3, 2], theme);
     const { violations } = await new AxeBuilder({ page })
-      .include(".board.free")
+      .include("main .board.free")
       .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
       .analyze();
     assert.deepEqual(
