@@ -1,25 +1,21 @@
-// Who is visiting, and the tiles each visitor gets.
+// The versions of the homepage and the tiles on each. Their addresses are in address.ts.
 import type { Rect, TileId } from "./tiles";
 
 export const VISITORS = {
   design: {
     short: "Design",
-    ask: "I’m hiring for design or frontend",
     gets: "Case studies, sketches and a brand guide",
   },
   data: {
     short: "Data",
-    ask: "I’m hiring for data or research",
     gets: "Findings, charts and methods",
   },
   runner: {
     short: "Running",
-    ask: "I’m a runner",
     gets: "Race video, NCAA tracker and split calculator",
   },
   all: {
     short: "Everything",
-    ask: "Just looking around",
     gets: "A bit of everything",
   },
 } as const;

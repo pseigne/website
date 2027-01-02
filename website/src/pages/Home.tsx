@@ -37,7 +37,6 @@ import type { LookState } from "../theme/useLook";
 import { homeTiles } from "./homeTiles";
 import { Room } from "../library/more";
 import { chosenFor, designsOf, usePicks } from "../library";
-import Welcome from "../components/Welcome";
 import { LAYOUTS, VISITORS, type VisitorId } from "../board/visitors";
 import { PEEK, STRIP, type Choices } from "../options/choices";
 import MoreTiles from "../options/MoreTiles";
@@ -66,6 +65,8 @@ const SPRING = {
   damping: 34,
   mass: 0.9,
 } as const;
+/** Set once the visitor has been told that the tiles move. */
+const MET_KEY = "portfolio-visitor-met";
 const STILL = { duration: 0, delay: 0 };
 /** Tiles that come in bubble up a little past their size. */
 const BUBBLE = { type: "spring", stiffness: 420, damping: 21 } as const;
@@ -127,12 +128,7 @@ export default function Home({
 }) {
   const { change, undo, redo } = state;
   useLiveTiles();
-  // The answer being pointed at in the welcome, shown but not saved.
-  const [peek, setPeek] = useState<VisitorId | null>(null);
-  const look = useMemo(
-    () => (peek ? { ...state.look, ...visitorLook(peek) } : state.look),
-    [peek, state.look],
-  );
+  const { look } = state;
   const page = useRef<HTMLElement>(null);
   const [toast, setToast] = useState<{
     text: string;
@@ -172,39 +168,30 @@ export default function Home({
     [look.hidden],
   );
   const board = useMemo(() => look.board ?? homeBoard(), [look.board]);
-  const [asking, setAsking] = useState(() => {
-    // A link straight to a window shows that window, not the question.
-    if (!/^#?\/?$/.test(location.hash)) return false;
-    try {
-      return !localStorage.getItem("portfolio-visitor-met");
-    } catch {
-      return true;
-    }
-  });
-  useEffect(() => {
-    if (asking) return;
-    try {
-      localStorage.setItem("portfolio-visitor-met", "1");
-    } catch {
-      /* It asks again next time. */
-    }
-  }, [asking]);
   const say = (text: string, canUndo = false) =>
     setToast((last) => ({ text, canUndo, key: (last?.key ?? 0) + 1 }));
   // With no menu bar to say so, mention once that the tiles move.
-  const doneAsking = () => {
-    setPeek(null);
-    setAsking(false);
-    if (asking && wide)
-      say(
-        touch
+  useEffect(() => {
+    if (!wide) return;
+    const timer = setTimeout(() => {
+      try {
+        if (localStorage.getItem(MET_KEY)) return;
+        localStorage.setItem(MET_KEY, "1");
+      } catch {
+        return;
+      }
+      setToast({
+        text: touch
           ? "Hold any tile to move it."
           : "Drag any tile to move it. Pull an edge to resize.",
-      );
-  };
+        canUndo: false,
+        key: 0,
+      });
+    }, 1500);
+    return () => clearTimeout(timer);
+  }, [wide, touch]);
   const meet = (id: VisitorId) => {
-    doneAsking();
-    if (id === state.look.visitor) return;
+    if (id === look.visitor) return;
     change(visitorLook(id), `Showing ${VISITORS[id].short.toLowerCase()}`);
   };
   const rows = rowsOf(board);
@@ -614,14 +601,6 @@ export default function Home({
           <Trash2 size={21} strokeWidth={2.4} aria-hidden="true" />
           {active.overBin ? "Release to hide" : "Drag here to hide"}
         </div>
-      )}
-      {asking && (
-        <Welcome
-          visitor={look.visitor}
-          onPreview={setPeek}
-          onPick={meet}
-          onClose={doneAsking}
-        />
       )}
       {panelOpen && (
         <ThemePanel

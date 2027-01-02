@@ -1,6 +1,5 @@
-/* The opening question, the study and design tiles, and the headline font. */
-:is(.board, dialog.detail-dialog, .explorer, .welcome)
-  :is(h1, h2):not(.tile-identity),
+/* The study and design tiles, and the headline font. */
+:is(.board, dialog.detail-dialog, .explorer) :is(h1, h2):not(.tile-identity),
 dialog :is(h1, h2),
 .paces-goal output {
   font-family: var(--t-head, inherit);
@@ -444,98 +443,6 @@ dialog :is(h1, h2),
   background: var(--text);
   color: var(--surface);
   border-color: transparent;
-}
-
-.welcome {
-  width: 100%;
-  max-width: none;
-  height: 100%;
-  max-height: none;
-  margin: 0;
-  padding: 20px;
-  border: 0;
-  background: none;
-  color: var(--app-ink);
-  display: grid;
-  place-items: center;
-  overflow: auto;
-}
-.welcome::backdrop {
-  background: color-mix(in srgb, var(--canvas, #fff) 45%, transparent);
-  backdrop-filter: blur(2px);
-}
-.welcome-card {
-  width: min(100%, 540px);
-  padding: 26px;
-  border-radius: 30px;
-  background: var(--app-paper);
-  box-shadow:
-    0 0 0 1px var(--app-line),
-    0 30px 80px -20px #0006;
-}
-.welcome-card header {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-bottom: 18px;
-}
-.welcome-card header img {
-  width: 76px;
-  height: 76px;
-  object-fit: contain;
-}
-.welcome-card h2 {
-  margin: 0;
-  font-size: clamp(27px, 6vw, 38px);
-  font-weight: 850;
-  letter-spacing: -1.3px;
-  line-height: 1;
-  outline: 0;
-}
-.welcome-options {
-  display: grid;
-  gap: 8px;
-}
-.welcome-options button {
-  display: grid;
-  grid-template-columns: 70px 1fr auto;
-  align-items: center;
-  gap: 16px;
-  padding: 10px 16px 10px 10px;
-  border: 1px solid var(--app-line);
-  border-radius: 18px;
-  background: none;
-  color: inherit;
-  text-align: left;
-}
-.welcome-options button:hover,
-.welcome-options button:focus-visible {
-  background: var(--app-tint-strong);
-}
-.welcome-options strong {
-  display: block;
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 1.25;
-}
-.welcome-options small {
-  font-size: 13px;
-  opacity: 0.72;
-}
-.mini-board {
-  width: 70px;
-  display: block;
-}
-.welcome-skip {
-  display: block;
-  margin: 12px auto -8px;
-  min-height: 44px;
-  padding: 0 18px;
-  border: 0;
-  background: none;
-  color: inherit;
-  font-size: 14px;
-  font-weight: 650;
 }
 
 :root:not(.board-wide) .flow .studio-tile {
