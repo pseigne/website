@@ -49,8 +49,8 @@
           theme = matchMedia("(prefers-color-scheme: dark)").matches
             ? "dark"
             : "light";
-        root.dataset.theme = paint?.mode ?? theme;
-        if (paint) root.style.setProperty("--canvas", paint.canvas);
+        root.dataset.theme = theme;
+        if (paint?.[theme]) root.style.setProperty("--canvas", paint[theme]);
       })();
     </script>
   </head>

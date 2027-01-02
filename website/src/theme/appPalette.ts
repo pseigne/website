@@ -22,8 +22,7 @@ const HUES: Partial<Record<ThemeId, number>> = {
   uva: 268,
   wisconsin: 27,
   tokyoNight: 264,
-  vscodeDark: 250,
-  vscodeLight: 250,
+  vscode: 250,
   doug: 250,
 };
 
@@ -70,7 +69,9 @@ const TARGETS: Record<PageMode, Record<AppRole, [number, number]>> = {
 
 export function appPalette(theme: ThemeId, mode: PageMode) {
   const h =
-    theme === "draft" ? hexToOklch(colorsOf(theme, "lilac").bg).h : HUES[theme];
+    theme === "draft"
+      ? hexToOklch(colorsOf(theme, "lilac", mode).bg).h
+      : HUES[theme];
   const roles = Object.fromEntries(
     Object.entries(TARGETS[mode]).map(([role, [l, c]]) => [
       role,

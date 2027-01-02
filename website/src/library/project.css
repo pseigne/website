@@ -56,11 +56,22 @@
   --ink: #3a0716;
   --hi: #a5123f;
 }
+/* The two pale ones, where the page is dark. */
+:root[data-theme="dark"] .d-project-coder {
+  --bg: #2b3570;
+  --ink: #fff;
+  --hi: #b3bffa;
+}
+:root[data-theme="dark"] .d-project-archive {
+  --bg: #6b1a33;
+  --ink: #fff;
+  --hi: #ffb3c4;
+}
 :root .cell:not(.themed) .d-project.d-project.d-project {
   background: var(--bg);
   color: var(--ink);
 }
-.cell.themed .d-project.d-project {
+:root .cell.themed .d-project.d-project {
   --bg: var(--surface);
   --ink: var(--text);
   --hi: var(--accent);

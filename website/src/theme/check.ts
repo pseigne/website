@@ -1,8 +1,14 @@
 // What is wrong with a theme's colors: words that are hard to read, and neighbors that run together.
 import { TILES, type Rect, type TileId } from "../board/tiles";
 import { LAYOUTS, VISITORS, type VisitorId } from "../board/visitors";
-import { colorsOf, resolveTheme, SLOT_IDS, type ThemeId } from "./cardTheme";
-import type { Slot } from "./cardTheme";
+import {
+  colorsOf,
+  resolveTheme,
+  SLOT_IDS,
+  type PageMode,
+  type Slot,
+  type ThemeId,
+} from "./cardTheme";
 import { slotOf } from "./look";
 import { contrast } from "./readable";
 import { deltaE } from "./shellFill";
@@ -40,13 +46,13 @@ const NEIGHBORS = (Object.keys(LAYOUTS) as VisitorId[]).flatMap((visitor) => {
 });
 
 export type Problem = { slot?: Slot; text: string };
-export function checkTheme(id: ThemeId): Problem[] {
-  const theme = resolveTheme(id);
+export function checkTheme(id: ThemeId, mode: PageMode): Problem[] {
+  const theme = resolveTheme(id, mode);
   if (!theme || id === "classic") return [];
   const problems: Problem[] = [];
   const to1 = (ratio: number) => `${(Math.floor(ratio * 10) / 10).toFixed(1)}`;
   SLOT_IDS.forEach((slot, i) => {
-    const { bg, ink, accent } = colorsOf(id, slot);
+    const { bg, ink, accent } = colorsOf(id, slot, mode);
     const [words, marks] = [contrast(ink, bg), contrast(accent, bg)];
     if (words < 4.5)
       problems.push({
@@ -76,28 +82,37 @@ export function checkTheme(id: ThemeId): Problem[] {
   return problems;
 }
 
-/** Gives every tile a color at random, with no two neighbors alike. */
+/** Gives every tile a color at random, with no two neighbors alike in light or dark mode. */
 export function shuffled(id: ThemeId): Partial<Record<TileId, Slot>> {
-  const theme = resolveTheme(id)!;
+  const versions = [resolveTheme(id, "light")!, resolveTheme(id, "dark")!];
+  const clash = (a: Slot, b: Slot) =>
+    versions.some(({ slots }) => deltaE(slots[a].bg, slots[b].bg) < SAME);
   const tiles = (Object.keys(TILES) as TileId[]).filter((t) => TILES[t].slot);
-  const wears: Partial<Record<TileId, Slot>> = {};
-  for (const tile of tiles) {
-    const next = NEIGHBORS.flatMap(({ a, b }) =>
-      a === tile ? [b] : b === tile ? [a] : [],
-    );
-    const mixed = [...SLOT_IDS].sort(() => Math.random() - 0.5);
-    const used = (slot: Slot) =>
-      Object.values(wears).filter((one) => one === slot).length;
-    const free = mixed.filter((slot) =>
-      next.every(
-        (other) =>
-          !wears[other] ||
-          deltaE(theme.slots[wears[other]].bg, theme.slots[slot].bg) >= SAME,
-      ),
-    );
-    wears[tile] = (free.length ? free : mixed).sort(
-      (a, b) => used(a) - used(b),
-    )[0];
+  const deal = () => {
+    const wears: Partial<Record<TileId, Slot>> = {};
+    let clashes = 0;
+    for (const tile of [...tiles].sort(() => Math.random() - 0.5)) {
+      const next = NEIGHBORS.flatMap(({ a, b }) =>
+        a === tile ? [b] : b === tile ? [a] : [],
+      );
+      const mixed = [...SLOT_IDS].sort(() => Math.random() - 0.5);
+      const used = (slot: Slot) =>
+        Object.values(wears).filter((one) => one === slot).length;
+      const free = mixed.filter((slot) =>
+        next.every((other) => !wears[other] || !clash(wears[other], slot)),
+      );
+      if (!free.length) clashes++;
+      wears[tile] = (free.length ? free : mixed).sort(
+        (a, b) => used(a) - used(b),
+      )[0];
+    }
+    return { wears, clashes };
+  };
+  // One deal can paint itself into a corner, so the best of a few is used.
+  let best = deal();
+  for (let i = 0; i < 80 && best.clashes; i++) {
+    const next = deal();
+    if (next.clashes < best.clashes) best = next;
   }
-  return wears;
+  return best.wears;
 }

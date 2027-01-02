@@ -139,7 +139,7 @@ async function themes() {
   await theme.click();
   const names = await page.getByRole("radio").allTextContents();
   assert.ok(!names.includes("Doug"), "Doug is a surprise");
-  assert.equal(names.length, 9);
+  assert.equal(names.length, 8);
   await audit(page, "Theme panel");
   await page.getByRole("radio", { name: "Vermont" }).click();
   await page.keyboard.press("Escape");
@@ -245,7 +245,7 @@ try {
   await Promise.all([
     contrast(["track", "vermont", "uva"], ["light", "dark"]),
     contrast(["wisconsin", "mono", "doug"], ["light", "dark"]),
-    contrast(["tokyoNight", "vscodeDark", "vscodeLight"], ["auto"]),
+    contrast(["classic", "tokyoNight", "vscode"], ["light", "dark"]),
   ]);
   console.log("PASS every theme: accessibility");
 } finally {
