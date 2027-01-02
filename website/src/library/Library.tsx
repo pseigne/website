@@ -27,6 +27,7 @@ import "./project.css";
 import "./bleed.css";
 import "./bleedNew.css";
 import "./bleedLatest.css";
+import "./neonPages.css";
 import "./edges.css";
 
 const GROUPS: { name: string; about: string; tiles: TileId[] }[] = [

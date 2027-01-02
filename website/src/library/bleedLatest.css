@@ -158,7 +158,7 @@
 }
 
 /* Before and after */
-.board .cell .d-tile.d-bleed:is(.b-words, .b-moves, .b-deck) h2 {
+.board .cell .d-tile.d-bleed:is(.b-words, .b-deck) h2 {
   position: absolute;
   z-index: 2;
   left: 22px;
@@ -171,10 +171,10 @@
   word-spacing: 0;
   color: var(--ink);
 }
-.d-bleed:is(.b-words, .b-moves, .b-deck) .b-stage-picks {
+.d-bleed:is(.b-words, .b-deck) .b-stage-picks {
   inset: auto auto 16px 16px;
 }
-:is(.b-words, .b-moves) h2 .b-emblem {
+:is(.b-words) h2 .b-emblem {
   width: 22px;
   height: 22px;
 }
@@ -263,265 +263,6 @@
   transition:
     opacity 0.25s 0.7s,
     translate 0.35s 0.7s ease-out;
-}
-
-/* The page as plain shapes. Each has a place on the old page and on the new one. */
-.d-bleed.b-moves {
-  --bg: #0c0718;
-  --ink: #fff;
-}
-.b-moves > div:first-of-type {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  background: #0c0718;
-}
-.b-moves > div > .b-emblem {
-  position: absolute;
-  --size: 58cqh;
-  width: var(--size);
-  height: var(--size);
-  left: calc(50% - var(--size) / 2);
-  top: 20%;
-  color: #3f2a85;
-}
-.b-moves > div > :is(u, .b-emblem) {
-  transition:
-    left 0.6s cubic-bezier(0.5, 0, 0.2, 1),
-    top 0.6s cubic-bezier(0.5, 0, 0.2, 1),
-    width 0.6s cubic-bezier(0.5, 0, 0.2, 1),
-    height 0.6s cubic-bezier(0.5, 0, 0.2, 1),
-    background 0.6s,
-    color 0.6s;
-}
-.b-moves > div > svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.b-moves > div > svg path {
-  fill: none;
-  stroke: #6b3fd6;
-  stroke-width: 5;
-  vector-effect: non-scaling-stroke;
-  stroke-dasharray: 400;
-  stroke-dashoffset: 400;
-  transition: stroke-dashoffset 0.5s;
-}
-.b-moves > div > svg path:nth-child(2) {
-  stroke: #19c2e6;
-}
-.b-moves > div > svg path:nth-child(4) {
-  stroke: #d92d48;
-}
-.b-moves u {
-  position: absolute;
-  left: var(--l);
-  top: var(--t);
-  width: var(--w);
-  height: var(--high);
-  border-radius: 99px;
-  background: var(--c, #fff);
-  --high: 7%;
-}
-.b-moves u:nth-of-type(1) {
-  --l: 27%;
-  --t: 27%;
-  --w: 46%;
-  --high: 7%;
-  --c: #fff;
-}
-.b-moves u:nth-of-type(2) {
-  --l: 30%;
-  --t: 37%;
-  --w: 40%;
-  --high: 7%;
-  --c: #fff;
-}
-.b-moves u:nth-of-type(3) {
-  --l: 36%;
-  --t: 47%;
-  --w: 28%;
-  --high: 7%;
-  --c: #fff;
-}
-.b-moves u:nth-of-type(4) {
-  --l: 33%;
-  --t: 58%;
-  --w: 34%;
-  --high: 3%;
-  --c: #8d86a3;
-}
-.b-moves u:nth-of-type(5) {
-  --l: 36%;
-  --t: 63.5%;
-  --w: 28%;
-  --high: 3%;
-  --c: #8d86a3;
-}
-.b-moves u:nth-of-type(6) {
-  --l: 35%;
-  --t: 71%;
-  --w: 14%;
-  --high: 8%;
-  --c: #8a4fd8;
-}
-.b-moves u:nth-of-type(7) {
-  --l: 51%;
-  --t: 71%;
-  --w: 14%;
-  --high: 8%;
-  --c: #8a4fd8;
-}
-.b-moves u:nth-of-type(8) {
-  --l: 58%;
-  --t: 8%;
-  --w: 7%;
-  --high: 3%;
-  --c: #8d86a3;
-}
-.b-moves u:nth-of-type(9) {
-  --l: 67%;
-  --t: 8%;
-  --w: 7%;
-  --high: 3%;
-  --c: #8d86a3;
-}
-.b-moves u:nth-of-type(10) {
-  --l: 76%;
-  --t: 8%;
-  --w: 7%;
-  --high: 3%;
-  --c: #8d86a3;
-}
-.b-moves u:nth-of-type(11) {
-  --l: 42%;
-  --t: 90%;
-  --w: 8%;
-  --high: 4%;
-  --c: #5d5675;
-}
-.b-moves u:nth-of-type(12) {
-  --l: 56%;
-  --t: 90%;
-  --w: 8%;
-  --high: 4%;
-  --c: #5d5675;
-}
-.b-moves u:nth-of-type(13) {
-  --l: 70%;
-  --t: 90%;
-  --w: 8%;
-  --high: 4%;
-  --c: #5d5675;
-}
-.b-moves[data-after] u:nth-of-type(1) {
-  --l: 5%;
-  --t: 22%;
-  --w: 52%;
-  --high: 11%;
-  --c: #fff;
-}
-.b-moves[data-after] u:nth-of-type(2) {
-  --l: 5%;
-  --t: 36%;
-  --w: 58%;
-  --high: 11%;
-  --c: #8f63f5;
-}
-.b-moves[data-after] u:nth-of-type(3) {
-  --l: 5%;
-  --t: 51%;
-  --w: 37%;
-  --high: 3.6%;
-  --c: #b9b4c9;
-}
-.b-moves[data-after] u:nth-of-type(4) {
-  --l: 5%;
-  --t: 57%;
-  --w: 31%;
-  --high: 3.6%;
-  --c: #b9b4c9;
-}
-.b-moves[data-after] u:nth-of-type(5) {
-  --l: 5%;
-  --t: 57%;
-  --w: 20%;
-  --high: 3.6%;
-  --c: #b9b4c9;
-}
-.b-moves[data-after] u:nth-of-type(6) {
-  --l: 5%;
-  --t: 65%;
-  --w: 19%;
-  --high: 9%;
-  --c: #6b3fd6;
-}
-.b-moves[data-after] u:nth-of-type(7) {
-  --l: 26%;
-  --t: 65%;
-  --w: 19%;
-  --high: 9%;
-  --c: #3a3350;
-}
-.b-moves[data-after] u:nth-of-type(8) {
-  --l: 66%;
-  --t: 73%;
-  --w: 8%;
-  --high: 10%;
-  --c: #19c2e6;
-}
-.b-moves[data-after] u:nth-of-type(9) {
-  --l: 77%;
-  --t: 73%;
-  --w: 8%;
-  --high: 10%;
-  --c: #19c2e6;
-}
-.b-moves[data-after] u:nth-of-type(10) {
-  --l: 88%;
-  --t: 73%;
-  --w: 8%;
-  --high: 10%;
-  --c: #19c2e6;
-}
-.b-moves[data-after] u:nth-of-type(11) {
-  --l: 66%;
-  --t: 87%;
-  --w: 8%;
-  --high: 3.5%;
-  --c: #b9b4c9;
-}
-.b-moves[data-after] u:nth-of-type(12) {
-  --l: 77%;
-  --t: 87%;
-  --w: 8%;
-  --high: 3.5%;
-  --c: #b9b4c9;
-}
-.b-moves[data-after] u:nth-of-type(13) {
-  --l: 88%;
-  --t: 87%;
-  --w: 8%;
-  --high: 3.5%;
-  --c: #b9b4c9;
-}
-.board .cell .d-tile.b-moves h2 {
-  transition: padding 0.5s;
-}
-.board .cell .d-tile.b-moves[data-after] h2 {
-  padding-left: 30px;
-}
-.b-moves[data-after] > div > .b-emblem {
-  --size: 22px;
-  left: 22px;
-  top: 20px;
-  color: #19c2e6;
-}
-.b-moves[data-after] > div > svg path {
-  stroke-dashoffset: 0;
-  transition-delay: 0.25s;
 }
 
 /* Three homepages, whole, one in front of the others */
@@ -650,12 +391,6 @@
     font-size: 11.6cqw;
     white-space: normal;
   }
-  .b-moves u:nth-of-type(n + 8):nth-of-type(-n + 10) {
-    opacity: 0;
-  }
-  .b-moves[data-after] u:nth-of-type(n + 8) {
-    opacity: 0;
-  }
   .b-deck img {
     --wide: 84cqw;
     right: 8cqw;
@@ -700,7 +435,7 @@
 }
 /* One cell tall */
 @container (max-height: 180px) {
-  .board .cell .d-tile.d-bleed:is(.b-words, .b-moves, .b-deck) h2 {
+  .board .cell .d-tile.d-bleed:is(.b-words, .b-deck) h2 {
     left: 18px;
     top: 12px;
     font-size: 16px;
@@ -713,38 +448,6 @@
   }
   .b-pages .b-stage-picks {
     inset: auto auto 10px 14px;
-  }
-  .b-moves[data-after] > div > .b-emblem {
-    left: 18px;
-    top: 13px;
-  }
-  .b-moves u:nth-of-type(n + 11),
-  .b-moves[data-after] u:nth-of-type(n + 8) {
-    opacity: 0;
-  }
-  .b-moves u:nth-of-type(1) {
-    --t: 32%;
-  }
-  .b-moves u:nth-of-type(2) {
-    --t: 43%;
-  }
-  .b-moves u:nth-of-type(3) {
-    --t: 54%;
-  }
-  .b-moves[data-after] u:nth-of-type(1) {
-    --t: 35%;
-  }
-  .b-moves[data-after] u:nth-of-type(2) {
-    --t: 50%;
-  }
-  .b-moves[data-after] u:nth-of-type(3) {
-    --t: 68%;
-  }
-  .b-moves[data-after] u:nth-of-type(n + 4):nth-of-type(-n + 5) {
-    --t: 76%;
-  }
-  .b-moves[data-after] u:nth-of-type(n + 6):nth-of-type(-n + 7) {
-    --t: 85%;
   }
   .b-deck img {
     --wide: 104cqh;
@@ -773,7 +476,7 @@
   .b-quad .b-blocks[data-at] {
     grid-template-columns: repeat(3, 1fr);
   }
-  :is(.b-words, .b-moves) .b-stage-picks.b-stage-picks.b-stage-picks {
+  :is(.b-words) .b-stage-picks.b-stage-picks.b-stage-picks {
     inset: auto 14px 10px auto;
   }
   .b-deck .p-picks {
@@ -799,8 +502,7 @@
 }
 @container (max-height: 180px) and (max-width: 330px) {
   .board .d-tile.d-bleed.d-bleed:is(.b-quad, .b-row, .b-pages) h2,
-  .d-bleed:is(.b-words, .b-moves, .b-deck, .b-pages)
-    .b-stage-picks.b-stage-picks,
+  .d-bleed:is(.b-words, .b-deck, .b-pages) .b-stage-picks.b-stage-picks,
   .b-quad .b-blocks button:nth-child(4),
   .b-row .b-blocks button:nth-child(4) {
     display: none;
@@ -819,9 +521,6 @@
   }
   .b-words > p.b-few {
     font-size: 10.4cqw;
-  }
-  .b-moves u:nth-of-type(n + 8) {
-    opacity: 0;
   }
   .b-deck img {
     --wide: 94cqh;
@@ -907,48 +606,6 @@
 @container (max-height: 240px) and (min-height: 181px) {
   .b-row .b-blocks {
     inset: 55% 0 0;
-  }
-  .b-moves u:nth-of-type(1) {
-    --t: 24%;
-  }
-  .b-moves u:nth-of-type(2) {
-    --t: 33%;
-  }
-  .b-moves u:nth-of-type(3) {
-    --t: 42%;
-  }
-  .b-moves u:nth-of-type(4) {
-    --t: 51%;
-  }
-  .b-moves u:nth-of-type(5) {
-    --t: 56%;
-  }
-  .b-moves u:nth-of-type(6) {
-    --t: 62%;
-  }
-  .b-moves u:nth-of-type(7) {
-    --t: 62%;
-  }
-  .b-moves[data-after] u:nth-of-type(1) {
-    --t: 25%;
-  }
-  .b-moves[data-after] u:nth-of-type(2) {
-    --t: 37.5%;
-  }
-  .b-moves[data-after] u:nth-of-type(3) {
-    --t: 50%;
-  }
-  .b-moves[data-after] u:nth-of-type(4) {
-    --t: 55%;
-  }
-  .b-moves[data-after] u:nth-of-type(5) {
-    --t: 55%;
-  }
-  .b-moves[data-after] u:nth-of-type(6) {
-    --t: 61%;
-  }
-  .b-moves[data-after] u:nth-of-type(7) {
-    --t: 61%;
   }
 }
 @container (min-aspect-ratio: 3/2) and (min-width: 331px) and (max-width: 455px) {

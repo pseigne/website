@@ -1,0 +1,517 @@
+/* Neon's old and new homepages. Lengths are in --u, a pixel on a page that is --vw wide, with
+   --vh of it under the top bar, so a page always fits its tile. Small tiles show a narrower page, the way a
+   phone does. */
+.d-bleed.b-real {
+  --bg: #000;
+  --ink: #fff;
+}
+.b-real .n-pages {
+  --vw: 640;
+  --vh: 375;
+  /* The top bar, and the room under the page. */
+  --bar: 60px;
+  --foot: 14px;
+}
+.b-real .n-pages,
+.n-page {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.n-page {
+  --u: min(100cqw / var(--vw), (100cqh - var(--bar) - var(--foot)) / var(--vh));
+  --side: calc(28 * var(--u));
+  display: flex;
+  flex-direction: column;
+  padding-bottom: var(--foot);
+  color: #fff;
+  font:
+    500 calc(15 * var(--u)) / 1.5 "Figtree",
+    sans-serif;
+  letter-spacing: -0.01em;
+  word-spacing: 0;
+}
+.n-old {
+  background: #000;
+}
+.n-new {
+  background: #0a0a0c;
+  font-family: "Hanken Grotesk", sans-serif;
+  font-weight: 400;
+}
+.n-page :is(p, b, span) {
+  font-family: inherit;
+}
+.b-real .n-page p {
+  margin: 0;
+  max-width: none;
+  color: #c3c2cb;
+  font: inherit;
+}
+.n-page > * {
+  position: relative;
+  z-index: 1;
+}
+.n-page > :is(.n-stars, .f-flow) {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.n-stars {
+  fill: #8b8b93;
+}
+.n-page .f-flow {
+  fill: none;
+}
+
+/* The top of the page. The tile's own arrow takes the corner. */
+.n-page header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: var(--bar);
+  padding: 0 64px 0 max(var(--side), 14px);
+  border-bottom: 1px solid #ffffff1f;
+  white-space: nowrap;
+}
+.n-page header img {
+  flex: none;
+  width: max(calc(23 * var(--u)), 15px);
+  height: auto;
+  margin-right: calc(9 * var(--u));
+}
+.n-page header b {
+  font-size: max(calc(21 * var(--u)), 13px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.n-new header img {
+  width: max(calc(31 * var(--u)), 19px);
+  margin-right: calc(7 * var(--u));
+}
+.n-new header b {
+  font:
+    700 max(calc(22 * var(--u)), 13px) "Unbounded",
+    sans-serif;
+  letter-spacing: -0.04em;
+}
+.n-page nav {
+  display: flex;
+  gap: calc(20 * var(--u));
+  margin-left: auto;
+  margin-right: calc(20 * var(--u));
+  font-size: calc(14 * var(--u));
+}
+.n-new nav {
+  gap: calc(12 * var(--u));
+  margin-left: calc(16 * var(--u));
+  font-size: calc(12.5 * var(--u));
+  margin-right: auto;
+}
+.n-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55em;
+  padding: 0.42em 0.8em;
+  border-radius: 0.4em;
+  background: #8248c9;
+  font-size: calc(14 * var(--u));
+  white-space: nowrap;
+}
+.n-new .n-button {
+  padding: 0.55em 1.2em;
+  border-radius: 9em;
+  background: #6b3fd6;
+}
+.n-button svg {
+  width: 0.62em;
+  height: 0.62em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+.n-menu {
+  display: none;
+  width: calc(20 * var(--u));
+  margin-left: auto;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2;
+}
+
+/* The headline */
+.n-hero {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  flex: 1;
+  padding: 0 var(--side);
+}
+.n-old .n-hero {
+  align-items: center;
+  text-align: center;
+}
+.n-head span {
+  display: block;
+  width: max-content;
+}
+.n-old .n-head span {
+  margin: 0 auto;
+}
+.n-old .n-head {
+  position: relative;
+  text-wrap: balance;
+  font-size: calc(44 * var(--u));
+  line-height: 1.16;
+  letter-spacing: -0.025em;
+}
+.n-new .n-head {
+  font:
+    900 calc(61 * var(--u)) / 1.1 "Unbounded",
+    sans-serif;
+  letter-spacing: -0.045em;
+}
+.n-new .n-head span + span {
+  color: #6b3fd6;
+}
+.b-real .n-hero p {
+  margin-top: calc(14 * var(--u));
+  position: relative;
+}
+.b-real .n-new .n-hero p {
+  width: 27em;
+  max-width: 100%;
+  margin-top: calc(18 * var(--u));
+  font-size: calc(17 * var(--u));
+}
+.n-buttons {
+  position: relative;
+  display: flex;
+  gap: calc(11 * var(--u));
+  margin-top: calc(24 * var(--u));
+}
+.n-new .n-buttons .n-button {
+  font-size: calc(16 * var(--u));
+}
+.n-new .n-buttons .n-button + .n-button {
+  background: #0a0a0c;
+  box-shadow: inset 0 0 0 1px #37363f;
+}
+/* A blurred ring, blue on the left and pink on the right, open at the bottom. */
+.n-glow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(290 * var(--u));
+  aspect-ratio: 1;
+  margin: calc(-160 * var(--u)) calc(-145 * var(--u));
+  border-radius: 50%;
+  background: conic-gradient(
+    from 180deg,
+    #6b3a7c00 0 4%,
+    #3c2c80 16%,
+    #33246d 32%,
+    #2a1b48 50%,
+    #55316c 68%,
+    #7d3f8c 84%,
+    #6b3a7c 94%,
+    #6b3a7c00
+  );
+  mask: radial-gradient(closest-side, #0000 46%, #000 68%);
+  filter: blur(calc(13 * var(--u)));
+}
+
+/* What is under it */
+.n-trusted {
+  flex: none;
+  text-align: center;
+  font-size: calc(13 * var(--u));
+}
+.n-logos {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(8 * var(--u)) var(--side) 0;
+}
+.n-old .n-logos {
+  padding-inline: calc(var(--side) + 40 * var(--u));
+}
+.n-logos img {
+  width: auto;
+  height: calc(34 * var(--u));
+  opacity: 0.66;
+}
+.n-stats {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: calc(14 * var(--u));
+  padding: 0 var(--side);
+}
+.n-stats div {
+  padding-top: calc(10 * var(--u));
+  border-top: 1px solid #3c3b45;
+}
+.n-stats b {
+  display: block;
+  font:
+    500 calc(33 * var(--u)) / 1.2 "IBM Plex Mono",
+    monospace;
+  letter-spacing: -0.03em;
+}
+.n-stats span {
+  display: block;
+  color: #c3c2cb;
+  font-size: calc(12.5 * var(--u));
+  line-height: 1.35;
+}
+.n-new .n-logos {
+  display: none;
+}
+
+/* One page turning into the other. Each part goes to where the other page has it. */
+.n-page [data-m] {
+  --ease: cubic-bezier(0.6, 0, 0.15, 1);
+  transform-origin: 0 0;
+  transition:
+    transform 0.65s var(--ease),
+    opacity 0.3s 0.16s;
+}
+.n-page > *,
+.n-head > span:not([data-m]),
+.n-glow,
+.n-page nav span:not([data-m]),
+.n-stats div,
+.n-trusted > span {
+  transition:
+    opacity 0.35s,
+    transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.b-real:not([data-after]) .n-new,
+.b-real[data-after] .n-old {
+  background: #0000;
+}
+.b-real:not([data-after]) .n-new [data-m],
+.b-real[data-after] .n-old [data-m] {
+  opacity: 0;
+  transform: translate(var(--dx, 0), var(--dy, 0))
+    scale(var(--sx, 1), var(--sy, 1));
+}
+.b-real:not([data-after])
+  .n-new
+  :is(
+    .f-flow,
+    .n-stats div,
+    nav span:not([data-m]),
+    [data-m="atom"],
+    [data-m="collegio"]
+  ),
+.b-real[data-after]
+  .n-old
+  :is(
+    .n-stars,
+    .n-glow,
+    .n-head > span:not([data-m]),
+    .n-trusted > span,
+    [data-m="spatialpoint"]
+  ) {
+  opacity: 0;
+}
+.b-real[data-after] .n-old .n-glow {
+  transform: scale(1.7);
+}
+.b-real:not([data-after]) .n-new .n-stats div {
+  transform: translateY(calc(26 * var(--u)));
+}
+.b-real[data-after] .n-new .n-stats div {
+  transition-delay: 0.3s;
+}
+.b-real[data-after] .n-new .n-stats div:nth-child(2) {
+  transition-delay: 0.35s;
+}
+.b-real[data-after] .n-new .n-stats div:nth-child(3) {
+  transition-delay: 0.4s;
+}
+.b-real[data-after] .n-new .n-stats div:nth-child(4) {
+  transition-delay: 0.45s;
+}
+.b-real:not([data-after]) .n-page header {
+  border-color: #ffffff14;
+}
+/* The lines on the new page draw themselves. */
+.b-real .f-flow [data-flow] path {
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.2s 0.2s;
+}
+.b-real[data-after] .f-flow [data-flow] path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 1.1s 0.15s cubic-bezier(0.4, 0, 0.1, 1);
+}
+.b-real .f-flow circle {
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.b-real[data-after] .f-flow circle {
+  opacity: 1;
+  transition: opacity 0.3s 0.95s;
+}
+.d-bleed.b-real .b-stage-picks {
+  inset: auto auto 16px 16px;
+}
+
+/* What is under the page sits next to the buttons, unless there is room for its own line. */
+@container (max-height: 394px) and (min-width: 331px) {
+  .b-real .n-pages {
+    --vh: 285;
+    --foot: 64px;
+  }
+  .b-real .n-page > :is(.n-trusted, .n-stats) {
+    position: absolute;
+    left: 176px;
+    right: 0;
+    bottom: 14px;
+  }
+  .n-old .n-logos {
+    padding-inline: 0 var(--side);
+  }
+  .n-trusted > span,
+  .n-stats div:nth-child(4),
+  .n-trusted [data-m="vocs"] {
+    display: none;
+  }
+  .n-stats {
+    grid-template-columns: repeat(3, 1fr);
+    padding-left: 0;
+  }
+}
+@container (min-aspect-ratio: 2/1) and (min-height: 181px) and (min-width: 500px) {
+  .b-real .n-pages {
+    --vw: 1000;
+  }
+}
+@container (min-height: 395px) {
+  .b-real .n-pages {
+    --vh: 450;
+    --foot: 68px;
+  }
+}
+@container (min-height: 395px) and (min-width: 480px) {
+  .b-real .n-pages {
+    --vw: 820;
+    --vh: 530;
+  }
+  .n-old .n-head {
+    font-size: calc(54 * var(--u));
+  }
+  .n-new .n-head {
+    font-size: calc(74 * var(--u));
+  }
+  .n-new .n-logos {
+    display: flex;
+    padding-top: calc(22 * var(--u));
+  }
+}
+/* A short screen */
+@container (max-height: 240px) {
+  .b-real .n-pages {
+    --vh: 215;
+  }
+  .b-real .n-hero p.n-text {
+    display: none;
+  }
+}
+/* A narrow tile shows the page on a phone. */
+@container (max-width: 330px) {
+  .b-real .n-pages {
+    --vw: 330;
+    --vh: 290;
+    --foot: 64px;
+  }
+  .n-page nav,
+  .n-page header .n-button,
+  .b-real .n-hero p.n-text,
+  .n-trusted,
+  .n-stats {
+    display: none;
+  }
+  .n-menu {
+    display: block;
+  }
+  .n-old .n-head {
+    font-size: calc(36 * var(--u));
+  }
+  .n-old .n-head span {
+    display: inline;
+  }
+  .n-new .n-head {
+    font-size: calc(43 * var(--u));
+  }
+}
+/* A tile about 300 wide has room for the whole headline on its own lines. */
+@container (min-width: 250px) and (max-width: 330px) {
+  .b-real .n-pages {
+    --vw: 560;
+    --vh: 300;
+  }
+  .n-old .n-head {
+    font-size: calc(40 * var(--u));
+  }
+  .n-old .n-head span {
+    display: block;
+  }
+  .n-new .n-head {
+    font-size: calc(70 * var(--u));
+  }
+  .b-real .n-hero p.n-text {
+    display: block;
+  }
+}
+@container (min-height: 395px) and (max-width: 330px) {
+  .b-real .n-pages {
+    --vh: 400;
+  }
+  .n-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}
+/* One cell tall: just the headline */
+@container (max-height: 180px) {
+  .b-real .n-pages {
+    --vh: 165;
+    --bar: 52px;
+    --foot: 8px;
+  }
+  .d-bleed.b-real .b-stage-picks.b-stage-picks {
+    inset: auto 14px 10px auto;
+  }
+  .b-real :is(.n-trusted, .n-stats, .n-buttons) {
+    display: none;
+  }
+}
+@container (max-height: 180px) and (max-width: 330px) {
+  .d-bleed.b-real .b-stage-picks.b-stage-picks {
+    display: none;
+  }
+}
+/* The buttons are on the right there, so the old page's middle moves over. */
+@container (max-height: 180px) and (min-width: 331px) {
+  .n-old .n-hero {
+    padding-right: 158px;
+  }
+  .n-glow {
+    left: calc(50% - 69px);
+  }
+}
+@container (min-height: 241px) and (max-height: 394px) and (min-width: 331px) and (max-width: 400px) {
+  .n-new nav span:nth-child(n + 5),
+  .n-stats div:nth-child(3) {
+    display: none;
+  }
+  .n-stats {
+    grid-template-columns: 1fr 1fr;
+  }
+}

@@ -3,7 +3,16 @@
 import { useEffect, useRef, type RefObject } from "react";
 import { useNavigate } from "react-router-dom";
 import { uva, wisconsin } from "../content";
-import { mix, out, seg, setFloor, still, useDraw, type Draw } from "./engine";
+import {
+  mix,
+  out,
+  seg,
+  setFloor,
+  still,
+  swiped,
+  useDraw,
+  type Draw,
+} from "./engine";
 import {
   BOOKS,
   COVERS,
@@ -286,6 +295,8 @@ export default function SchoolFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
         }
         onPointerLeave={() => point(-1, -1)}
         onClick={({ nativeEvent: event }) => {
+          // A tap on a phone goes on to the next slide, which has the links.
+          if (swiped()) return;
           const { view, poses } = scene.current;
           const at = view
             ? pick(view, poses, event.offsetX, event.offsetY)

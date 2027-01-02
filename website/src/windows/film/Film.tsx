@@ -4,12 +4,14 @@ import {
   useEffect,
   useRef,
   type KeyboardEvent,
+  type MouseEvent,
   type ReactNode,
 } from "react";
-import { ChevronDown } from "lucide-react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { ChevronDown, ChevronRight } from "lucide-react";
 import type { CssVars } from "../../theme/look";
 import { ProjectLink } from "../parts";
-import type { WindowId } from "../content";
+import { WINDOW_IDS, WINDOWS, type WindowId } from "../content";
 import {
   clamp,
   out,
@@ -17,6 +19,7 @@ import {
   seg,
   setFloor,
   still,
+  swiped,
   useDraw,
   useFilm,
   type Draw,
@@ -74,8 +77,10 @@ export default function Film({
   const chapters = CHAPTERS[id];
   const ending = scenes.length + 1;
   const Picture = PICTURES[id];
+  const navigate = useNavigate();
+  const { state } = useLocation();
   useFilm(stage, draws, chapters, scenes.length, SHOWS[id]);
-  useDraw(draws, ({ whole: { p }, open, words: said }) => {
+  useDraw(draws, ({ whole: { p }, open, words: said, stop }) => {
     const show = (element: HTMLElement, i: number, amount = 1) => {
       const d = p - i;
       const shown = clamp(1.25 - Math.abs(d) * 3.2) * amount;
@@ -106,6 +111,15 @@ export default function Film({
       child.firstElementChild!.toggleAttribute("data-on", on);
       if (on) child.firstElementChild!.setAttribute("aria-current", "step");
       else child.firstElementChild!.removeAttribute("aria-current");
+      // On a phone a chapter's bar fills up with each tap that stays in it.
+      const { stops = 0, beat } = chapters[i];
+      const full = on && i && stops && !beat;
+      (child as HTMLElement).style.setProperty(
+        "--full",
+        full
+          ? `${((Math.round(stop(i - 1)) + 1) / (stops + 1)) * 100}%`
+          : "100%",
+      );
     });
     hint.current!.style.opacity = String(
       clamp(1 - p * 5) * clamp(open * 2 - 1),
@@ -121,28 +135,48 @@ export default function Film({
   const steps = rests
     .filter(({ scene, stop }) => !stop || !chapters[scene].beat)
     .map(({ at }) => at);
-  const scrollTo = (at: number) => {
+  const scrollTo = (at: number, now = still()) => {
     const sheet = stage.current!.closest(".w-sheet")!;
     sheet.scrollTo({
       top: at * sheet.clientHeight * sceneLength(),
-      behavior: still() ? "auto" : "smooth",
+      behavior: now ? "instant" : "smooth",
     });
   };
   const goTo = (chapter: number) =>
     scrollTo(rests.find(({ scene }) => scene === chapter)!.at);
-  const onKeyDown = (event: KeyboardEvent) => {
-    const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[
-      event.key
-    ];
-    if (!step) return;
-    event.preventDefault();
+  /** To the next stop, or the one before. False when there is none. */
+  const go = (step: number, now?: boolean) => {
     const sheet = stage.current!.closest(".w-sheet")!;
     const from = sheet.scrollTop / (sheet.clientHeight * sceneLength());
     const to =
       step > 0
         ? steps.find((at) => at > from + 0.05)
         : steps.findLast((at) => at < from - 0.05);
-    if (to !== undefined) scrollTo(to);
+    if (to === undefined) return false;
+    scrollTo(to, now);
+    return true;
+  };
+  const onKeyDown = (event: KeyboardEvent) => {
+    const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[
+      event.key
+    ];
+    if (!step) return;
+    event.preventDefault();
+    go(step);
+  };
+  // On a phone it works like a story: the right side goes on, the left side goes back.
+  const onTap = (event: MouseEvent<HTMLElement>) => {
+    const pressed = event.target as HTMLElement;
+    if (!swiped() || pressed.closest("a, button")) return;
+    // Close to another project's name is meant for it.
+    const other = pressed.closest(".f-more li");
+    if (other) return other.querySelector("a")!.click();
+    const { left, width } = event.currentTarget.getBoundingClientRect();
+    const back = event.clientX - left < width * 0.3;
+    // The picture eases over by itself, so quick taps never wait for a scroll.
+    if (go(back ? -1 : 1, true) || back) return;
+    const next = WINDOW_IDS[(WINDOW_IDS.indexOf(id) + 1) % WINDOW_IDS.length];
+    navigate(WINDOWS[next].path, { replace: true, state });
   };
   return (
     <div
@@ -162,7 +196,7 @@ export default function Film({
           style={{ top: `calc(var(--sheet-h) * ${at} * var(--scene))` }}
         />
       ))}
-      <div className={`f-stage f-${id}`} ref={stage}>
+      <div className={`f-stage f-${id}`} ref={stage} onClick={onTap}>
         <div className="f-picture" ref={picture}>
           <Picture draws={draws} />
         </div>
@@ -236,7 +270,12 @@ export default function Film({
           </ol>
         </nav>
         <div className="f-hint" ref={hint} aria-hidden="true">
-          Scroll <ChevronDown size={18} />
+          <span>
+            Scroll <ChevronDown size={18} />
+          </span>
+          <span>
+            Tap <ChevronRight size={18} />
+          </span>
         </div>
       </div>
     </div>

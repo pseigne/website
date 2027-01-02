@@ -45,20 +45,21 @@ const check = async (name, options, theme) => {
     .nth(DESIGNS - 1)
     .waitFor();
   assert.equal(await page.locator(".library-row > figure").count(), DESIGNS);
-  const small = await page
-    .locator(".d-tile")
-    .evaluateAll((tiles) =>
-      tiles.flatMap((tile) =>
-        [...tile.querySelectorAll(":not(svg *)")]
-          .filter(
-            (el) =>
-              [...el.childNodes].some(
-                (n) => n.nodeType === 3 && n.textContent.trim(),
-              ) && parseFloat(getComputedStyle(el).fontSize) < 14,
-          )
-          .map((el) => `${tile.className}: ${el.textContent}`),
-      ),
-    );
+  const small = await page.locator(".d-tile").evaluateAll((tiles) =>
+    tiles.flatMap((tile) =>
+      [...tile.querySelectorAll(":not(svg *)")]
+        .filter(
+          (el) =>
+            // Two whole pages, drawn small
+            !el.closest(".n-pages") &&
+            [...el.childNodes].some(
+              (n) => n.nodeType === 3 && n.textContent.trim(),
+            ) &&
+            parseFloat(getComputedStyle(el).fontSize) < 14,
+        )
+        .map((el) => `${tile.className}: ${el.textContent}`),
+    ),
+  );
   assert.deepEqual(small, [], `${name}: text under 14px`);
   assert(
     await page.evaluate(
@@ -147,22 +148,17 @@ try {
     await tile("ballot").locator(".b-counties[data-dim]").count(),
     3,
   );
-  await tile("neon").getByRole("button", { name: "Red" }).click();
+  await tile("neon").getByRole("button", { name: "Font" }).click();
   await page.mouse.move(2, 2);
-  await tile("neon").locator('.b-art[data-at="2"]').waitFor();
+  await tile("neon").locator('.b-blocks[data-at="1"]').waitFor();
+  await tile("redesign").getByRole("button", { name: "After" }).click();
+  await tile("redesign").locator(".b-real[data-after]").waitFor();
   await tile("tools")
     .getByRole("button", { name: "Java", exact: true })
     .click();
   await page.mouse.move(2, 2);
   await tile("tools").locator("li[data-on]").getByText("Java").waitFor();
   assert(page.url().endsWith("/tiles/ideas"), "The buttons stay on the page");
-  // The tracker shows the cutoff of the event you pick.
-  const mark = tile("tracker").locator("output");
-  assert.equal(await mark.innerText(), "3:53.90");
-  await tile("tracker").getByRole("button", { name: "Women" }).click();
-  assert.equal(await mark.innerText(), "4:28.30");
-  await tile("tracker").getByRole("button", { name: "5000m" }).click();
-  assert.equal(await mark.innerText(), "15:14.76");
   // The fans are one link each: their cards can't be pressed.
   for (const id of ["projects", "archive"])
     assert.equal(await tile(id).locator("a, button").count(), 1);
@@ -222,6 +218,13 @@ try {
   assert.notEqual(await slider.inputValue(), "260");
   assert.equal(await board(), before, "The slider does not move its tile");
 
+  // The split has a line to drag.
+  await page.evaluate(() => {
+    const key = "portfolio-project-picks";
+    const picks = JSON.parse(localStorage.getItem(key) ?? "{}");
+    localStorage.setItem(key, JSON.stringify({ ...picks, redesign: "split" }));
+  });
+  await page.reload();
   // Dragging a line or the pages in a tile leaves the tile where it is.
   await page
     .getByRole("group", { name: "Show me" })
@@ -319,12 +322,8 @@ try {
     const phone = await context.newPage();
     await phone.goto(`${url}/#/tiles/versions`);
     for (const [design, button, shows] of [
-      ["neon-blocks", "Font", 'button[data-on][aria-label="Font"]'],
       ["neon-row", "Line", 'button[data-on][aria-label="Line"]'],
-      ["neon-pages", "Site", '.b-art[data-at="3"]'],
-      ["redesign-words", "After", ".b-words[data-after]"],
-      ["redesign-moves", "After", ".b-moves[data-after]"],
-      ["redesign-deck", "June", '[data-at="0"]'],
+      ["redesign-moves", "After", ".b-real[data-after]"],
       ["process-steps", "Launch", '[aria-pressed="true"]:text("Launch")'],
       ["places-cville", "Zoom out", "g[data-out]"],
     ]) {

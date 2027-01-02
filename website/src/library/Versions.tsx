@@ -12,11 +12,12 @@ import { useLiveTiles } from "./live";
 import SizeSwitch from "./SizeSwitch";
 import { GAP, SIZES, useTileSize } from "./useTileSize";
 
-/** The open ones first, then the ones that are picked. Letters stay with a design. */
+/** One for each: they are all picked. Add designs here to compare them again. Letters stay
+    with a design. */
 const ROWS: [TileId, string, shown: string, ...Size][] = [
-  ["neon", "Neon brand identity", "blocks row pages", 2, 2],
-  ["redesign", "Before and after", "words moves deck", 2, 2],
-  ["tracker", "NCAA tracker", "clock seasons bend", 2, 2],
+  ["neon", "Neon brand identity", "row", 2, 2],
+  ["redesign", "Before and after", "moves", 2, 2],
+  ["tracker", "NCAA tracker", "bend", 2, 2],
   ["ballot", "Beyond the Ballot Box", "sweep", 2, 2],
   ["study", "Runner study", "dots", 2, 2],
   ["process", "From sketch to launch", "steps", 2, 2],

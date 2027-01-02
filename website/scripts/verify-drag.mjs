@@ -9,7 +9,7 @@ const browser = await chromium.launch(
 );
 
 // The designs with parts you can drag around.
-const PAGES = { neon: "project", process: "notebook" };
+const PAGES = { neon: "project", process: "notebook", redesign: "split" };
 
 const open = async (visitor, options, look, picks) => {
   const context = await browser.newContext({

@@ -345,8 +345,21 @@
   opacity: 0;
   pointer-events: none;
 }
+.f-hint span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.f-hint span + span {
+  display: none;
+}
 .f-hint svg {
   animation: f-nudge 1.6s ease-in-out infinite;
+}
+@keyframes f-nudge-on {
+  50% {
+    transform: translateX(5px);
+  }
 }
 @keyframes f-nudge {
   50% {
@@ -1016,6 +1029,27 @@
   }
   .w-sheet:has(.f-stage[data-brand]) {
     --hero: #0a0a0c;
+  }
+  /* Tapping goes on or back, like a story. */
+  .f-stage {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .f-dots button[data-on]::after {
+    background: linear-gradient(
+      90deg,
+      currentColor var(--full),
+      color-mix(in srgb, currentColor 28%, transparent) 0
+    );
+  }
+  .f-hint span {
+    display: none;
+  }
+  .f-hint span + span {
+    display: flex;
+  }
+  .f-hint span + span svg {
+    animation-name: f-nudge-on;
   }
   .f-snap {
     scroll-snap-align: start;
