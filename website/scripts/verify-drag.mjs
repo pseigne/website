@@ -8,8 +8,8 @@ const browser = await chromium.launch(
   process.env.PORTFOLIO_BROWSER ? {} : { channel: "chrome", headless: true },
 );
 
-// The Neon design whose pages you can drag around.
-const PAGES = { neon: "project" };
+// The designs with parts you can drag around.
+const PAGES = { neon: "project", process: "notebook" };
 
 const open = async (visitor, options, look, picks) => {
   const context = await browser.newContext({

@@ -1,15 +1,15 @@
 /* Buttons for the full bleed tiles, so they work with a finger too, and the designs in
    designs/bleedNew.tsx. */
-:is(.b-types, .b-weather, .b-swatches, .b-parts, .b-picks, .b-stage-picks) {
+:is(.b-types, .b-swatches, .b-parts, .b-picks, .b-stage-picks) {
   position: absolute;
   z-index: 4;
   display: flex;
 }
-:is(.b-types, .b-weather) {
+.b-types {
   inset: auto 18px 18px;
   gap: 6px;
 }
-:is(.b-types, .b-weather) button {
+.b-types button {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -38,26 +38,6 @@
   box-shadow:
     0 0 0 3px #1c2442,
     0 0 0 5px #fff;
-}
-.b-weather button {
-  background: #0d3320;
-  color: #fff;
-}
-.b-weather button:hover {
-  background: #2b6a48;
-}
-.b-weather button[aria-pressed="true"] {
-  background: #fff;
-  color: #17492f;
-  --cold: #2b7fb8;
-  --warm: #c97a00;
-}
-.b-weather svg {
-  width: 17px;
-  height: 17px;
-}
-.b-weather button:nth-child(2) {
-  margin: 0 auto;
 }
 .b-swatches {
   top: 60px;
@@ -868,14 +848,6 @@
   .b-sweep .b-counties {
     inset: 51cqh -50cqw 6cqh 4cqw;
   }
-  .b-weather {
-    inset: auto 12px 14px;
-    gap: 4px;
-  }
-  .b-weather button {
-    padding: 0 10px;
-    font-size: 14px;
-  }
   .board .d-tile.d-bleed.d-bleed.b-paint h2 {
     margin-top: 4px;
   }
@@ -922,7 +894,7 @@
 }
 /* One cell tall: only the switches that fit */
 @container (max-height: 180px) {
-  :is(.b-types, .b-weather, .b-swatches, .b-picks) {
+  :is(.b-types, .b-swatches, .b-picks) {
     display: none;
   }
   .board .d-tile.d-bleed.d-bleed.b-clock h2 {
@@ -1075,18 +1047,6 @@
 
 /* The smallest a tile gets, on a small laptop */
 @container (max-width: 215px) {
-  .b-weather {
-    inset: auto 8px 12px;
-    gap: 3px;
-  }
-  .b-weather button {
-    flex: 1;
-    justify-content: center;
-    padding: 0 4px;
-  }
-  .b-weather svg {
-    display: none;
-  }
   .b-types button {
     height: 28px;
     padding: 0 5px;

@@ -242,14 +242,16 @@ const Zoom = ({
     {out ? <Plus strokeWidth={3} /> : <Minus strokeWidth={3} />}
   </button>
 );
+/** All but Alaska and Hawaii. */
+const LOWER_48 = usStates.filter(({ id }) => id !== "02" && id !== "15");
 function Cville() {
   const [out, flip, events] = useOver();
   const minutes = useMinutes();
   return (
     <Stage {...place} cls="d-bleed b-cville" {...events}>
-      <svg viewBox="540 84 362 262" aria-hidden="true">
+      <svg viewBox="0 0 975 610" aria-hidden="true">
         <g data-out={out || undefined}>
-          {usStates.map(({ id, path }) => (
+          {LOWER_48.map(({ id, path }) => (
             <path key={id} d={path} data-state={id} />
           ))}
           <path className="b-near" d={nearby} />
@@ -259,10 +261,10 @@ function Cville() {
             <path key={name} className="b-pin b-was" d={`M${x} ${y}h0`} />
           ))}
         </g>
-        <text data-out={out || undefined} x="870" y="120" textAnchor="end">
+        <text data-out={out || undefined} x="852" y="88" textAnchor="end">
           Vermont
         </text>
-        <text data-out={out || undefined} x="608" y="248" textAnchor="middle">
+        <text data-out={out || undefined} x="530" y="212" textAnchor="end">
           Wisconsin
         </text>
       </svg>
@@ -644,7 +646,7 @@ export const NEW_POSTERS = {
     design(
       "cville",
       "Map that zooms out",
-      "Close up on Charlottesville. Hover or press minus and it pulls back to Vermont and Wisconsin.",
+      "Charlottesville in the middle of Virginia. Hover or press minus and it pulls back to the whole country.",
       () => <Cville />,
     ),
     design(

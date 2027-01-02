@@ -3,8 +3,8 @@ import { chromium } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import assert from "node:assert/strict";
 
-/** 21 tiles as they were, 84 designs from the first round, 32 from the second, 18 from the third, 11 project cards and 36 full bleed ones. */
-const DESIGNS = 202;
+/** 21 tiles as they were, 84 designs from the first round, 32 from the second, 18 from the third, 11 project cards and 42 full bleed ones. */
+const DESIGNS = 208;
 const url = process.env.PORTFOLIO_URL || "http://127.0.0.1:5173";
 const browser = await chromium.launch(
   process.env.PORTFOLIO_BROWSER ? {} : { channel: "chrome", headless: true },
@@ -147,9 +147,6 @@ try {
     await tile("ballot").locator(".b-counties[data-dim]").count(),
     3,
   );
-  await tile("study").getByRole("button", { name: "Cold" }).click();
-  await page.mouse.move(2, 2);
-  await tile("study").getByText("25°F winters").waitFor();
   await tile("neon").getByRole("button", { name: "Red" }).click();
   await page.mouse.move(2, 2);
   await tile("neon").locator('.b-art[data-at="2"]').waitFor();
@@ -252,7 +249,6 @@ try {
     return (await px(id)) - was;
   };
   assert((await drag("redesign", ".d-grip > span", 80)) > 0.1);
-  assert((await drag("process", ".d-grip > span", -120)) < -0.2);
   assert.equal(await board(), still, "Dragging inside a tile does not move it");
   assert(!page.url().includes("projects"), "Dragging does not open the page");
   await page.locator('.cell[data-tile="redesign"] .d-grip').press("ArrowLeft");
@@ -313,9 +309,35 @@ try {
     }
     await wall.close();
   };
-  await Promise.all([1440, 1366, 1024, 390, 360].map(topLine));
+  // On a phone, every new version works with its buttons alone.
+  const taps = async () => {
+    const context = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+    });
+    const phone = await context.newPage();
+    await phone.goto(`${url}/#/tiles/versions`);
+    for (const [design, button, shows] of [
+      ["neon-blocks", "Font", 'button[data-on][aria-label="Font"]'],
+      ["neon-row", "Line", 'button[data-on][aria-label="Line"]'],
+      ["neon-pages", "Site", '.b-art[data-at="3"]'],
+      ["redesign-words", "After", ".b-words[data-after]"],
+      ["redesign-moves", "After", ".b-moves[data-after]"],
+      ["redesign-deck", "June", '[data-at="0"]'],
+      ["process-steps", "Launch", '[aria-pressed="true"]:text("Launch")'],
+      ["places-cville", "Zoom out", "g[data-out]"],
+    ]) {
+      const figure = phone.locator(`#${design}`);
+      await figure.locator(".cell").getByRole("button", { name: button }).tap();
+      await figure.locator(shows).waitFor({ state: "attached" });
+    }
+    assert(phone.url().endsWith("/tiles/versions"), "Buttons open no page");
+    await context.close();
+  };
+  await Promise.all([taps(), ...[1440, 1366, 1024, 390, 360].map(topLine)]);
   console.log(
-    "Tile library: 24 tiles, 202 designs, 11 looks, picks reach the homepage, tiles respond",
+    "Tile library: 24 tiles, 208 designs, 11 looks, picks reach the homepage, tiles respond",
   );
 } finally {
   await browser.close();

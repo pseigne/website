@@ -52,7 +52,7 @@ export const follow: Events = {
 };
 
 /** A project: its name along the top, over a picture that reaches every edge. */
-function Poster({
+export function Poster({
   id,
   cls,
   to,
@@ -104,7 +104,7 @@ function Poster({
 }
 
 /* Neon */
-const neon = {
+export const neon = {
   id: "neon",
   to: WINDOWS.neon.path,
   top: {
@@ -114,8 +114,8 @@ const neon = {
     tools: ["React", "TypeScript"],
   } satisfies ComponentProps<typeof Top>,
 };
-const IDENTITY = "Redesigned Neon AI’s Website and Brand Identity";
-const VISITORS: [string, string] = ["Thousands", "of visitors a month"];
+export const IDENTITY = "Redesigned Neon AI’s Website and Brand Identity";
+export const VISITORS: [string, string] = ["Thousands", "of visitors a month"];
 const PARTS = ["The website", "The logo", "The font", "The line", "The color"];
 function NeonBands() {
   const [at, scrub] = useScrub(5);
@@ -522,15 +522,8 @@ const study = {
   } satisfies ComponentProps<typeof Top>,
 };
 const FASTER = "Do weather and school make you faster?";
-const WEATHER = [
-  ["Cold", 0, Icons.Snow],
-  ["Mild", 3, null],
-  ["Warm", 5, Icons.Sun],
-] as const;
 function StudyDots() {
-  const [over, scrub] = useScrub(WINTERS.length);
-  const [kept, setKept] = useState<number | null>(null);
-  const at = over ?? kept;
+  const [at, scrub] = useScrub(WINTERS.length);
   return (
     <Poster
       {...study}
@@ -548,20 +541,6 @@ function StudyDots() {
       }
       fact={["9.5%", "explained by the best model"]}
       events={scrub}
-      controls={
-        <div className="b-weather" role="group" aria-label="Winters">
-          {WEATHER.map(([name, step, Icon]) => (
-            <button
-              key={name}
-              aria-pressed={kept === step}
-              onClick={() => setKept(kept === step ? null : step)}
-            >
-              {Icon && <Icon />}
-              {name}
-            </button>
-          ))}
-        </div>
-      }
     >
       <div
         data-read={at !== null || undefined}
@@ -715,7 +694,7 @@ export const POSTERS = {
     design(
       "dots",
       "Every runner, edge to edge",
-      "All the dots fill the tile. Move across or press a button to compare winters.",
+      "All the dots fill the tile. Move across to compare winters.",
       () => <StudyDots />,
     ),
     design(

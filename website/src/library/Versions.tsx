@@ -14,15 +14,15 @@ import { GAP, SIZES, useTileSize } from "./useTileSize";
 
 /** The open ones first, then the ones that are picked. Letters stay with a design. */
 const ROWS: [TileId, string, shown: string, ...Size][] = [
-  ["process", "From sketch to launch", "donut steps pencil lineup", 2, 2],
-  ["places", "Location", "cville towns", 1, 2],
-  ["projects", "More work", "mosaic snips solo wheel", 1, 2],
-  ["neon", "Neon brand identity", "bands paint", 2, 2],
+  ["neon", "Neon brand identity", "blocks row pages", 2, 2],
+  ["redesign", "Before and after", "words moves deck", 2, 2],
+  ["tracker", "NCAA tracker", "clock seasons bend", 2, 2],
   ["ballot", "Beyond the Ballot Box", "sweep", 2, 2],
   ["study", "Runner study", "dots", 2, 2],
+  ["process", "From sketch to launch", "steps", 2, 2],
+  ["places", "Location", "cville", 1, 2],
+  ["projects", "More work", "snips", 1, 2],
   ["tools", "Experience with", "doors", 2, 1],
-  ["tracker", "NCAA tracker", "clock seasons bend", 2, 2],
-  ["redesign", "Before and after", "lens slices replace", 2, 2],
 ];
 
 export default function Versions({ look }: { look: LookState }) {

@@ -33,6 +33,7 @@ import {
 import { POSTERS } from "./designs/bleed";
 import { MORE_POSTERS } from "./designs/bleedMore";
 import { NEW_POSTERS } from "./designs/bleedNew";
+import { LATEST_POSTERS } from "./designs/bleedLatest";
 import { PROJECTS } from "./designs/project";
 import {
   contactDesigns,
@@ -62,6 +63,8 @@ import {
 export const FIFTH: Partial<Record<TileId, Design[]>> = {
   ...POSTERS,
   ...MORE_POSTERS,
+  neon: [...POSTERS.neon, ...LATEST_POSTERS.neon],
+  redesign: [...MORE_POSTERS.redesign, ...LATEST_POSTERS.redesign],
   process: [...MORE_POSTERS.process, ...NEW_POSTERS.process],
   places: [...MORE_POSTERS.places, ...NEW_POSTERS.places],
   projects: [...MORE_POSTERS.projects, ...NEW_POSTERS.projects],
@@ -139,12 +142,12 @@ export const CHOSEN: Picks = {
   archive: "project",
   intro: "bubble",
   education: "crests",
-  places: "pin",
+  places: "cville",
   athletics: "race",
-  process: "notebook",
+  process: "steps",
   redesign: "split",
   methods: "shapes",
-  projects: "mosaic",
+  projects: "snips",
   tools: "doors",
   resume: "grab",
   socials: "columns",

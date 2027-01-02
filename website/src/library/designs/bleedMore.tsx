@@ -132,14 +132,14 @@ const Curl = () => (
 );
 
 /* Before and after */
-const redesign = {
+export const redesign = {
   to: "/projects/neon-ai",
   about: "Neon.ai, before and after",
   hue: "indigo",
   tone: "dark",
 } as const;
-const OLD = "/projects/neon-ai/june-2026-hero.webp";
-const NEW = "/projects/neon-ai/v2-home-dec-2026.webp";
+export const OLD = "/projects/neon-ai/june-2026-hero.webp";
+export const NEW = "/projects/neon-ai/v2-home-dec-2026.webp";
 const Lens = () => (
   <Stage {...redesign} cls="d-bleed b-lens" {...follow}>
     <img src={OLD} alt="" draggable={false} />

@@ -23,7 +23,7 @@ const home = Object.fromEntries(
 );
 const ALL = Object.keys(home);
 /** Pictures that fill the tile at every size, so a bigger one is a bigger picture. */
-const PICTURES = ["projects", "tools"];
+const PICTURES = ["projects", "tools", "places", "process"];
 /** These show their facts inside the design, once there is room for them. */
 const PROJECTS =
   "songs study ballot tracker syllabus paces coder neon time history archive".split(
@@ -168,14 +168,15 @@ const versions = async (viewport) => {
   await page.goto(`${url}/#/tiles/versions`);
   await page.locator(".versions figure").first().waitFor();
   await page.evaluate(() => document.fonts.ready);
-  assert.equal(await page.locator(".versions > figure").count(), 21);
+  assert.equal(await page.locator(".versions > figure").count(), 15);
   const sizes =
     viewport.width < 700
       ? [""]
       : ["Homepage", "Small", "Short", "Narrow", "Regular", "Large", "Wide"];
   const wrong = [];
   for (const size of sizes) {
-    if (size) await page.getByRole("button", { name: size }).click();
+    if (size)
+      await page.getByRole("button", { name: size, exact: true }).click();
     for (const figure of await page.locator(".versions > figure").all()) {
       const name = `${viewport.width} ${size} ${await figure.getAttribute("id")}`;
       const cell = figure.locator(".cell");
