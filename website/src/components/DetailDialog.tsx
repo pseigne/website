@@ -1,6 +1,8 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { X } from "lucide-react";
 import { popBack, popOut } from "../motion";
+import { isBeside, useSheet } from "../sheet";
+import "../sheet.css";
 export default function DetailDialog({
   title,
   children,
@@ -16,13 +18,21 @@ export default function DetailDialog({
   const heading = useRef<HTMLHeadingElement>(null);
   const gone = useRef(false);
   const closing = useRef(false);
-  const close = () => {
+  const close = (speed = 0) => {
     if (closing.current) return;
     closing.current = true;
-    popBack(dialog.current!, dialog.current!, () => {
-      if (!gone.current) onClose();
-    });
+    popBack(
+      dialog.current!,
+      dialog.current!,
+      () => {
+        if (!gone.current) onClose();
+      },
+      undefined,
+      false,
+      speed,
+    );
   };
+  useSheet(dialog, close);
   useEffect(() => {
     gone.current = false;
     const element = dialog.current!;
@@ -81,22 +91,18 @@ export default function DetailDialog({
         close();
       }}
       onClick={(event) => {
-        if (event.target === dialog.current) {
-          const rect = dialog.current.getBoundingClientRect();
-          if (
-            event.clientX < rect.left ||
-            event.clientX > rect.right ||
-            event.clientY < rect.top ||
-            event.clientY > rect.bottom
-          )
-            close();
-        }
+        if (
+          event.target === dialog.current &&
+          isBeside(dialog.current, event.clientX, event.clientY)
+        )
+          close();
       }}
     >
       <div className="dialog-toolbar">
+        <i className="sheet-grab" />
         <button
           className="icon-button"
-          onClick={close}
+          onClick={() => close()}
           aria-label="Close detail"
         >
           <X size={18} aria-hidden="true" />

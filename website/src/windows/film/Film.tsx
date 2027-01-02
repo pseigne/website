@@ -3,6 +3,7 @@ import {
   Fragment,
   useEffect,
   useRef,
+  type CSSProperties,
   type KeyboardEvent,
   type MouseEvent,
   type ReactNode,
@@ -15,7 +16,7 @@ import { WINDOW_IDS, WINDOWS, type WindowId } from "../content";
 import {
   clamp,
   out,
-  sceneLength,
+  SCENE,
   seg,
   setFloor,
   still,
@@ -26,6 +27,7 @@ import {
 } from "./engine";
 import { CHAPTERS, CONCLUSIONS, restsIn, SHOWS } from "./ends";
 import { Conclusion, Summary } from "./Ends";
+import { useSwipes } from "./swipes";
 import { BLOCK_COLORS, SCENES } from "./scenes";
 import SongFilm from "./SongFilm";
 import CardFilm from "./CardFilm";
@@ -79,14 +81,17 @@ export default function Film({
   const Picture = PICTURES[id];
   const navigate = useNavigate();
   const { state } = useLocation();
-  useFilm(stage, draws, chapters, scenes.length, SHOWS[id]);
+  const story = useFilm(stage, draws, chapters, scenes.length, SHOWS[id]);
   useDraw(draws, ({ whole: { p }, open, words: said, stop }) => {
+    const phone = swiped();
     const show = (element: HTMLElement, i: number, amount = 1) => {
       const d = p - i;
       const shown = clamp(1.25 - Math.abs(d) * 3.2) * amount;
       element.style.opacity = String(shown);
       element.style.transform = `translate3d(0, ${-d * 130}px, 0)`;
-      element.style.pointerEvents = shown > 0.5 ? "auto" : "none";
+      // On a phone it has to be there first, or quick taps through the story hit its links.
+      const ready = phone ? Math.abs(d) < 0.04 : shown > 0.5;
+      element.style.pointerEvents = ready ? "auto" : "none";
       return shown;
     };
     // Its lines come in one after another, and go the same way.
@@ -111,20 +116,26 @@ export default function Film({
       child.firstElementChild!.toggleAttribute("data-on", on);
       if (on) child.firstElementChild!.setAttribute("aria-current", "step");
       else child.firstElementChild!.removeAttribute("aria-current");
-      // On a phone a chapter's bar fills up with each tap that stays in it.
+      // On a phone the bars fill up as the story goes on, a part with each stop.
       const { stops = 0, beat } = chapters[i];
-      const full = on && i && stops && !beat;
-      (child as HTMLElement).style.setProperty(
-        "--full",
-        full
-          ? `${((Math.round(stop(i - 1)) + 1) / (stops + 1)) * 100}%`
-          : "100%",
-      );
+      const parts = beat ? 1 : stops + 1;
+      const into = clamp(p - i + 1);
+      const more = parts > 1 && i && p >= i ? stop(i - 1) : 0;
+      const full = i ? (into + more) / parts : 1;
+      (child as HTMLElement).style.setProperty("--full", full.toFixed(3));
     });
     hint.current!.style.opacity = String(
       clamp(1 - p * 5) * clamp(open * 2 - 1),
     );
   });
+  // Pictures that are ready before they are needed don't hold up a tap.
+  useEffect(() => {
+    if (!swiped()) return;
+    picture.current!.querySelectorAll("img").forEach((image) => {
+      image.loading = "eager";
+      image.decode().catch(() => {});
+    });
+  }, []);
   // The next window starts with its own color under it.
   useEffect(() => {
     const element = stage.current!;
@@ -132,30 +143,38 @@ export default function Film({
   }, []);
   const rests = restsIn(id);
   // A stop that only leaves time for the words is not a step of its own.
-  const steps = rests
-    .filter(({ scene, stop }) => !stop || !chapters[scene].beat)
-    .map(({ at }) => at);
-  const scrollTo = (at: number, now = still()) => {
+  const steps = rests.flatMap(({ scene, stop }, i) =>
+    !stop || !chapters[scene].beat ? [i] : [],
+  );
+  const moveTo = (rest: number, speed?: number) => {
+    stage.current!.dataset.stop = String(steps.indexOf(rest));
+    story.current!.to(rest, speed);
+  };
+  const goToRest = (rest: number) => {
+    if (swiped()) return moveTo(rest);
     const sheet = stage.current!.closest(".w-sheet")!;
     sheet.scrollTo({
-      top: at * sheet.clientHeight * sceneLength(),
-      behavior: now ? "instant" : "smooth",
+      top: rests[rest].at * sheet.clientHeight * SCENE,
+      behavior: still() ? "instant" : "smooth",
     });
   };
   const goTo = (chapter: number) =>
-    scrollTo(rests.find(({ scene }) => scene === chapter)!.at);
+    goToRest(rests.findIndex(({ scene }) => scene === chapter));
   /** To the next stop, or the one before. False when there is none. */
-  const go = (step: number, now?: boolean) => {
+  const go = (step: number) => {
     const sheet = stage.current!.closest(".w-sheet")!;
-    const from = sheet.scrollTop / (sheet.clientHeight * sceneLength());
+    const from = swiped()
+      ? rests[story.current!.goal()].at
+      : sheet.scrollTop / (sheet.clientHeight * SCENE);
     const to =
       step > 0
-        ? steps.find((at) => at > from + 0.05)
-        : steps.findLast((at) => at < from - 0.05);
+        ? steps.find((i) => rests[i].at > from + 0.05)
+        : steps.findLast((i) => rests[i].at < from - 0.05);
     if (to === undefined) return false;
-    scrollTo(to, now);
+    goToRest(to);
     return true;
   };
+  const dragged = useSwipes(stage, story, steps, moveTo, go);
   const onKeyDown = (event: KeyboardEvent) => {
     const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[
       event.key
@@ -167,14 +186,13 @@ export default function Film({
   // On a phone it works like a story: the right side goes on, the left side goes back.
   const onTap = (event: MouseEvent<HTMLElement>) => {
     const pressed = event.target as HTMLElement;
-    if (!swiped() || pressed.closest("a, button")) return;
+    if (!swiped() || dragged.current || pressed.closest("a, button")) return;
     // Close to another project's name is meant for it.
     const other = pressed.closest(".f-more li");
     if (other) return other.querySelector("a")!.click();
     const { left, width } = event.currentTarget.getBoundingClientRect();
     const back = event.clientX - left < width * 0.3;
-    // The picture eases over by itself, so quick taps never wait for a scroll.
-    if (go(back ? -1 : 1, true) || back) return;
+    if (go(back ? -1 : 1) || back) return;
     const next = WINDOW_IDS[(WINDOW_IDS.indexOf(id) + 1) % WINDOW_IDS.length];
     navigate(WINDOWS[next].path, { replace: true, state });
   };
@@ -183,20 +201,17 @@ export default function Film({
       className="f-track"
       // School colors stay put when the theme changes.
       data-school={id === "education" ? "uw" : undefined}
-      style={{
-        height: `calc(var(--sheet-h) * (${rests.at(-1)!.at} * var(--scene) + 1))`,
-      }}
+      style={{ "--length": rests.at(-1)!.at } as CSSProperties}
       onKeyDown={onKeyDown}
     >
-      {/* Where a swipe ends on a phone */}
-      {steps.map((at) => (
-        <i
-          key={at}
-          className="f-snap"
-          style={{ top: `calc(var(--sheet-h) * ${at} * var(--scene))` }}
-        />
-      ))}
-      <div className={`f-stage f-${id}`} ref={stage} onClick={onTap}>
+      <div
+        className={`f-stage f-${id}`}
+        ref={stage}
+        data-stop={0}
+        data-stops={steps.length}
+        onClick={onTap}
+      >
+        <i className="sheet-grab" />
         <div className="f-picture" ref={picture}>
           <Picture draws={draws} />
         </div>

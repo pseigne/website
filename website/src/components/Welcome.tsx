@@ -51,8 +51,7 @@ export default function Welcome({
   const timer = useRef(0);
   useEffect(() => {
     const element = dialog.current!;
-    // Not modal in the mockup, so its switch can still be pressed.
-    element.show();
+    element.showModal();
     return () => {
       clearTimeout(timer.current);
       element.close();

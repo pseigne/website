@@ -16,7 +16,7 @@ import {
   type TileId,
 } from "../board/tiles";
 import { LAYOUTS, type VisitorId } from "../board/visitors";
-import { isTheme, themeTone, type ThemeId } from "./cardTheme";
+import { currentId, isTheme, type ThemeId } from "./cardTheme";
 import { useThemeEdits } from "./edits";
 import { pageMode, pageVars, tileVars, type Mode } from "./look";
 
@@ -93,6 +93,8 @@ function loadLook(): Look {
   } catch {
     return DEFAULT;
   }
+  saved.theme = currentId(saved.theme);
+  saved.before = currentId(saved.before);
   // Saved before the page asked who is visiting: keep the theme, start with the new tiles.
   if (!Object.hasOwn(LAYOUTS, saved.visitor as string))
     return {
@@ -206,11 +208,11 @@ export function useLook() {
   );
 
   const theme = preview ?? look.theme;
-  const page = pageMode(theme, mode, isSystemDark);
+  const page = pageMode(mode, isSystemDark);
   const edits = useThemeEdits();
   // `edits` is what resolveTheme reads, so a change there draws the theme again.
   const [vars, tiles] = useMemo(
-    () => [pageVars(theme, page), tileVars(theme)],
+    () => [pageVars(theme, page), tileVars(theme, page)],
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [theme, page, edits],
   );
@@ -218,31 +220,36 @@ export function useLook() {
   useLayoutEffect(() => {
     const root = document.documentElement;
     root.dataset.theme = page;
-    root.dataset.tiles = themeTone(theme) === "dark" ? "dark" : "light";
     root.classList.toggle("themed-page", theme !== "classic");
     // Also clears the background index.html sets before the first paint.
     root.style.removeProperty("--canvas");
     for (const [name, value] of Object.entries(vars))
       root.style.setProperty(name, value);
+    // The browser's own bar on a phone.
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute(
+        "content",
+        getComputedStyle(root).getPropertyValue("--canvas").trim(),
+      );
     return () => {
       for (const name of Object.keys(vars)) root.style.removeProperty(name);
     };
   }, [page, theme, vars]);
 
-  const savedPage = pageMode(look.theme, mode, isSystemDark);
   useEffect(() => {
     const paint =
       look.theme === "classic"
         ? undefined
         : {
-            mode: savedPage,
-            canvas: pageVars(look.theme, savedPage)["--canvas"],
+            light: pageVars(look.theme, "light")["--canvas"],
+            dark: pageVars(look.theme, "dark")["--canvas"],
           };
     write(
       LOOK_KEY,
       same(look, DEFAULT) ? null : JSON.stringify({ ...look, paint }),
     );
-  }, [look, savedPage]);
+  }, [look, edits]);
   useEffect(() => write(MODE_KEY, mode === "auto" ? null : mode), [mode]);
 
   const change = useCallback(

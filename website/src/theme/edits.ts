@@ -2,16 +2,21 @@
 // Copy on that page puts them in words, ready for cardTheme.ts.
 import { useSyncExternalStore } from "react";
 import type { TileId } from "../board/tiles";
-import type { Slot, ThemeId } from "./cardTheme";
+import type { PageMode, Slot, ThemeId } from "./cardTheme";
 
 /** What can be set on one of a theme's nine colors. Anything left out is worked out. */
 export type Color = { bg?: string; ink?: string; accent?: string };
 /** Moves all nine colors at once: degrees around the wheel, times as strong, and lighter or darker. */
 export type Shift = { hue?: number; strength?: number; light?: number };
+type Colors = Partial<Record<Slot, Color>>;
 export type Edit = {
+  /** For the light and the dark version alike. */
   shift?: Shift;
-  colors?: Partial<Record<Slot, Color>>;
+  /** The light version's own colors, and the dark one's. */
+  colors?: Colors;
   page?: string;
+  darkColors?: Colors;
+  darkPage?: string;
   /** Tiles that wear another of the theme's colors than usual. */
   wears?: Partial<Record<TileId, Slot>>;
   /** The theme a draft started from. */
@@ -23,12 +28,32 @@ const KEY = "portfolio-theme-edits";
 const HEX = /^#[0-9a-f]{6}$/i;
 const listeners = new Set<() => void>();
 
+/** Saved when a theme had one version: Tokyo Night and VS Code Dark were the dark ones. */
+function updated(saved: Record<string, Edit & { from?: string }>): Edits {
+  const dark = (id?: string) => id === "tokyoNight" || id === "vscodeDark";
+  const next: Record<string, Edit> = {};
+  const { version, ...old } = saved as typeof saved & { version?: number };
+  if (version === 2) return old as Edits;
+  for (const [id, { colors, page, ...rest }] of Object.entries(old)) {
+    const parts = dark(id === "draft" ? rest.from : id)
+      ? { darkColors: colors, darkPage: page }
+      : { colors, page };
+    const at = id.startsWith("vscode") ? "vscode" : id;
+    if (rest.from?.startsWith("vscode")) rest.from = "vscode";
+    const set = Object.entries(parts).filter(([, value]) => value);
+    next[at] = { ...next[at], ...rest, ...Object.fromEntries(set) } as Edit;
+  }
+  return next as Edits;
+}
+
 function load(): Edits {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? "{}") ?? {};
     // One broken color would stop the whole page from drawing.
     const colors = JSON.stringify(saved).match(/"#[^"]*"/g) ?? [];
-    return colors.every((color) => HEX.test(color.slice(1, -1))) ? saved : {};
+    return colors.every((color) => HEX.test(color.slice(1, -1)))
+      ? updated(saved)
+      : {};
   } catch {
     return {};
   }
@@ -41,7 +66,7 @@ let last = "";
 function save(next: Edits) {
   edits = next;
   try {
-    localStorage.setItem(KEY, JSON.stringify(edits));
+    localStorage.setItem(KEY, JSON.stringify({ version: 2, ...edits }));
   } catch {
     /* The changes still work until the page closes. */
   }
@@ -49,6 +74,13 @@ function save(next: Edits) {
 }
 const EMPTY: Edit = {};
 export const editsOf = (id: ThemeId): Edit => edits[id] ?? EMPTY;
+/** What was set by hand in a theme's light or dark version. */
+export const editsIn = (id: ThemeId, mode: PageMode) => {
+  const { colors, page, darkColors, darkPage } = editsOf(id);
+  return mode === "dark"
+    ? { colors: darkColors, page: darkPage }
+    : { colors, page };
+};
 export const draftFrom = () => edits.draft?.from ?? null;
 
 /** Changes one theme. `what` names the thing changed. */
@@ -57,7 +89,7 @@ export function editTheme(id: ThemeId, what: string, patch: Partial<Edit>) {
   if (key !== last) past = [...past, edits].slice(-60);
   last = key;
   const next = { ...edits[id], ...patch };
-  for (const part of ["colors", "wears"] as const)
+  for (const part of ["colors", "darkColors", "wears"] as const)
     if (next[part] && !Object.keys(next[part]).length) delete next[part];
   const all = { ...edits, [id]: next };
   if (!Object.keys(next).length) delete all[id];

@@ -514,7 +514,7 @@ body {
   --site-accent: var(--s-midnight-accent);
   --site-on: var(--s-midnight);
 }
-:root[data-tiles="dark"] .cell.themed .neon-tile {
+:root[data-theme="dark"] .cell.themed .neon-tile {
   --site: color-mix(in srgb, var(--surface) 52%, #000);
 }
 .contact-tile {
@@ -696,7 +696,7 @@ body {
   filter: grayscale(1) contrast(1.3);
   mix-blend-mode: multiply;
 }
-:root[data-tiles="dark"] .themed .education-book img {
+:root[data-theme="dark"] .themed .education-book img {
   filter: grayscale(1) invert(1) contrast(1.2);
   mix-blend-mode: screen;
 }
@@ -967,10 +967,6 @@ body {
 .mode-switch button[aria-pressed="true"] {
   background: var(--app-tint-strong);
   color: var(--app-tint-ink);
-}
-.mode-switch button:disabled {
-  opacity: 0.4;
-  cursor: default;
 }
 .theme-grid {
   display: grid;

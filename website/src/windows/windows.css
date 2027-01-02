@@ -378,7 +378,7 @@
 
 @media (max-width: 700px) {
   .w-dialog {
-    --sheet-h: calc(100dvh - 64px);
+    --sheet-h: calc(100dvh - var(--sheet-gap) - 64px);
     padding: 0 0 64px;
     background: var(--canvas);
   }

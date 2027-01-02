@@ -14,8 +14,7 @@ const THEMES = [
   "wisconsin",
   "mono",
   "tokyoNight",
-  "vscodeDark",
-  "vscodeLight",
+  "vscode",
   "doug",
 ];
 const open = async (theme, path, options) => {
@@ -50,11 +49,13 @@ const audit = async (page, name) => {
 
 /** Each theme passes its own check, and its words can be read on all 24 tiles. */
 async function themes(ids) {
-  for (const id of ids) {
-    const { context, page, errors } = await open(id, "/tiles/themes");
+  for (const [id, colorScheme] of ids) {
+    const { context, page, errors } = await open(id, "/tiles/themes", {
+      colorScheme,
+    });
     const check = await page.locator(".tl-check").innerText();
     assert.match(check, /no neighbors match/, `${id}: ${check}`);
-    await audit(page, `${id} tools`);
+    await audit(page, `${id} ${colorScheme} tools`);
     await page.goto(`${url}/#/tiles`);
     await page.locator(".wall").first().waitFor();
     for (const size of ["Homepage", "Small", "Narrow", "Large"]) {
@@ -62,11 +63,75 @@ async function themes(ids) {
         .locator(".size-switch")
         .getByText(size, { exact: true })
         .click();
-      await audit(page, `${id} ${size}`);
+      await audit(page, `${id} ${colorScheme} ${size}`);
     }
     assert.deepEqual(errors, [], id);
     await context.close();
   }
+}
+
+/** The page follows the device while it is open, in every theme, until a mode is picked. */
+async function device() {
+  const { context, page, errors } = await open("classic", "/tiles/themes");
+  // Kept from when VS Code was two themes.
+  await page.evaluate(() =>
+    localStorage.setItem("portfolio-look", '{"theme":"vscodeDark"}'),
+  );
+  await page.reload();
+  await page.locator(".library").waitFor();
+  const canvas = () =>
+    page.evaluate(() =>
+      getComputedStyle(document.documentElement)
+        .getPropertyValue("--canvas")
+        .trim(),
+    );
+  const button = (name) => page.getByRole("button", { name, exact: true });
+  assert.equal(
+    await button("VS Code").getAttribute("aria-pressed"),
+    "true",
+    "A theme saved under its old name",
+  );
+  for (const id of ["classic", ...THEMES]) {
+    await page.emulateMedia({ colorScheme: "light" });
+    await page.evaluate((theme) => {
+      localStorage.setItem("portfolio-look", JSON.stringify({ theme }));
+    }, id);
+    await page.reload();
+    await page.locator(".library").waitFor();
+    const light = await canvas();
+    await page.emulateMedia({ colorScheme: "dark" });
+    await page.waitForFunction(
+      () => document.documentElement.dataset.theme === "dark",
+    );
+    const dark = await canvas();
+    assert.notEqual(light, dark, `${id} follows the device`);
+    await page.reload();
+    await page.locator(".library").waitFor();
+    assert.equal(await canvas(), dark, `${id} opens dark`);
+    const bar = await page
+      .locator('meta[name="theme-color"]')
+      .getAttribute("content");
+    assert.notEqual(bar, "#ffffff", "The browser's bar is dark too");
+  }
+  await button("Light page").click();
+  await page.waitForFunction(
+    () => document.documentElement.dataset.theme === "light",
+  );
+  await button("Auto, the same as your device").click();
+  await page.waitForFunction(
+    () => document.documentElement.dataset.theme === "dark",
+  );
+  // A color set in the dark leaves the light version alone.
+  await button("Track").click();
+  const tile = () =>
+    page.getByRole("textbox", { name: "Tile hex" }).inputValue();
+  await page.getByRole("textbox", { name: "Tile hex" }).fill("#123456");
+  await button("Light page").click();
+  assert.equal(await tile(), "#C8351D");
+  await button("Dark page").click();
+  assert.equal(await tile(), "#123456");
+  assert.deepEqual(errors, []);
+  await context.close();
 }
 
 async function tools() {
@@ -134,7 +199,7 @@ async function tools() {
   assert.equal(await bg("intro"), "rgb(0, 68, 0)");
 
   await button("Every theme").click();
-  assert.equal(await page.locator(".tl-all > figure").count(), 11);
+  assert.equal(await page.locator(".tl-all > figure").count(), 10);
   await audit(page, "Every theme");
   await button("Classic").first().click();
   await page.getByText(/In Classic every tile keeps/).waitFor();
@@ -174,16 +239,24 @@ async function phone() {
 
 try {
   const results = await Promise.allSettled([
-    themes(THEMES.filter((_, i) => i % 3 === 0)),
-    themes(THEMES.filter((_, i) => i % 3 === 1)),
-    themes(THEMES.filter((_, i) => i % 3 === 2)),
+    ...[0, 1, 2, 3].map((part) =>
+      themes(
+        THEMES.flatMap((id) => [
+          [id, "light"],
+          [id, "dark"],
+        ]).filter((_, i) => i % 4 === part),
+      ),
+    ),
+    device(),
     tools(),
     phone(),
   ]);
   const failed = results.filter((r) => r.status === "rejected");
   if (failed.length)
     throw new Error(failed.map((r) => r.reason.stack).join("\n\n"));
-  console.log("Themes: 9 themes on 24 tiles, the tools, undo, drafts, a phone");
+  console.log(
+    "Themes: 8 themes on 24 tiles in light and dark, the device, the tools, undo, drafts, a phone",
+  );
 } finally {
   await browser.close();
 }
