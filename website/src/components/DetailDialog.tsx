@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { X } from "lucide-react";
+import { popBack, popOut } from "../motion";
 export default function DetailDialog({
   title,
   children,
@@ -13,13 +14,25 @@ export default function DetailDialog({
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
+  const gone = useRef(false);
+  const closing = useRef(false);
+  const close = () => {
+    if (closing.current) return;
+    closing.current = true;
+    popBack(dialog.current!, dialog.current!, () => {
+      if (!gone.current) onClose();
+    });
+  };
   useEffect(() => {
+    gone.current = false;
     const element = dialog.current!;
     const trigger = document.activeElement as HTMLElement | null;
     const previousOverflow = document.body.style.overflow;
     element.showModal();
+    popOut(element, element);
     document.body.style.overflow = "hidden";
     return () => {
+      gone.current = true;
       element.close();
       document.body.style.overflow = previousOverflow;
       if (trigger?.isConnected && trigger !== document.body)
@@ -65,7 +78,7 @@ export default function DetailDialog({
       onKeyDown={handleKeyDown}
       onCancel={(event) => {
         event.preventDefault();
-        onClose();
+        close();
       }}
       onClick={(event) => {
         if (event.target === dialog.current) {
@@ -76,14 +89,14 @@ export default function DetailDialog({
             event.clientY < rect.top ||
             event.clientY > rect.bottom
           )
-            onClose();
+            close();
         }
       }}
     >
       <div className="dialog-toolbar">
         <button
           className="icon-button"
-          onClick={onClose}
+          onClick={close}
           aria-label="Close detail"
         >
           <X size={18} aria-hidden="true" />

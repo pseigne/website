@@ -18,6 +18,7 @@ import * as m from "motion/react-m";
 import { Trash2 } from "lucide-react";
 import { gsap } from "gsap";
 import { useGSAP } from "@gsap/react";
+import { useFlow } from "../motion";
 import { useLiveTiles } from "../library/live";
 import ThemePanel, { ThemeButton } from "../board/ThemePanel";
 import {
@@ -56,7 +57,9 @@ const SPRING = {
   damping: 34,
   mass: 0.9,
 } as const;
-const STILL = { duration: 0 };
+const STILL = { duration: 0, delay: 0 };
+/** Tiles that come in bubble up a little past their size. */
+const BUBBLE = { type: "spring", stiffness: 420, damping: 21 } as const;
 /** The phone's order until the visitor rearranges the board. */
 const PHONE_ORDER: TileId[] = [
   "intro",
@@ -384,6 +387,23 @@ export default function Home({ look: state }: { look: LookState }) {
     if (design.grows) grows.add(id);
   }
   const cellClass = (id: TileId) => (state.tiles[id] ? "cell themed" : "cell");
+  // For a moment after the visitor changes, tiles set off one after the other from the top
+  // left. Moving one by hand keeps the others quick.
+  const [set, setSet] = useState({ visitor: look.visitor, moving: false });
+  if (set.visitor !== look.visitor)
+    setSet({ visitor: look.visitor, moving: true });
+  useEffect(() => {
+    if (!set.moving) return;
+    const timer = setTimeout(
+      () => setSet((now) => ({ ...now, moving: false })),
+      900,
+    );
+    return () => clearTimeout(timer);
+  }, [set]);
+  const flow = (look.board ? phoneOrder(reading(board)) : PHONE_ORDER).filter(
+    (id) => shown.includes(id),
+  );
+  useFlow(page, wide ? "" : flow.join(), !wide);
   const current = active?.plan?.board ?? board;
   const stageH = Math.max(rows, rowsOf(current)) * cellH - GAP;
   const move = reduced ? STILL : SPRING;
@@ -419,6 +439,11 @@ export default function Home({ look: state }: { look: LookState }) {
                 const rect = current[id]!;
                 const [, , w, h] = rect;
                 const box = held?.free ?? boxOf(rect);
+                const turn = set.moving ? (rect[0] + rect[1]) * 0.018 : 0;
+                const place = reduced ? STILL : { ...SPRING, delay: turn };
+                const bubble = reduced
+                  ? STILL
+                  : { ...BUBBLE, delay: set.moving ? 0.1 + turn * 2 : 0 };
                 return (
                   <m.div
                     key={id}
@@ -439,7 +464,7 @@ export default function Home({ look: state }: { look: LookState }) {
                     initial={
                       reduced || !settled
                         ? { ...box, opacity: 1, scale: 1 }
-                        : { ...box, opacity: 0, scale: 0.94 }
+                        : { ...box, opacity: 0, scale: 0.5 }
                     }
                     animate={{
                       ...box,
@@ -448,11 +473,22 @@ export default function Home({ look: state }: { look: LookState }) {
                     }}
                     exit={{
                       opacity: 0,
-                      scale: 0.4,
-                      transition: { duration: reduced ? 0 : 0.16 },
+                      scale: 0.5,
+                      zIndex: 0,
+                      transition: {
+                        duration: reduced ? 0 : 0.2,
+                        ease: "easeIn",
+                        delay: reduced ? 0 : turn / 2,
+                      },
                     }}
                     transition={
-                      held ? { ...STILL, scale: move, opacity: move } : move
+                      held
+                        ? { ...STILL, scale: move, opacity: move }
+                        : {
+                            ...place,
+                            scale: bubble,
+                            opacity: { duration: 0.18, delay: bubble.delay },
+                          }
                     }
                   >
                     <div className="cell-body">
@@ -492,18 +528,16 @@ export default function Home({ look: state }: { look: LookState }) {
           tabIndex={-1}
           className="bento-grid board flow"
         >
-          {(look.board ? phoneOrder(reading(board)) : PHONE_ORDER)
-            .filter((id) => shown.includes(id))
-            .map((id) => (
-              <div
-                key={id}
-                data-tile={id}
-                className={cellClass(id)}
-                style={state.tiles[id]}
-              >
-                <div className="cell-body">{tiles[id]}</div>
-              </div>
-            ))}
+          {flow.map((id) => (
+            <div
+              key={id}
+              data-tile={id}
+              className={cellClass(id)}
+              style={state.tiles[id]}
+            >
+              <div className="cell-body">{tiles[id]}</div>
+            </div>
+          ))}
         </main>
       )}
 

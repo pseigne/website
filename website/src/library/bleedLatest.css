@@ -718,3 +718,10 @@
     display: none;
   }
 }
+/* A very short piece: the three lines of the tagline close up. */
+@container (max-height: 52px) {
+  .b-piece .b-tagline {
+    font-size: 14px;
+    line-height: 1;
+  }
+}

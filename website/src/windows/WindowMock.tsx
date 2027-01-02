@@ -8,6 +8,7 @@ import {
 } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { ChevronLeft, ChevronRight, PanelLeft, X } from "lucide-react";
+import { bringBack, passBy, popBack, popOut } from "../motion";
 import type { CssVars } from "../theme/look";
 import type { TileId } from "../board/tiles";
 import { WINDOW_IDS, WINDOWS, type WindowId } from "./content";
@@ -70,37 +71,50 @@ export default function WindowMock({
       list.current!.querySelector<HTMLElement>("[aria-current]")!.focus();
     else opener.current!.focus({ preventScroll: true });
   }, [listed]);
+  const [first] = useState(id);
+  const opened = useRef(id);
+  const gone = useRef(false);
+  const closing = useRef(false);
+  const close = () => {
+    if (closing.current) return;
+    closing.current = true;
+    popBack(
+      dialog.current!,
+      sheet.current!,
+      () => {
+        // The browser's back button may have closed it already.
+        if (!gone.current) onClose();
+      },
+      id,
+      id !== first,
+    );
+  };
   useEffect(() => {
+    gone.current = false;
     const element = dialog.current!;
     const trigger = document.activeElement as HTMLElement | null;
-    const from = trigger?.closest(".cell")?.getBoundingClientRect();
     const overflow = document.body.style.overflow;
     element.showModal();
     document.body.style.overflow = "hidden";
-    // The window grows out of the tile that was pressed.
-    if (from && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      const to = sheet.current!.getBoundingClientRect();
-      const x = from.x + from.width / 2 - (to.x + to.width / 2);
-      const y = from.y + from.height / 2 - (to.y + to.height / 2);
-      sheet.current!.animate(
-        [
-          {
-            transform: `translate(${x}px, ${y}px) scale(${from.width / to.width}, ${from.height / to.height})`,
-            opacity: 0.3,
-          },
-          { transform: "none", opacity: 1 },
-        ],
-        { duration: 340, easing: "cubic-bezier(.2,.8,.2,1)" },
-      );
-    }
+    popOut(element, sheet.current!, opened.current);
     return () => {
+      gone.current = true;
       element.close();
+      bringBack();
       document.body.style.overflow = overflow;
       if (trigger?.isConnected) trigger.focus({ preventScroll: true });
     };
   }, []);
   useEffect(() => {
     sheet.current?.scrollTo({ top: 0 });
+    if (opened.current !== id) {
+      const count = WINDOW_IDS.length;
+      const ahead =
+        (WINDOW_IDS.indexOf(id) - WINDOW_IDS.indexOf(opened.current) + count) %
+        count;
+      opened.current = id;
+      passBy(sheet.current!.lastElementChild, ahead <= count / 2 ? 1 : -1);
+    }
     dialog.current
       ?.querySelector<HTMLElement>("#window-title")
       ?.focus({ preventScroll: true });
@@ -120,10 +134,10 @@ export default function WindowMock({
       onCancel={(event) => {
         event.preventDefault();
         if (over) toggle(false);
-        else onClose();
+        else close();
       }}
       onClick={(event) => {
-        if (event.target === dialog.current) onClose();
+        if (event.target === dialog.current) close();
       }}
     >
       {listed && (
@@ -151,7 +165,7 @@ export default function WindowMock({
           ) as CSSProperties)
         }
       >
-        <button className="w-close" onClick={onClose} aria-label="Close">
+        <button className="w-close" onClick={close} aria-label="Close">
           <X size={20} aria-hidden="true" />
         </button>
         <Film key={id} id={id} tiles={tiles} />
