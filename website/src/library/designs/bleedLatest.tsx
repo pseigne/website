@@ -2,7 +2,7 @@
 // Newest versions of the Neon brand, and of before and after.
 import { useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
-import { useOver, useScrub } from "../live";
+import { byMouse, useOver, useScrub } from "../live";
 import { Stage, type Design } from "../kit";
 import { IDENTITY, neon, Poster, VISITORS } from "./bleed";
 import { NEW, OLD, redesign } from "./bleedMore";
@@ -65,9 +65,7 @@ function Blocks({ cls }: { cls: string }) {
               data-on={shown === i || undefined}
               aria-label={name}
               aria-pressed={shown === i}
-              onPointerEnter={(event) =>
-                event.pointerType === "mouse" && setOver(i)
-              }
+              onPointerEnter={(event) => byMouse(event) && setOver(i)}
               onPointerLeave={() => setOver(null)}
               // The one that is open goes to the project, like the rest of the tile.
               onClick={() =>

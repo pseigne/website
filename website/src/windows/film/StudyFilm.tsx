@@ -1,6 +1,7 @@
 // Every dot is a college runner. The camera pulls back from a finish to all 4,720 of them,
 // and the finish line stays: it becomes the zero they are sorted around, then the line
 // fitted to them, then the finish the models don't get to.
+import { byMouse } from "../../library/live";
 import { useEffect, useRef, type RefObject } from "react";
 import { FIRST, GAIN } from "../../data/runners";
 import { clock } from "../../data/songs";
@@ -796,6 +797,7 @@ export default function StudyFilm({ draws }: { draws: RefObject<Set<Draw>> }) {
         role="img"
         aria-label="Eleven dots cross a finish line within 0.68 seconds. On a team of fourteen, the engineers fall behind. The view pulls back to 4,720 dots, one for each runner. Sorted by winter temperature, elevation or acceptance rate they form a flat cloud, and sorted by their first 5k the cloud tilts up. In the end the best model only gets 9.5% of the way to the finish."
         onPointerMove={(event) => {
+          if (!byMouse(event)) return;
           const box = event.currentTarget.getBoundingClientRect();
           point([event.clientX - box.left, event.clientY - box.top]);
         }}

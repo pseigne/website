@@ -7,7 +7,7 @@ import {
   type KeyboardEvent,
 } from "react";
 import { createPortal } from "react-dom";
-import { Dices, Moon, Plus, Redo2, RotateCcw, Sun, Undo2 } from "lucide-react";
+import { Dices, Moon, Redo2, RotateCcw, Sun, Undo2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import {
   isTheme,
@@ -16,7 +16,6 @@ import {
   type ThemeId,
 } from "../theme/cardTheme";
 import { buttonColors, themeDots, type Mode } from "../theme/look";
-import { TILES, type TileId } from "./tiles";
 import type { LookState } from "../theme/useLook";
 
 const MODES: { id: Mode; name: string; face: React.ReactNode }[] = [
@@ -123,8 +122,6 @@ export default function ThemePanel({
     undo: () => void;
     redo: () => void;
     reset: () => void;
-    /** Puts a tile back. Left out where the drawer does that. */
-    restore?: (id: TileId) => void;
   };
 }) {
   const { look, mode, page, dougFound, change, setMode, setPreview } = state;
@@ -302,22 +299,6 @@ export default function ThemePanel({
               Reset
             </button>
           </div>
-          {home.restore && look.hidden.length > 0 && (
-            <div className="panel-more" role="group" aria-label="More tiles">
-              {look.hidden.map((id) => (
-                <button
-                  key={id}
-                  type="button"
-                  className="bar-button"
-                  onClick={() => home.restore!(id)}
-                >
-                  <Plus size={14} aria-hidden="true" />
-                  {TILES[id].name}
-                </button>
-              ))}
-            </div>
-          )}
-          {/* For choosing designs while developing. Visitors never see it. */}
           {import.meta.env.DEV && (
             <Link className="bar-button panel-library" to="/tiles">
               Tile library

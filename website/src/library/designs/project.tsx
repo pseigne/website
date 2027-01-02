@@ -12,7 +12,7 @@ import {
 } from "../../windows/film/trackerData";
 import { WINDOWS, type WindowId } from "../../windows/content";
 import { Pan } from "../Drag";
-import { useHold, useScrub } from "../live";
+import { byMouse, useHold, useScrub } from "../live";
 import { Stage, times, vars, type Design } from "../kit";
 import * as Icons from "./projectIcons";
 
@@ -318,9 +318,7 @@ function Donors() {
                 aria-pressed={kept === type}
                 data-on={lit === type || undefined}
                 onClick={() => setKept(kept === type ? null : type)}
-                onPointerEnter={(event) =>
-                  event.pointerType === "mouse" && setOver(type)
-                }
+                onPointerEnter={(event) => byMouse(event) && setOver(type)}
                 onPointerLeave={() => setOver(null)}
               >
                 <i />

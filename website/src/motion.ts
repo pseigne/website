@@ -1,6 +1,6 @@
 // How things move across the site: presses give a little, the choice in a row of buttons
 // slides to the next one, and a window comes out of its tile and goes back into it.
-import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
+import { useEffect } from "react";
 import { isSheet, slideDown, slideUp } from "./sheet";
 
 const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -347,82 +347,4 @@ export function passBy(el: Element | null, by: 1 | -1) {
     { opacity: [0, 1], translate: [`${by * 44}px 0`, "0 0"] },
     { duration: 380, easing: OUT },
   );
-}
-
-/** On the phone's page, tiles slide to their new places. The ones that go shrink away, and
- * the new ones bubble in. */
-export function useFlow(
-  page: RefObject<HTMLElement | null>,
-  order: string,
-  on: boolean,
-) {
-  const last = useRef<Map<string, { el: HTMLElement; box: DOMRect }>>(
-    new Map(),
-  );
-  const was = useRef(order);
-  useLayoutEffect(() => {
-    if (!on) {
-      last.current.clear();
-      return;
-    }
-    const main = page.current!;
-    const home = main.getBoundingClientRect();
-    const now = new Map(
-      [...main.querySelectorAll<HTMLElement>(":scope > .cell")].map((el) => {
-        const box = el.getBoundingClientRect();
-        box.x -= home.x;
-        box.y -= home.y;
-        return [el.dataset.tile!, { el, box }] as const;
-      }),
-    );
-    const before = last.current;
-    last.current = now;
-    if (was.current === order) return;
-    was.current = order;
-    if (!before.size || still()) return;
-    const near = ({ y, height }: DOMRect) =>
-      y + home.y < innerHeight * 1.2 && y + home.y + height > -200;
-    let step = 0;
-    for (const [id, { el, box }] of now) {
-      const old = before.get(id)?.box;
-      if (!near(box) && !(old && near(old))) continue;
-      if (!old) {
-        el.animate(
-          { opacity: [0, 1], scale: [0.6, 1] },
-          {
-            duration: 560,
-            delay: 140 + step++ * 45,
-            easing: LIVELY,
-            fill: "backwards",
-          },
-        );
-      } else if (old.x !== box.x || old.y !== box.y)
-        el.animate(
-          {
-            translate: [`${old.x - box.x}px ${old.y - box.y}px`, "0px 0px"],
-          },
-          { duration: 560, easing: SOFT },
-        );
-    }
-    for (const [id, { el, box }] of before) {
-      if (now.has(id) || !near(box)) continue;
-      const gone = el.cloneNode(true) as HTMLElement;
-      gone.inert = true;
-      gone.removeAttribute("data-tile");
-      Object.assign(gone.style, {
-        position: "absolute",
-        zIndex: "-1",
-        left: `${box.x}px`,
-        top: `${box.y}px`,
-        width: `${box.width}px`,
-        height: `${box.height}px`,
-        margin: "0",
-      });
-      main.append(gone);
-      gone.animate(
-        { opacity: [1, 0], scale: [1, 0.5] },
-        { duration: 220, easing: "ease-in", fill: "forwards" },
-      ).onfinish = () => gone.remove();
-    }
-  });
 }

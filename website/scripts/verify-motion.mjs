@@ -120,17 +120,8 @@ const phone = async () => {
     hasTouch: true,
   });
   await visitor("Design");
-  await page.waitForTimeout(60);
-  const moving = await page.$$eval(
-    ".cell",
-    (cells) => cells.filter((cell) => cell.getAnimations().length).length,
-  );
-  assert(moving > 1, "Tiles move on a phone too");
   await clean("phone switch");
-  const ids = await page.$$eval("main .cell", (cells) =>
-    cells.map((cell) => cell.dataset.tile),
-  );
-  assert(ids.every(Boolean), "The tiles that left are gone");
+  await page.evaluate(() => scrollTo(0, 300));
   await tile("coder").tap({ position: { x: 60, y: 60 } });
   await page.locator(".w-dialog").waitFor();
   await page.waitForTimeout(700);

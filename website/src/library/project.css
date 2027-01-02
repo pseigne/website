@@ -255,25 +255,6 @@
   background: currentColor;
 }
 
-/* Swiping sideways reads these. Up and down still scrolls the page. */
-.board
-  .d-tile:is(
-    .d-project-songs,
-    .d-project-coder,
-    .d-project-study,
-    .d-project-tracker
-  ),
-.board
-  .d-tile:is(
-    .d-project-songs,
-    .d-project-coder,
-    .d-project-study,
-    .d-project-tracker
-  )
-  .d-whole {
-  touch-action: pan-y pinch-zoom;
-}
-
 /* Songs: a bar for every year */
 .p-bars {
   position: relative;

@@ -99,10 +99,6 @@
 .board .cell .d-tile.d-bleed.d-bleed.d-bleed {
   background: var(--bg);
   color: var(--ink);
-  touch-action: pan-y pinch-zoom;
-}
-.board .cell .d-tile.d-bleed .d-whole {
-  touch-action: pan-y pinch-zoom;
 }
 .board .cell .d-tile.d-bleed.d-project > .detail-indicator {
   background: var(--tag, color-mix(in srgb, var(--ink) 14%, transparent));

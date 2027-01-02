@@ -1080,8 +1080,7 @@ body,
   font-size: 14px;
   line-height: 1.4;
 }
-.panel-history,
-.panel-more {
+.panel-history {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
@@ -1092,12 +1091,6 @@ body,
   min-height: 40px;
   padding: 0 8px;
   gap: 6px;
-}
-.panel-more .bar-button {
-  min-height: 34px;
-  padding: 0 12px 0 9px;
-  gap: 5px;
-  font-size: 13px;
 }
 .panel-library {
   width: 100%;

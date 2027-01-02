@@ -190,11 +190,12 @@ const holds = async () => {
   assert.deepEqual(errors, []);
 };
 
+// On a phone a finger swipes the shelf instead: see verify-phone.mjs.
 const touch = async () => {
   const { page, tile, value, context, errors } = await open(
     "Design",
     {
-      viewport: { width: 390, height: 844 },
+      viewport: { width: 1024, height: 1366 },
       isMobile: true,
       hasTouch: true,
     },
@@ -232,31 +233,6 @@ const touch = async () => {
   await swipe("neon", ".d-pan", -120);
   await send("touchEnd");
   assert((await value("neon")) > 0.5);
-
-  await page
-    .getByRole("group", { name: "Show me" })
-    .getByRole("button", { name: "Data" })
-    .evaluate((el) => el.click());
-  // Scrolling past Coder Cards leaves it alone. Swiping sideways flips it.
-  await tile("coder").evaluate((el) =>
-    el.scrollIntoView({ block: "center", behavior: "instant" }),
-  );
-  await page.waitForTimeout(400);
-  const card = await tile("coder").boundingBox();
-  const from = [card.x + card.width * 0.8, card.y + card.height / 2];
-  await send("touchStart", from);
-  for (let i = 1; i <= 5; i++)
-    await send("touchMove", [from[0] + 1, from[1] - i * 12]);
-  await send("touchEnd");
-  assert.equal(await tile("coder").locator("img").count(), 1);
-  await swipe("coder", ".d-whole", 120);
-  await tile("coder").locator("img[data-on]:not(:first-child)").waitFor();
-  await send("touchEnd");
-  await swipe("songs", "[data-scrub]", 120);
-  await tile("songs")
-    .getByText(/^20\d\d, \d:\d\d$/)
-    .waitFor();
-  await send("touchEnd");
   assert.deepEqual(errors, []);
 };
 

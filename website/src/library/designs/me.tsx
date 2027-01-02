@@ -7,6 +7,7 @@ import VideoPlayer from "../../components/VideoPlayer";
 import { VISITOR_IDS, VISITORS } from "../../board/visitors";
 import { mapLocations, usStates } from "../../data/usMap";
 import { Say, Shell, times, type Controls, type Design } from "../kit";
+import { byMouse } from "../live";
 
 const intro = { about: "Introduction", hue: "blue" } as const;
 const Chips = ({ visitor, onVisitor, ask }: Controls & { ask?: string }) => (
@@ -50,7 +51,7 @@ function WavingDoug({ onDoug }: Controls) {
       className="d-doug"
       aria-label="Doug the Duck"
       onClick={onDoug}
-      onPointerEnter={wave}
+      onPointerEnter={(event) => byMouse(event) && wave()}
       onFocus={wave}
     >
       {[1, 2, 3].map((n) => (

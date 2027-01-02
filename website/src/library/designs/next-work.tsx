@@ -16,7 +16,7 @@ import {
 import { emailAddress, mailtoUrl } from "../../data/links";
 import { clock } from "../../data/songs";
 import { Shell, Stage, vars, type Design } from "../kit";
-import { useHold } from "../live";
+import { byMouse, useHold } from "../live";
 
 const running = { to: "/athletics", about: "athletics", hue: "red" } as const;
 /** A photo that becomes the race while a mouse is over it. */
@@ -31,7 +31,7 @@ function RacePhoto({ file, at }: { file: string; at: string }) {
       onPointerMove={(event) => {
         if (
           !near &&
-          event.pointerType === "mouse" &&
+          byMouse(event) &&
           !matchMedia("(prefers-reduced-motion: reduce)").matches
         )
           setNear(true);
