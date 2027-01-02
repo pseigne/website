@@ -3,9 +3,10 @@
 import { useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { useOver, useScrub } from "../live";
-import { Stage, times, type Design } from "../kit";
+import { Stage, type Design } from "../kit";
 import { IDENTITY, neon, Poster, VISITORS } from "./bleed";
 import { NEW, OLD, redesign } from "./bleedMore";
+import NeonPages from "./neonPages";
 import { Picks } from "./project";
 
 const design = (
@@ -170,25 +171,11 @@ function Moves() {
   return (
     <Stage
       {...redesign}
-      cls="d-bleed b-moves"
+      cls="d-bleed b-real"
       data-after={after || undefined}
       {...events}
     >
-      <div aria-hidden="true">
-        <svg viewBox="0 0 100 100" preserveAspectRatio="none">
-          {times(5, (i) => (
-            <path
-              key={i}
-              d={`M${48 + i * 9}-4C${58 + i * 8} ${34 - i * 3} ${82 + i * 4} ${30 - i * 2} 104 ${66 - i * 14}`}
-            />
-          ))}
-        </svg>
-        <i className="b-emblem" />
-        {times(13, (i) => (
-          <u key={i} />
-        ))}
-      </div>
-      <h2>Neon.ai</h2>
+      <NeonPages />
       <BeforeAfter after={after} onSet={set} />
     </Stage>
   );
@@ -260,7 +247,7 @@ export const LATEST_POSTERS = {
     design(
       "moves",
       "The page moves around",
-      "A drawing of the old page. Every part slides to where it is on the new one.",
+      "The old homepage and the new one, both rebuilt. Every part of the old page turns into its new version.",
       () => <Moves />,
     ),
     design(

@@ -30,6 +30,25 @@
   font-weight: 200 900;
   font-display: swap;
 }
+/* The type on Neon's old homepage, and the text and numbers on its new one. */
+@font-face {
+  font-family: "Figtree";
+  src: url("/fonts/figtree-latin-wght-normal.woff2") format("woff2");
+  font-weight: 300 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Hanken Grotesk";
+  src: url("/fonts/hanken-grotesk-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("/fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
 @font-face {
   font-family: "Gabarito";
   src: url("/fonts/gabarito-latin-wght-normal.woff2") format("woff2");
