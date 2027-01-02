@@ -1,0 +1,649 @@
+/* Each answer has one color and one text color everywhere. */
+:root {
+  --who-top: 52px;
+}
+[data-who="design"] {
+  --bg: #cfd3fa;
+  --ink: #17171a;
+}
+[data-who="data"] {
+  --bg: #141418;
+  --ink: #f6f6f8;
+}
+[data-who="runner"] {
+  --bg: #b93a22;
+  --ink: #fff;
+}
+[data-who="all"] {
+  --bg: #b3d2ef;
+  --ink: #17171a;
+}
+.who *,
+.who-tile *,
+.who-bar * {
+  box-sizing: border-box;
+}
+.who :is(h2, strong, .who-list button),
+.who-tile :is(h1, button) {
+  font-family: var(--t-head), sans-serif;
+  font-stretch: 75%;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  word-spacing: 0.06em;
+  line-height: 0.98;
+}
+
+/* The mockup's switch */
+.who-switch {
+  position: fixed;
+  z-index: 60;
+  inset: 0 0 auto;
+  height: var(--who-top);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  background: #17171a;
+  color: #fff;
+}
+.who-switch > div {
+  display: flex;
+  gap: 2px;
+  flex: 1;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.who-switch button {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 99px;
+  background: none;
+  color: #ffffffc4;
+  font: 600 15px var(--t-text);
+  white-space: nowrap;
+}
+.who-switch button[aria-pressed="true"] {
+  background: #fff;
+  color: #17171a;
+}
+.who-switch .who-again {
+  color: #fff;
+}
+.home-shell.site-shell.board-shell {
+  margin-top: var(--who-top);
+}
+.site-shell :is(.welcome) {
+  position: fixed;
+  z-index: 50;
+  inset: var(--who-top) 0 0;
+  height: auto;
+  background: color-mix(in srgb, var(--canvas, #fff) 45%, transparent);
+  backdrop-filter: blur(2px);
+}
+
+/* A and B */
+.who {
+  position: fixed;
+  z-index: 50;
+  inset: var(--who-top) 0 0;
+  outline: 0;
+  color: #17171a;
+}
+.who button {
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+}
+.who button:focus-visible {
+  outline: 4px solid #17171a;
+  outline-offset: -8px;
+}
+.who :is([data-who="data"], [data-who="runner"]):focus-visible {
+  outline-color: #fff;
+}
+.who img {
+  display: block;
+  max-width: none;
+}
+.who-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 1.2%;
+}
+.who-bars i {
+  flex: 1;
+  height: calc(var(--h) * 100%);
+  background: #6f6f75;
+}
+.who-bars i[data-after] {
+  background: #8cbcf0;
+}
+
+/* A. Four posters */
+.who-posters {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  padding: 12px;
+  background: var(--canvas, #fff);
+  animation: who-in 0.3s ease-out;
+}
+.who-posters header {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 4px 12px 14px;
+  color: var(--app-ink, #17171a);
+}
+.who-posters header img {
+  height: clamp(72px, 13vh, 118px);
+}
+.who-posters h2 {
+  margin: 0;
+  font-size: clamp(36px, 5vw, 76px);
+  text-wrap: balance;
+}
+.who-posters > div {
+  display: flex;
+  gap: 10px;
+  min-height: 0;
+}
+.who-posters button {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 26px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-radius: 28px;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  transition:
+    flex-grow 0.5s cubic-bezier(0.25, 1.1, 0.4, 1),
+    opacity 0.25s,
+    scale 0.3s;
+}
+.who-posters strong {
+  position: relative;
+  font-size: clamp(34px, 4vw, 62px);
+}
+.who-posters button span {
+  position: relative;
+  font: 600 18px/1.3 var(--t-text);
+  max-width: 15em;
+}
+.who-posters :is(.who-design, .who-runner, .who-bars) {
+  position: absolute;
+  transition: transform 0.5s cubic-bezier(0.25, 1.1, 0.4, 1);
+}
+.who-posters .who-design {
+  left: 28px;
+  top: 34%;
+  height: 74%;
+  border-radius: 14px;
+  rotate: -5deg;
+  transform-origin: 0 100%;
+  box-shadow: 0 24px 50px -18px #1a1f5a80;
+}
+.who-posters .who-bars {
+  inset: auto 0 0;
+  height: 58%;
+}
+.who-posters .who-runner {
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 70%;
+  object-fit: cover;
+  object-position: 40% 50%;
+  mask: linear-gradient(#0000, #000 34%);
+}
+.who-posters .who-home {
+  position: absolute;
+  left: 28px;
+  top: 38%;
+  height: 70%;
+  border-radius: 14px;
+  rotate: -5deg;
+  transform-origin: 0 100%;
+  box-shadow: 0 24px 50px -18px #12304d90;
+  transition: transform 0.5s cubic-bezier(0.25, 1.1, 0.4, 1);
+}
+@media (hover: hover) {
+  .who-posters:not([data-picked]) button:is(:hover, :focus-visible) {
+    flex-grow: 1.55;
+  }
+  .who-posters button:hover :is(.who-design, .who-home) {
+    transform: rotate(3deg) scale(1.03);
+  }
+}
+.who-posters[data-picked] {
+  animation: who-out 0.2s 0.44s ease-in forwards;
+}
+.who-posters[data-picked] button:not([data-on]) {
+  flex-grow: 0.0001;
+  padding-inline: 0;
+  opacity: 0;
+}
+.who-posters[data-picked] header {
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+/* B. Big words */
+.who-words {
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  transition:
+    background-color 0.45s,
+    color 0.3s;
+  animation: who-in 0.3s ease-out;
+}
+.who-words[data-picked] {
+  animation: who-out 0.24s 0.2s ease-in forwards;
+}
+.who-list {
+  position: absolute;
+  left: clamp(20px, 5vw, 84px);
+  top: 50%;
+  translate: 0 -50%;
+  display: grid;
+  justify-items: start;
+}
+.who-list h2 {
+  margin: 0 0 1.4vh;
+  font-size: clamp(25px, 2.7vw, 42px);
+}
+.who-words .who-list button {
+  padding: 0.06em 0.1em 0.1em 0;
+  background: none;
+  color: inherit;
+  font-size: clamp(56px, min(10.4vw, 16.5vh), 176px);
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+  opacity: 0.44;
+  transform-origin: 0 50%;
+  transition:
+    opacity 0.3s,
+    translate 0.45s cubic-bezier(0.25, 1.3, 0.4, 1);
+}
+.who-words .who-list button[data-on] {
+  opacity: 1;
+  translate: 0.12em 0;
+}
+.who-words .who-list button:focus-visible {
+  outline-color: currentColor;
+  outline-offset: 2px;
+}
+.who-list p {
+  margin: 2.4vh 0 0;
+  font: 600 clamp(18px, 1.6vw, 22px) / 1.3 var(--t-text);
+}
+.who-stage > div {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  scale: 1.05;
+  transition:
+    opacity 0.4s,
+    scale 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.who-stage > div[data-on] {
+  opacity: 1;
+  scale: 1;
+}
+.who-stage :is(img, .who-bars) {
+  position: absolute;
+}
+.who-stage .who-design {
+  left: max(56vw, calc(5vw + 52vh + 60px));
+  top: 15%;
+  height: 88%;
+  rotate: -6deg;
+  border-radius: 18px;
+  box-shadow: 0 40px 90px -30px #1a1f5a90;
+}
+.who-stage .who-bars {
+  right: 0;
+  bottom: 0;
+  width: 43%;
+  height: 76%;
+}
+.who-stage .who-runner {
+  right: 0;
+  top: 0;
+  height: 100%;
+  width: 66%;
+  object-fit: cover;
+  object-position: 42% 50%;
+  mask: linear-gradient(90deg, #0000, #000 55%);
+}
+.who-stage .who-all {
+  right: 5vw;
+  bottom: -3%;
+  height: min(78%, 42vw);
+}
+
+/* C. Doug's tile: the answers fill its lower half, edge to edge */
+.board .d-tile.who-tile {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) 46%;
+  padding: 0;
+}
+.who-tile header {
+  display: flex;
+  align-items: center;
+  gap: 3.4cqw;
+  min-height: 0;
+  padding: 0 5cqw 0 4cqw;
+}
+.who-tile header img {
+  height: min(44cqh, 29cqw);
+  flex: none;
+}
+.board .d-tile.who-tile h1 {
+  margin: 0;
+  font-size: min(13cqh, 7.6cqw);
+  line-height: 1.02;
+  text-wrap: balance;
+}
+.who-tile > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.board .who-tile button {
+  padding: 0 5cqw;
+  border: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: min(12cqh, 7cqw);
+  text-align: left;
+  cursor: pointer;
+}
+.board .who-tile button[data-who="all"] {
+  --bg: #ffd94a;
+}
+.board .who-tile button:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: -7px;
+}
+.who-tile button span {
+  display: inline-block;
+  transition: translate 0.35s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+@media (hover: hover) {
+  .who-tile button:hover span {
+    translate: 2.4cqw 0;
+  }
+}
+.board.flow .who-tile {
+  height: 400px;
+}
+
+/* D. Always there */
+.who-bar {
+  position: fixed;
+  z-index: 20;
+  left: 50%;
+  bottom: 10px;
+  translate: -50% 0;
+  color: #fff;
+}
+.who-bar > div {
+  display: flex;
+  gap: 4px;
+  padding: 5px;
+  border-radius: 99px;
+  background: #17171a;
+  box-shadow: 0 10px 30px -10px #0007;
+}
+:root[data-theme="dark"] .who-bar > div {
+  background: #2c2c31;
+}
+.who-bar button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 46px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 99px;
+  background: none;
+  color: #fff;
+  font: 700 17px var(--t-text);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.who-bar button[aria-pressed="true"] {
+  background: var(--bg);
+  color: var(--ink);
+}
+.who-bar button[data-who="data"] {
+  --bg: #8cbcf0;
+  --ink: #17171a;
+}
+.who-bar button[data-who="all"] {
+  --bg: #ffd94a;
+}
+.who-bar button:focus-visible {
+  outline: 3px solid #8cbcf0;
+  outline-offset: 1px;
+}
+@media (hover: hover) {
+  .who-bar button:not([aria-pressed="true"]):hover {
+    background: #ffffff26;
+  }
+}
+.who-bar[data-asking] > div {
+  padding-bottom: 8px;
+}
+.who-bar h2 {
+  margin: 0;
+  padding: 20px 26px 52px;
+  margin-bottom: -40px;
+  border-radius: 30px 30px 0 0;
+  background: #17171a;
+  color: #fff;
+  font-family: var(--t-head), sans-serif;
+  font-stretch: 75%;
+  font-weight: 800;
+  letter-spacing: -0.018em;
+  word-spacing: 0.06em;
+  font-size: 34px;
+  line-height: 1;
+}
+.who-bar[data-asking] > div {
+  border-radius: 30px;
+  gap: 6px;
+  padding: 8px 10px 10px;
+}
+.who-bar[data-asking] button {
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 56px;
+  font-size: 19px;
+  padding: 0 26px;
+}
+.who-bar[data-asking] {
+  animation: who-up 0.6s 0.4s cubic-bezier(0.25, 1.25, 0.4, 1) backwards;
+}
+.has-who-bar .visitor-chips {
+  display: none;
+}
+.has-who-bar .board .d-about {
+  right: auto;
+  left: var(--pad);
+}
+.has-who-bar .board-shell main {
+  margin-bottom: 68px;
+}
+.has-who-bar .board.flow {
+  padding-bottom: 72px;
+}
+.has-who-bar .board-toast {
+  bottom: 86px;
+}
+
+@keyframes who-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes who-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes who-up {
+  from {
+    opacity: 0;
+    transform: translateY(70px);
+  }
+}
+
+@media (max-width: 760px) {
+  .who-switch {
+    padding: 0 6px;
+  }
+  .who-switch > div button span {
+    display: none;
+  }
+  .who-switch .who-again {
+    width: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+  .who-again span {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .who-posters header {
+    gap: 10px;
+    padding: 0 4px 10px;
+  }
+  .who-posters header img {
+    height: 74px;
+  }
+  .who-posters > div {
+    flex-direction: column;
+    gap: 8px;
+  }
+  .who-posters button {
+    padding: 18px 20px;
+    gap: 5px;
+  }
+  .who-posters strong {
+    font-size: 36px;
+  }
+  .who-posters button span {
+    font-size: 16px;
+    max-width: 8.6em;
+  }
+  .who-posters .who-design {
+    left: 53%;
+    top: 16%;
+    height: 130%;
+  }
+  .who-posters .who-bars {
+    left: 52%;
+    height: 78%;
+  }
+  .who-posters .who-runner {
+    left: 38%;
+    width: 62%;
+    height: 100%;
+    object-position: 42% 50%;
+    mask: linear-gradient(90deg, #0000, #000 45%);
+  }
+  .who-posters .who-home {
+    left: 53%;
+    top: 18%;
+    height: 112%;
+  }
+  .who-list {
+    top: 22px;
+    translate: none;
+  }
+  .who-list h2 {
+    font-size: 27px;
+  }
+  .who-words .who-list button {
+    font-size: min(17.5vw, 9.4vh);
+  }
+  .who-list p {
+    margin-top: 12px;
+  }
+  .who-stage .who-design {
+    right: auto;
+    left: 12%;
+    top: auto;
+    bottom: -12%;
+    height: 50%;
+  }
+  .who-stage .who-bars {
+    width: 100%;
+    height: 42%;
+  }
+  .who-stage .who-runner {
+    top: auto;
+    bottom: 0;
+    width: 100%;
+    height: 54%;
+    mask: linear-gradient(#0000, #000 40%);
+  }
+  .who-stage .who-all {
+    right: 50%;
+    translate: 50% 0;
+    height: 42%;
+  }
+  .who-bar {
+    width: calc(100% - 20px);
+  }
+  .who-bar > div {
+    justify-content: space-between;
+    gap: 0;
+  }
+  .who-bar button {
+    flex: 1 1 auto;
+    justify-content: center;
+    padding: 0 8px;
+    font-size: 15.5px;
+  }
+  .who-bar button svg {
+    display: none;
+  }
+  .who-bar h2 {
+    font-size: 27px;
+    padding: 18px 20px 50px;
+  }
+  .who-bar[data-asking] > div {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .who-bar[data-asking] button {
+    min-height: 52px;
+    font-size: 18px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .who,
+  .who *,
+  .who-bar {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+:root[data-theme="dark"] .who-bar h2 {
+  background: #2c2c31;
+}
+:root[data-theme="dark"] .who-posters button[data-who="data"] {
+  --bg: #2a2a31;
+}

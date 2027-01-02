@@ -37,6 +37,8 @@ import { homeTiles } from "./homeTiles";
 import { Room } from "../library/more";
 import { chosenFor, designsOf, usePicks } from "../library";
 import Welcome from "../components/Welcome";
+import { AskTile, Posters, WhoBar, WhoSwitch, Words } from "../who/Who";
+import { BAR, TOP, useWho } from "../who/versions";
 import { LAYOUTS, VISITORS, type VisitorId } from "../board/visitors";
 import { visitorLook } from "../theme/useLook";
 
@@ -126,7 +128,12 @@ export default function Home({ look: state }: { look: LookState }) {
   const [panelOpen, setPanelOpen] = useState(false);
   const closePanel = useCallback(() => setPanelOpen(false), []);
 
-  const [windowW, windowH] = useWindowSize();
+  const who = useWho();
+  const [windowW, fullH] = useWindowSize();
+  const windowH = fullH - TOP - (who.id === "bar" ? BAR : 0);
+  useLayoutEffect(() => {
+    document.documentElement.classList.toggle("has-who-bar", who.id === "bar");
+  }, [who.id]);
   const [touch] = useState(() => matchMedia("(pointer: coarse)").matches);
   const reduced = useReducedMotion();
   const wide = windowW >= (touch ? MIN_WIDTH.touch : MIN_WIDTH.mouse);
@@ -140,7 +147,9 @@ export default function Home({ look: state }: { look: LookState }) {
   const viewW = windowW / scale;
   // The margins are not scaled, so they come off the window first.
   const roomH = (windowH - 2 * MARGIN) / scale + 2 * MARGIN;
-  const viewH = wide ? Math.max(MIN_HEIGHT, roomH) : windowH;
+  const viewH = wide
+    ? Math.max(who.id === "bar" ? 650 : MIN_HEIGHT, roomH)
+    : windowH;
 
   const shown = useMemo(
     () => TILE_IDS.filter((id) => !look.hidden.includes(id)),
@@ -164,6 +173,13 @@ export default function Home({ look: state }: { look: LookState }) {
       /* It asks again next time. */
     }
   }, [asking]);
+  // The mockup's switch asks again, from the page a new visitor sees.
+  const [turn, setTurn] = useState(who.turn);
+  if (turn !== who.turn) {
+    setTurn(who.turn);
+    setAsking(true);
+    setPeek("all");
+  }
   const say = (text: string, canUndo = false) =>
     setToast((last) => ({ text, canUndo, key: (last?.key ?? 0) + 1 }));
   // With no menu bar to say so, mention once that the tiles move.
@@ -386,6 +402,12 @@ export default function Home({ look: state }: { look: LookState }) {
     fits.add(id);
     if (design.grows) grows.add(id);
   }
+  if (asking && who.id === "tile") {
+    tiles.intro = (
+      <AskTile onPick={meet} onPeek={(id) => setPeek(id ?? "all")} />
+    );
+    fits.add("intro");
+  }
   const cellClass = (id: TileId) => (state.tiles[id] ? "cell themed" : "cell");
   // For a moment after the visitor changes, tiles set off one after the other from the top
   // left. Moving one by hand keeps the others quick.
@@ -551,7 +573,17 @@ export default function Home({ look: state }: { look: LookState }) {
           {active.overBin ? "Release to hide" : "Drag here to hide"}
         </div>
       )}
-      {asking && (
+      <WhoSwitch />
+      {who.id === "bar" && (
+        <WhoBar visitor={look.visitor} asking={asking} onPick={meet} />
+      )}
+      {asking && who.id === "posters" && (
+        <Posters key={who.turn} onPick={meet} onClose={doneAsking} />
+      )}
+      {asking && who.id === "words" && (
+        <Words key={who.turn} onPick={meet} onClose={doneAsking} />
+      )}
+      {asking && who.id === "now" && (
         <Welcome
           visitor={look.visitor}
           onPreview={setPeek}
