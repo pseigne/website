@@ -197,7 +197,7 @@ try {
       await send("touchStart", y);
       for (let i = 1; i <= 8; i++) {
         await send("touchMove", y + (by * i) / 8);
-        await page.waitForTimeout(flick ? 8 : 20);
+        if (!flick) await page.waitForTimeout(20);
       }
       if (!flick) await page.waitForTimeout(150);
       await send("touchEnd");
@@ -217,11 +217,12 @@ try {
           location.hash = to;
         }, `#${path}`);
         await page.locator("dialog").waitFor();
-        await page.waitForTimeout(600);
+        // A heavy window takes a moment to start, and a slow frame makes a slow flick.
+        await page.waitForTimeout(1500);
         const top = await page.evaluate(
           () => document.querySelector("dialog").getBoundingClientRect().top,
         );
-        await pull(190, top + 60, flick ? 170 : 420, flick);
+        await pull(190, top + 60, flick ? 220 : 420, flick);
         await page
           .waitForFunction(() => !document.querySelector("dialog"), null, {
             timeout: 3000,

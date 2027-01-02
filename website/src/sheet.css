@@ -19,7 +19,8 @@
     animation: none;
   }
   /* Short ones are only as tall as what they say. */
-  .detail-dialog.detail-dialog {
+  .detail-dialog.detail-dialog.detail-dialog,
+  .w-dialog.p-dialog.w-dialog.p-dialog {
     height: auto;
   }
   :is(.w-dialog, .detail-dialog)[data-dragging] {
