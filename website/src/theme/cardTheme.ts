@@ -278,7 +278,7 @@ const THEMES: Record<Exclude<ThemeId, "classic" | "draft">, Spec> = {
     tiles: {
       lilac: ["#BB9AF7", "#3B1D7A", "#16161E"],
       rose: ["#F7768E", "#5A0B20", "#16161E"],
-      sage: ["#24283B", "#9ECE6A"],
+      sage: ["#9ECE6A", "#2B4512", "#16161E"],
       midnight: ["#2C3250", "#7DCFFF"],
       butter: ["#C0CAF5", "#2F3FA0", "#16161E"],
       sky: ["#7DCFFF", "#0B4468", "#16161E"],
@@ -396,6 +396,14 @@ export function colorsOf(
   };
 }
 
+/** A button or a tag on a tile. It moves away from the text, so the words on it stay as clear as on the tile. */
+const well = (ink: string, bg: string) =>
+  contrast(bg, "#000000") < 2.4
+    ? composite("#ffffff", 0.14, bg)
+    : contrast(ink, "#000000") > 8
+      ? composite("#000000", 0.2, bg)
+      : composite("#ffffff", 0.34, bg);
+
 /** The full theme, or null for Classic. */
 export function resolveTheme(id: ThemeId): Theme | null {
   if (id === "classic") return null;
@@ -418,7 +426,7 @@ export function resolveTheme(id: ThemeId): Theme | null {
       muted: readable(composite(ink, 0.78, bg), bg, 4.5),
       accent2: composite(accent, 0.62, bg),
       accentSoft: composite(accent, 0.24, bg),
-      chip: composite(ink, deep(bg) ? 0.14 : 0.1, bg),
+      chip: well(ink, bg),
       line: composite(ink, 0.16, bg),
       knockout: readable(bg, accent, 4.5),
     };
@@ -440,7 +448,7 @@ export function pageColor(id: Exclude<ThemeId, "classic">) {
   return page ?? (shift ? shifted(own, { ...shift, light: 0 }) : own);
 }
 
-/** `count` colors from the theme that can be told apart from each other and from `bg`. */
+/** `count` colors from the theme that can be told apart from each other and from `bg`, `first` and then the strongest first. */
 export function marksOn(
   theme: Theme,
   bg: string,
@@ -455,7 +463,8 @@ export function marksOn(
       (contrast(color, bg) < 2.4 ? 0.1 : 1);
     marks.push(options.reduce((a, b) => (score(b) > score(a) ? b : a)));
   }
-  return marks;
+  const [lead, ...others] = marks;
+  return [lead, ...others.sort((a, b) => contrast(b, bg) - contrast(a, bg))];
 }
 
 /** The roles the small Coder Cards take under Classic. */

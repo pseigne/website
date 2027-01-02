@@ -139,6 +139,11 @@
   --hero-ink: var(--s-midnight-ink);
   --hero-accent: var(--s-midnight-accent);
 }
+/* This one stays in the schools' own colors, so its text does too. */
+.w-sheet.w-sheet.w-sheet[data-themed][data-window="education"] {
+  --hero-ink: #fff;
+  --hero-accent: #8cbcf0;
+}
 .w-sheet :is(h1, h2, h3, p, ol, ul) {
   margin: 0;
   padding: 0;

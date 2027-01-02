@@ -187,9 +187,14 @@
   margin-top: 2px;
 }
 .tl-actions {
+  position: sticky;
+  bottom: -18px;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
+  margin: -8px -18px -18px;
+  padding: 10px 18px 18px;
+  background: var(--app-paper);
 }
 .tl-actions .bar-button {
   padding: 0 8px;
@@ -268,8 +273,10 @@
   display: grid;
   min-height: 0;
 }
-.wall.tl-wall[data-named] {
-  grid-auto-rows: calc(var(--row) + 46px);
+@media (min-width: 700px) {
+  .wall.tl-wall[data-named] {
+    grid-auto-rows: calc(var(--row) + 46px);
+  }
 }
 .tl-wall > figure > figcaption {
   display: flex;
@@ -296,6 +303,8 @@
   background-clip: padding-box !important;
 }
 .tl-wears button[aria-pressed="true"] {
+  position: relative;
+  z-index: 1;
   border-width: 3px;
   box-shadow: 0 0 0 3px var(--app-ink);
 }
@@ -327,24 +336,12 @@
   background: var(--canvas);
   box-shadow: 0 0 0 1px var(--app-line);
 }
-.tl-all > figure > .tl-wall {
-  display: flex;
-  justify-content: center;
+.tl-one[data-w="1"] {
+  max-width: 50%;
+  margin: auto;
 }
-.tl-all .tl-wall > figure {
-  flex: 0 1 auto;
-  width: 100%;
-  aspect-ratio: 1.745;
-}
-.tl-all .tl-wall > figure[data-w="1"] {
-  width: 49%;
-  aspect-ratio: 0.86;
-}
-.tl-all .tl-wall > figure[data-h="1"] {
-  aspect-ratio: 1.78;
-}
-.tl-all .tl-wall > figure:is([data-w="2"], [data-w="3"])[data-h="1"] {
-  aspect-ratio: 3.6;
+.tl-one .tl-home {
+  height: auto;
 }
 .tl-all > figure > figcaption button {
   display: flex;
@@ -363,6 +360,10 @@
 }
 
 @media (max-width: 699px) {
+  /* Four links don't fit in the library's bar. */
+  .library-bar .bar-button[href$="/tiles/ideas"] {
+    display: none;
+  }
   .library.tl {
     grid-template-columns: minmax(0, 1fr);
   }

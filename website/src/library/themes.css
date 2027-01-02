@@ -13,15 +13,36 @@
   outline-color: var(--text);
 }
 /* Dark, or the accent itself, were ways to tell tiles apart. A theme's colors do that. */
-.cell.cell.cell.themed .d-tile.d-tile[data-tone]:not(.d-bleed) {
+.cell.cell.cell.themed
+  .d-tile.d-tile:is(.d-crests, .d-columns, .d-copy, .d-grab) {
   background: var(--surface) !important;
   color: var(--text) !important;
   --art-1: var(--accent);
   --art-on: var(--knockout);
 }
 .cell.cell.themed .d-tile > .detail-indicator {
-  background: color-mix(in srgb, var(--text) 14%, transparent);
+  background: var(--well);
   color: var(--text) !important;
+}
+.cell.cell.themed .d-tile.d-project,
+.cell.cell.themed .d-tile.d-project > * {
+  --tag: var(--well);
+}
+.cell.themed .d-tile .visitor-chips button:not([aria-pressed="true"]) {
+  background: transparent;
+}
+.cell.themed .d-tile.d-bubble .visitor-chips button:not([aria-pressed="true"]) {
+  background: var(--well);
+}
+.themed .d-shapes > a {
+  background: transparent;
+}
+.themed .d-shapes > a:nth-child(even),
+.themed .d-shapes > a:is(:hover, :focus-visible) {
+  background: var(--well);
+}
+.cell.cell.themed .d-tile.d-shapes {
+  background: var(--surface) !important;
 }
 
 /* Neon: the logo, and the parts of the brand, in the theme's colors */
@@ -174,6 +195,13 @@
   stroke: color-mix(in srgb, var(--bg) 45%, var(--mark-1));
 }
 
+/* In the smallest tile the words would run onto the track. */
+@container (max-height: 180px) and (max-width: 330px) {
+  .themed .b-bend .b-art {
+    translate: 24% 22%;
+  }
+}
+
 /* The Inquisition: the same crowd, in the tile's color */
 .themed .p-crowd {
   background-color: var(--bg);
@@ -276,6 +304,14 @@
   color: var(--s-lilac-ink) !important;
 }
 
+/* Side by side, the plus sits on the second school. */
+@container (min-aspect-ratio: 1.25) {
+  .cell.cell.themed .d-crests > .detail-indicator {
+    background: color-mix(in srgb, var(--s-midnight-ink) 14%, transparent);
+    color: var(--s-midnight-ink) !important;
+  }
+}
+
 /* Experience with: a door in every color */
 .themed .b-doors li {
   background: var(--door);
@@ -329,4 +365,23 @@
 .cell.cell.themed .d-race > span:last-child {
   background: #fff !important;
   color: #17171a !important;
+}
+
+/* Earlier ideas, which only the library shows */
+.themed .b-four .b-art span {
+  color: var(--on-type);
+}
+.themed :is(.d-sum li, .d-pipeline > div > b) {
+  background: var(--accent);
+  color: var(--knockout);
+}
+.themed .d-models figure {
+  background: transparent;
+}
+.themed .d-now > b {
+  color: var(--text);
+}
+.themed .d-folders > div > span:nth-child(2) {
+  --c: color-mix(in srgb, var(--text) 30%, var(--accent));
+  color: var(--surface);
 }

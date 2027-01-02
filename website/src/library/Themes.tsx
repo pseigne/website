@@ -159,22 +159,24 @@ const SLIDERS: {
   { key: "light", name: "Lightness", min: -0.2, max: 0.2, step: 0.01, rest: 0 },
 ];
 
-/** Its content is as wide as the window, and shrinks to fit. */
+/** Draws its content `width` wide, and shrinks it to fit. */
 function Fit({
+  width,
   children,
   label,
   still,
 }: {
+  width: number;
   children: ReactNode;
   label?: string;
   /** A picture only: nothing in it can be pressed. */
   still?: boolean;
 }) {
   const box = useRef<HTMLDivElement>(null);
-  const [zoom, setZoom] = useState(0.7);
+  const [room, setRoom] = useState(width * 0.7);
   useEffect(() => {
     const watch = new ResizeObserver(([{ contentRect }]) =>
-      setZoom(contentRect.width / (document.documentElement.clientWidth - 24)),
+      setRoom(contentRect.width),
     );
     watch.observe(box.current!);
     return () => watch.disconnect();
@@ -184,7 +186,7 @@ function Fit({
       <div
         role={still ? "img" : undefined}
         aria-label={still ? label : undefined}
-        style={{ zoom, width: "calc(100vw - 24px)" }}
+        style={{ zoom: room / width, width }}
       >
         <div inert={still}>{children}</div>
       </div>
@@ -217,9 +219,14 @@ function Switch<T extends string>({
 }
 
 export default function Themes({ look }: { look: LookState }) {
-  const { wide, tall } = useTileSize();
+  "use no memo"; // The theme functions read edits.ts, which the compiler can't see change.
+  const { wide, tall, width } = useTileSize(1280);
   useLiveTiles();
   useThemeEdits();
+  // The bar's links keep the scroll position of the page before.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
   const { theme, page, mode, setMode, setPreview } = look;
   const [view, setView] = useState<View>("Homepage");
   const [visitor, setVisitor] = useState<VisitorId>("all");
@@ -276,6 +283,8 @@ export default function Themes({ look }: { look: LookState }) {
     }
   };
 
+  /** How wide a tile of so many cells is. */
+  const cells = (w: number) => ((width + GAP) / 6) * w - GAP;
   const row = { "--row": `${(tall - GAP) / 2}px` } as CSSProperties;
   const tiles = look.tiles;
   /** One kind of visitor's homepage. Its own variables, so that it can show any theme. */
@@ -589,10 +598,10 @@ export default function Themes({ look }: { look: LookState }) {
           )}
         </div>
 
-        {shown === "Homepage" && <Fit>{home(theme)}</Fit>}
+        {shown === "Homepage" && <Fit width={width}>{home(theme)}</Fit>}
 
         {shown === "Every tile" && (
-          <Fit>
+          <Fit width={width}>
             <div className="wall tl-wall" data-named style={row}>
               {FINALS.map(([id, ...start]) => {
                 const [w, h] = sizeOf(id, start, wide ? size[1] : null);
@@ -651,28 +660,46 @@ export default function Themes({ look }: { look: LookState }) {
             {themes.map((id) => {
               const { at, vars } = varsFor(id);
               const mine = tileVars(id);
+              const draw = (which: TileId, room: Size) => (
+                <FinalTile
+                  id={which}
+                  size={room}
+                  wide={wide}
+                  colors={mine[which]}
+                  controls={controls}
+                />
+              );
               const tile = one === "home" ? (wide ? null : "coder") : one;
               const [w, h] = tile ? homeSizes.get(tile)! : [0, 0];
               return (
                 <figure key={id} style={vars} data-theme={at}>
                   {tile ? (
                     <div
-                      className="wall tl-wall"
-                      style={row}
+                      className="tl-one"
+                      data-w={w}
                       onClickCapture={(event) => open(event, id, tile)}
                     >
-                      <figure data-w={w} data-h={h}>
-                        <FinalTile
-                          id={tile}
-                          size={[w, h]}
-                          wide={wide}
-                          colors={mine[tile]}
-                          controls={controls}
-                        />
-                      </figure>
+                      {wide ? (
+                        <Fit width={cells(w)}>
+                          <div
+                            className="tl-home"
+                            style={{
+                              gridTemplate: `${(h * (tall + GAP)) / 2 - GAP}px / 1fr`,
+                            }}
+                          >
+                            {draw(tile, [w, h])}
+                          </div>
+                        </Fit>
+                      ) : (
+                        draw(tile, [w, h])
+                      )}
                     </div>
                   ) : (
-                    <Fit still label={`The homepage in ${themeName(id)}`}>
+                    <Fit
+                      width={width}
+                      still
+                      label={`The homepage in ${themeName(id)}`}
+                    >
                       {home(id, mine)}
                     </Fit>
                   )}

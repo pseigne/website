@@ -88,6 +88,7 @@ export function tileVars(id: ThemeId): Partial<Record<TileId, CssVars>> {
       "--text": roles.ink,
       "--muted": roles.muted,
       "--soft": roles.chip,
+      "--well": roles.chip,
       "--line": roles.line,
       "--accent": roles.accent,
       "--accent-2": roles.accent2,

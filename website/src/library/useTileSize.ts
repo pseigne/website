@@ -5,8 +5,11 @@ const MARGIN = 12;
 export const GAP = 10;
 
 /** Sets the sizes the current tiles' styles read, as Home.tsx does, so they look as they do on the homepage. */
-export function useTileSize() {
-  const [width, setWidth] = useState(
+export function useTileSize(
+  /** The library pages that shrink their tiles draw them as a window this wide would. */
+  least = 0,
+) {
+  const [windowWidth, setWidth] = useState(
     () => document.documentElement.clientWidth,
   );
   useLayoutEffect(() => {
@@ -14,7 +17,8 @@ export function useTileSize() {
     addEventListener("resize", update);
     return () => removeEventListener("resize", update);
   }, []);
-  const wide = width >= 700;
+  const wide = windowWidth >= 700;
+  const width = wide ? Math.max(windowWidth, least) : windowWidth;
   const columns = width >= 1100 ? 3 : 2;
   const big = (width - 2 * MARGIN - (columns - 1) * GAP) / columns;
   const tall = big * 0.573;
@@ -43,7 +47,7 @@ export function useTileSize() {
       root.style.removeProperty("--vh");
     };
   }, [wide, big, tall, width]);
-  return { wide, tall };
+  return { wide, tall, width: width - 2 * MARGIN };
 }
 
 export type TileSize = [name: string, size: Size | null];
