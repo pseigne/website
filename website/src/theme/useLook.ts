@@ -15,6 +15,7 @@ import {
   type Rect,
   type TileId,
 } from "../board/tiles";
+import { showAddress, visitorAt } from "../board/address";
 import { LAYOUTS, type VisitorId } from "../board/visitors";
 import { currentId, isTheme, type ThemeId } from "./cardTheme";
 import { useThemeEdits } from "./edits";
@@ -91,14 +92,16 @@ function loadLook(): Look {
   try {
     saved = JSON.parse(read(LOOK_KEY) ?? "{}") ?? {};
   } catch {
-    return DEFAULT;
+    saved = {};
   }
   saved.theme = currentId(saved.theme);
   saved.before = currentId(saved.before);
-  // Saved before the page asked who is visiting: keep the theme, start with the new tiles.
-  if (!Object.hasOwn(LAYOUTS, saved.visitor as string))
+  // Saved on another version of the page: keep the theme, show this one's tiles.
+  const visitor = visitorAt();
+  if (saved.visitor !== visitor)
     return {
       ...DEFAULT,
+      ...visitorLook(visitor),
       theme: isTheme(saved.theme) ? saved.theme : "classic",
       before: isTheme(saved.before) ? saved.before : null,
     };
@@ -131,7 +134,7 @@ function loadLook(): Look {
   return {
     theme: isTheme(saved.theme) ? saved.theme : "classic",
     before: isTheme(saved.before) ? saved.before : null,
-    visitor: saved.visitor as VisitorId,
+    visitor,
     hidden,
     board,
     sized,
@@ -250,6 +253,7 @@ export function useLook() {
       same(look, DEFAULT) ? null : JSON.stringify({ ...look, paint }),
     );
   }, [look, edits]);
+  useEffect(() => showAddress(look.visitor), [look.visitor]);
   useEffect(() => write(MODE_KEY, mode === "auto" ? null : mode), [mode]);
 
   const change = useCallback(

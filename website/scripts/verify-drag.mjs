@@ -11,7 +11,7 @@ const browser = await chromium.launch(
 // The designs with parts you can drag around.
 const PAGES = { neon: "project", process: "notebook", redesign: "split" };
 
-const open = async (visitor, options, look, picks) => {
+const open = async (visitor, options, look, picks, path = "") => {
   const context = await browser.newContext({
     viewport: { width: 1440, height: 900 },
     ...options,
@@ -29,7 +29,7 @@ const open = async (visitor, options, look, picks) => {
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  await page.goto(url);
+  await page.goto(url + path);
   if (visitor)
     await page
       .getByRole("group", { name: "Show me" })
@@ -291,6 +291,8 @@ const oldLook = async () => {
         contact: [5, 4, 1, 2],
       },
     },
+    null,
+    "/design",
   );
   const { x } = await tile("neon").boundingBox();
   assert(x < 40);

@@ -94,11 +94,12 @@ How the final tiles respond is in `live.ts` (which tile is live, and scrubbing, 
 
 The county map's data and how it was made are in `website/public/images/SOURCES.md`.
 
-## Who's visiting
+## A link for each version
 
-The homepage asks who is visiting once, then shows the tiles for that answer. The buttons on the introduction change it later.
+`/` opens with everything. `/design`, `/data` and `/running` open with their own tiles, and the buttons on the introduction switch between them and change the address.
 
-- `website/src/board/visitors.ts` holds the answers and where each one's tiles sit.
+- `website/src/board/address.ts` holds the addresses. A new one also goes in the list in `website/vite.config.ts`, which writes its page.
+- `website/src/board/visitors.ts` holds the versions and where each one's tiles sit.
 - `website/src/components/StudioTiles.tsx` and `website/src/board/studio.css` hold the study and design tiles.
 - The type lives in the `--t-*` variables in `website/src/index.css`: headline and text fonts, headline size, weight and spacing, and the smallest text size.
 

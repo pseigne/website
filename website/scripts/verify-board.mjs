@@ -253,37 +253,57 @@ async function phone() {
 
 async function visitors() {
   const { context, page, errors } = await open({}, true);
-  await page.getByRole("heading", { name: "Who’s visiting?" }).waitFor();
-  await audit(page, "Opening question");
-  const pick = (name) => page.getByRole("button", { name }).click();
-  await pick(/hiring for data/);
-  await page.locator("dialog").waitFor({ state: "detached" });
-  await page.locator('main [data-tile="ballot"]').waitFor();
-  assert.equal(await page.locator('main [data-tile="athletics"]').count(), 0);
-  for (const [name, tile, count] of [
-    ["Design", "process", 13],
-    ["Running", "paces", 12],
-    ["Everything", "athletics", 14],
-    ["Data", "methods", 13],
-  ]) {
-    await page
-      .locator(".visitor-chips")
-      .getByRole("button", { name, exact: true })
-      .click();
+  const at = () => new URL(page.url()).pathname;
+  const shows = async (tile, count) => {
     await page.locator(`main [data-tile="${tile}"]`).waitFor();
     await page.waitForFunction(
       (count) => document.querySelectorAll("main .cell").length === count,
       count,
     );
+  };
+  await shows("athletics", 14);
+  assert.equal(await page.locator("dialog").count(), 0, "It asks nothing");
+  await page.getByText("Drag any tile to move it.").waitFor();
+  for (const [name, path, tile, count] of [
+    ["Design", "/design", "process", 13],
+    ["Running", "/running", "paces", 12],
+    ["Data", "/data", "methods", 13],
+    ["Everything", "/", "athletics", 14],
+  ]) {
+    await page
+      .locator(".visitor-chips")
+      .getByRole("button", { name, exact: true })
+      .click();
+    await shows(tile, count);
+    assert.equal(at(), path, `${name} has its own address`);
     await page.waitForTimeout(400);
     await audit(page, `${name} tiles`);
   }
+  // A link opens its own version, whatever this browser showed last.
+  for (const [path, tile, count] of [
+    ["/data", "methods", 13],
+    ["/running", "paces", 12],
+    ["/design", "process", 13],
+    ["/", "athletics", 14],
+  ]) {
+    await page.goto(url + path);
+    await shows(tile, count);
+    assert.equal(at(), path);
+  }
+  // Opening and closing a window, and a reload, stay on the same version.
+  await page.goto(`${url}/data`);
+  await shows("methods", 13);
+  await page.locator('a[href="#/resume"]').first().click();
+  await page.locator("dialog").waitFor();
   await page.reload();
-  await page.locator('main [data-tile="methods"]').waitFor();
-  assert.equal(await page.locator("dialog").count(), 0, "It asks only once");
+  await page.locator("dialog").waitFor();
+  await page.keyboard.press("Escape");
+  await page.locator("dialog").waitFor({ state: "detached" });
+  assert.equal(at(), "/data");
+  await shows("methods", 13);
   assert.deepEqual(errors, []);
   await context.close();
-  console.log("PASS opening question, each visitor’s tiles, reload");
+  console.log("PASS a link for each version, and no opening question");
 }
 
 try {
