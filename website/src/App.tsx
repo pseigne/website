@@ -14,6 +14,7 @@ import Library from "./library/Library";
 import Options from "./options/Options";
 import { usePresses } from "./motion";
 import { useLook } from "./theme/useLook";
+import PhotoWindow from "./windows/PhotoWindow";
 import WindowMock from "./windows/WindowMock";
 import { WINDOW_IDS, windowAt, WINDOWS } from "./windows/content";
 import "./App.css";
@@ -69,13 +70,15 @@ export default function App() {
       ? "Tile library"
       : path === "/archive"
         ? "Website archive"
-        : path === "/about"
-          ? "About"
-          : path === "/athletics"
-            ? "Running"
-            : path === "/resume"
-              ? "Résumé"
-              : "Page not found");
+        : path === "/photo"
+          ? "Me and my coaches"
+          : path === "/about"
+            ? "About"
+            : path === "/athletics"
+              ? "Running"
+              : path === "/resume"
+                ? "Résumé"
+                : "Page not found");
   useEffect(() => {
     document.title =
       path === "/" ? "Pierce Seigne" : `${title} — Pierce Seigne`;
@@ -125,7 +128,9 @@ export default function App() {
       {opened && (
         <WindowMock id={opened} tiles={look.tiles} onClose={closeDetail} />
       )}
+      {path === "/photo" && <PhotoWindow onClose={closeDetail} />}
       {!opened &&
+        path !== "/photo" &&
         !all &&
         path !== "/" &&
         path !== "/about-us" &&
