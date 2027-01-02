@@ -1,3 +1,4 @@
+import type { Size } from "../board/tiles";
 import { useLayoutEffect, useState } from "react";
 
 const MARGIN = 12;
@@ -44,3 +45,15 @@ export function useTileSize() {
   }, [wide, big, tall, width]);
   return { wide, tall };
 }
+
+export type TileSize = [name: string, size: Size | null];
+/** The sizes the library can show. The first is each tile's own, from the homepage. */
+export const SIZES: TileSize[] = [
+  ["Homepage", null],
+  ["Small", [1, 1]],
+  ["Short", [2, 1]],
+  ["Narrow", [1, 2]],
+  ["Regular", [2, 2]],
+  ["Large", [2, 3]],
+  ["Wide", [3, 2]],
+];

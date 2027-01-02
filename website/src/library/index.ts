@@ -30,6 +30,8 @@ import {
   syllabusThird,
   trackerThird,
 } from "./designs/third";
+import { POSTERS } from "./designs/bleed";
+import { MORE_POSTERS } from "./designs/bleedMore";
 import { PROJECTS } from "./designs/project";
 import {
   contactDesigns,
@@ -55,6 +57,11 @@ import {
   trackerDesigns,
 } from "./designs/work";
 
+/** Full bleed versions to choose from. See Versions.tsx. */
+export const FIFTH: Partial<Record<TileId, Design[]>> = {
+  ...POSTERS,
+  ...MORE_POSTERS,
+};
 /** Every project in one format, with a question as the headline. */
 export const FOURTH: Partial<Record<TileId, Design[]>> = PROJECTS;
 /** The third round, for the tiles still being worked on. */
@@ -104,6 +111,7 @@ export const FIRST: Partial<Record<TileId, Design[]>> = {
   contact: contactDesigns,
 };
 export const designsOf = (id: TileId) => [
+  ...(FIFTH[id] ?? []),
   ...(FOURTH[id] ?? []),
   ...(THIRD[id] ?? []),
   ...(SECOND[id] ?? []),

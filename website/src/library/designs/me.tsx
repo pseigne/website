@@ -444,10 +444,10 @@ export const placesDesigns: Design[] = [
             <path d="M860 227 710 259 819 309" pathLength={1} />
             <circle cx="860" cy="227" r="4.5" />
             <circle cx="710" cy="259" r="4.5" />
-            <text x="872" y="215" textAnchor="end">
+            <text x="863" y="215" textAnchor="end">
               Vermont
             </text>
-            <text x="699" y="308">
+            <text x="706" y="280">
               Wisconsin
             </text>
           </g>

@@ -160,6 +160,42 @@ const sizes = async (viewport) => {
   assert.deepEqual(errors, []);
 };
 
+/** The new versions, at every size their page can show, at rest and pointed at. */
+const versions = async (viewport) => {
+  const page = await open(viewport);
+  await page.goto(`${url}/#/tiles/versions`);
+  await page.locator(".versions figure").first().waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  assert.equal(await page.locator(".versions > figure").count(), 27);
+  const sizes =
+    viewport.width < 700
+      ? [""]
+      : ["Homepage", "Small", "Short", "Narrow", "Regular", "Large", "Wide"];
+  const wrong = [];
+  for (const size of sizes) {
+    if (size) await page.getByRole("button", { name: size }).click();
+    for (const figure of await page.locator(".versions > figure").all()) {
+      const name = `${viewport.width} ${size} ${await figure.getAttribute("id")}`;
+      const cell = figure.locator(".cell");
+      for (const over of [false, true]) {
+        if (over) {
+          await cell.scrollIntoViewIfNeeded();
+          const box = await cell.boundingBox();
+          await page.mouse.move(
+            box.x + box.width * 0.4,
+            box.y + box.height * 0.6,
+          );
+          await page.waitForTimeout(40);
+        }
+        const { problems } = await cell.evaluate(read);
+        wrong.push(...problems.map((p) => `${name} ${over}: ${p}`));
+      }
+      await page.mouse.move(0, 0);
+    }
+  }
+  assert.deepEqual(wrong, []);
+};
+
 const looks = async (theme, colorScheme) => {
   const page = await open({ width: 1440, height: 900 }, colorScheme);
   for (let i = 0; i < ALL.length; i += 6) {
@@ -182,6 +218,9 @@ try {
     sizes({ width: 1100, height: 800 }),
     sizes({ width: 1366, height: 625 }),
     sizes({ width: 1920, height: 1080 }),
+    versions({ width: 1440, height: 900 }),
+    versions({ width: 1100, height: 800 }),
+    versions({ width: 390, height: 844 }),
     looks("classic", "light"),
     looks("classic", "dark"),
     looks("vermont", "light"),

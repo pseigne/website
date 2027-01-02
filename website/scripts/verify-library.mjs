@@ -3,8 +3,8 @@ import { chromium } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import assert from "node:assert/strict";
 
-/** 21 tiles as they were, 84 designs from the first round, 32 from the second, 18 from the third and 11 project cards. */
-const DESIGNS = 166;
+/** 21 tiles as they were, 84 designs from the first round, 32 from the second, 18 from the third, 11 project cards and 27 full bleed ones. */
+const DESIGNS = 193;
 const url = process.env.PORTFOLIO_URL || "http://127.0.0.1:5173";
 const browser = await chromium.launch(
   process.env.PORTFOLIO_BROWSER ? {} : { channel: "chrome", headless: true },
@@ -119,9 +119,9 @@ try {
     await page.mouse.move(box.x + box.width * x - 3, box.y + box.height * y);
     await page.mouse.move(box.x + box.width * x, box.y + box.height * y);
   };
-  await point("songs", 0.07, 0.8);
+  await point("songs", 0.03, 0.8);
   await tile("songs").getByText("2004, 4:10").waitFor();
-  await point("songs", 0.93, 0.8);
+  await point("songs", 0.97, 0.8);
   await tile("songs").getByText("2024, 3:21").waitFor();
   assert.equal(await page.locator("[data-live]").count(), 1);
   // Pointing at one of the four types of county leaves only its counties lit.
@@ -294,7 +294,7 @@ try {
   };
   await Promise.all([1440, 1366, 1024, 390, 360].map(topLine));
   console.log(
-    "Tile library: 24 tiles, 166 designs, 11 looks, picks reach the homepage, tiles respond",
+    "Tile library: 24 tiles, 193 designs, 11 looks, picks reach the homepage, tiles respond",
   );
 } finally {
   await browser.close();

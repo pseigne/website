@@ -41,12 +41,47 @@ type Words = {
   stats: Stat[];
   tools?: Tool[];
 };
-type Scrub = ReturnType<typeof useScrub>[1];
-function Project({
-  id,
+/** The line on top of every project: what it is, and what it was made with. */
+export const Top = ({
   icon: Icon,
   name,
   short = name,
+  tools = [],
+}: Pick<Words, "icon" | "name" | "short" | "tools">) => (
+  <div className="p-top">
+    <p className="p-name">
+      <Icon />
+      <span>{name}</span>
+      <span>{short}</span>
+    </p>
+    {tools.length > 0 && (
+      <ul className="p-tools" aria-label="Made with">
+        {tools.map((tool) => {
+          const look = TOOLS[tool];
+          return (
+            <li key={tool}>
+              {look && (
+                <i
+                  style={{
+                    maskImage: `url(/images/tools/${look[0]}.svg)`,
+                    ...vars({ "--tool": look[1] }),
+                  }}
+                />
+              )}
+              <span>{tool}</span>
+            </li>
+          );
+        })}
+      </ul>
+    )}
+  </div>
+);
+type Scrub = ReturnType<typeof useScrub>[1];
+function Project({
+  id,
+  icon,
+  name,
+  short,
   ask,
   did,
   stats,
@@ -70,33 +105,7 @@ function Project({
         data-wordy={ask.length > 50 || undefined}
         data-crowded={crowded || undefined}
       >
-        <div className="p-top">
-          <p className="p-name">
-            <Icon />
-            <span>{name}</span>
-            <span>{short}</span>
-          </p>
-          {tools.length > 0 && (
-            <ul className="p-tools" aria-label="Made with">
-              {tools.map((tool) => {
-                const look = TOOLS[tool];
-                return (
-                  <li key={tool}>
-                    {look && (
-                      <i
-                        style={{
-                          maskImage: `url(/images/tools/${look[0]}.svg)`,
-                          ...vars({ "--tool": look[1] }),
-                        }}
-                      />
-                    )}
-                    <span>{tool}</span>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </div>
+        <Top icon={icon} name={name} short={short} tools={tools} />
         <h2>{ask}</h2>
         <div className="p-pic">{children}</div>
         <div className="p-more">
@@ -197,7 +206,7 @@ function Songs() {
 
 /** Six steps from the coldest winters to the warmest: the average winter in °F, and how
  * many seconds a year those runners took off. Worked out from data/runners.ts. */
-const WINTERS = [
+export const WINTERS = [
   [25, 15],
   [33, 17],
   [40, 15],

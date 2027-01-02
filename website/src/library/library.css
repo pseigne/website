@@ -202,12 +202,12 @@
   font-stretch: var(--t-stretch);
   letter-spacing: -0.02em;
 }
-.wall-head > div {
+.size-switch {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
 }
-.wall-head button {
+.size-switch button {
   min-height: 40px;
   padding: 0 15px;
   border: 0;
@@ -217,10 +217,10 @@
   font-size: 15px;
   font-weight: 650;
 }
-.wall-head button:hover {
+.size-switch button:hover {
   background: var(--app-tint-strong);
 }
-.wall-head button[aria-pressed="true"] {
+.size-switch button[aria-pressed="true"] {
   background: var(--app-ink);
   color: var(--app-paper);
 }
@@ -283,6 +283,9 @@
   .wall.wall {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-auto-rows: auto;
+  }
+  .wall.wall > #tile-tools {
+    grid-column: span 2;
   }
   .wall > figure:nth-child(n) {
     grid-column: span 2;

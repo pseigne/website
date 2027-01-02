@@ -9,7 +9,8 @@ import { homeTiles } from "../pages/homeTiles";
 import type { LookState } from "../theme/useLook";
 import { chosenFor, designsOf } from ".";
 import { useLiveTiles } from "./live";
-import { GAP, useTileSize } from "./useTileSize";
+import SizeSwitch from "./SizeSwitch";
+import { GAP, SIZES, useTileSize } from "./useTileSize";
 
 const PROJECTS: TileId[] = [
   "coder",
@@ -39,14 +40,6 @@ const OTHERS: [TileId, ...Size][] = [
   ["resume", 1, 1],
   ["socials", 2, 1],
 ];
-const SIZES: [name: string, ...Size][] = [
-  ["Regular", 2, 2],
-  ["Large", 2, 3],
-  ["Wide", 3, 2],
-  ["Short", 2, 1],
-  ["Narrow", 1, 2],
-];
-
 export default function Gallery({ look }: { look: LookState }) {
   const { wide, tall } = useTileSize();
   useLiveTiles();
@@ -90,6 +83,11 @@ export default function Gallery({ look }: { look: LookState }) {
       {named && <figcaption>{TILES[id].name}</figcaption>}
     </figure>
   );
+  /** The introduction needs four cells. */
+  const sizeOf = (id: TileId, home: Size): Size => {
+    const [w, h] = (wide && size[1]) || home;
+    return id === "intro" ? [Math.max(w, 2), Math.max(h, 2)] : [w, h];
+  };
   const row = { "--row": `${(tall - GAP) / 2}px` } as CSSProperties;
 
   return (
@@ -100,28 +98,14 @@ export default function Gallery({ look }: { look: LookState }) {
           All {PROJECTS.length + OTHERS.length} final tiles. Point at one to see
           what it does, or open it for the whole story.
         </p>
+        {wide && <SizeSwitch size={size} onSize={setSize} />}
       </header>
       <section aria-labelledby="wall-projects">
         <header className="wall-head">
           <h2 id="wall-projects">Projects</h2>
-          {wide && (
-            <div role="group" aria-label="Tile size">
-              {SIZES.map((option) => (
-                <button
-                  key={option[0]}
-                  aria-pressed={option === size}
-                  onClick={() => setSize(option)}
-                >
-                  {option[0]}
-                </button>
-              ))}
-            </div>
-          )}
         </header>
         <div className="wall" style={row}>
-          {PROJECTS.map((id) =>
-            wide ? draw(id, size[1], size[2]) : draw(id, 2, 2),
-          )}
+          {PROJECTS.map((id) => draw(id, ...sizeOf(id, [2, 2])))}
         </div>
       </section>
       <section aria-labelledby="wall-others">
@@ -129,11 +113,14 @@ export default function Gallery({ look }: { look: LookState }) {
           <h2 id="wall-others">Everything else</h2>
         </header>
         <div className="wall" data-named style={row}>
-          {OTHERS.map(([id, w, h]) => draw(id, w, h, true))}
+          {OTHERS.map(([id, w, h]) => draw(id, ...sizeOf(id, [w, h]), true))}
         </div>
       </section>
       <div className="library-bar">
         {themeButton(themes)}
+        <Link className="bar-button" to="/tiles/versions">
+          New versions
+        </Link>
         <Link className="bar-button" to="/tiles/ideas">
           Earlier ideas
         </Link>

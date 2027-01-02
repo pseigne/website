@@ -8,6 +8,7 @@ import DetailDialog from "./components/DetailDialog";
 import ResumePreview from "./components/ResumePreview";
 import { projects } from "./data/projects";
 import Gallery from "./library/Gallery";
+import Versions from "./library/Versions";
 import Library from "./library/Library";
 import { useLook } from "./theme/useLook";
 import WindowMock from "./windows/WindowMock";
@@ -26,7 +27,9 @@ export default function App() {
   const opened = windowAt(path);
   // All projects is the list beside a window. Its old addresses named a project.
   const all = /^\/(?:projects|links(?:\/([^/]+).*)?)$/.exec(path);
-  const isLibrary = path === "/tiles" || path === "/tiles/ideas";
+  const isLibrary = ["/tiles", "/tiles/ideas", "/tiles/versions"].includes(
+    path,
+  );
   const projectPath =
     path === "/projects/portfolio-v1"
       ? "/projects/portfolio-archive"
@@ -87,6 +90,8 @@ export default function App() {
       <div className="site-shell board-shell home-shell">
         {path === "/tiles" ? (
           <Gallery look={look} />
+        ) : path === "/tiles/versions" ? (
+          <Versions look={look} />
         ) : isLibrary ? (
           <Library look={look} />
         ) : (

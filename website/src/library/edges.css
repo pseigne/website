@@ -1,0 +1,314 @@
+/* Pictures that reach the edges of their tile at every size, and the small move each tile
+   makes when you point at it. Loaded after the tiles' own styles. */
+
+/* Songs, the study and the map run off the tile instead of sitting inside it. */
+.d-project:is(.d-project-songs, .d-project-study) .p-pic {
+  margin: 10px calc(var(--x) * -1) var(--under) var(--left, calc(var(--x) * -1));
+  padding: 0;
+}
+.d-project-songs .p-bars i {
+  margin: 0 1px 0 0;
+  border-radius: 0;
+}
+.board .d-tile:is(.d-project-songs, .d-project-study) .p-ends {
+  position: absolute;
+  inset: auto 20px 12px;
+  margin: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+.d-project-songs .p-ends span + span {
+  color: var(--bg);
+}
+.d-project-songs .p-pic:has([data-at]) .p-ends,
+.d-project-study .p-pic:has([data-read]) .p-ends {
+  opacity: 0;
+}
+.p-dots > b {
+  top: auto;
+  bottom: 14px;
+  left: calc(20px + (100% - 40px) * var(--at) / 5);
+  font-size: 15px;
+}
+.d-project-ballot .p-in .p-map {
+  margin-right: calc(var(--x) * -1 - 4cqw);
+}
+@container tile (min-width: 331px) and (max-aspect-ratio: 2/1) and (min-height: 181px) and (max-height: 394px) {
+  .p-county .p-map {
+    flex-basis: 54cqw;
+    margin-bottom: -44px;
+  }
+}
+.p-sites figure {
+  --w: min(64cqw, 150cqh);
+  top: 9%;
+}
+
+/* A tall tile: the numbers come before the picture, which runs off the bottom. */
+@container tile (min-height: 395px) and (max-aspect-ratio: 2/1) {
+  .p-in {
+    grid-template:
+      "name" auto
+      "ask" auto
+      "more" auto
+      "pic" minmax(0, 1fr) / minmax(0, 1fr);
+  }
+  .d-project > .p-in {
+    --under: -26px;
+  }
+  .p-sites {
+    overflow: hidden;
+  }
+  .p-sites figure {
+    --w: min(70cqw, 120cqh);
+    top: 9%;
+  }
+}
+@container tile (min-height: 395px) and (max-width: 330px) {
+  .d-project > .p-in {
+    --under: -16px;
+  }
+}
+
+/* One cell: no room for a picture next to the words, so it goes behind them. */
+@container tile (max-height: 180px) and (max-width: 330px) {
+  .d-project:not(.d-project-time) .p-in {
+    isolation: isolate;
+  }
+  .d-project:not(.d-project-time, .d-bleed) .p-pic {
+    display: flex;
+    position: absolute;
+    grid-area: auto;
+    z-index: -1;
+    margin: 0;
+    padding: 0;
+    pointer-events: none;
+  }
+  .board
+    .d-tile.d-project:not(.d-project-time)
+    .p-pic
+    :is(.p-ends, .p-groups, .p-mark, .p-two, .p-goal, .p-lap, .p-picks),
+  .p-bars span b,
+  .p-dots > b {
+    display: none;
+  }
+  .board .d-tile.d-project-songs .p-pic {
+    inset: 72cqh 0 0;
+  }
+  .board .d-tile.d-project-study .p-pic {
+    inset: 46cqh 0 -16cqh;
+  }
+  .d-project-study .p-dots {
+    opacity: 0.55;
+  }
+  .board .d-tile.d-project-ballot .p-pic {
+    inset: 30cqh -40cqw -46cqh 55cqw;
+  }
+  .d-project-ballot .p-in .p-map {
+    margin: 0;
+  }
+  .board .d-tile.d-project-tracker .p-pic {
+    inset: 66cqh -3cqw 2cqh;
+  }
+  .d-project-tracker .p-pic .p-cut {
+    display: flex;
+  }
+  .d-project-tracker .p-pic .p-seasons {
+    display: block;
+  }
+  .p-seasons i {
+    width: 9px;
+    height: 9px;
+    margin: -4.5px;
+  }
+  .board .d-tile.d-project-coder .p-pic {
+    inset: 36cqh 0 0 65cqw;
+  }
+  .d-project-coder .p-card {
+    flex: none;
+    width: 62cqw;
+    margin: 0;
+  }
+  .board .d-tile.d-project-neon .p-pic {
+    inset: 40cqh 0 0 70cqw;
+    border-radius: 12px 0 0;
+  }
+  .board .d-tile.d-project-syllabus .p-pic {
+    inset: 46px 0 0;
+  }
+  .board .d-tile.d-project-syllabus h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .d-project-syllabus .p-papers {
+    margin: 0;
+  }
+  .board .d-tile.d-project-paces .p-pic {
+    inset: 68cqh -24cqw -76cqh 30cqw;
+  }
+  .d-project-paces .p-pic .p-splits {
+    display: block;
+  }
+  .d-project-paces .p-pic .p-track {
+    display: block;
+    opacity: 0.55;
+  }
+  .board .d-tile.d-project-history .p-pic {
+    inset: 60cqh 0 0;
+  }
+  .d-project-history .p-crowd {
+    margin: 0;
+  }
+  .board .d-tile.d-project-archive .p-pic {
+    inset: 36cqh -20cqw 0 58cqw;
+  }
+  .d-project-archive .p-sites {
+    margin: 0;
+  }
+  .p-sites figure {
+    --w: 76cqw;
+    top: 12%;
+  }
+  .board
+    .d-tile.d-project:is(
+      .d-project-ballot,
+      .d-project-coder,
+      .d-project-archive
+    )
+    h2 {
+    max-width: 5.7em;
+  }
+}
+/* Too low for a name: the syllabuses fill it. */
+@container tile (max-height: 115px) and (max-width: 330px) {
+  .board .d-tile.d-project-syllabus .p-pic {
+    inset: 10px 0 0;
+  }
+}
+
+/* Copy my email: the icon is the picture */
+.board .d-copy > button {
+  justify-content: flex-start;
+}
+.board .d-copy > button svg {
+  position: absolute;
+  right: -7cqmin;
+  bottom: -7cqmin;
+  width: 62cqmin;
+  height: 62cqmin;
+}
+/* The résumé shows once there is room for it. */
+@container (min-height: 181px) {
+  .d-grab > img {
+    top: 9cqh;
+    bottom: auto;
+    left: 12cqw;
+    width: 76cqw;
+    height: 56cqh;
+    border-radius: 8px 8px 0 0;
+    transition: translate 0.25s ease-out;
+  }
+  [data-live] .d-grab > img {
+    height: 56cqh;
+    translate: 0 -5px;
+  }
+}
+@container (min-height: 181px) and (min-aspect-ratio: 3/2) {
+  .d-grab > img,
+  [data-live] .d-grab > img {
+    height: 40cqh;
+  }
+}
+/* Six tools, as big as the tile lets them be */
+.cell:not([data-h="1"]) .d-tile.d-apps {
+  display: grid !important;
+  grid-template-columns: repeat(3, auto);
+  place-content: space-evenly;
+}
+.cell[data-w="1"]:not([data-h="1"]) .d-tile.d-apps {
+  grid-template-columns: repeat(2, auto);
+}
+.board .cell:not([data-h="1"]) .d-apps a {
+  width: min(25cqw, 36cqh);
+}
+.board .cell[data-w="1"]:not([data-h="1"]) .d-apps a {
+  width: min(36cqw, 25cqh);
+}
+/* Its words stay clear of the drawing behind them. */
+.board .d-tile.d-notebook h2 {
+  padding: 2px 8px;
+  margin-left: -8px;
+  border-radius: 8px;
+  background: #fff;
+}
+/* Words that ran into an edge in one narrow column */
+@container (max-width: 260px) and (min-height: 181px) {
+  .board .d-tile.d-notebook h2 {
+    font-size: 20px;
+  }
+  .d-shapes > a b {
+    font-size: 14px;
+    letter-spacing: -0.02em;
+  }
+}
+
+/* The small moves */
+.board .d-tile > .detail-indicator svg {
+  transition: rotate 0.25s ease-out;
+}
+.board [data-live] .d-tile > .detail-indicator svg {
+  rotate: 90deg;
+}
+.p-name :is(svg, img, .b-emblem) {
+  transition: rotate 0.25s ease-out;
+}
+[data-live] .p-name :is(svg, img, .b-emblem) {
+  rotate: -8deg;
+}
+.p-map {
+  transition: scale 0.3s ease-out;
+}
+[data-live] .p-map {
+  scale: 1.04;
+}
+.d-project-neon .d-pan > div {
+  transition: translate 0.35s ease-out;
+}
+[data-live] .d-project-neon .d-pan > div {
+  translate: -7px -5px;
+}
+.p-crowd {
+  transform-origin: 50% 100%;
+  transition: scale 0.35s ease-out;
+}
+[data-live] .p-crowd {
+  scale: 1.04;
+}
+.p-card {
+  transition: translate 0.25s ease-out;
+}
+[data-live] .p-card {
+  translate: 0 -4px;
+}
+
+/* Doug's choices, in the smallest introduction */
+@container (min-width: 331px) and (max-width: 415px) and (min-height: 246px) and (max-height: 262px) {
+  .d-bubble .d-speech {
+    top: 46px;
+  }
+}
+@container (min-width: 331px) and (max-width: 360px) and (max-height: 245px) {
+  .board .d-bubble .visitor-chips button {
+    padding-inline: 8px;
+  }
+}
+
+/* The label stays on the tile when the bars are only half of it. */
+@container (min-aspect-ratio: 2/1) {
+  .p-bars span:not([data-at]) b {
+    translate: -50% 0;
+  }
+}
